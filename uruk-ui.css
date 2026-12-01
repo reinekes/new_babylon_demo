@@ -785,3 +785,7 @@ details[open]>summary.production-total span::after{content:' −'}
 .city-output-table thead{background:#393024}
 .city-output-table td{text-align:right}
 .city-output-table summary{cursor:pointer}
+.city-output-comparison{border:1px solid #937244;background:#393024;border-radius:4px;padding:0 12px}
+.city-output-comparison summary{cursor:pointer;padding:12px 0;color:#f3e0bd}
+.city-output-comparison summary small{display:block;color:#d4bfa0;margin:3px 0 0 1.1em}
+.city-output-comparison[open]{padding-bottom:12px}
