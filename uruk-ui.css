@@ -803,3 +803,5 @@ details[open]>summary.production-total span::after{content:' −'}
 .city-output-table td{white-space:nowrap}
 .city-output-table tbody tr:nth-child(even){background:rgba(255,230,190,.025)}
 .city-output-table tbody tr:hover{background:rgba(255,230,190,.06)}
+.city-production{grid-template-columns:minmax(0,1fr)}
+.city-output-comparison,.city-output-scroll{min-width:0}
