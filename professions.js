@@ -30,6 +30,7 @@ export function professionMatchesTask(c,task){
  return c.calling===task;
 }
 export function canStaffBuilding(c,b){
+ if(b.type==='logging')return false;
  if(c.age<16||c.selfCalling&&professionForBuilding(b.type)!==c.calling)return false;
  if(b.type==='granary')return c.role==='production'&&c.calling==='scribe';
  if(b.type==='musicHouse')return c.role==='production'&&c.calling==='musician';

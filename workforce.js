@@ -55,7 +55,7 @@ import {queueGranaryReceipt,workOnAccount} from './scribes.js';
 import {canCopyLaw,copyLaw} from './civic-order.js';
 import {workDairy} from './dairy.js';
 import {advanceFestival,recoverFestivalCitizen,festivalCitizenView} from './festival.js';
-import {toolResource,wearWorkTool} from './axe-kit.js';
+import {toolResource,wearWorkTool,toolWorkMultiplier} from './axe-kit.js';
 import {dressingClaim,dressingSeconds} from './harvest-handling.js';
 import {GATHERING_TYPES,fishingLandingSeconds,workGathering,advanceGathering} from './labor-life.js';
 import {initializeArtisans,isArtisan,artisanNeeds,workArtisan,advanceArtisans,collectArtisan} from './artisan.js';
@@ -693,8 +693,8 @@ export function syncCitizens(s){
 
 function workshopIncoming(s,key,k){return (s.district?.jobs||[]).filter(q=>q.target===key&&q.resource===k).reduce((n,q)=>n+q.remaining+s.citizens.filter(c=>c.districtJob===q.id).reduce((a,c)=>a+(c.cargo?.[k]||0),0),0);}
 function harvest(s,c,ctx,via=null){
- const b=ctx.buildings.get(c.work);if(!b)return false;
- const produced=(goods,options)=>{if(!putProductionOutput(s,b,goods,options))return false;recordCitizenHarvest(s,c,goods);if(b.type==='fishing'){
+ const b=ctx.buildings.get(c.work);if(!b||b.type==='logging')return false;
+ const produced=(goods,options)=>{if(!putProductionOutput(s,b,goods,options))return false;wearWorkTool(b);recordCitizenHarvest(s,c,goods);if(b.type==='fishing'){
   const amount=goods.food||0,before=(b.workshopStock.output.food||0)-amount;
   recordFishingCatch(s,b,c,amount,{inBuffer:true,before});
   if(s.richCatchEvidence)appendFish(b,'fishOutput',[amount],before);
@@ -702,12 +702,14 @@ function harvest(s,c,ctx,via=null){
   hangFreshCatch(s,b,amount);
   useRichCatch(s,b,amount);
  }return true;};
- if(b.type==='kiln'){const amount=collectFired(b);if(amount>0){return produced({firedBrick:amount},{record:false});}if(kilnNeedsRepair(b))repairKiln(b);else startFiring(b);return false;}
- if(b.type==='brickyard'){const amount=collectBricks(b);if(amount>0){return produced({brick:amount},{record:false});}formBricks(b);return false;}
+ if(b.type==='kiln'){const amount=collectFired(b);if(amount>0){return produced({firedBrick:amount},{record:false});}if(kilnNeedsRepair(b))repairKiln(b);else if(startFiring(b))wearWorkTool(b);return false;}
+ if(b.type==='brickyard'){const amount=collectBricks(b);if(amount>0){return produced({brick:amount},{record:false});}if(formBricks(b))wearWorkTool(b);return false;}
  if(['sheepfold','weaver','tailor'].includes(b.type)){const kind=b.type==='sheepfold'?'wool':b.type==='weaver'?'cloth':'clothing',amount=b.type==='sheepfold'?gatherWool(s,b):b.type==='weaver'?weaveCloth(s,b):makeClothing(s,b);if(amount<=1e-8)return false;return produced({[kind]:amount});}
  if(b.type==='field'){
   const before=cropFor(s,b).humanSheaves||0,prefix=b.workshopStock?.output?.food||0;
+  const remainingCrop=b.crop?.remaining;
   const food=workFieldWithSeedBudget(s,b,BUILDINGS.field.workTime,ctx,c);
+  if(b.crop?.remaining<remainingCrop)wearWorkTool(b);
   if(food>0){
    if(produced({food})){
     appendGrain(b,'grainOutput',[{field:buildingKey(b),amount:food,end:food}],prefix);
@@ -1497,15 +1499,16 @@ function advanceCitizen(s,c,dt,ctx,constructionWork,fishingTimerRate){
     c.route=route.map(({x,y})=>({x,y}));c.routeIndex=1;c.phase='returnWork';c.workElapsed=0;
     continue;
    }
-   if(['depot','waterpoint'].includes(b.type))return;
+   if(['depot','waterpoint','logging'].includes(b.type))return;
+   const workTempo=task=>workRate(c,task,ctx.buildings.get(c.home),s)*toolWorkMultiplier(b);
    if(c.calling==='priest')recordVotiveMemory(s,b,c);
    if(b.type==='canal'){
-    if(needsCanalCleaning(b)&&clearCanalSilt(b,remaining*workRate(c,'canal',ctx.buildings.get(c.home))))invalidateAssignments(s);
+    if(needsCanalCleaning(b)&&clearCanalSilt(b,remaining*workTempo('canal')))invalidateAssignments(s);
     return;
    }
-   if(b.type==='granary'){if(c.calling==='scribe'&&c.role==='production'&&c.workplace===c.work)workOnAccount(s,b,c,remaining*workRate(c,'granary',ctx.buildings.get(c.home)));return;}
-   if(b.type==='musicHouse'){workMusic(s,b,c,remaining*workRate(c,'musicHouse',ctx.buildings.get(c.home)));return;}
-   if(b.type==='cowshed'){if(outputRoom(b,'milk')<3-1e-7)return;const amount=workDairy(b,remaining*workRate(c,'cowshed',ctx.buildings.get(c.home))*outputMultiplier(b));if(amount){putProductionOutput(s,b,{milk:amount});recordCitizenHarvest(s,c,{milk:amount});}return;}
+   if(b.type==='granary'){if(c.calling==='scribe'&&c.role==='production'&&c.workplace===c.work)workOnAccount(s,b,c,remaining*workTempo('granary'));return;}
+   if(b.type==='musicHouse'){if(workMusic(s,b,c,remaining*workTempo('musicHouse')))wearWorkTool(b);return;}
+   if(b.type==='cowshed'){if(outputRoom(b,'milk')<3-1e-7)return;const amount=workDairy(b,remaining*workTempo('cowshed')*outputMultiplier(b));if(amount){wearWorkTool(b);putProductionOutput(s,b,{milk:amount});recordCitizenHarvest(s,c,{milk:amount});}return;}
    if(b.type==='garden'&&orchardMaturity(s,b).yield===0)return;
    if(!productionOutputFits(s,b))return;
    if(isArtisan(b)){
@@ -1515,28 +1518,31 @@ function advanceCitizen(s,c,dt,ctx,constructionWork,fishingTimerRate){
     const needs=artisanNeeds(b),k=Object.keys(needs).find(k=>k!=='water'&&needs[k]>1e-8);
     if(k){const incoming=s.citizens.filter(p=>p.craftSite===c.work&&p.craftMaterial===k).reduce((n,p)=>n+craftLoad(p),0)+workshopIncoming(s,c.work,k);if(needs[k]>incoming+1e-8){const store=closestStock(s,ctx,c.work,k);if(store){c.store=store;c.craftSite=c.work;c.craftMaterial=k;c.craftAmount=0;startTrip(s,c,store,'toCraftSupply',ctx);}}return;}
     if(needs.water>1e-8)return;
-    workArtisan(b,remaining*workRate(c,b.type,ctx.buildings.get(c.home)),s);return;
+    const stage=v.stage;
+    workArtisan(b,remaining*workTempo(b.type),s);
+    if(v.stage!==stage)wearWorkTool(b);
+    return;
    }
    if(b.type==='kiln'){const v=b.firing;if(v.hot)return;if(!v.ready){const needs=kilnNeeds(b),k=['brick','reed'].find(k=>needs[k]>1e-8);if(k){c.workElapsed=0;const incoming=s.citizens.filter(p=>p.craftSite===c.work&&p.craftMaterial===k).reduce((n,p)=>n+craftLoad(p),0)+workshopIncoming(s,c.work,k);if(needs[k]>incoming+1e-8){const store=closestStock(s,ctx,c.work,k);if(store){c.store=store;c.craftSite=c.work;c.craftMaterial=k;c.craftAmount=0;startTrip(s,c,store,'toCraftSupply',ctx);}}return;}}}
    if(b.type==='brickyard'){const v=b.brickmaking;if(v.wet)return;if(!v.ready){const needs=brickNeeds(b);const k=['clay','reed'].find(k=>needs[k]>1e-8);if(k){c.workElapsed=0;const incoming=s.citizens.filter(p=>p.craftSite===c.work&&p.craftMaterial===k).reduce((n,p)=>n+craftLoad(p),0)+workshopIncoming(s,c.work,k);if(needs[k]>incoming+1e-8){const store=closestStock(s,ctx,c.work,k);if(store){c.store=store;c.craftSite=c.work;c.craftMaterial=k;c.craftAmount=0;startTrip(s,c,store,'toCraftSupply',ctx);}}return;}if(needs.water>1e-8)return;}}
    if(b.type==='sheepfold'&&(b.flock?.fleece||0)<1-1e-8)return;
    if(['weaver','tailor'].includes(b.type)){const k=craftResource(b),input=craftState(b)?.[k]||0;if(input+1e-8<craftBatch(b)){c.workElapsed=0;const incoming=s.citizens.filter(p=>p.craftSite===c.work).reduce((n,p)=>n+craftLoad(p),0)+workshopIncoming(s,c.work,k);if(input+incoming+1e-8<craftBatch(b)){const store=closestStock(s,ctx,c.work,k);if(store){c.store=store;c.craftSite=c.work;if(b.type==='tailor')c.craftCloth=0;else c.craftWool=0;startTrip(s,c,store,'toCraftSupply',ctx);}}return;}}
    if(b.type==='field'){if(canTillField(s,b)){
-    workField(s,b,remaining*workRate(c,b.type,ctx.buildings.get(c.home)),c);
+    workField(s,b,remaining*workTempo(b.type),c);
     if(!canTillField(s,b))invalidateAssignments(s);
     return;
    }
-   if(s.season===fieldCalendar(s,b).sow&&!fieldResting(s,b)&&cropFor(s,b).sheaves<=1e-8){const crop=cropFor(s,b),before=crop.sown;if(crop.sown<1-1e-8&&crop.seedStock<=1e-8&&!s.citizens.some(p=>p.id!==c.id&&p.seedField===c.work)){c.seedField=c.work;c.seedFood=0;c.store=closestStock(s,ctx,c.work,'food',{seed:true});if(c.store)startTrip(s,c,c.store,'toStore',ctx);else{delete c.seedField;delete c.seedFood;}return;}workFieldWithSeedBudget(s,b,remaining*workRate(c,b.type,ctx.buildings.get(c.home)),ctx);if(before<1&&crop.sown>=1)invalidateAssignments(s);return;}if(cropFor(s,b).sheaves<=1e-8&&(s.season!==fieldCalendar(s,b).harvest||cropFor(s,b).remaining<=0))return;}
+   if(s.season===fieldCalendar(s,b).sow&&!fieldResting(s,b)&&cropFor(s,b).sheaves<=1e-8){const crop=cropFor(s,b),before=crop.sown;if(crop.sown<1-1e-8&&crop.seedStock<=1e-8&&!s.citizens.some(p=>p.id!==c.id&&p.seedField===c.work)){c.seedField=c.work;c.seedFood=0;c.store=closestStock(s,ctx,c.work,'food',{seed:true});if(c.store)startTrip(s,c,c.store,'toStore',ctx);else{delete c.seedField;delete c.seedFood;}return;}workFieldWithSeedBudget(s,b,remaining*workTempo(b.type),ctx);if(before<1&&crop.sown>=1)invalidateAssignments(s);return;}if(cropFor(s,b).sheaves<=1e-8&&(s.season!==fieldCalendar(s,b).harvest||cropFor(s,b).remaining<=0))return;}
    if(b.type==='healer'){
     const patients=(ctx.care?.get(c.work)?.patients||[]).filter(p=>p.phase==='treatment'&&p.health<(p.careGoal||85)&&!s.funeral?.actors.some(a=>a.id===p.id));
-    let budget=remaining*(1+(b.level-1)*.5)*workRate(c,'healer',ctx.buildings.get(c.home))*healingSpeed(c);const cost=healingCost(c);
+    let budget=remaining*(1+(b.level-1)*.5)*workTempo('healer')*healingSpeed(c);const cost=healingCost(c);
     for(const patient of patients){const amount=Math.max(0,Math.min(budget/patients.length,(patient.careGoal||85)-patient.health,(b.workshopStock.input.food||0)/(.04*cost),(b.workshopStock.input.reed||0)/(.02*cost)));const before=patient.health;patient.health+=amount;
      if(amount>0)c.medicine.practice+=amount;
      if(before<60&&patient.health>=60)recordMedicalRecovery(s,c,patient);if(b.giftInput)takeGiftFood(b,'giftInput',amount*.04*cost,b.workshopStock.input.food);b.workshopStock.input.food=Math.max(0,b.workshopStock.input.food-amount*.04*cost);b.workshopStock.input.reed=Math.max(0,b.workshopStock.input.reed-amount*.02*cost);}return;
    }
-   const rate=workRate(c,b.type,ctx.buildings.get(c.home));
+   const rate=workTempo(b.type);
    if(GATHERING_TYPES.includes(b.type)||isExtractionCourt(b)&&extractableCourts.has(b.type)){
-    const via=workGathering(s,c,b,remaining,rate,ctx.ports.get(c.work));if(via)harvest(s,c,ctx,via);
+    const via=workGathering(s,c,b,remaining,workRate(c,b.type,ctx.buildings.get(c.home),s),ctx.ports.get(c.work));if(via)harvest(s,c,ctx,via);
     return;
    }
    const needed=(BUILDINGS[b.type].workTime-c.workElapsed)/rate;

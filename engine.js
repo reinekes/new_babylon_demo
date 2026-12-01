@@ -145,6 +145,7 @@ export function buildingPlacement(s,type,x,y,placementOnly=false,rotation=0,opti
 }
 export const canBuild=(s,type,x,y,placementOnly=false,rotation=0,options={})=>buildingPlacement(s,type,x,y,placementOnly,rotation,options).reason;
 function placementReason(s,type,{x,y,deposit},placementOnly,rotation,{householdInitiative=false}){
+ if(type==='logging')return 'Дерево привозят купцы: закажи его на рынке или пристани';
  if(!placementOnly&&s.miracleCelebration)return miracleCelebrationReason(s);
  if(!placementOnly&&relicControlActive(s))return relicCommandReason(s);
  const knowledge=type==='house'&&householdInitiative&&isStrictSumer(s)?'':buildingKnowledgeReason(s,type);if(knowledge)return knowledge;

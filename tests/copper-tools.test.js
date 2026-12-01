@@ -62,19 +62,32 @@ test('copper is sold by visiting merchants and reaches storage through an actual
  assert.equal(s.resources.copper,2);
 });
 
-test('a delivered axe wears only after the logging yard produces real wood',async()=>{
+test('a legacy logging yard remains in the save but wood production is suspended',async()=>{
  const {stampBuildingCompletion}=await import('../building-chronology.js');
  const s=createGame({start:'established',mode:'mature',scenario:strictScenario()});
  const site=s.world.deposits.find(d=>d.kind==='forest'&&d.x<12);
- const yard={type:'logging',x:site.x,y:site.y,level:1};
+ assert.match(build(s,'logging',site.x,site.y).reason,/купцы/);
+ const yard={type:'logging',x:site.x,y:site.y,level:1,axeKit:{edge:6,axe:0,copper:0}};
  s.buildings.push(yard);stampBuildingCompletion(s,yard);syncCitizens(s);
- putStock(s,'9,8','axe',1);
- for(let i=0;i<1600&&!(yard.axeKit?.edge<6);i++){s.event=null;advanceTime(s,.1);}
- assert.equal(s.resources.axe,0);
- assert.ok(yard.axeKit.edge>=4&&yard.axeKit.edge<=5);
- assert.ok(s.district.jobs.some(q=>q.target===`${yard.x},${yard.y}`&&q.resource==='axe'&&q.delivered===1));
- assert.ok(s.citizens.some(c=>c.work===`${yard.x},${yard.y}`&&c.cargo.wood>0));
- const raw=encode(s);assert.equal(encode(decode(raw)),raw);
+ for(let i=0;i<120;i++){s.event=null;advanceTime(s,.1);}
+ assert.equal(yard.axeKit.edge,6);
+ assert.ok(s.citizens.every(c=>!(c.cargo.wood>0)||c.work!==`${yard.x},${yard.y}`));
+ assert.ok(decode(encode(s)).buildings.some(b=>b.type==='logging'));
+});
+
+test('fishers get the vocation combo and fishing gear keeps its saved condition',async()=>{
+ const {putBuildingInput}=await import('../building-inventory.js');
+ const {innateProfession}=await import('../professions.js');
+ const {workRate}=await import('../wellbeing.js');
+ const {toolWorkMultiplier}=await import('../axe-kit.js');
+ const s=createGame({start:'established',scenario:strictScenario()});
+ const b={type:'fishing',level:1,x:4,y:4};
+ const fisher={age:25,role:'production',calling:'fisher',health:100,hunger:0,mood:100,id:0};
+ while(innateProfession(s,fisher)!=='fisher')fisher.id++;
+ assert.equal(putBuildingInput(s,b,'blade',1),1);
+ assert.ok(Math.abs(workRate(fisher,'fishing',null,s)*toolWorkMultiplier(b)-2.0125)<1e-9);
+ assert.ok(Math.abs(workRate(fisher,'fishing',null)*toolWorkMultiplier(b)-1.75)<1e-9);
+ assert.equal(putBuildingInput(s,b,'blade',1),0);
 });
 
 test('copper workshop saves its selected product and cannot switch a funded batch in progress',async()=>{

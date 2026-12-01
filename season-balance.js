@@ -1,3 +1,4 @@
+import {toolWorkMultiplier} from './axe-kit.js';
 import {foodYieldMultiplier,richCatchBonus} from './rich-catch.js';
 import {sickleBlunt} from './agriculture.js';
 import {fieldCalendar} from './crop-calendar.js';
@@ -38,12 +39,12 @@ export function seasonBalance(s){
  const component=key=>net.components.get(ports.get(key)?.key),empty=()=>Object.fromEntries(MATERIALS.map(k=>[k,0]));
  for(const b of s.buildings)if(b.stock&&isOperational(b)){const id=component(buildingKey(b));if(id===undefined)continue;if(!stocks.has(id)){stocks.set(id,empty());capacities.set(id,empty());}for(const k of MATERIALS){stocks.get(id)[k]+=b.stock[k]||0;capacities.get(id)[k]+=storeCapacity(b);}}
  const production=new Map(),groups=new Map(),fishing=[];
- for(const c of s.citizens){if(c.age<16||!c.work||c.guardPost||c.site||c.clinic||c.school||c.tradeJob||c.saleJob||c.districtJob||townFuneral||s.funeral?.actors.some(a=>a.id===c.id))continue;const b=buildings.get(c.work),id=component(c.work);if(!b||!isOperational(b)||id===undefined||!stocks.has(id)||component(c.home)!==id)continue;if(!groups.has(c.work))groups.set(c.work,[]);groups.get(c.work).push(c);}
+ for(const c of s.citizens){if(c.age<16||!c.work||c.guardPost||c.site||c.clinic||c.school||c.tradeJob||c.saleJob||c.districtJob||townFuneral||s.funeral?.actors.some(a=>a.id===c.id))continue;const b=buildings.get(c.work),id=component(c.work);if(!b||b.type==='logging'||!isOperational(b)||id===undefined||!stocks.has(id)||component(c.home)!==id)continue;if(!groups.has(c.work))groups.set(c.work,[]);groups.get(c.work).push(c);}
  const flow=(id,k,n)=>{if(!byComponent.has(id))byComponent.set(id,empty());byComponent.get(id)[k]+=n;};
  const credit=(id,k,n)=>{n=Math.max(0,n);r[k].income+=n;if(MATERIALS.includes(k)){flow(id,k,n);if(!incomeByComponent.has(id))incomeByComponent.set(id,empty());incomeByComponent.get(id)[k]+=n;}};
  const debit=(id,k,n)=>{n=Math.max(0,n);r[k].outgo+=n;if(MATERIALS.includes(k)&&id!==undefined)flow(id,k,-n);};
  for(const [key,people] of groups){const b=buildings.get(key),def=BUILDINGS[b.type],id=component(key);let trips=0;
-  if(b.type==='musicHouse'){const musicians=people.filter(c=>c.workplace===key&&c.calling==='musician'&&c.role==='production');credit(id,'prestige',seasonSeconds*13/24*musicians.reduce((n,c)=>n+workRate(c,'musicHouse',buildings.get(c.home)),0)/def.workTime*def.output.prestige*outputMultiplier(b));continue;}
+  if(b.type==='musicHouse'){const musicians=people.filter(c=>c.workplace===key&&c.calling==='musician'&&c.role==='production');credit(id,'prestige',seasonSeconds*13/24*musicians.reduce((n,c)=>n+workRate(c,'musicHouse',buildings.get(c.home),s)*toolWorkMultiplier(b),0)/def.workTime*def.output.prestige*outputMultiplier(b));continue;}
   const fish=b.type==='fishing',hours=fish&&s.calendarDaysPerMonth===1?workplaceHours('fishing'):null,workHours=hours?hours.close-hours.open:13;
   const from=ports.get(key);
   for(const c of people){
@@ -52,7 +53,7 @@ export function seasonBalance(s){
    const route=cachedWalkingRoute(s,from.key,to.key);
    if(route===null)continue;
    const distance=route?route.length-1:Math.hypot(to.x-from.x,to.y-from.y);
-   const rate=workRate(c,b.type,buildings.get(c.home)),travel=2*distance/(speed*Math.max(.15,rate));
+   const baseRate=workRate(c,b.type,buildings.get(c.home)),rate=workRate(c,b.type,buildings.get(c.home),s)*toolWorkMultiplier(b),travel=2*distance/(speed*Math.max(.15,baseRate));
    const inputTravel=isArtisan(b)?travel*4:['weaver','tailor','kiln'].includes(b.type)?travel*(b.type==='kiln'?3:Math.ceil(craftBatch(b)/3)):0;
    const work=((def.workTime||4)+(fish?.85:0))/(rate*(isArtisan(b)?outputMultiplier(b):1));
    trips+=seasonSeconds*workHours/24/(work+travel+inputTravel);
@@ -89,7 +90,7 @@ export function seasonBalance(s){
   }
   credit(id,'food',amount-remaining);
  }
- for(const [key,people]of groups){const b=buildings.get(key);if(b.type!=='cowshed'||!b.dairy?.cows)continue;const id=component(key),d=b.dairy,ration=dairyRation(b),buffer=Math.max(0,d.reed-ration),feed=Math.max(0,stocks.get(id).reed+(byComponent.get(id)?.reed||0)-Math.max(0,ration-d.reed))+buffer,batches=Math.min(seasonSeconds*13/24*people.reduce((n,c)=>n+workRate(c,'cowshed',buildings.get(c.home)),0)*outputMultiplier(b)*dairyRate(b)/8,feed,Math.max(0,d.water-ration)/4);debit(id,'reed',Math.max(0,batches-buffer));credit(id,'milk',batches*3);}
+ for(const [key,people]of groups){const b=buildings.get(key);if(b.type!=='cowshed'||!b.dairy?.cows)continue;const id=component(key),d=b.dairy,ration=dairyRation(b),buffer=Math.max(0,d.reed-ration),feed=Math.max(0,stocks.get(id).reed+(byComponent.get(id)?.reed||0)-Math.max(0,ration-d.reed))+buffer,batches=Math.min(seasonSeconds*13/24*people.reduce((n,c)=>n+workRate(c,'cowshed',buildings.get(c.home),s)*toolWorkMultiplier(b),0)*outputMultiplier(b)*dairyRate(b)/8,feed,Math.max(0,d.water-ration)/4);debit(id,'reed',Math.max(0,batches-buffer));credit(id,'milk',batches*3);}
  // Finish each link before budgeting the next; never borrow from another bank.
  for(const type of ['weaver','tailor'])for(const [key]of groups){const b=buildings.get(key);if(b.type!==type)continue;const id=component(key),input=craftResource(b),output=type==='weaver'?'cloth':'clothing',ratio=type==='weaver'?3:2,buffer=craftState(b)?.[input]||0,incoming=s.citizens.filter(c=>c.craftSite===key).reduce((n,c)=>n+craftLoad(c),0),available=Math.max(0,stocks.get(id)[input]+(byComponent.get(id)?.[input]||0)),amount=Math.min((production.get(key)||0)*outputMultiplier(b),(available+buffer+incoming)/ratio),taken=Math.max(0,amount*ratio-buffer-incoming);debit(id,input,taken);credit(id,output,amount);}
  for(const [key] of groups){const b=buildings.get(key);if(b.type!=='brickyard')continue;const id=component(key),v=b.brickmaking||{},amounts={clay:4,reed:1},buffers={clay:v.clay||0,reed:v.reed||0};for(const c of s.citizens)if(c.craftSite===key&&c.craftMaterial)buffers[c.craftMaterial]+=c.craftAmount||0;const dryRate=s.rain>0?0:weatherAt(s).type==='rain'?0:weatherAt(s).type==='cloudy'?.6:weatherAt(s).type==='wind'?.85:1;const dryingCapacity=Math.max(0,seasonSeconds*dryRate-(v.wet?30-(v.drying||0):0))/30;const batches=Math.min((production.get(key)||0),dryingCapacity,...Object.entries(amounts).map(([k,n])=>(Math.max(0,stocks.get(id)[k]+(byComponent.get(id)?.[k]||0))+buffers[k])/n),(v.water||0)/2);for(const [k,n]of Object.entries(amounts))debit(id,k,Math.max(0,batches*n-buffers[k]));credit(id,'brick',(v.ready||0)+(v.wet&&seasonSeconds*dryRate>=30-(v.drying||0)?v.wet:0)+batches*4);}
@@ -121,7 +122,7 @@ export function seasonBalance(s){
   const available=k=>Math.max(0,(stocks.get(id)?.[k]||0)+(byComponent.get(id)?.[k]||0)-(k==='food'?(protectedByComponent.get(id)||0):0));
   // Stored progress is labor, not elapsed wall time. Match the forecast's
   // workday allowance and sum the actual rates of the workshop's staff.
-  const laborRate=groups.get(key).reduce((n,c)=>n+workRate(c,b.type,buildings.get(c.home)),0)*13/24*outputMultiplier(b);
+  const laborRate=groups.get(key).reduce((n,c)=>n+workRate(c,b.type,buildings.get(c.home),s)*toolWorkMultiplier(b),0)*13/24*outputMultiplier(b);
   const laborTime=seconds=>laborRate>0?Math.max(0,seconds)/laborRate:Infinity;
   const duration=pottery?laborTime(5)+(dryRate?12/dryRate:Infinity)+18:laborTime(BUILDINGS[type].workTime);
   const activeRemaining={forming:laborTime(5-v.elapsed)+(dryRate?12/dryRate:Infinity)+18,drying:(dryRate?(12-v.elapsed)/dryRate:Infinity)+18,firing:12-v.elapsed+6,cooling:6-v.elapsed,brewing:laborTime(15-v.elapsed),milling:laborTime(15-v.elapsed),baking:laborTime(9-v.elapsed),preparingFiber:laborTime(18-v.elapsed),weavingLinen:laborTime(10-v.elapsed),preservingMilk:laborTime(12-v.elapsed),weavingBasket:laborTime(10-v.elapsed),weavingMat:laborTime(12-v.elapsed),castingAxe:laborTime(14-v.elapsed),cuttingJoinery:laborTime(12-v.elapsed),ready:0,idle:0}[v.stage];

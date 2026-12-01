@@ -1,3 +1,5 @@
+import {workRate} from './wellbeing.js';
+import {toolWorkMultiplier,wearWorkTool} from './axe-kit.js';
 import {motionRateFor} from './calendar.js';
 import {rememberResidentReaction} from './resident-reactions.js';
 import {isStrictSumer} from './scenario-profiles.js';
@@ -238,7 +240,10 @@ function advanceTrip(s,c,dt,nav){
  let budget=dt;
  for(let turn=0;turn<8&&budget>eps;turn++){
   if(t.phase==='fill'){
-   const used=Math.min(budget,2-t.elapsed);t.elapsed+=used;budget-=used;if(t.elapsed<2-eps)return;
+   const station=t.station&&nav.ports.get(t.station)?.building;
+   const rate=workRate(c,'waterpoint',nav.ports.get(t.origin)?.building,s)*toolWorkMultiplier(station);
+   const used=Math.min(budget,(2-t.elapsed)/rate);t.elapsed+=used*rate;budget-=used;if(t.elapsed<2-eps)return;
+   if(station)wearWorkTool(station);
    if(nav.forts){
     t.load=t.amount;
     const route=waterDetour(s,c,t,nav,'deliver');

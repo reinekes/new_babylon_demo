@@ -66,7 +66,6 @@ import {advanceMiracleCelebration,miracleCelebrationReason,startInannaMeeting} f
 import {createNewCity} from './new-game.js';
 import {buildingDefinition,buildingPresentation} from './building-presentation.js';
 import {createUrukInterface} from './ui-uruk.js';
-import {createMonthNotice} from './ui-calendar.js';
 import {manualGatheringView,orderManualGathering,cancelManualGathering} from './manual-gathering.js';
 import {manualGatheringHTML,bindManualGathering,reedBedHTML} from './ui-manual-gathering.js';
 import {createSaveLibrary} from './save-library.js';
@@ -182,7 +181,6 @@ const renderer=await createGameRenderer($('city'),tile=>{
  inspected=null;inspectedDeposit=null;$('tile-detail').hidden=true;
  toast(terrain(tile.x,tile.y,state)==='water'?'Вода: рыбачить можно с сухого берега. Мост строится только через реку.':terrain(tile.x,tile.y,state)==='fertile'?'Плодородная земля — здесь можно посадить ячмень.':'Сухая земля — подходит для домов, мастерских и храмов.');
 },{initialState:state});
-const monthNotice=createMonthNotice($('city').parentNode);
 const seasonVeil=document.createElement('div');seasonVeil.className='season-transition';seasonVeil.hidden=true;seasonVeil.setAttribute('role','status');seasonVeil.setAttribute('aria-live','polite');$('city').parentNode.append(seasonVeil);
 document.addEventListener('click',event=>{if(seasonJumping){event.preventDefault();event.stopImmediatePropagation();}},true);
 document.addEventListener('keydown',event=>{if(seasonJumping){event.preventDefault();event.stopImmediatePropagation();}},true);
@@ -1816,7 +1814,7 @@ function update(){
  const efficiency=workers(state);const ground=!state.buildings.some(b=>b.type==='granary'&&(!b.construction||b.construction.kind==='upgrade'));$('ground-storage-note').hidden=!ground;$('ground-storage-note').textContent=state.buildings.some(b=>b.starterHut)?'Запасы и припасы хранятся внутри домов':'Без амбара · запасы на земле у разгрузки';$('workers').textContent=`${stats.employed+stats.builders+(stats.carriers??0)+(stats.manualGatherers??0)+marketPorters+quarterPorters} / ${state.population}`;$('labor-meter').style.width=`${efficiency*100}%`;
  $('labor-note').textContent=state.funeral&&state.funeral.scope!=='family'?'Траурная процессия. Назначения и все грузы сохранены; работа продолжится после возвращения.':stats.disconnected?`Нет пути к ${stats.disconnected} рабочим зданиям. Нужен мост или склад на этом берегу.`:`Строители: ${stats.builders} · носильщики: ${stats.carriers??0} · площадки: ${stats.sites} · рынок: ${marketPorters} · склады: ${quarterPorters}. Собирают: ${stats.working} · несут груз: ${stats.carrying}. Ресурсы поступают только после доставки.`;
  $('date').title='Месяц длится одни сутки. На скорости 1× год проходит за 20 минут. За год города жители взрослеют на 2 года, дети работают с 16 лет.';const calendar=calendarAt(state);$('date').textContent=`Год ${state.year} · ${SEASONS[state.season]} · ${calendar.monthName}`;$('season-icon').textContent=['❀','☀','❧','❄'][state.season];
- setHTML($('season-track'),monthTrackHTML(state));if(!seasonJumping)monthNotice.update(state);
+ setHTML($('season-track'),monthTrackHTML(state));
  const threatMemory=state.fearCrisis?.last;
  const fearBadge=$('fear-reputation');
  if(fearBadge){

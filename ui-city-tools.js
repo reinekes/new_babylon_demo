@@ -34,7 +34,7 @@ import {activeLaborKind,harvestCallActive,harvestDemand,harvestCandidates,unload
 import {residentCareerHTML,professionOptionsHTML,professionStaffingHTML} from './ui-professions.js';
 import {buildingDefinition} from './building-presentation.js';
 import {renderTestTools} from './ui-test-tools.js';
-import {PROFESSION_NAMES,PROFESSION_IDS,professionRole,professionMatchesTask,staffingCandidates} from './professions.js';
+import {PROFESSION_NAMES,PROFESSION_IDS,professionRole,professionForBuilding,professionMatchesTask,staffingCandidates} from './professions.js';
 import {cityDiagnostics,filterCitizens,CITY_ROLE_NAMES} from './city-diagnostics.js';
 import {residentMood} from './wellbeing.js';
 import {BUILDINGS,RESOURCE_NAMES,buildingKey,isResidence,COMMUNAL_MOOD_PENALTY} from './definitions.js';
@@ -440,6 +440,18 @@ function creatorMaterialsHTML(s){
  return `<section class="management-row" data-creator-materials><h3>История «Руки творца»</h3><p>Доставлено местной глины · ${show(progress.clay)} из ${progress.required.clay} · Тростника · ${show(progress.reed)} из ${progress.required.reed}.</p><p>Постройки в деле · ${progress.projects} из ${progress.projectsRequired} · Вдохновлённые специальности · ${progress.inspired} из ${progress.inspiredRequired}.</p>${progress.qualified?'<p>Чудо открыто · 30 веры.</p>':''}${progress.dedication?'<p>Первый кирпич сохранён как посвящение.</p>':progress.qualified?'<p>Один кирпич из следующей высохшей партии останется как посвящение.</p>':''}</section>`;
 }
 
+const comparisonMultipliers=[1,1.25,1.2,7/6,1.38,2.0125];
+
+function productionComparison(s,quantity){
+ const food=['field','garden','fishing','hunting','cowshed','dairyStore','bakery','waterpoint','brewery'];
+ const types=[...food,...Object.keys(BUILDINGS).filter(type=>!food.includes(type)&&type!=='logging'&&Object.keys(BUILDINGS[type].output).length)];
+ const body=types.flatMap(type=>{
+  const output=type==='bakery'?{'Чистый прирост еды':1}:type==='field'?{'Срезка снопов':7,'Обмолот в еду':7}:type==='waterpoint'?{'Вода':12}:Object.fromEntries(Object.entries(BUILDINGS[type].output).map(([k,v])=>[RESOURCE_NAMES[k],v]));
+  return Object.entries(output).map(([label,base])=>`<tr><th scope="row">${escape(buildingDefinition(s,type)?.name||BUILDINGS[type].name)} · ${escape(label)}</th>${comparisonMultipliers.map((m,i)=>!professionForBuilding(type)&&[2,4,5].includes(i)?'<td>—</td>':`<td>${quantity(base*m)}${i?` <small>(+${quantity(base*(m-1))})</small>`:''}</td>`).join('')}</tr>`);
+ }).join('');
+ return `<details><summary>Сравнить работника, инструмент и призвание</summary><p>Здание I уровня. Выпуск за равное время работы. База: здоровый сытый взрослый с настроением 75. Хорошее настроение — 100. Призвание даёт бонус только вместе с подходящей профессией. Дорога, сушка, обжиг и ожидание сырья не учитываются. Прочерк означает, что у двора пока нет отдельной специальности. Для храмов принята средняя вера 60.</p><div class="city-output-scroll"><table class="city-output-table"><caption>Выпуск за одинаковое время</caption><thead><tr><th scope="col">Здание · ресурс</th><th scope="col">Обычный</th><th scope="col">Инструмент</th><th scope="col">Профессия</th><th scope="col">Настроение</th><th scope="col">Профессия + призвание</th><th scope="col">Всё сразу</th></tr></thead><tbody>${body}</tbody></table></div></details>`;
+}
+
 /** HTML-only entry point for snapshots/tests. No listeners or simulation changes. */
 function annualProductionHTML(s,{year,resource='all',expanded=new Set()}={}){
  const report=cityProduction(s,year),rows=new Map(report.resources.map(row=>[row.key,row]));
@@ -462,7 +474,7 @@ function annualProductionHTML(s,{year,resource='all',expanded=new Set()}={}){
   return `<tr><th scope="row">${sources}</th><td>${row?quantity(row.total):report.coverage==='tracked'?'0':'—'}</td><td>${stock(key)}</td><td>${quantity(carried)}</td></tr>`;
  }).join('')}</tbody></table></div>`;
  const food=resource==='all'||resource==='food'?`<div class="city-output-scroll"><table class="city-output-table"><caption>Еда сейчас</caption><thead><tr><th scope="col">Дома, включая молоко</th><th scope="col">Ячмень на полях</th><th scope="col">Снопы на току</th><th scope="col">Вода в домах</th><th scope="col">Вода в пути</th></tr></thead><tbody><tr><td>${quantity(s.buildings.reduce((n,b)=>n+homeMealFood(b),0))}</td><td>${quantity(s.buildings.reduce((n,b)=>n+(b.crop?.remaining||0),0))}</td><td>${quantity(s.buildings.reduce((n,b)=>n+(b.crop?.sheaves||0),0))}</td><td>${quantity(s.buildings.reduce((n,b)=>n+(b.water||0),0))}</td><td>${quantity(s.citizens.reduce((n,c)=>n+(c.waterTrip?.load||0),0))}</td></tr></tbody></table></div>`:'';
- return `<section class="city-production" aria-label="Годовая сводка производства"><div class="production-filters"><label class="city-tools-field"><span>Период</span><select data-production-year>${report.years.map(y=>option(y,y===s.year?`Год ${y} · текущий`:`Год ${y}`,y===report.year)).join('')}</select></label><label class="city-tools-field"><span>Ресурс</span><select data-production-resource>${option('all','Все ресурсы',resource==='all')}${RESOURCE_GROUPS.map(g=>`<optgroup label="${escape(g.name)}">${g.keys.map(key=>option(key,label(key),key===resource)).join('')}</optgroup>`).join('')}</select></label></div><p>Учитывается местный выпуск и добыча. Покупки, складские остатки и перевозки сюда не входят.</p>${coverage?`<p class="production-coverage">${coverage}</p>`:''}${food}${list}<details><summary>Что влияет на выпуск</summary><ul><li>Хорошее настроение и здоровье ускоряют работу, голод замедляет. Совпадение профессии с заданием ускоряет работу на 20%.</li><li>Исправный инструмент на поддерживаемом рабочем месте ускоряет работу на 25%. Тупой серп уменьшает срезку вдвое.</li><li>Вдохновение увеличивает добычу глины и тростника на 75%. Плодородие и богатый улов действуют отдельно.</li></ul></details></section>`;
+ return `<section class="city-production" aria-label="Годовая сводка производства"><div class="production-filters"><label class="city-tools-field"><span>Период</span><select data-production-year>${report.years.map(y=>option(y,y===s.year?`Год ${y} · текущий`:`Год ${y}`,y===report.year)).join('')}</select></label><label class="city-tools-field"><span>Ресурс</span><select data-production-resource>${option('all','Все ресурсы',resource==='all')}${RESOURCE_GROUPS.map(g=>`<optgroup label="${escape(g.name)}">${g.keys.map(key=>option(key,label(key),key===resource)).join('')}</optgroup>`).join('')}</select></label></div><p>Учитывается местный выпуск и добыча. Покупки, складские остатки и перевозки сюда не входят.</p>${coverage?`<p class="production-coverage">${coverage}</p>`:''}${food}${list}${productionComparison(s,quantity)}<details><summary>Что влияет на выпуск</summary><ul><li>Хорошее настроение и здоровье ускоряют работу, голод замедляет. Совпадение профессии с заданием ускоряет работу на 20%. Если профессия совпадает с врождённым призванием, скорость дополнительно умножается на 1,15.</li><li>Исправный инструмент на поддерживаемом рабочем месте ускоряет работу на 25%. Тупой серп уменьшает срезку вдвое.</li><li>Вдохновение увеличивает добычу глины и тростника на 75%. Плодородие и богатый улов действуют отдельно.</li></ul></details></section>`;
 }
 
 const cityTabs=[

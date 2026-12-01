@@ -32,6 +32,7 @@ const commandReason=s=>cityCommandReason(s)||(s.funeral?'Жители проща
 function occupied(s,x,y){return s.buildings.some(b=>x>=b.x&&y>=b.y&&x<b.x+footprintSize(b)&&y<b.y+footprintSize(b));}
 function siteReason(s,x,y){
  const kind=depositAt(s,x,y);
+ if(kind==='forest')return 'Дерево привозят купцы';
  if(!Number.isInteger(x)||!Number.isInteger(y)||!MANUAL_GATHERING[kind])return 'Выбери глину, тростник, камень, лес или финиковые пальмы';
  if(mineralRemaining(s,kind,x,y)<=1e-8)return 'Месторождение исчерпано';
  if(kind==='reed'){
@@ -98,7 +99,7 @@ export function beginManualGathering(s,c,ctx,routeFor){
 }
 /** Produces an owned load at the deposit; inventory changes only on delivery. */
 export function workManualGathering(s,c,dt,rate=1){
- const q=manualGatheringOrder(s,c),job=c.manualGathering;if(!q||!job||c.phase!=='manualGathering'||Math.hypot(c.x-job.stand.x,c.y-job.stand.y)>1e-6||hasLoad(c))return false;
+ const q=manualGatheringOrder(s,c),job=c.manualGathering;if(!q||q.resource==='forest'||!job||c.phase!=='manualGathering'||Math.hypot(c.x-job.stand.x,c.y-job.stand.y)>1e-6||hasLoad(c))return false;
  const config=MANUAL_GATHERING[q.resource];job.progress=Math.min(config.workSeconds,job.progress+dt*Math.max(0,rate));if(job.progress<config.workSeconds-1e-7)return false;
  const batch=rawBatchSize(q.resource,s.buffs?.inspiration);
  const taken=q.resource==='reed'?takeReeds(s,q.x,q.y,batch):q.resource==='forest'?takeWood(s,q.key,batch):q.resource==='dates'?takeDates(s,q,batch):takeMineral(s,q.resource,q.x,q.y,batch);

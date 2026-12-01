@@ -1,11 +1,11 @@
 import {isStrictSumer} from './scenario-profiles.js';
 
 export const TOOL_EDGE=6;
-const WORK_TOOLS=Object.freeze({logging:'axe',quarry:'chisel',hunting:'blade'});
+const WORK_TOOLS=Object.freeze({logging:'axe',quarry:'chisel',hunting:'blade',field:'chisel',fishing:'blade',garden:'blade',clay:'chisel',reed:'blade',sheepfold:'blade',cowshed:'blade',dairyStore:'blade',bakery:'chisel',brewery:'chisel',brickyard:'chisel',kiln:'chisel',pottery:'chisel',weaver:'blade',linenYard:'blade',tailor:'blade',basketry:'blade',matYard:'blade',joineryYard:'chisel',coppersmith:'chisel',musicHouse:'chisel',shrine:'chisel',ziggurat:'chisel',waterpoint:'chisel'});
 export const toolResource=b=>WORK_TOOLS[b?.type];
 const kitKey=b=>b.type==='logging'?'axeKit':'toolKit';
 export const workTool=b=>b[kitKey(b)];
-export const toolWorkMultiplier=b=>toolResource(b)&&workTool(b)?.edge>0?1.25:1;
+export const toolWorkMultiplier=b=>b&&toolResource(b)&&workTool(b)?.edge>0?1.25:1;
 export function wearWorkTool(b){
  const kit=workTool(b);
  if(kit?.edge>0)kit.edge--;

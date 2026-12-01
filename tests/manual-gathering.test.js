@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {createGame,encode,decode,advanceTime,resolveEvent,build} from '../engine.js';
 import {advanceWorkers,syncCitizens,recoverCitizenCargo} from '../workforce.js';
 import {manualGatheringView,orderManualGathering,cancelManualGathering,MANUAL_GATHERING,workManualGathering} from '../manual-gathering.js';
-import {forestStock,FOREST_CAPACITY} from '../forest-stock.js';
 import {strictScenario} from '../scenario-profiles.js';
 import {setCitizenRole} from '../management.js';
 import {BUILDINGS,buildingKey} from '../definitions.js';
@@ -23,17 +22,17 @@ test('manual orders require a real unoccupied deposit and cost no faith',()=>{co
 
 test('gatherers walk to the real deposit, work slowly and carry a conserved load before it reaches a store',()=>{const s=fixture(),d=target(s),before=s.resources.clay;orderManualGathering(s,d.x,d.y);assert.ok(until(s,()=>s.citizens.some(c=>c.phase==='manualGathering')));const c=s.citizens.find(c=>c.phase==='manualGathering');assert.ok(Math.hypot(c.x-d.x,c.y-d.y)<1);assert.equal(s.resources.clay,before);assert.ok(MANUAL_GATHERING.clay.workSeconds/MANUAL_GATHERING.clay.batchSize>BUILDINGS.clay.workTime/BUILDINGS.clay.output.clay*3);assert.ok(until(s,()=>s.citizens.some(c=>c.manualGathering&&(c.cargo.clay||0)>0)));assert.equal(s.resources.clay,before,'work does not directly credit stock');const loaded=s.citizens.find(c=>c.manualGathering&&c.cargo.clay>0);assert.equal(loaded.cargo.clay,.25);assert.equal(loaded.phase,'toStore');assert.ok(decode(encode(s)),'carrying state reloads');assert.ok(until(s,()=>s.resources.clay>before));assert.equal(s.delivered.clay,s.resources.clay-before);});
 
-test('hand gathering logs wood and dates at quarter yield while old baskets remain valid',()=>{
+test('hand gathering blocks wood and collects dates at quarter yield while old baskets remain valid',()=>{
  const s=createGame({mode:'mature',scenario:strictScenario()});
  for(const [kind,resource] of [['forest','wood'],['dates','food']]){
   const site=s.world.deposits.find(d=>d.kind===kind&&!s.buildings.some(b=>b.x===d.x&&b.y===d.y));
+  if(kind==='forest'){assert.match(orderManualGathering(s,site.x,site.y).reason,/купцы/);continue;}
   assert.ok(orderManualGathering(s,site.x,site.y).ok);
   const view=manualGatheringView(s,site.x,site.y),before=s.resources[resource],stand={x:site.x-.5,y:site.y-.5};
   const worker={...stand,phase:'manualGathering',cargo:{},manualGathering:{key:view.key,stand,progress:view.workSeconds}};
   assert.equal(view.batchSize,.25);assert.ok(workManualGathering(s,worker,.1));
   assert.deepEqual(worker.cargo,{[resource]:.25});assert.equal(s.resources[resource],before);
   assert.equal(s.cityProductionArchive[1][`manual:${view.key}`][resource],.25);
-  if(kind==='forest')assert.equal(forestStock(s,view.key).stock,FOREST_CAPACITY-1);
  }
  assert.ok(decode(encode(s)));
  const legacy=fixture(),clay=target(legacy);orderManualGathering(legacy,clay.x,clay.y);

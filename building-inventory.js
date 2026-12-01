@@ -14,10 +14,9 @@ import {ration,pantryStockTarget,supplyHome} from './households.js';
 const eps=1e-7,n=value=>Number.isFinite(value)?Math.max(0,value):0;
 const sum=(target,k,value)=>{if(value>0)target[k]=(target[k]||0)+value;};
 export const isProductionStore=b=>Object.keys(BUILDINGS[b?.type]?.output||{}).some(k=>MATERIALS.includes(k));
-export const isBuildingStore=b=>isResidence(b)||b?.type==='healer'||isProductionStore(b);
-export function inputRecipe(b){
+export const isBuildingStore=b=>isResidence(b)||b?.type==='healer'||!!toolResource(b)||isProductionStore(b);
+function processRecipe(b){
  if(isArtisan(b))return artisanRecipe(b);
- if(toolResource(b))return {[toolResource(b)]:1,copper:1};
  if(b?.type==='field'&&b.sickle)return {pottery:1};
  if(b?.type==='brickyard')return BRICK_RECIPE;if(b?.type==='kiln')return KILN_RECIPE;
  if(b?.type==='weaver')return {wool:craftBatch(b)};if(b?.type==='tailor')return {cloth:craftBatch(b)};
@@ -25,13 +24,14 @@ export function inputRecipe(b){
  if(b?.type==='sheepfold'&&b.flock?.adults!==undefined)return {reed:Math.ceil(flockCapacity(b)/2)};
  if(b?.type==='healer')return {food:4,reed:2};return {};
 }
-export function inputBuffer(b){return b?.type==='field'?b.sickle:toolResource(b)?workTool(b):isArtisan(b)?b.artisan:b?.type==='brickyard'?b.brickmaking:b?.type==='kiln'?b.firing:b?.type==='weaver'?b.weaving:b?.type==='tailor'?b.tailoring:b?.type==='healer'?b.workshopStock?.input:b?.type==='cowshed'?b.dairy:b?.type==='sheepfold'&&b.flock?.adults!==undefined?b.flock:null;}
-export function inputNeeds(b){
- if(toolResource(b))return toolNeeds(b);
+export function inputRecipe(b){const tool=toolResource(b);return tool?{...processRecipe(b),[tool]:1,copper:(processRecipe(b).copper||0)+1}:processRecipe(b);}
+export function inputBuffer(b){return b?.type==='field'?b.sickle:isArtisan(b)?b.artisan:b?.type==='brickyard'?b.brickmaking:b?.type==='kiln'?b.firing:b?.type==='weaver'?b.weaving:b?.type==='tailor'?b.tailoring:b?.type==='healer'?b.workshopStock?.input:b?.type==='cowshed'?b.dairy:b?.type==='sheepfold'&&b.flock?.adults!==undefined?b.flock:null;}
+function processNeeds(b){
  if(b?.type==='field'&&b.sickle)return {pottery:sickleBlunt(b)?Math.max(0,1-b.sickle.pottery):0};
  if(b?.type==='cowshed')return dairyNeeds(b);if(b?.type==='sheepfold'&&b.flock?.adults!==undefined)return {reed:Math.max(0,flockRation(b)-b.flock.reed)};if(isArtisan(b))return artisanNeeds(b);if(b?.type==='brickyard')return brickNeeds(b);if(b?.type==='kiln')return kilnNeeds(b);
- return Object.fromEntries(Object.entries(inputRecipe(b)).map(([k,v])=>[k,Math.max(0,v-n(inputBuffer(b)?.[k]))]));
+ return Object.fromEntries(Object.entries(processRecipe(b)).map(([k,v])=>[k,Math.max(0,v-n(inputBuffer(b)?.[k]))]));
 }
+export function inputNeeds(b){const needs=processNeeds(b);if(toolResource(b))for(const [k,v] of Object.entries(toolNeeds(b)))needs[k]=(needs[k]||0)+v;return needs;}
 export function initializeBuildingInventory(s){
  initializeDairy(s);
  for(const b of s.buildings||[]){
@@ -80,10 +80,10 @@ export function collectReadyOutputs(s){
   if(ready>0&&outputRoom(b,k)+eps>=ready)putProductionOutput(s,b,{[k]:collect()},{record:false});
  }
 }
-export function buildingInputStock(b,k){return isResidence(b)?k==='food'?n(b.pantry):k==='water'?n(b.water):n(b.householdStock?.[k]):n(inputBuffer(b)?.[k]);}
+export function buildingInputStock(b,k){return isResidence(b)?k==='food'?n(b.pantry):k==='water'?n(b.water):n(b.householdStock?.[k]):n(inputBuffer(b)?.[k])+n(workTool(b)?.[k]);}
 export function buildingInputRoom(s,b,k,households){
  if(!isOperational(b))return 0;
- if(toolResource(b)&&!isStrictSumer(s))return 0;
+ if(toolResource(b)&&!isStrictSumer(s)&&!(k in processRecipe(b)))return 0;
  if(isResidence(b)){
   const capacity=homeStockCapacity(s,b,k,households);
   // During shortages limit reservations to three meals per household.
@@ -92,13 +92,16 @@ export function buildingInputRoom(s,b,k,households){
  }
  if(b.type==='cowshed'&&b.dairy?.shortage!==undefined&&k==='reed')return Math.max(0,dairyInputCapacity(b).reed-b.dairy.reed);
  if(b.type==='sheepfold'&&b.flock?.adults!==undefined&&k==='reed')return Math.max(0,inputRecipe(b).reed-b.flock.reed);
- return Math.max(0,inputNeeds(b)[k]||0);
+ return Math.max(0,(isStrictSumer(s)?inputNeeds(b):processNeeds(b))[k]||0);
 }
 export function putBuildingInput(s,b,k,amount){
  const actual=Math.min(n(amount),isResidence(b)&&k==='food'?Infinity:buildingInputRoom(s,b,k));if(actual<=0)return 0;
  if(isResidence(b)){if(k==='food'){b.pantry=n(b.pantry)+actual;b.pantryDelivered=n(b.pantryDelivered)+actual;}else if(k==='water'){b.water=n(b.water)+actual;b.waterDelivered=n(b.waterDelivered)+actual;}else b.householdStock[k]=n(b.householdStock[k])+actual;}
- else if(toolResource(b))putToolSupply(b,k,actual);
- else inputBuffer(b)[k]=n(inputBuffer(b)[k])+actual;return actual;
+ else {
+  const process=Math.min(actual,processNeeds(b)[k]||0);
+  if(process){const buffer=inputBuffer(b);buffer[k]=n(buffer[k])+process;}
+  if(actual>process)putToolSupply(b,k,actual-process);
+ }return actual;
 }
 export function takeBuildingOutput(b,k,amount){const actual=Math.min(n(amount),n(b.workshopStock?.output?.[k]));if(actual)b.workshopStock.output[k]-=actual;return actual;}
 // A trading yard holds paid purchases until pickup. Early homes and recovery
@@ -110,7 +113,7 @@ export function hasStoreSummary(b){
 export function buildingInventory(s,b){
  const input={},output={...b.workshopStock?.output},storage={...b.stock},inProcess={},incoming={},outgoing={},capacities={input:{},output:{},storage:{}};
  if(isResidence(b))for(const k of ['food','water','clothing','pottery','beer','milk',...isStrictSumer(s)?['mat']:[]]){input[k]=buildingInputStock(b,k);capacities.input[k]=homeStockCapacity(s,b,k);}
- else if(!toolResource(b)||isStrictSumer(s))for(const [k,v]of Object.entries(inputRecipe(b))){input[k]=n(inputBuffer(b)?.[k]);capacities.input[k]=v;}
+ else for(const [k,v]of Object.entries(isStrictSumer(s)?inputRecipe(b):processRecipe(b))){input[k]=buildingInputStock(b,k);capacities.input[k]=v;}
  for(const [k,v]of Object.entries(BUILDINGS[b.type]?.output||{}))if(MATERIALS.includes(k)){output[k]??=0;capacities.output[k]=outputCapacity(b);}
  if(b.artisan?.ready)sum(output,artisanOutput(b),b.artisan.ready);
  if(b.brickmaking?.ready)sum(output,'brick',b.brickmaking.ready);if(b.firing?.ready)sum(output,'firedBrick',b.firing.ready);
@@ -131,7 +134,7 @@ export function validateBuildingInventory(s){
  for(const b of s.buildings||[]){
   if(!validateWorkTool(s,b))return false;
   if(isProductionStore(b)||b.type==='healer'){if(!b.workshopStock||Object.keys(b.workshopStock).some(k=>!['input','output'].includes(k))||!validMap(b.workshopStock.output,Object.keys(BUILDINGS[b.type]?.output||{}).filter(k=>MATERIALS.includes(k)),outputCapacity(b)+eps))return false;if(b.type==='healer'?!validMap(b.workshopStock.input,['food','reed'],4):b.workshopStock.input!==undefined)return false;}
-  if(!isResidence(b))for(const [k,capacity]of Object.entries(inputRecipe(b))){if(k==='water')continue;const key=buildingKey(b),incoming=(s.citizens||[]).reduce((n,c)=>n+(c.craftSite===key&&(c.craftMaterial===k||!c.craftMaterial&&(k==='wool'&&c.craftWool!==undefined||k==='cloth'&&c.craftCloth!==undefined))?(c.craftAmount||0)+(c.craftWool||0)+(c.craftCloth||0):0)+((s.district?.jobs||[]).some(q=>q.id===c.districtJob&&q.target===key&&q.resource===k&&q.targetKind==='input')?c.cargo?.[k]||0:0),0);if(n(inputBuffer(b)?.[k])+incoming>capacity+eps||isArtisan(b)&&b.artisan?.stage!=='idle'&&incoming>eps)return false;}
+  if(!isResidence(b))for(const [k,capacity]of Object.entries(inputRecipe(b))){if(k==='water')continue;const key=buildingKey(b),incoming=(s.citizens||[]).reduce((n,c)=>n+(c.craftSite===key&&(c.craftMaterial===k||!c.craftMaterial&&(k==='wool'&&c.craftWool!==undefined||k==='cloth'&&c.craftCloth!==undefined))?(c.craftAmount||0)+(c.craftWool||0)+(c.craftCloth||0):0)+((s.district?.jobs||[]).some(q=>q.id===c.districtJob&&q.target===key&&q.resource===k&&q.targetKind==='input')?c.cargo?.[k]||0:0),0);if(n(inputBuffer(b)?.[k])+incoming>capacity+eps||isArtisan(b)&&b.artisan?.stage!=='idle'&&incoming>eps&&k!==toolResource(b)&&k!=='copper')return false;}
   if(!isProductionStore(b)&&b.type!=='healer'&&b.workshopStock!==undefined)return false;
   if(isResidence(b)){if(!validMap(b.householdStock,['clothing','pottery','beer','milk','mat'])||b.householdStock.mat!==undefined&&(!isStrictSumer(s)||b.householdStock.mat>2))return false;}else if(b.householdStock!==undefined)return false;
  }
