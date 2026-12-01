@@ -52,5 +52,5 @@ export function createNewCity({mode,seed,centeredStart=false}={}){
  }
  state.monumentChapter=newMonumentChapter();
  enableAutumnCrops(state);
- return enableCareerRules(state);
+ return enableCareerRules(state,{newCity:true});
 }

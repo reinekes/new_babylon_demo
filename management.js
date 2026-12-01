@@ -253,7 +253,7 @@ export function builderConsent(s,c,profession){
   Object.values(c.cargo||{}).some(n=>n>0)||Object.values(c.buildCargo||{}).some(n=>n>0))return 'Сначала нужно завершить текущую доставку';
  return '';
 }
-export function inspirationReason(s,id,profession){const reason=blocked(s);if(reason)return reason;const c=s.citizens.find(c=>c.id===id),role=professionRole(profession);if(!c||!PROFESSION_IDS.includes(profession))return 'Неизвестный житель или роль';if(profession==='lawmaker'&&(!s.civicOrder||c.age<16))return 'Законодателем может стать взрослый в новом «Пробуждении»';if(profession==='auto'&&(c.role||'auto')==='auto'||c.pendingRole===profession)return 'Эта профессия уже выбрана';if(c.calling===profession&&!preparedFisherInspiration(s,c,profession)&&((c.role||'auto')===role||c.pendingRole===role||c.futureRole===role))return 'Это призвание уже открыто';const knowledge=godhoodInspirationReason(s,c,profession);if(knowledge)return knowledge;const consent=builderConsent(s,c,profession);if(consent)return consent;if(s.resources.faith<inspirationCost(s))return inspirationCost(s)===1?'Нужна 1 вера':`Для попытки нужно ${inspirationPriceLabel(s)}`;return '';}
+export function inspirationReason(s,id,profession){const reason=blocked(s);if(reason)return reason;const c=s.citizens.find(c=>c.id===id),role=professionRole(profession);if(!c||!PROFESSION_IDS.includes(profession))return 'Неизвестный житель или роль';if(profession==='lawmaker'&&(!s.civicOrder||c.age<16))return 'Законодателем может стать взрослый в новом «Пробуждении»';if(profession==='auto'&&(c.role||'auto')==='auto'||c.pendingRole===profession)return 'Эта профессия уже выбрана';if(c.calling===profession&&!preparedFisherInspiration(s,c,profession)&&((c.role||'auto')===role||c.pendingRole===role||c.futureRole===role))return 'Это призвание уже открыто';const knowledge=godhoodInspirationReason(s,c,profession);if(knowledge)return knowledge;const consent=builderConsent(s,c,profession);if(consent)return consent;if(s.resources.faith<inspirationCost(s,c))return inspirationCost(s,c)===1?'Нужна 1 вера':`Для попытки нужно ${inspirationPriceLabel(s,c)}`;return '';}
 export function inspirationSuccessChance(s,c,profession){
  if(!c)return 0;
  const consent=builderConsent(s,c,profession);
@@ -264,9 +264,9 @@ export function inspirationSuccessChance(s,c,profession){
 export function inspireCitizen(s,id,profession){
  const reason=inspirationReason(s,id,profession);if(reason)return {ok:false,reason,message:reason};
  const subject=s.citizens.find(c=>c.id===id),role=professionRole(profession),consent=builderConsent(s,subject,profession);
- const cost=inspirationCost(s),chance=inspirationSuccessChance(s,subject,profession);
+ const cost=inspirationCost(s,subject),chance=inspirationSuccessChance(s,subject,profession);
  s.resources.faith-=cost;
- if(s.careerRules)s.careerRules.attempts++;
+ subject.careerInspirationAttempts=Math.min(30,(subject.careerInspirationAttempts||0)+1);
  if(consent===null||s.careerRules&&chance<1)s.rngState=((s.rngState??117)*1664525+1013904223)>>>0;
  const success=chance===1||s.rngState/4294967296<chance;
  registerInspiration(s,success);affectResidents(s,{faith:success?6:-5,mood:success?4:-3},[id]);const c=s.citizens.find(c=>c.id===id);

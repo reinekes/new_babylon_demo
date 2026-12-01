@@ -693,7 +693,7 @@ export function syncCitizens(s){
 
 function workshopIncoming(s,key,k){return (s.district?.jobs||[]).filter(q=>q.target===key&&q.resource===k).reduce((n,q)=>n+q.remaining+s.citizens.filter(c=>c.districtJob===q.id).reduce((a,c)=>a+(c.cargo?.[k]||0),0),0);}
 function harvest(s,c,ctx,via=null){
- const b=ctx.buildings.get(c.work);if(!b||b.type==='logging')return false;
+ const b=ctx.buildings.get(c.work);if(!b)return false;
  const produced=(goods,options)=>{if(!putProductionOutput(s,b,goods,options))return false;wearWorkTool(b);recordCitizenHarvest(s,c,goods);if(b.type==='fishing'){
   const amount=goods.food||0,before=(b.workshopStock.output.food||0)-amount;
   recordFishingCatch(s,b,c,amount,{inBuffer:true,before});
@@ -1499,7 +1499,7 @@ function advanceCitizen(s,c,dt,ctx,constructionWork,fishingTimerRate){
     c.route=route.map(({x,y})=>({x,y}));c.routeIndex=1;c.phase='returnWork';c.workElapsed=0;
     continue;
    }
-   if(['depot','waterpoint','logging'].includes(b.type))return;
+   if(['depot','waterpoint'].includes(b.type))return;
    const workTempo=task=>workRate(c,task,ctx.buildings.get(c.home),s)*toolWorkMultiplier(b);
    if(c.calling==='priest')recordVotiveMemory(s,b,c);
    if(b.type==='canal'){
@@ -1625,6 +1625,7 @@ function advanceCareerChoices(s,ctx){
   const home=ctx.ports.get(c.home),component=home&&ctx.network.components.get(home.key);
   const eligible=jobs.filter(job=>job.free>0&&job.component===component);
   const innate=innateProfession(s,c);
+  if(!innate&&!c.selfCalling)continue;
   const job=c.selfCalling?eligible.find(job=>job.profession===c.calling):
    eligible.find(job=>job.profession===innate)||eligible.find(job=>job.key===c.work)||eligible[Math.floor(residentCareerRoll(s,c.id,-day)*eligible.length)];
   if(!job)continue;

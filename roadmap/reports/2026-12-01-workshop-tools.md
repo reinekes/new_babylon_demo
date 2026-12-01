@@ -11,6 +11,6 @@
 date: 2026-12-01
 type: report
 release: workshop-tools-20261201
-publication: local
+publication: github-pages
 groups: simulation; reliability
 source: GAME_DESIGN.md

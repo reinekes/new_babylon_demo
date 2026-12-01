@@ -30,7 +30,6 @@ export function professionMatchesTask(c,task){
  return c.calling===task;
 }
 export function canStaffBuilding(c,b){
- if(b.type==='logging')return false;
  if(c.age<16||c.selfCalling&&professionForBuilding(b.type)!==c.calling)return false;
  if(b.type==='granary')return c.role==='production'&&c.calling==='scribe';
  if(b.type==='musicHouse')return c.role==='production'&&c.calling==='musician';
@@ -54,8 +53,9 @@ const vocationGroups=[
 const vocations=vocationGroups.flat().filter(id=>id!=='lawmaker');
 const vocationGroup=id=>vocationGroups.find(group=>group.includes(id));
 
-export function enableCareerRules(s){
+export function enableCareerRules(s,{newCity=false}={}){
  s.careerRules??={attempts:0,lastChoiceDay:0};
+ s.careerRules.traitsFromId??=newCity?0:(s.demography?.nextId??s.citizens.reduce((n,c)=>Math.max(n,c.id+1),0));
  return s;
 }
 
@@ -66,19 +66,31 @@ export function residentCareerRoll(s,id,salt){
  return ((value^(value>>>16))>>>0)/4294967296;
 }
 
-export const innateProfession=(s,c)=>vocations[Math.floor(residentCareerRoll(s,c.id,0)*vocations.length)];
-export const inspirationCost=s=>2**(s.careerRules?.attempts||0);
-export const inspirationPriceLabel=s=>`${inspirationCost(s).toLocaleString('ru-RU')} ${inspirationCost(s)===1?'вера':'веры'}`;
+export function careerTemperament(s,c){
+ if(c.id<(s.careerRules?.traitsFromId??Infinity))return 'inclined';
+ const roll=residentCareerRoll(s,c.id,319);
+ return roll<.10?'undecided':roll<.12?'stubborn':'inclined';
+}
+export const innateProfession=(s,c)=>careerTemperament(s,c)==='undecided'?null:vocations[Math.floor(residentCareerRoll(s,c.id,0)*vocations.length)];
+export const inspirationCost=(s,c)=>2**(c?.careerInspirationAttempts||0);
+export const inspirationPriceLabel=(s,c)=>{
+ const price=inspirationCost(s,c);
+ return `${price.toLocaleString('ru-RU')} ${price===1?'вера':'веры'}`;
+};
 
 export function vocationInspirationChance(s,c,profession,base){
  if(!s.careerRules)return base;
  const innate=innateProfession(s,c);
- const chance=profession===innate ? .9 : vocationGroup(innate)?.includes(profession)?base:['auto','production'].includes(profession)?base*.75:base*.45;
- return c.selfCalling&&profession!==c.calling?Math.max(.03,chance*.25):chance;
+ let chance=base;
+ if(profession===innate)chance=.9;
+ else if(innate&&!vocationGroup(innate)?.includes(profession))chance*= ['auto','production'].includes(profession)?.75:.45;
+ if(c.selfCalling&&profession!==c.calling)chance=Math.max(.03,chance*.25);
+ if(careerTemperament(s,c)==='stubborn'&&profession!==innate)chance*=.2;
+ return chance;
 }
 
 export function validateCareerRules(s){
  const rules=s.careerRules;
- const valid=rules===undefined||rules&&Object.keys(rules).length===2&&Number.isInteger(rules.attempts)&&rules.attempts>=0&&rules.attempts<=30&&rules.attempts<=s.divinity.inspirationAttempts&&Number.isSafeInteger(rules.lastChoiceDay)&&rules.lastChoiceDay>=0&&rules.lastChoiceDay<=Math.floor((s.simTime+5+1e-6)/60);
- return valid&&s.citizens.every(c=>c.selfCalling===undefined||rules&&c.selfCalling===true&&vocations.includes(c.calling)&&c.role===professionRole(c.calling)&&c.age>=16);
+ const valid=rules===undefined||rules&&Object.keys(rules).every(k=>['attempts','lastChoiceDay','traitsFromId'].includes(k))&&(rules.traitsFromId===undefined||Number.isSafeInteger(rules.traitsFromId)&&rules.traitsFromId>=0)&&Number.isInteger(rules.attempts)&&rules.attempts>=0&&rules.attempts<=30&&rules.attempts<=s.divinity.inspirationAttempts&&Number.isSafeInteger(rules.lastChoiceDay)&&rules.lastChoiceDay>=0&&rules.lastChoiceDay<=Math.floor((s.simTime+5+1e-6)/60);
+ return valid&&s.citizens.every(c=>(c.careerInspirationAttempts===undefined||Number.isInteger(c.careerInspirationAttempts)&&c.careerInspirationAttempts>=0&&c.careerInspirationAttempts<=30)&&(c.selfCalling===undefined||rules&&c.selfCalling===true&&vocations.includes(c.calling)&&c.role===professionRole(c.calling)&&c.age>=16));
 }
