@@ -789,3 +789,17 @@ details[open]>summary.production-total span::after{content:' −'}
 .city-output-comparison summary{cursor:pointer;padding:12px 0;color:#f3e0bd}
 .city-output-comparison summary small{display:block;color:#d4bfa0;margin:3px 0 0 1.1em}
 .city-output-comparison[open]{padding-bottom:12px}
+.city-output-table{table-layout:fixed}
+.city-output-table thead th,.city-output-table td{text-align:right}
+.city-output-table th[scope="row"],.city-output-stock thead th:first-child,.city-output-rates thead th:first-child{text-align:left}
+.city-output-stock{min-width:30rem}
+.city-output-stock th:first-child{width:37%}
+.city-output-rates{min-width:50rem}
+.city-output-rates th:first-child{width:25%}
+.city-output-food{min-width:34rem}
+.city-output-food thead th,.city-output-food td{text-align:center}
+.city-output-food td{font-size:1.05rem}
+.city-output-table th{overflow-wrap:anywhere}
+.city-output-table td{white-space:nowrap}
+.city-output-table tbody tr:nth-child(even){background:rgba(255,230,190,.025)}
+.city-output-table tbody tr:hover{background:rgba(255,230,190,.06)}
