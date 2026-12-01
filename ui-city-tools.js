@@ -453,16 +453,16 @@ function annualProductionHTML(s,{year,resource='all',expanded=new Set()}={}){
   const address=`${name} · ${source.x}, ${source.y}`;
   return `<li>${source.building?focus(source.building,address):`<span>${escape(address)}${source.kind==='demolished'?' <small>· снесено</small>':''}</span>`}<b>${quantity(source.amount)}</b></li>`;
  };
- const list=RESOURCE_GROUPS.map(group=>{
-  const keys=group.keys.filter(key=>resource==='all'?rows.has(key):resource===key);
-  if(!keys.length)return '';
-  return `<section class="production-group"><h4>${escape(group.name)}</h4>${keys.map(key=>{
-   const row=rows.get(key),id=`${report.year}:${key}`;
-   if(!row)return `<div class="production-total">${resourceIcon(key)}<span>${escape(label(key))}</span><strong>${report.coverage==='tracked'?'0':'—'}</strong></div>`;
-   return `<details data-production-output="${id}"${expanded.has(id)||resource===key?' open':''}><summary class="production-total">${resourceIcon(key)}<span>${escape(label(key))}</span><small>Мест: ${row.sources.length}</small><strong>${quantity(row.total)}</strong></summary><ul class="production-sources">${row.sources.map(sourceHTML).join('')}</ul></details>`;
-  }).join('')}</section>`;
- }).join('');
- return `<section class="city-production" aria-label="Годовая сводка производства"><div class="production-filters"><label class="city-tools-field"><span>Период</span><select data-production-year>${report.years.map(y=>option(y,y===s.year?`Год ${y} · текущий`:`Год ${y}`,y===report.year)).join('')}</select></label><label class="city-tools-field"><span>Ресурс</span><select data-production-resource>${option('all','Все ресурсы',resource==='all')}${RESOURCE_GROUPS.map(g=>`<optgroup label="${escape(g.name)}">${g.keys.map(key=>option(key,label(key),key===resource)).join('')}</optgroup>`).join('')}</select></label></div><p>Учитывается местный выпуск и добыча. Покупки, складские остатки и перевозки сюда не входят.</p>${coverage?`<p class="production-coverage">${coverage}</p>`:''}${list||empty(report.coverage==='unknown'?'Открой другой период.':'За выбранный период выпуск пока не записан.')}</section>`;
+ const stock=key=>Number.isFinite(s.resources?.[key])?quantity(s.resources[key]):'—';
+ const keys=RESOURCE_GROUPS.flatMap(group=>group.keys).filter(key=>resource==='all'||resource===key);
+ const list=`<div class="city-output-scroll"><table class="city-output-table"><caption>Выпуск и текущие запасы</caption><thead><tr><th scope="col">Ресурс и источники</th><th scope="col">Выпуск за период</th><th scope="col">Склад сейчас</th><th scope="col">В руках сейчас</th></tr></thead><tbody>${keys.map(key=>{
+  const row=rows.get(key),id=`${report.year}:${key}`,name=`${resourceIcon(key)} ${escape(label(key))}`;
+  const sources=row?`<details data-production-output="${id}"${expanded.has(id)||resource===key?' open':''}><summary>${name} <small>· Мест: ${row.sources.length}</small></summary><ul class="production-sources">${row.sources.map(sourceHTML).join('')}</ul></details>`:name;
+  const carried=(s.citizens||[]).reduce((sum,c)=>sum+(c.cargo?.[key]||0)+(key==='food'?(c.pantryFood||0)+(c.seedFood||0):0),0);
+  return `<tr><th scope="row">${sources}</th><td>${row?quantity(row.total):report.coverage==='tracked'?'0':'—'}</td><td>${stock(key)}</td><td>${quantity(carried)}</td></tr>`;
+ }).join('')}</tbody></table></div>`;
+ const food=resource==='all'||resource==='food'?`<div class="city-output-scroll"><table class="city-output-table"><caption>Еда сейчас</caption><thead><tr><th scope="col">Дома, включая молоко</th><th scope="col">Ячмень на полях</th><th scope="col">Снопы на току</th><th scope="col">Вода в домах</th><th scope="col">Вода в пути</th></tr></thead><tbody><tr><td>${quantity(s.buildings.reduce((n,b)=>n+homeMealFood(b),0))}</td><td>${quantity(s.buildings.reduce((n,b)=>n+(b.crop?.remaining||0),0))}</td><td>${quantity(s.buildings.reduce((n,b)=>n+(b.crop?.sheaves||0),0))}</td><td>${quantity(s.buildings.reduce((n,b)=>n+(b.water||0),0))}</td><td>${quantity(s.citizens.reduce((n,c)=>n+(c.waterTrip?.load||0),0))}</td></tr></tbody></table></div>`:'';
+ return `<section class="city-production" aria-label="Годовая сводка производства"><div class="production-filters"><label class="city-tools-field"><span>Период</span><select data-production-year>${report.years.map(y=>option(y,y===s.year?`Год ${y} · текущий`:`Год ${y}`,y===report.year)).join('')}</select></label><label class="city-tools-field"><span>Ресурс</span><select data-production-resource>${option('all','Все ресурсы',resource==='all')}${RESOURCE_GROUPS.map(g=>`<optgroup label="${escape(g.name)}">${g.keys.map(key=>option(key,label(key),key===resource)).join('')}</optgroup>`).join('')}</select></label></div><p>Учитывается местный выпуск и добыча. Покупки, складские остатки и перевозки сюда не входят.</p>${coverage?`<p class="production-coverage">${coverage}</p>`:''}${food}${list}<details><summary>Что влияет на выпуск</summary><ul><li>Хорошее настроение и здоровье ускоряют работу, голод замедляет. Совпадение профессии с заданием ускоряет работу на 20%.</li><li>Исправный инструмент на поддерживаемом рабочем месте ускоряет работу на 25%. Тупой серп уменьшает срезку вдвое.</li><li>Вдохновение увеличивает добычу глины и тростника на 75%. Плодородие и богатый улов действуют отдельно.</li></ul></details></section>`;
 }
 
 const cityTabs=[

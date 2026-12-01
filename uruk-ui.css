@@ -777,3 +777,11 @@ details[open]>summary.production-total span::after{content:' −'}
  .uruk-ui #event-offer h3 {font-size:18px}
  .uruk-ui #event-offer .dialog-actions button {min-height:40px}
 }
+
+.city-output-scroll{overflow:auto}
+.city-output-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.city-output-table caption{text-align:left;font-weight:bold;padding:10px 0}
+.city-output-table th,.city-output-table td{padding:8px 10px;border-bottom:1px solid #695238;text-align:left;vertical-align:top}
+.city-output-table thead{background:#393024}
+.city-output-table td{text-align:right}
+.city-output-table summary{cursor:pointer}
