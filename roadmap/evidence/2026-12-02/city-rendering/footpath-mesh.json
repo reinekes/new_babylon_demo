@@ -1,0 +1,337 @@
+{
+  "city": {
+    "population": 612,
+    "buildings": 303,
+    "saveGzipSha256": "7dbc6b7b8dbec38d775f8418efbb4ed87c013f792ebb606b8f52311de3a2f4c0"
+  },
+  "geometry": {
+    "inputs": "265 transient paths actually visible to streetSurfaceLayout in the save; CPU harness before final terrain clipping",
+    "update": "10 iterations, replacing one in 21 segment objects per pass, alternating comparison order.",
+    "medianMergeMs": {
+      "baseline": 8.975437499999998,
+      "candidate": 0.9233125000000655
+    },
+    "samplesMs": {
+      "baseline": [
+        6.351041000000123,
+        25.770708999999897,
+        6.364624999999933,
+        8.79320800000005,
+        16.45441699999992,
+        10.992124999999987,
+        9.157666999999947,
+        7.032375000000002,
+        11.48025000000007,
+        6.928417000000081
+      ],
+      "candidate": [
+        1.0308749999999236,
+        1.0332079999998314,
+        0.8541669999999613,
+        0.9536250000001019,
+        0.8082500000000437,
+        2.3981670000000577,
+        1.0573329999999714,
+        0.8392910000000029,
+        0.7701660000000174,
+        0.8930000000000291
+      ]
+    },
+    "gpuBufferHashes": [
+      {
+        "label": "initial",
+        "segments": 265,
+        "triangles": 22968,
+        "hashes": {
+          "positions": "f81fb81e2536e584f6f79a5e0d60af232c539b3e02e9d296de8f9bc8fe602642",
+          "colors": "75f9af5948d02cd3da9dd89803be310adee23ed153a3d78d91a13f93dd2599b6",
+          "normals": "3618593b6bef8150ba35e99bee7dedda693699be4608d591bb7740e1b87b30d6",
+          "uvs": "5384db5f00e10b145fe28e326959c58f48fe7142e6c5267dcc6dffddb630d1b9",
+          "indices": "7dcca24f7d2c7eb488ee4434c502e7ffd5d7b62218021650c9eba094f1ab3d80"
+        }
+      },
+      {
+        "label": "reversed",
+        "segments": 265,
+        "triangles": 22968,
+        "hashes": {
+          "positions": "035875d31d4da365e20ca67ac0ee391d64275cbff0267edd7cf20f0c21ce2777",
+          "colors": "9ac4b0d4812176a3d84177d1019df997846c01118856c457e03686ba6b203aa3",
+          "normals": "552f75faba5fc025cf9a567d3e04668129e93bcddc307208f01ba2e9c76583a6",
+          "uvs": "eed8d2c23e4dd89ae565ec651857549632b2fc2bcaa1618800108667b82e5304",
+          "indices": "05cb2179b74a7e0d910d6a5200737682a7444f411c719636becf9c60f2dba737"
+        }
+      },
+      {
+        "label": "loss",
+        "segments": 264,
+        "triangles": 22896,
+        "hashes": {
+          "positions": "3cb719762296ee08fa8766265c0ee84c0ef5c56a2d1e46d8b4b2e3a3e6c269ab",
+          "colors": "ddf025f32dc83388dd28844bd8e98b589e00f848c773002ab8fcc38eaf5ae299",
+          "normals": "0315e27a5e7c064a085c832aba282ac83818a4dfd2834e908518effc8f6ef882",
+          "uvs": "419b12d2832509ff24db8c7f1f0793fe244d983a654cf82603cdb74567d400df",
+          "indices": "12329d3dd78a4b2afe26dfcabf3899755c5c06b5d5287ac55ff74e137859951e"
+        }
+      },
+      {
+        "label": "regrown",
+        "segments": 266,
+        "triangles": 23040,
+        "hashes": {
+          "positions": "4d1fc0d262dffffe95ec5a195309f15dd6570e1e0625c94be39e86cde97edb61",
+          "colors": "759f8ef222e7137556a13a29f4a2b33fa5735f391449237cf95d99fa3d3d11ce",
+          "normals": "4c06e262b782662a39147e2ff562d4df6584bbdc7041e9db9c95c4cc596c020f",
+          "uvs": "d52d2873b7f19f222f314aa800f270571600e1ff6b4b39d776544ec54d86939c",
+          "indices": "658cfa3720de2d8ee321141624e8d18b4a182f2bb9650c7c02abcbc150fbd956"
+        }
+      },
+      {
+        "label": "flipped",
+        "segments": 265,
+        "triangles": 22968,
+        "hashes": {
+          "positions": "f81fb81e2536e584f6f79a5e0d60af232c539b3e02e9d296de8f9bc8fe602642",
+          "colors": "75f9af5948d02cd3da9dd89803be310adee23ed153a3d78d91a13f93dd2599b6",
+          "normals": "3618593b6bef8150ba35e99bee7dedda693699be4608d591bb7740e1b87b30d6",
+          "uvs": "5384db5f00e10b145fe28e326959c58f48fe7142e6c5267dcc6dffddb630d1b9",
+          "indices": "7dcca24f7d2c7eb488ee4434c502e7ffd5d7b62218021650c9eba094f1ab3d80"
+        }
+      }
+    ]
+  },
+  "browser": {
+    "settings": "Chrome WebGL2 ANGLE Metal Apple M2, high, 1440x773, 4x, orbit radius 55, warmup +45 game seconds, measure +55",
+    "conclusion": "Concurrent system load changed: results describe these individual runs, no isolated total FPS claim.",
+    "measurements": [
+      {
+        "version": "candidate",
+        "timings": {
+          "buildings": {
+            "mean": 2.661956522775733,
+            "p95": 8,
+            "n": 92
+          },
+          "landscape": {
+            "mean": 9.923913048661273,
+            "p95": 32.200000047683716,
+            "n": 92
+          },
+          "actors": {
+            "mean": 72.30543477898058,
+            "p95": 144.20000004768372,
+            "n": 92
+          },
+          "light": {
+            "mean": 1.7684782613878665,
+            "p95": 0.6999999284744263,
+            "n": 92
+          },
+          "candidates": {
+            "mean": 29.101086954707686,
+            "p95": 71.70000004768372,
+            "n": 92
+          },
+          "shadow": {
+            "mean": 27.343478259832963,
+            "p95": 50.200000047683716,
+            "n": 92
+          },
+          "scene": {
+            "mean": 192.76413043296856,
+            "p95": 385.10000002384186,
+            "n": 92
+          }
+        },
+        "sceneStats": {
+          "animatedKinds": [
+            [
+              "__root__",
+              1973
+            ],
+            [
+              "nature-supplied-snake-0",
+              192
+            ],
+            [
+              "nature-supplied-snake-1",
+              192
+            ],
+            [
+              "nature-supplied-snake-2",
+              192
+            ],
+            [
+              "caravan-merchant-0",
+              158
+            ],
+            [
+              "residents",
+              158
+            ],
+            [
+              "GoldenJackalMetres",
+              134
+            ],
+            [
+              "ambient-dog-3",
+              117
+            ],
+            [
+              "ambient-dog-4",
+              117
+            ],
+            [
+              "ambient-dog-5",
+              117
+            ],
+            [
+              "ambient-dog-1",
+              117
+            ],
+            [
+              "ambient-dog-2",
+              117
+            ]
+          ],
+          "meshes": 9280,
+          "activeMeshes": 3475,
+          "materials": 1619,
+          "animated": 11937,
+          "activeGroups": 250,
+          "skeletons": 377,
+          "quality": "high",
+          "radius": 55
+        },
+        "seconds": 34.9319,
+        "frames": 91,
+        "fps": 2.6050687194226483,
+        "p95FrameMs": 650,
+        "simulated": 55.20000000053551,
+        "speed": 4,
+        "citizens": 612,
+        "buildings": 303,
+        "webGL": 2,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+        "width": 1440,
+        "height": 773
+      },
+      {
+        "version": "base",
+        "timings": {
+          "buildings": {
+            "mean": 3.86086956055268,
+            "p95": 9.200000047683716,
+            "n": 92
+          },
+          "landscape": {
+            "mean": 15.802173912525177,
+            "p95": 60.199999928474426,
+            "n": 92
+          },
+          "actors": {
+            "mean": 88.19456521972366,
+            "p95": 200.80000007152557,
+            "n": 92
+          },
+          "light": {
+            "mean": 2.117391297350759,
+            "p95": 1.2000000476837158,
+            "n": 92
+          },
+          "candidates": {
+            "mean": 37.55760870290839,
+            "p95": 106.40000009536743,
+            "n": 92
+          },
+          "shadow": {
+            "mean": 30.194565215836402,
+            "p95": 55.89999997615814,
+            "n": 92
+          },
+          "scene": {
+            "mean": 245.90543477302012,
+            "p95": 505.5,
+            "n": 92
+          }
+        },
+        "sceneStats": {
+          "animatedKinds": [
+            [
+              "__root__",
+              1973
+            ],
+            [
+              "nature-supplied-snake-0",
+              192
+            ],
+            [
+              "nature-supplied-snake-1",
+              192
+            ],
+            [
+              "nature-supplied-snake-2",
+              192
+            ],
+            [
+              "caravan-merchant-0",
+              158
+            ],
+            [
+              "residents",
+              158
+            ],
+            [
+              "GoldenJackalMetres",
+              134
+            ],
+            [
+              "ambient-dog-3",
+              117
+            ],
+            [
+              "ambient-dog-4",
+              117
+            ],
+            [
+              "ambient-dog-5",
+              117
+            ],
+            [
+              "ambient-dog-1",
+              117
+            ],
+            [
+              "ambient-dog-2",
+              117
+            ]
+          ],
+          "meshes": 9280,
+          "activeMeshes": 3475,
+          "materials": 1619,
+          "animated": 11937,
+          "activeGroups": 250,
+          "skeletons": 377,
+          "quality": "high",
+          "radius": 55
+        },
+        "seconds": 44.415,
+        "frames": 91,
+        "fps": 2.048857368006304,
+        "p95FrameMs": 916.5999999999913,
+        "simulated": 55.20000000053551,
+        "speed": 4,
+        "citizens": 612,
+        "buildings": 303,
+        "webGL": 2,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+        "width": 1440,
+        "height": 773
+      }
+    ]
+  },
+  "regressions": {
+    "tests": 38,
+    "passed": 38
+  }
+}

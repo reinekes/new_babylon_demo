@@ -1,0 +1,79 @@
+{
+  "paired1004": {
+    "population": 1004,
+    "buildings": 521,
+    "trajectorySaveDigest": "c3128e04e26ccc505c1c280de51bdf8055678c78820f06489315f4fb4bc04dff",
+    "comparison": {
+      "network": {
+        "baseline": 0.0745,
+        "candidate": 0.0235,
+        "pairsFaster": 32,
+        "pairs": 32,
+        "cpuDifferenceMs95Bootstrap": [
+          0.0497,
+          0.0527
+        ]
+      },
+      "sync": {
+        "baseline": 1.5481,
+        "candidate": 1.4654,
+        "pairsFaster": 30,
+        "pairs": 32,
+        "cpuDifferenceMs95Bootstrap": [
+          -0.0179,
+          0.152
+        ]
+      },
+      "frame": {
+        "baseline": 44.6702,
+        "candidate": 43.8534,
+        "pairsFaster": 17,
+        "pairs": 32,
+        "cpuDifferenceMs95Bootstrap": [
+          -1.2772,
+          2.9125
+        ]
+      }
+    }
+  },
+  "paired612": {
+    "population": 612,
+    "buildings": 303,
+    "trajectorySaveDigest": "80456752e2e9c21a2f8a1fa3d3cb562703d029ac45cd445d81917a2e3179142b",
+    "comparison": {
+      "network": {
+        "baseline": 0.0452,
+        "candidate": 0.0131,
+        "pairsFaster": 32,
+        "pairs": 32,
+        "cpuDifferenceMs95Bootstrap": [
+          0.0299,
+          0.0356
+        ]
+      },
+      "sync": {
+        "baseline": 0.8184,
+        "candidate": 0.7473,
+        "pairsFaster": 30,
+        "pairs": 32,
+        "cpuDifferenceMs95Bootstrap": [
+          0.0388,
+          0.0946
+        ]
+      },
+      "frame": {
+        "baseline": 24.9948,
+        "candidate": 23.1794,
+        "pairsFaster": 19,
+        "pairs": 32,
+        "cpuDifferenceMs95Bootstrap": [
+          -0.787,
+          4.5679
+        ]
+      }
+    }
+  },
+  "transitionsPassed": 18,
+  "targetedTestsPassed": 46,
+  "status": "Не внедрено: уверенное ускорение отдельного запроса, общий CPU игрового шага статистически неустойчив. Проверки журналов, инициализация и сохранения сохранены."
+}

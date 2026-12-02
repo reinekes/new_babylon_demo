@@ -65,7 +65,7 @@
     },
     {
       "file": "game3d/landscape.js",
-      "sha256": "dfc6f1c37c55872045eb805198d9f10166be4f64f81fa80ccf46057ba4752f03"
+      "sha256": "2c968e73e2a80a97a3f430b7e23e9f43b9d36fa802843277768a540a695c8f37"
     },
     {
       "file": "game3d/miracle-garden.js",
@@ -678,7 +678,7 @@
         {
           "model": "date-palm.glb",
           "file": "game3d/landscape.js",
-          "line": 230,
+          "line": 232,
           "kind": "literal"
         }
       ]

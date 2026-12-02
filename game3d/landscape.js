@@ -1,3 +1,4 @@
+import {createFootpathBatch} from './footpath-batch.js';
 import {roadsideNature,sceneryObstacleKey} from '../street-obstacles.js';
 import {hasCivicApron,civicEntranceBricks,civicBrickGeometry} from '../civic-entrance-bricks.js';
 import {workshopSurfaces} from './workshop-surfaces.js';
@@ -146,6 +147,7 @@ export async function createGameLandscape(B,scene,initialState,materials,options
  const meshes=[],ownedMaterials=[],palmSources=[],palmInstances=[],resourceMeshes=[],resourceSources=[],selectionMeshes=[],workFeatureMeshes=[],workFeatureRoots=[],workFeatures=new Map(),roadBatches=new Map(),trailMeshes=[];
  let pavedRoads=[],roadWorldKey='',roadWorldRevision=0,trailSignature='',trailGeometry=new Map(),trailState=null,trailBucket=-1,siltSurface=null;
  let base=null,staticMeshes=[],stockMeshes=[],signature='',terrainSignature='',terrainRoadSignature='',stockSignature='',disposed=false,palmsSignature='',streetNetwork=null,resourceSignature='',selectionSignature='',staticScenerySignature='',natureGeometrySignature='';
+ const mergeFootpaths=createFootpathBatch(B);
  const roadRenderGroups=createRoadRenderGroups(B,scene,meshes);let batchRoads=options.batchRoads!==false;
  const palmRenderGroups=createPalmRenderGroups(B,scene,meshes);let batchPalms=options.batchPalms!==false;
  const updatePalmGroups=()=>palmRenderGroups.sync(palmInstances,palmSources.length,batchPalms);
@@ -360,20 +362,20 @@ export async function createGameLandscape(B,scene,initialState,materials,options
   const keys=paths.map(r=>`${r.id}:${r.start}/${r.width}/${r.end}/${+!!r.startTip}${+!!r.endTip}/${r.shapeKey}`),key=keys.join(';');
   if(key===trailSignature&&(paths.length||!trailMeshes.length)&&paths.every((r,i)=>{const old=trailGeometry.get(keys[i]);return old&&old.control===r.control&&old.solids===r.solids;}))return;
   trailSignature=key;remove(trailMeshes);
-  const geometry={positions:[],indices:[],colors:[],uvs:[]},previous=trailGeometry;
+  const parts=[],previous=trailGeometry;
   trailGeometry=new Map();
   for(const [i,r] of paths.entries()){
    const prior=previous.get(keys[i]);
    const g=prior&&prior.control===r.control&&prior.solids===r.solids?prior.geometry:wornRoadGeometry(s,r.a,r.b,r,.029,1,.85,r.control,roadObstacles,1,base.roadGround);
    trailGeometry.set(keys[i],{control:r.control,solids:r.solids,geometry:g});
-   const first=geometry.positions.length/3;
-   for(let i=0;i<g.positions.length;i+=3)geometry.positions.push(g.positions[i]+g.origin.x,g.positions[i+1],g.positions[i+2]+g.origin.z);
-   for(const value of g.colors)geometry.colors.push(value);
-   for(const i of g.indices)geometry.indices.push(first+i);
-   for(const uv of g.uvs)geometry.uvs.push(uv);
+   parts.push(g);
   }
-  const mesh=geometry.indices.length&&meshData('resident-footpaths',geometry,streetFinish(trail,'floodplain'),trailMeshes);
-  if(mesh){mesh.hasVertexAlpha=true;mesh.freezeWorldMatrix();}
+  const data=mergeFootpaths(parts);
+  if(data){
+   const mesh=new B.Mesh('resident-footpaths',scene);data.applyToMesh(mesh);
+   mesh.material=streetFinish(trail,'floodplain');mesh.useVertexColors=true;mesh.hasVertexAlpha=true;
+   add(mesh,trailMeshes);mesh.freezeWorldMatrix();
+  }
  }
  function rebuildGeometry(s,plan){catGroundHeights.clear();
   roadObstacles=obstacleIndex(s.buildings||[]);trailGeometry.clear();
