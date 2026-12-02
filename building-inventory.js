@@ -1,6 +1,6 @@
 import {foodYieldMultiplier} from './rich-catch.js';
 import {orchardMaturity} from './orchard-layout.js';
-import {sickleBlunt} from './agriculture.js';
+import {sickleBlunt,shouldThresh} from './agriculture.js';
 import {recordBuildingProduction} from './building-production-history.js';
 import {initializeDairy,dairyNeeds,dairyInputCapacity} from './dairy.js';
 import {isResidence,BUILDINGS,MATERIALS,buildingKey,isOperational,outputMultiplier} from './definitions.js';
@@ -54,6 +54,10 @@ export function outputRoom(b,k){return Math.max(0,outputCapacity(b)-n(b.workshop
 // A worker only processes a batch that will fit in the on-site output store.
 export function productionOutputFits(s,b){
  if(!isProductionStore(b))return true;
+ if(b.type==='field'&&s.calendarDaysPerMonth===1){
+  const room=outputRoom(b,'food');
+  return !shouldThresh(s,b,room)||room+eps>=Math.min(b.crop.sheaves,7*outputMultiplier(b));
+ }
  const artisan=isArtisan(b),selected=b.type==='coppersmith'?artisanOutput(b):null;
  for(const [key,amount] of Object.entries(BUILDINGS[b.type].output)){
   if(!MATERIALS.includes(key)||selected&&key!==selected)continue;

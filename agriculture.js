@@ -5,7 +5,7 @@ import {takeGiftFood} from './abundance-origin.js';
 import {isStrictSumer,usesCatDiscovery} from './scenario-profiles.js';
 import {AUTUMN_CROPS,fieldCalendar,nextSowingYear} from './crop-calendar.js';
 import {fieldResting,saltYieldFactor,settleFieldSoil} from './field-soil.js';
-import {SEED_COST} from './food-planning.js';
+import {SEED_COST,availableFood} from './food-planning.js';
 import {buildingKey,isOperational,outputMultiplier} from './definitions.js';
 import {fieldWater} from './irrigation.js';
 export const SICKLE_EDGE=42;
@@ -36,12 +36,25 @@ export function tillageSeason(s,b){
 }
 export function canTillField(s,b){return tillageSeason(s,b)&&!(b.crop.tilled>=1-1e-8);}
 export function fieldActive(s,b){const c=cropFor(s,b),calendar=fieldCalendar(s,b);return isOperational(b)&&(canTillField(s,b)||s.season===calendar.sow&&!fieldResting(s,b)&&c.sown<1-1e-8||s.season===calendar.harvest&&c.remaining>1e-8||c.sheaves>1e-8);}
-export function workField(s,b,seconds,worker){
+// Uncut barley spoils at the season boundary. Sheaves survive it.
+export function shouldThresh(s,b,grainRoom=Infinity){
+ const crop=b.crop;
+ if(!(crop?.sheaves>1e-8))return false;
+ if(s.calendarDaysPerMonth!==1)return true;
+ const calendar=fieldCalendar(s,b);
+ if(s.season===calendar.sow&&crop.sown<1-1e-8&&crop.seedStock>1e-8&&!fieldResting(s,b))return false;
+ if(s.season!==calendar.harvest||!(crop.remaining>1e-8)||!s.population)return true;
+ // A full grain store can wait while the crew stacks sheaves on the threshing floor.
+ if(grainRoom+1e-7<Math.min(crop.sheaves,7*outputMultiplier(b)))return false;
+ const reserve=1.2*s.population;
+ return s.resources.food<reserve||availableFood(s)<reserve;
+}
+export function workField(s,b,seconds,worker,grainRoom=Infinity){
  const c=cropFor(s,b),calendar=fieldCalendar(s,b);if(!isOperational(b)||seconds<=0)return 0;
  // One field hand has three short workdays in a season. Leave time to walk
  // to the field even for the longer preparatory pass.
  if(canTillField(s,b)){c.tilled=Math.min(1,(c.tilled||0)+seconds*Math.max(1/3,motionRateFor(s))/24);return 0;}
- if(c.sheaves>1e-8){const amount=Math.min(c.sheaves,7*outputMultiplier(b));c.sheaves=Math.max(0,c.sheaves-amount);c.threshed+=amount;if(c.humanSheaves!==undefined)c.humanSheaves=Math.max(0,c.humanSheaves-amount);return amount;}
+ if(shouldThresh(s,b,grainRoom)){const amount=Math.min(c.sheaves,7*outputMultiplier(b));c.sheaves=Math.max(0,c.sheaves-amount);c.threshed+=amount;if(c.humanSheaves!==undefined)c.humanSheaves=Math.max(0,c.humanSheaves-amount);return amount;}
  if(s.season===calendar.sow&&!fieldResting(s,b)){const delta=Math.max(0,Math.min(1-c.sown,seconds*motionRateFor(s)/12,c.seedStock/SEED_COST));c.sown+=delta;if(c.sown>=1-1e-8)c.sown=1;if(b.giftSeedStock)takeGiftFood(b,'giftSeedStock',delta*SEED_COST,c.seedStock);c.seedStock=Math.max(0,c.seedStock-delta*SEED_COST);c.seedUsed=c.sown*SEED_COST;return 0;}
  if(s.season!==calendar.harvest||c.remaining<=0)return 0;
  const tool=b.sickle;
@@ -50,7 +63,7 @@ export function workField(s,b,seconds,worker){
  const amount=Math.min(c.remaining,tool?(tool.edge>0?Math.min(batch,tool.edge):batch/2):batch);
  if(tool)tool.edge=Math.max(0,tool.edge-amount);
  c.remaining=Math.max(0,c.remaining-amount);c.harvested+=amount;c.sheaves+=amount;
- if(s.earthDiscovery)c.humanSheaves=amount/(c.fertilityYield?FERTILITY_MULTIPLIER:1);
+ if(s.earthDiscovery)c.humanSheaves=(c.humanSheaves||0)+amount/(c.fertilityYield?FERTILITY_MULTIPLIER:1);
  if(amount>0&&usesCatDiscovery(s)&&!s.irrigatedHarvest&&c.legacyYear===undefined&&c.sown===1&&c.growth>=1-1e-8&&c.canalGrowth>0&&worker?.calling==='farmer'&&worker.age>=16){
   s.irrigatedHarvest={field:buildingKey(b),farmerId:worker.id,time:s.simTime};
   if(s.rainDiscovery){
@@ -103,7 +116,7 @@ export function cropSummary(s,b){
  const c=cropFor(s,b),calendar=fieldCalendar(s,b);
  if(s.season===calendar.sow)return fieldResting(s,b)?'Поле отдыхает до следующего посева':`Посев ${Math.round(c.sown*100)}% · семена на поле ${c.seedStock.toFixed(1)} · использовано ${c.seedUsed.toFixed(1)}/4`;
  if(s.season===calendar.grow)return `Засеяно ${Math.round(c.sown*100)}% · рост ${Math.round(c.growth*100)}% · ${s.rain>0?`благодатный дождь · ${s.rain} сез.`:fieldWater(s,b).canal?'вода есть':c.legacyYear===s.year&&fieldWater(s,b).natural?'переходный полив старого поля':'нужен наполненный канал'}`;
- if(s.season===calendar.harvest)return `В поле ${c.remaining.toFixed(1)} · снопы на току ${c.sheaves.toFixed(1)} · обмолочено ${c.threshed.toFixed(1)} еды`;
+ if(s.season===calendar.harvest)return `${c.remaining>1e-8?(shouldThresh(s,b)?'Обмолот для пополнения запасов':'Срезка спелого ячменя'):'Жатва окончена'} · в поле ${c.remaining.toFixed(1)} · снопы на току ${c.sheaves.toFixed(1)} · обмолочено ${c.threshed.toFixed(1)} еды`;
  if(canTillField(s,b)||c.tilled)return `Предпосевная пахота ${Math.round((c.tilled||0)*100)}%`;
  return `Обмолот: ${c.sheaves.toFixed(1)} снопов · испортилось в поле ${c.spoiled.toFixed(1)}`;
 }

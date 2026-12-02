@@ -119,3 +119,52 @@ test('field replacement arrives as district cargo and the load survives saving',
  assert.equal(s.resources.pottery,0);
  assert.ok(validateInventory(s));
 });
+
+test('a well-stocked town cuts ripe barley before threshing; seed reserves cannot cover dinner',async()=>{
+ const {shouldThresh}=await import('../agriculture.js');
+ const s=createGame({start:'established'}),b=field(s),crop=cropFor(s,b);
+ s.calendarDaysPerMonth=1;s.season=2;s.earthDiscovery={};s.resources.food=100;
+ Object.assign(crop,{remaining:28,total:28,sheaves:0,harvested:0,threshed:0,fertilityYield:true});
+ assert.equal(workField(s,b,4),0);
+ const firstHuman=crop.humanSheaves;
+ assert.equal(shouldThresh(s,b),false);
+ assert.equal(workField(s,b,4),0);
+ assert.equal(crop.sheaves,14);
+ assert.equal(crop.humanSheaves,2*firstHuman);
+ s.resources.food=s.population*1.2+1;
+ s.foodPlan={protectSeeds:true};
+ assert.equal(shouldThresh(s,b),true);
+ assert.equal(workField(s,b,4),7);
+ assert.equal(crop.remaining,14);
+ s.season=3;s.resources.food=100;
+ assert.equal(workField(s,b,4),7);
+ assert.equal(crop.sheaves,0);
+ assert.equal(crop.threshed,14);
+});
+
+test('cutting barley can continue beside a full grain store until the standing crop is safe',async()=>{
+ const {productionOutputFits,outputCapacity}=await import('../building-inventory.js');
+ const s=createGame({start:'established'}),b=field(s),crop=cropFor(s,b);
+ s.calendarDaysPerMonth=1;s.season=2;s.resources.food=0;
+ b.workshopStock.output.food=outputCapacity(b);
+ Object.assign(crop,{remaining:7,total:14,sheaves:7,harvested:7,threshed:0});
+ assert.equal(productionOutputFits(s,b),true);
+ assert.equal(workField(s,b,4,undefined,0),0);
+ assert.deepEqual([crop.remaining,crop.sheaves,crop.threshed],[0,14,0]);
+ assert.equal(productionOutputFits(s,b),false);
+});
+
+test('sowing uses delivered seed while last season’s sheaves wait, and threshing resumes after sowing',async()=>{
+ const {shouldThresh}=await import('../agriculture.js');
+ const s=createGame({start:'established'}),b=field(s),c=cropFor(s,b);
+ s.calendarDaysPerMonth=1;s.season=0;s.resources.food=0;
+ Object.assign(c,{sown:0,sheaves:21,seedStock:0,seedUsed:0});
+ assert.equal(shouldThresh(s,b),true);
+ c.seedStock=4;
+ assert.equal(shouldThresh(s,b),false);
+ workField(s,b,100);
+ assert.equal(c.sown,1);
+ assert.equal(c.seedStock,0);
+ assert.equal(c.sheaves,21);
+ assert.equal(workField(s,b,4),7);
+});

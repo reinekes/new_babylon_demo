@@ -279,7 +279,13 @@ export function syncDistrictJobs(s){
   const home=supplyHome(c,{arrived:true});
   if(home&&!harvestRecipients.has(home))harvestRecipients.set(home,c.id);
  }
- const emergency=s.calendarDaysPerMonth===1&&s.resources.food<.8*s.population;
+ const lowStock=s.calendarDaysPerMonth===1&&s.resources.food<.8*s.population;
+ // A missed dinner can be local even when the citywide stock still looks adequate.
+ const urgentHomes=new Set();
+ if(s.calendarDaysPerMonth===1&&!lowStock)for(const [key,missing] of dinnerNeeds){
+  if(missing>eps&&pass.mealHouseholds.get(key)?.some(c=>c.missedMeals>0||c.hunger>=30))urgentHomes.add(key);
+ }
+ const emergency=lowStock||urgentHomes.size>0;
  const freshFood=emergency?destinations.filter(b=>isProductionStore(b)&&!b.recoveryOnly&&exportable(s,buildingKey(b),'food',pass)>eps):[];
  const reroutable=new Map();
  if(freshFood.length)for(const q of s.district.jobs){
@@ -295,6 +301,32 @@ export function syncDistrictJobs(s){
   const priorities=new Map(homes.map(b=>[b,coverage(b)]));
   homes.sort((a,b)=>priorities.get(a)-priorities.get(b));
  }
+ const supplyFromProducers=(b,target,dinner)=>{
+  if(!freshFood.length)return;
+  const carriedByFamily=lowStock?0:pass.extra.get(entry(target,'food'))||0;
+  let short=Math.min((lowStock?2:1)*dinner-homeMealFood(b),buildingInputRoom(s,b,'food',pass.mealHouseholds))-pending(s,target,'food',pass)-carriedByFamily;
+  if(short<=eps)return;
+  const producers=freshFood.filter(a=>connectedStores(s,buildingKey(a),target,pass))
+   .sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y));
+  for(const a of producers){
+   if(short<=eps)break;
+   const source=buildingKey(a),key=entry(source,'food');
+   const existing=pass.mealOrders?.get(mealRoute(source,target,'food','input'));
+   if(pass.active>=128&&!canExtendOrder(pass,existing,short))continue;
+   let free=Math.max(0,exportable(s,source,'food',pass)-(pass.queued.get(key)||0));
+   for(const q of reroutable.get(source)||[]){
+    if(!lowStock&&pass.owners.has(q.id))continue;
+    const n=Math.min(q.remaining,short-free);
+    if(short-free<=eps)break;
+    if(n<=eps)continue;
+    q.remaining-=n;q.cancelled+=n;free+=n;
+    add(pass.queued,key,-n);add(pass.incoming,entry(q.target,'food'),-n);
+    if(q.remaining<=eps&&!transferCarried(s,q,pass))pass.active--;
+   }
+   const n=Math.min(short,free);
+   if(n>eps&&requestTransfer(s,source,target,'food',n,{automatic:true,targetKind:'input'},pass).ok)short-=n;
+  }
+ };
  for(const b of homes){
   const target=buildingKey(b);
   const dinner=(pass.mealHouseholds.get(target)||[]).reduce((sum,c)=>sum+ration(c)*4/3,0);
@@ -309,29 +341,9 @@ export function syncDistrictJobs(s){
     if(requestTransfer(s,source,target,'food',amount,{automatic:true,targetKind:'input'},pass).ok)break;
    }
   }
+  if(urgentHomes.has(target))supplyFromProducers(b,target,dinner);
   inbound(b,'food',need);
-  if(!freshFood.length)continue;
-  let short=Math.min(2*dinner-homeMealFood(b),buildingInputRoom(s,b,'food',pass.mealHouseholds))-pending(s,target,'food',pass);
-  if(short<=eps)continue;
-  const producers=freshFood.filter(a=>connectedStores(s,buildingKey(a),target,pass))
-   .sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y));
-  for(const a of producers){
-   if(short<=eps)break;
-   const source=buildingKey(a),key=entry(source,'food');
-   const existing=pass.mealOrders?.get(mealRoute(source,target,'food','input'));
-   if(pass.active>=128&&!canExtendOrder(pass,existing,short))continue;
-   let free=Math.max(0,exportable(s,source,'food',pass)-(pass.queued.get(key)||0));
-   for(const q of reroutable.get(source)||[]){
-    const n=Math.min(q.remaining,short-free);
-    if(short-free<=eps)break;
-    if(n<=eps)continue;
-    q.remaining-=n;q.cancelled+=n;free+=n;
-    add(pass.queued,key,-n);add(pass.incoming,entry(q.target,'food'),-n);
-    if(q.remaining<=eps&&!transferCarried(s,q,pass))pass.active--;
-   }
-   const n=Math.min(short,free);
-   if(n>eps&&requestTransfer(s,source,target,'food',n,{automatic:true,targetKind:'input'},pass).ok)short-=n;
-  }
+  if(lowStock)supplyFromProducers(b,target,dinner);
  }
  // An emergency yard first returns recovered stock. Its ordinary finished
  // goods remain safely in their separate output buffer until that stock clears.

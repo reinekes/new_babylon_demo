@@ -269,7 +269,7 @@ function invalidateSeedBudget(ctx){
 }
 function workFieldWithSeedBudget(s,b,seconds,ctx,worker){
  const crop=cropFor(s,b),seed=crop.seedStock,sown=crop.sown;
- const food=workField(s,b,seconds,worker);
+ const food=workField(s,b,seconds,worker,outputRoom(b,'food'));
  if(crop.seedStock!==seed||crop.sown!==sown)invalidateSeedBudget(ctx);
  return food;
 }
@@ -1618,7 +1618,21 @@ function advanceCitizen(s,c,dt,ctx,constructionWork,fishingTimerRate){
     if(!canTillField(s,b))invalidateAssignments(s);
     return;
    }
-   if(s.season===fieldCalendar(s,b).sow&&!fieldResting(s,b)&&cropFor(s,b).sheaves<=1e-8){const crop=cropFor(s,b),before=crop.sown;if(crop.sown<1-1e-8&&crop.seedStock<=1e-8&&!s.citizens.some(p=>p.id!==c.id&&p.seedField===c.work)){c.seedField=c.work;c.seedFood=0;c.store=closestStock(s,ctx,c.work,'food',{seed:true});if(c.store)startTrip(s,c,c.store,'toStore',ctx);else{delete c.seedField;delete c.seedFood;}return;}workFieldWithSeedBudget(s,b,remaining*workTempo(b.type),ctx);if(before<1&&crop.sown>=1)invalidateAssignments(s);return;}if(cropFor(s,b).sheaves<=1e-8&&(s.season!==fieldCalendar(s,b).harvest||cropFor(s,b).remaining<=0))return;}
+   const crop=cropFor(s,b),calendar=fieldCalendar(s,b);
+   if(s.season===calendar.sow&&!fieldResting(s,b)&&crop.sown<1-1e-8&&(s.calendarDaysPerMonth===1||crop.sheaves<=1e-8)){
+    if(crop.seedStock>1e-8){
+     workFieldWithSeedBudget(s,b,remaining*workTempo(b.type),ctx);
+     if(crop.sown>=1)invalidateAssignments(s);
+     return;
+    }
+    if(!s.citizens.some(p=>p.id!==c.id&&p.seedField===c.work)){
+     const source=closestStock(s,ctx,c.work,'food',{seed:true});
+     if(source){c.store=source;c.seedField=c.work;c.seedFood=0;startTrip(s,c,source,'toStore',ctx);return;}
+    }
+    // While a courier fetches seed, another worker can thresh the previous crop.
+   }
+   if(crop.sheaves<=1e-8&&(s.season!==calendar.harvest||crop.remaining<=0))return;
+   }
    if(b.type==='healer'){
     const patients=(ctx.care?.get(c.work)?.patients||[]).filter(p=>p.phase==='treatment'&&p.health<(p.careGoal||85)&&!s.funeral?.actors.some(a=>a.id===p.id));
     let budget=remaining*(1+(b.level-1)*.5)*workTempo('healer')*healingSpeed(c);const cost=healingCost(c);

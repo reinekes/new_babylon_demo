@@ -180,3 +180,56 @@ test('a family courier can top up from loose food at a producer while the centra
  assert.equal(s.district.jobs.find(q=>q.id===other.id).remaining,3);
  assert.ok(decode(encode(s)));
 });
+
+test('a hungry family can order its next dinner from a producer while warehouses still have food',async()=>{
+ const {mealRation}=await import('../wellbeing.js');
+ const {s,source}=settlement();
+ const home=s.buildings.find(b=>b.x===8&&b.y===8),family=s.citizens.filter(c=>c.home==='8,8');
+ const dinner=family.reduce((n,c)=>n+mealRation(c),0);
+ home.pantry=0;family[0].missedMeals=1;
+ assert.ok(s.resources.food>=.8*s.population);
+ assert.ok(putProductionOutput(s,source,{food:18}));
+ const manual=requestTransfer(s,from,to,'food',5);
+ assert.ok(manual.ok);
+ scan(s);
+ const local=s.district.jobs.filter(q=>q.source===from&&q.target==='8,8'&&q.targetKind==='input');
+ assert.equal(local.length,1);
+ assert.ok(Math.abs(local[0].amount-dinner)<1e-7);
+ const first=local[0].amount;
+ scan(s);
+ assert.equal(local[0].amount,first);
+ assert.equal(s.district.jobs.filter(q=>q.source===from&&q.target==='8,8'&&q.targetKind==='input').length,1);
+ assert.equal(s.district.jobs.find(q=>q.id===manual.id).remaining,5);
+ assert.equal(source.workshopStock.output.food,18);
+ assert.equal(home.pantry,0);
+ assert.ok(validateDistricts(s));
+});
+
+test('a local dinner shortage preserves a freight order already assigned to a carrier',()=>{
+ const {s,source}=settlement();
+ const home=s.buildings.find(b=>b.x===8&&b.y===8),member=s.citizens.find(c=>c.home==='8,8');
+ home.pantry=0;member.hunger=40;
+ assert.ok(putProductionOutput(s,source,{food:18}));
+ const booked=requestTransfer(s,from,to,'food',18,{automatic:true});
+ assert.ok(booked.ok);
+ const courier=s.citizens.find(c=>c!==member&&c.age>=16);
+ courier.districtJob=booked.id;
+ scan(s);
+ const order=s.district.jobs.find(q=>q.id===booked.id);
+ assert.equal(order.remaining,18);
+ assert.equal(order.cancelled,0);
+ assert.equal(source.workshopStock.output.food,18);
+ assert.equal(s.district.jobs.some(q=>q.source===from&&q.target==='8,8'),false);
+});
+
+test('a family carrying its next dinner home does not also reserve that dinner at a producer',async()=>{
+ const {mealRation}=await import('../wellbeing.js');
+ const {s,source}=settlement(),home=s.buildings.find(b=>b.x===8&&b.y===8);
+ const family=s.citizens.filter(c=>c.home==='8,8'),courier=family[0];
+ home.pantry=0;courier.missedMeals=1;
+ Object.assign(courier,{pantryTrip:true,pantryFood:family.reduce((n,c)=>n+mealRation(c),0)});
+ assert.ok(putProductionOutput(s,source,{food:18}));
+ scan(s);
+ assert.equal(s.district.jobs.some(q=>q.source===from&&q.target==='8,8'),false);
+ assert.equal(source.workshopStock.output.food,18);
+});
