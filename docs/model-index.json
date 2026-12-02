@@ -29,7 +29,7 @@
     },
     {
       "file": "game3d/buildings.js",
-      "sha256": "47b0f34a32ba3e10b23afa05b5fdea0ebd36e0ad73f9ef235b77cc06bd1ada4a"
+      "sha256": "5b8ad1e0e362713d227f73c9742b7f9701b223fd89dd3cfdee78eeb11363c3a3"
     },
     {
       "file": "game3d/caravan.js",
@@ -135,7 +135,7 @@
         {
           "model": "adobe-courtyard.glb",
           "file": "game3d/buildings.js",
-          "line": 36,
+          "line": 37,
           "kind": "literal"
         }
       ]

@@ -195,6 +195,9 @@ export function alluvialSceneryGeometry(s){
  return g;
 }
 
+// World-locked grains remain continuous across the valley, scenery and raised banks.
+export function appendAlluvialUV(uvs,x,z){uvs.push((.93*x+.37*z)/3.4,(.93*z-.37*x)/3.4);}
+
 export function createDistrictTerrain(B,scene,initialState,materials,{renderRoads=true,finishedRoadsOnly=false,curvedLakeBeds=false}={}) {
   const meshes=[],ownedMaterials=[],textures=[];
   let state=initialState,roadMeshes=[],roadSignature='',waterTime=0;
@@ -208,7 +211,7 @@ export function createDistrictTerrain(B,scene,initialState,materials,{renderRoad
       const x=positions[i],z=positions[i+2];
       // A single, metric projection keeps grains the same size across both
       // meshes, even on distant triangles with very different edge lengths.
-      if(floodplain)data.uvs.push((.93*x+.37*z)/3.4,(.93*z-.37*x)/3.4);
+      if(floodplain)appendAlluvialUV(data.uvs,x,z);
       else data.uvs.push(x/tileScale,z/tileScale);
     }
     B.VertexData.ComputeNormals(positions,indices,data.normals);

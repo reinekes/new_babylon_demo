@@ -117,9 +117,9 @@ test('the city resumes at 25× in the same frame that the farewell ends',()=>{
  startFuneral(city,[{id:1000,name:'Покойный',x:8,y:8}]);
  assert.deepEqual(city.funeral.bearers,[]);
  const start=city.simTime;
- advanceFrame(city,.15625,25);
- assert.equal(city.simTime,start);assert.ok(Math.abs(city.funeral.timer-3.90625)<1e-6);
+ advanceFrame(city,.1,25);
+ assert.equal(city.simTime,start);assert.ok(Math.abs(city.funeral.timer-2.5)<1e-6);
  advanceFrame(city,.125,25);
  assert.equal(city.funeral,null);
- assert.ok(Math.abs(city.simTime-start-((.15625+.125)*25-5)*BASE_TIME_RATE)<1e-6);
+ assert.ok(Math.abs(city.simTime-start-((.1+.125)*25-3)*BASE_TIME_RATE)<1e-6);
 });

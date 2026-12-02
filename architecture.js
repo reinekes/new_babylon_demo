@@ -1,3 +1,4 @@
+import {raisedBankLayout,raisedBankRow} from './raised-bank.js';
 import {mapQuarryFence} from './mineral-map-art.js';
 import {constructionProgress} from './construction.js';
 import {ovenHeat} from './kilns.js';
@@ -53,6 +54,19 @@ export function drawBuilding(r, b, state, t) {
   if(['pottery','brewery','bakery','dairyStore','coppersmith'].includes(b.type)){drawArtisan(r,b,state,t);return;}
   if(b.type==='harbor'){drawHarbor(r,b,state);return;}
   if(b.type==='canal'){drawCanal(r,b,state);return;}
+  if(b.type==='levee'){
+    const layout=raisedBankLayout(b,state),wet=[],crest=[],dry=[];
+    for(let i=0;i<=6;i++){
+      const row=raisedBankRow(layout,i/6-.5,state);
+      for(const [edge,width,height] of [[wet,-.12,0],[crest,0,1.8],[dry,.15,0]]){
+        const p=row.point(width*row.strength);
+        edge.push(r.point(p.x,p.y,height*row.strength));
+      }
+    }
+    r.polygon([...wet,...crest.slice().reverse()],'#a4a67c');
+    r.polygon([...crest,...dry.reverse()],state.drought?'#c2b685':'#b4bd8e');
+    return;
+  }
   if(b.type==='bridge'){r.bridge(b);return;}
   const level=levelOf(b);
   const marketSize=b.type==='market'?footprintSize(b):1, marketCenter=(marketSize-1)*.5;
@@ -90,7 +104,6 @@ export function drawBuilding(r, b, state, t) {
     }
     c.restore();return;
   }
-  if(b.type==='levee'){box(0,0,38,14,2,'#a27b51','#866747','#94714c');box(0,0,35,7,4,'#b18c62','#94734e','#a17d58');return;}
   if(b.type==='musicHouse') {
     poly([[0,-15],[29,0],[0,15],[-29,0]],'#b9a17d');
     for(const [a,z] of [[-24,0],[0,-12],[24,0],[0,12]])line([[a,z],[a,z-27]],'#705136',1.5);

@@ -5,7 +5,6 @@ import {workstationBuilding} from './workstations.js';
 import {footprintSize} from '../footprints.js';
 import {fortificationLayout} from '../fortification-layout.js';
 import {extractionWorkArea,isExtractionCourt} from '../extraction-courts.js';
-import {riverAxis} from '../world.js';
 import {createGrindingStone} from './yard-craft-meshes.js';
 import {workshopSurfaces} from './workshop-surfaces.js';
 
@@ -294,20 +293,13 @@ function furnishings(b,state,e){
      box(part.x+(across?offset:part.w*.5),part.bottom+part.h-.22,part.z+(across?part.d*.5:offset),across?.045:.49,.15,across?.49:.045,'fired');
     }
     box(part.x+(across?0:part.w*.5),part.bottom+part.h-.3,part.z+(across?part.d*.5:0),across?.2:.49,.06,across?.49:.2,'fired');}break;
-  case 'levee':{
-   const alongX=riverAxis(state)==='x',reverse=(b.rotation||0)%2===1;
-   const point=(u,h,v)=>alongX!==reverse?[u,h,v]:[v,h,u];
-   for(const u of [-1.36,-.51,.38,1.19])rod(point(u,.16,1.12),point(u,.55,1.08),.042,'wood');
-   for(const v of [1.10,1.16,1.22])rod(point(-1.63,.29,v),point(1.43,.30,v+.02),.046,'reed');
-   break;
-  }
   case 'clay':case 'quarry':case 'logging':case 'reed':case 'garden':case 'hunting':
    extractionEquipment(b,state,e);break;
  }
 }
 
 export function applyWorkshopArchitecture(B,scene,b,state,base,sources,root){
- if(b.type==='house'||b.reedCamp||b.construction?.kind==='new')return;
+ if(b.type==='house'||b.type==='levee'||b.reedCamp||b.construction?.kind==='new')return;
  const palette=workshopSurfaces(B,scene);
  const roles=new Map([[base.plaster,'plaster'],[base.raw,'raw'],[base.fired,'fired'],[base.trim,'trim'],[base.terracotta,'pottery'],
   [base.wood,'wood'],[base.linen,'cloth'],[base.reed,'reed'],[base.stone,'stone'],[base.soil,'earth']]);

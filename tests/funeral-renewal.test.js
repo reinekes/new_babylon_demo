@@ -178,7 +178,7 @@ test('a city without reachable empty-handed adults holds a stationary farewell a
   if(reason!=='only children')startFuneral(s,bodies(2));
   assert.deepEqual(s.funeral.bearers,[]);
   const props=funeralView(s).biers;
-  for(let t=0;t<5;t++){
+  for(let t=0;t<3;t++){
    const view=funeralView(s);
    assert.equal(view.stage,'farewell');assert.deepEqual(view.biers,props);
    assert.ok(props.every(b=>b.transport==='stationary'&&b.carriers.length===0));
@@ -227,4 +227,19 @@ test('three bearers occupy three distinct holds and keep the bier balanced',()=>
  const b=funeralView(s).biers[0],crew=b.carriers;
  assert.equal(crew.length,3);
  for(const [i,c] of crew.entries())for(const other of crew.slice(i+1))assert.ok(Math.hypot(c.x-other.x,c.y-other.y)>.16);
+});
+
+test('the last part of the walk home overlaps the jackals and resumes after loading',()=>{
+ const s=createGame({start:'established',seed:137});
+ startFuneral(s,bodies(5),{cause:'disaster'});
+ while(s.funeral.stage!=='jackals')advanceFuneral(s,.1);
+ const walking=funeralView(s).participants.filter(p=>p.walking);
+ assert.ok(walking.length,'the city does not wait for the last mourner to reach home');
+ const loaded=decode(encode(s));
+ assert.ok(loaded);
+ for(const city of [s,loaded])advanceFuneral(city,.2);
+ assert.deepEqual(funeralView(loaded),funeralView(s));
+ assert.ok(walking.some(p=>{const c=s.citizens.find(c=>c.id===p.id);return Math.hypot(c.x-p.x,c.y-p.y)>.01;}));
+ while(s.funeral)advanceFuneral(s,.2);
+ assert.ok(decode(encode(s)));
 });

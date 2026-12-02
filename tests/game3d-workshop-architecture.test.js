@@ -16,8 +16,8 @@ test('each fixed nonresidential template has identifiable equipment, finite geom
  const engine=new B.NullEngine(),scene=new B.Scene(engine),root=new B.TransformNode('template',scene);
  const state=createGame({seed:137,start:'established',scenario:strictScenario()});
  const finishes=new Map(),signatures=new Set();
- // These three infrastructure models are rebuilt by the field/bridge/canal generators.
- const types=Object.keys(BUILDINGS).filter(type=>!isResidence({type})&&!['field','bridge','canal'].includes(type));
+ // Landscape infrastructure uses its own materials and geometry.
+ const types=Object.keys(BUILDINGS).filter(type=>!isResidence({type})&&!['field','bridge','canal','levee'].includes(type));
  const before=JSON.stringify(state);
  try{
   for(const type of types){
@@ -45,6 +45,12 @@ test('each fixed nonresidential template has identifiable equipment, finite geom
   for(const type of ['house','bakery']){
    const parts=[];applyWorkshopArchitecture(B,scene,{type,construction:{kind:'new'}},state,{},parts,root);assert.equal(parts.length,0);
   }
+  const bankMaterial=new B.PBRMaterial('floodplain-soil',scene),bank=new B.Mesh('bank',scene);
+  bank.material=bankMaterial;
+  const bankParts=[bank];
+  applyWorkshopArchitecture(B,scene,{type:'levee',x:8,y:9},state,{soil:bankMaterial},bankParts,root);
+  assert.deepEqual(bankParts,[bank]);
+  assert.equal(bank.material,bankMaterial);
   assert.equal(JSON.stringify(state),before);
  }finally{scene.dispose();engine.dispose();}
 });

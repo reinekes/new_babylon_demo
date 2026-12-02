@@ -51,11 +51,11 @@ test('the same free resident covers the ordinary distance at 1× and 4× in the 
  }
 });
 
-test('the stationary farewell still lasts five real seconds at 1×',async()=>{
+test('the stationary farewell lasts three real seconds at 1×',async()=>{
  const {advanceFrame}=await import('../engine.js'),s=createGame({start:'established'});
  for(const c of s.citizens.filter(c=>c.age>=16)){c.cargo={clay:1};c.phase='toStore';}
  startFuneral(s,dead);assert.deepEqual(s.funeral.bearers,[]);
- for(let i=0;i<19;i++)advanceFrame(s,.25);
+ for(let i=0;i<11;i++)advanceFrame(s,.25);
  assert.equal(s.funeral.stage,'farewell');advanceFrame(s,.25);assert.equal(s.funeral,null);assert.equal(s.simTime,0);
 });
 

@@ -1,7 +1,8 @@
 import {createReferenceWorkshop,isReferenceWorkshop,workshopAngle,turnWorkshopParts} from './reference-workshops.js';
 import {drawReferenceYard} from './reference-yards.js';
 import {visualSurfaceElevation} from './shore-profile.js';
-import {riverAxis,riverLeveeCell,signedRiverDistance} from '../world.js';
+import {alluvialColor,appendAlluvialUV,TILE} from '../district3d/terrain.js';
+import {raisedBankLayout,raisedBankRow} from '../raised-bank.js';
 import {footprintSize} from '../footprints.js';
 import {fortificationLayout} from '../fortification-layout.js';
 import {isStrictSumer} from '../scenario-profiles.js';
@@ -195,22 +196,18 @@ export function createArchitecture(B,scene,b,m,state){
   for(const sign of [-1,1])for(let i=0;i<12;i++){const t=(i+.5)/12;block(ox+sign*(large?4.65:2.25)*(1-t),.08+t*(large?3.15:.85),oz+(large?3.9:1.9),large?.65:.35,.15,large?1.1:.6,brick);}
   break;}
  case 'levee':{
-  const angle=(riverAxis(state)==='x'?0:Math.PI/2)-(b.rotation||0)*Math.PI/2;
-  const inRiver=riverLeveeCell(b.x,b.y,state);
-  const bankOffset=inRiver?Math.sign(signedRiverDistance(b.x,b.y,state))*2.35:0;
-  const profile=[[-1.83,-.09],[-1.58,.10],[-.72,.81],[-.58,.89],[.58,.89],[.72,.82],[1.61,.10],[1.83,-.09]];
-  const positions=[],indices=[],uvs=[];
-  const endHeight=adjacent=>adjacent?.type==='levee'&&!adjacent.construction?1:.62;
-  const alongX=riverAxis(state)==='x';
-  const neighbor=side=>state?.buildings?.find(other=>other.x===b.x+(alongX?side:0)&&other.y===b.y+(alongX?0:side));
-  for(const [i,x] of [-3,-2.46,0,2.46,3].entries()){
-   const height=i===0?endHeight(neighbor(-1)):i===4?endHeight(neighbor(1)):1;
-   for(const [width,y] of profile){
-    const z=bankOffset+width*(inRiver?.48:1);
-    const ground=state?.world?visualSurfaceElevation(b.x+(alongX?x:z)/6,b.y+(alongX?z:-x)/6,state):0;
-    const elevation=y>0?y*height+ground*Math.max(0,1-y/.89):ground-.055;
-    positions.push(x*Math.cos(angle)+z*Math.sin(angle),elevation,-x*Math.sin(angle)+z*Math.cos(angle));
-    uvs.push(x*.45,z*.45);
+  const layout=raisedBankLayout(b,state),angle=(b.rotation||0)*Math.PI/2,c=Math.cos(angle),s=Math.sin(angle);
+  const profile=[[-.31,0],[-.23,.09],[-.14,.28],[-.07,.42],[0,.36],[.055,.23],[.12,.10],[.19,.025],[.235,0]];
+  const positions=[],indices=[],uvs=[],colors=[];
+  for(let i=0;i<=8;i++){
+   const row=raisedBankRow(layout,i/8-.5,state);
+   for(const [offset,lift] of profile){
+    const point=row.point(offset),wx=point.x*TILE,wz=point.y*TILE,dx=wx-(b.x??0)*TILE,dz=wz-(b.y??0)*TILE;
+    const ground=state?.world?visualSurfaceElevation(point.x,point.y,state):0;
+    // Edges end just below the natural surface. Only the raised soil is visible.
+    positions.push(c*dx-s*dz,ground+lift*row.strength-.025,s*dx+c*dz);
+    appendAlluvialUV(uvs,wx,wz);
+    colors.push(...alluvialColor(point.x,point.y,state));
    }
    if(i)for(let j=0;j<profile.length-1;j++){
     const k=(i-1)*profile.length+j,n=k+profile.length;
@@ -219,9 +216,12 @@ export function createArchitecture(B,scene,b,m,state){
   }
   const normals=[];
   B.VertexData.ComputeNormals(positions,indices,normals);
-  const data=new B.VertexData();
-  Object.assign(data,{positions,indices,normals,uvs});
-  const bank=new B.Mesh('earthen-levee',scene);
+  if(normals[1]<0){
+   for(let i=0;i<indices.length;i+=3)[indices[i+1],indices[i+2]]=[indices[i+2],indices[i+1]];
+   B.VertexData.ComputeNormals(positions,indices,normals);
+  }
+  const data=new B.VertexData(),bank=new B.Mesh('raised-riverbank',scene);
+  Object.assign(data,{positions,indices,normals,uvs,colors});
   data.applyToMesh(bank);
   add(bank,m.soil);
   break;

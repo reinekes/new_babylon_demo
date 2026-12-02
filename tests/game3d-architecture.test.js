@@ -6,11 +6,55 @@ import {createHash} from 'node:crypto';
 import {createArchitecture,ARCHITECTURE_TYPES} from '../game3d/architecture.js';
 import {BUILDINGS} from '../definitions.js';
 import {strictScenario,legacyScenario} from '../scenario-profiles.js';
+import {riverLeveeCell,worldFromRiver} from '../world.js';
+import {raisedBankLayout} from '../raised-bank.js';
+import {TILE,alluvialColor} from '../district3d/terrain.js';
+import {applyWorkshopArchitecture} from '../game3d/workshop-architecture.js';
 const sandbox={console,setTimeout,clearTimeout,performance,self:{}};
 vm.runInNewContext(readFileSync(new URL('../assets/vendor/babylon-9.31.0.js',import.meta.url),'utf8'),sandbox);
 const B=sandbox.BABYLON;
 function setup(){const engine=new B.NullEngine(),scene=new B.Scene(engine),m=Object.fromEntries(['warm','raw','fired','shade','trim','plaster','brick','wood','linen','reed','terracotta','soil','grass','stone'].map(k=>[k,new B.PBRMaterial(k,scene)]));return{scene,m,dispose(){scene.dispose();engine.dispose();}};}
 function extent(meshes){const out={x0:Infinity,x1:-Infinity,z0:Infinity,z1:-Infinity,h:0};for(const mesh of meshes){mesh.computeWorldMatrix(true);const b=mesh.getBoundingInfo().boundingBox;out.x0=Math.min(out.x0,b.minimumWorld.x);out.x1=Math.max(out.x1,b.maximumWorld.x);out.z0=Math.min(out.z0,b.minimumWorld.z);out.z1=Math.max(out.z1,b.maximumWorld.z);out.h=Math.max(out.h,b.maximumWorld.y);}return out;}
+test('raised soil follows the actual shore across diagonal tiles, with continuous grain and room for barley',()=>{
+ const t=setup();
+ try{
+  for(const axis of ['x','y']){
+   const state={world:{river:{axis,offset:15,slope:.38,frequency:.35,phase:.1,amplitude:.62}},buildings:[]};
+   const a={type:'levee',...worldFromRiver(20,19,state),rotation:1};
+   const b={type:'levee',...worldFromRiver(21,20,state),rotation:3};
+   state.buildings.push(a,b);
+   assert.ok([a,b].every(v=>riverLeveeCell(v.x,v.y,state)));
+   assert.deepEqual(raisedBankLayout(a,state).joins,[false,true]);
+   const rows=[a,b].map(section=>{
+    const meshes=createArchitecture(B,t.scene,section,t.m,state);
+    applyWorkshopArchitecture(B,t.scene,section,state,t.m,meshes,null);
+    assert.equal(meshes.length,1);
+    const mesh=meshes[0];
+    assert.equal(mesh.material,t.m.soil);
+    const positions=mesh.getVerticesData(B.VertexBuffer.PositionKind),uv=mesh.getVerticesData(B.VertexBuffer.UVKind);
+    const colors=mesh.getVerticesData(B.VertexBuffer.ColorKind),normals=mesh.getVerticesData(B.VertexBuffer.NormalKind);
+    const angle=section.rotation*Math.PI/2,c=Math.cos(angle),s=Math.sin(angle),rows=new Map();
+    for(let i=0;i<positions.length;i+=3){
+     const x=section.x*TILE+c*positions[i]+s*positions[i+2],z=section.y*TILE-s*positions[i]+c*positions[i+2];
+     const along=axis==='x'?x:z;
+     const row=Math.round(along*1e4);
+     if(!rows.has(row))rows.set(row,[]);
+     rows.get(row).push([x,positions[i+1],z]);
+     assert.ok(positions[i+1]<.35&&normals[i+1]>.5);
+     assert.ok(Math.abs(uv[i/3*2]-(.93*x+.37*z)/3.4)<1e-4);
+     assert.ok(Math.abs(colors[i/3*4]-alluvialColor(x/TILE,z/TILE,state)[0])<1e-5);
+    }
+    assert.ok(Math.max(...[...rows.values()].flat().map(p=>p[1]))>.05);
+    return rows;
+   });
+   const seam=Math.round(19.5*TILE*1e4),left=rows[0].get(seam),right=rows[1].get(seam);
+   assert.ok(left?.length&&left.length===right?.length);
+   left.forEach((v,i)=>assert.ok(v.every((n,k)=>Math.abs(n-right[i][k])<1e-5)));
+   b.construction={kind:'new'};
+   assert.deepEqual(raisedBankLayout(a,state).joins,[false,false]);
+  }
+ }finally{t.dispose();}
+});
 test('first Sumerian shrine has structural reed walls and roof, while masonry upgrades and legacy temples remain',()=>{
  const t=setup();try{
   for(const [scenario,level,reedHut]of [[strictScenario(),1,true],[strictScenario(),2,false],[strictScenario(),3,false],[legacyScenario(),1,false]]){

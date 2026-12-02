@@ -50,7 +50,9 @@ function move(s,entity,actor,dt){let remaining=dt*motionRateFor(s)*(actor.id===u
 function walkRiteRoute(s,f,entity,actor,dt,crew){
  if(!hasBearers(f))return move(s,entity,actor,dt);
  const layout=ritualLayout(s,f),buildings=layout.buildings??=new Map(s.buildings.map(b=>[buildingKey(b),b]));
- let remaining=dt;
+ // Empty-handed relatives can walk briskly to meet the party and to get home.
+ // The loaded bier and its procession retain the residents' ordinary road speeds.
+ let remaining=dt*(parallelRite(f)&&f.stage!=='procession'?1.5:1);
  while(actor.routeIndex<actor.route.length&&remaining>1e-9){
   const next=actor.route[actor.routeIndex],length=Math.hypot(next.x-entity.x,next.y-entity.y);
   const road=roadSegment(s,entity,next),speed=crew?Math.min(...crew.map(c=>residentWalkingSpeed(s,c,buildings,road,entity))):residentWalkingSpeed(s,entity,buildings,road);
@@ -223,7 +225,7 @@ function prepareTempleVisit(s,f){
  }
 }
 const farewellInPlace=f=>hasBearers(f)&&!f.bearers.length&&f.stage==='farewell'&&f.procession.length===1&&distance(f.gather,f.boundary)===0;
-const FAREWELL_SECONDS=5;
+const FAREWELL_SECONDS=3;
 export const stationaryFarewellSecondsLeft=f=>farewellInPlace(f)?Math.max(0,FAREWELL_SECONDS-f.timer):Infinity;
 function beginRiteStage(f,stage){f.stage=stage;f.timer=0;}
 function finishRite(s,f){s.funeral=null;if(f.scope==='family'){for(const a of f.actors){const c=s.citizens.find(c=>c.id===a.id);if(c){c.phase='home';c.route=[];c.routeIndex=0;}}}else rerouteCitizens(s);}
@@ -231,6 +233,22 @@ function finishRite(s,f){s.funeral=null;if(f.scope==='family'){for(const a of f.
 function dispersalDelay(index,count){
  const groups=Math.min(8,Math.ceil(count/3));
  return (index%groups)*.85+(Math.floor(index/groups)%3)*.16;
+}
+function clearForJackals(s,f,citizens){
+ const layout=ritualLayout(s,f);
+ if(!layout.farewellBounds){
+  const places=[f.boundary,...layout.laid.slice(0,f.bierProgress.length)];
+  layout.farewellBounds={
+   left:Math.min(...places.map(p=>p.x))-1,right:Math.max(...places.map(p=>p.x))+1,
+   top:Math.min(...places.map(p=>p.y))-1,bottom:Math.max(...places.map(p=>p.y))+1
+  };
+ }
+ const {left,right,top,bottom}=layout.farewellBounds;
+ return f.actors.every((actor,index)=>{
+  if(!actor.route.length)return true;
+  const c=citizens.get(actor.id);
+  return !c||f.timer>=dispersalDelay(index,f.actors.length)&&(c.x<left||c.x>right||c.y<top||c.y>bottom);
+ });
 }
 function prepareFarewell(s,f,nav,citizens){
  const stations=farewellStations(ritualLayout(s,f),f,f.batch*capacity(s,f),s);
@@ -324,7 +342,8 @@ export function advanceDesertFuneral(s,dt,timerRate=1){
    }
   }
   // A disconnected household must never hold the whole city indefinitely.
-  if((done&&f.timer>=1)||walkingElapsed>=160){
+  const dispersed=!done&&parallelRite(f)&&f.stage==='receding'&&clearForJackals(s,f,citizens);
+  if((done&&f.timer>=1)||dispersed||walkingElapsed>=160){
    if(f.stage==='returning'){finishRite(s,f);return true;}
    if(f.stage==='receding'){beginRiteStage(f,'jackals');return true;}
    if(f.stage==='collecting'){f.batch++;f.coffin=copy(f.gather);f.bierRouteIndex=0;}
@@ -370,8 +389,14 @@ export function advanceDesertFuneral(s,dt,timerRate=1){
    const hold=hasBearers(f)&&f.bearers.includes(a.id)?Math.min(dt,Math.max(0,(f.timer-1.2)/timerRate)):dt;
    if(c&&!walkRiteRoute(s,f,c,a,hold))settled=false;
   }
-  if(f.timer>=5&&(settled||walkingElapsed>=12)){f.laid=Math.min(f.deceased.length,(f.batch+1)*capacity(s,f));if(f.laid<f.deceased.length){beginRiteStage(f,'collecting');if(hasBearers(f))prepareTempleVisit(s,f);else prepareReturn(s,f,nav,true);}else{beginRiteStage(f,'receding');prepareReturn(s,f,nav);}}
- }else if(f.stage==='jackals'&&f.timer>=jackalWaveSeconds(f)*Math.ceil(jackalBierCount(f)/3)){beginRiteStage(f,'returning');}
+  if(f.timer>=FAREWELL_SECONDS&&(settled||walkingElapsed>=12)){f.laid=Math.min(f.deceased.length,(f.batch+1)*capacity(s,f));if(f.laid<f.deceased.length){beginRiteStage(f,'collecting');if(hasBearers(f))prepareTempleVisit(s,f);else prepareReturn(s,f,nav,true);}else{beginRiteStage(f,'receding');prepareReturn(s,f,nav);}}
+ }else if(f.stage==='jackals'){
+  if(parallelRite(f))for(const a of f.actors){
+   const c=citizens.get(a.id);
+   if(c&&a.routeIndex<a.route.length)walkRiteRoute(s,f,c,a,dt);
+  }
+  if(f.timer>=jackalWaveSeconds(f)*Math.ceil(jackalBierCount(f)/3))beginRiteStage(f,'returning');
+ }
  return true;
 }
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -557,10 +582,10 @@ export function desertFuneralView(s){
   const target=nearest||a.route[a.routeIndex];
   const heading=crowd?.get(a.id)?.yaw??(target&&Math.hypot(target.x-x,target.y-y)>.001?Math.atan2(target.x-x,target.y-y):yaw);
   const waiting=f.stage==='receding'&&f.timer<dispersalDelay(i,f.actors.length);
-  const walking=moving&&(!hasBearers(f)||f.timer>1.2&&a.routeIndex<a.route.length)||approaching||!waiting&&['gathering','collecting','receding'].includes(f.stage)&&a.routeIndex<a.route.length;
+  const walking=moving&&(!hasBearers(f)||f.timer>1.2&&a.routeIndex<a.route.length)||approaching||!waiting&&(['gathering','collecting','receding','returning'].includes(f.stage)||parallelRite(f)&&f.stage==='jackals')&&a.routeIndex<a.route.length;
   const joined=!crews||a.route.length>0;
   if(joined)mourners.push(a.id);
-  return {id:c.id,x,y,yaw:heading,role:'mourner',walking,bow:joined&&farewell&&!walking?.10+.05*Math.sin(clamp(f.timer/5,0,1)*Math.PI):0,torch:joined&&c.age>=16&&torchCount++<8};
+  return {id:c.id,x,y,yaw:heading,role:'mourner',walking,bow:joined&&farewell&&!walking?.10+.05*Math.sin(clamp(f.timer/FAREWELL_SECONDS,0,1)*Math.PI):0,torch:joined&&c.age>=16&&torchCount++<8};
  }).filter(Boolean);
  const age=clamp(f.timer/waveSeconds-wave,0,1)*7;
  const jackals=f.stage==='jackals'?biers.slice(wave*3,Math.min(wave*3+3,jackalBierCount(f))).map((b,i)=>{

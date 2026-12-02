@@ -1,3 +1,4 @@
+import {raisedBankIndex,raisedBankLayout} from '../raised-bank.js';
 import {createQuarryFence,quarryFencePanels} from './quarry-fence.js';
 import {createHomeLightSpill} from './home-light-spill.js';
 import {createOvenFires} from './oven-fire.js';
@@ -34,7 +35,11 @@ import {createMusicCourtyard} from './music-courtyard.js';
 
 const rotationOf=b=>((Math.trunc(Number(b?.rotation)||0)%4)+4)%4;
 const HOME_ASSET='assets/art-courtyard/models/adobe-courtyard.glb';
-const leveeSignature=(b,state)=>b.type==='levee'?JSON.stringify([b.x,b.y,b.rotation,state?.world?.river?.axis,(state?.buildings||[]).filter(other=>other.type==='levee'&&!other.construction&&Math.abs(other.x-b.x)+Math.abs(other.y-b.y)===1).map(other=>[other.x,other.y])]):'';
+function leveeSignature(b,state,context){
+ if(b.type!=='levee')return '';
+ const index=context?(context.bankIndex??=raisedBankIndex(state)):undefined;
+ return JSON.stringify([b.x,b.y,b.rotation,state?.world?.river,state?.world?.generationVersion,raisedBankLayout(b,state,index).joins]);
+}
 const tier=b=>Math.max(1,Math.min(3,b.level||1));
 const progress=b=>{const p=constructionProgress(b);return [Math.floor(p.materials*12),Math.floor(p.work*40),Math.floor(p.materials*(1-p.work)*9+.000001),Math.floor(p.materials*(1-p.work)*5)];};
 const isHouse=b=>!b.reedCamp&&b.type==='house'&&b.construction?.kind!=='new';
@@ -43,7 +48,7 @@ const isHouse=b=>!b.reedCamp&&b.type==='house'&&b.construction?.kind!=='new';
 export function gameBuildingSignature(b,state,shoreContext,fieldPatch=b.type==='field'?fieldPatches(state?.buildings).get(b):null,stationContext=null){
  const quarry=b.type==='clay'||b.type==='quarry'?`${b.x},${b.y},${rotationOf(b)}:${extractionSources(state,b).map(p=>p.x+','+p.y).join('/')}`:'';
  const field=b.type==='field'?`${rotationOf(b)}:${districtCropVisual(b).signature}:${usesBarleyCards(b)?fieldCropKind(b):'sprouts'}:${fieldPatch?.signature||''}:${fieldBorderSignature(b,state,shoreContext?.occupied)}`:'';
- return [isStrictSumer(state)?'sumer-iii-v1':'legacy-v1',workstationBuilding(b,state,stationContext).workCorner?.join(',')||'',b.campSalvage?`reed-camp-salvage-${Number(b.campSalvage.reed>0)}`:b.reedCamp?'reed-camp':b.type,b.footprint||1,isExtractionCourt(b)?Object.values(extractionWorkArea(b,state)).join(','):'',Number(!!b.commonMeals),tier(b),b.construction?.kind||'complete',b.construction?.target||'',progress(b),field,quarry,b.type==='bridge'||b.type==='field'?`${b.x},${b.y}`:'',b.type==='field'||b.type==='bridge'?JSON.stringify([state?.world?.river,state?.world?.lakes||[]]):'',isHouse(b)?`${houseVisualKind(b,state)}:${organicHouseVariant(b)}:${Math.floor(b.householdStock?.mat||0)}:${Number(blessingCupAt(state,b))}`:'',foundationSignature(b,state,shoreContext),b.type==='sheepfold'?sheepfoldGateSide(b,state):'',leveeSignature(b,state),fortificationSignature(b,state),cultSign(state,b).map(mark=>mark.id).join(',')].join('|');
+ return [isStrictSumer(state)?'sumer-iii-v1':'legacy-v1',workstationBuilding(b,state,stationContext).workCorner?.join(',')||'',b.campSalvage?`reed-camp-salvage-${Number(b.campSalvage.reed>0)}`:b.reedCamp?'reed-camp':b.type,b.footprint||1,isExtractionCourt(b)?Object.values(extractionWorkArea(b,state)).join(','):'',Number(!!b.commonMeals),tier(b),b.construction?.kind||'complete',b.construction?.target||'',progress(b),field,quarry,b.type==='bridge'||b.type==='field'?`${b.x},${b.y}`:'',b.type==='field'||b.type==='bridge'?JSON.stringify([state?.world?.river,state?.world?.lakes||[]]):'',isHouse(b)?`${houseVisualKind(b,state)}:${organicHouseVariant(b)}:${Math.floor(b.householdStock?.mat||0)}:${Number(blessingCupAt(state,b))}`:'',foundationSignature(b,state,shoreContext),b.type==='sheepfold'?sheepfoldGateSide(b,state):'',leveeSignature(b,state,shoreContext),fortificationSignature(b,state),cultSign(state,b).map(mark=>mark.id).join(',')].join('|');
 }
 
 // glTF's handedness conversion is a reflected root. MergeMeshes bakes its negative

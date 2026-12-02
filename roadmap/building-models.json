@@ -560,13 +560,13 @@
           "name": "Береговой вал",
           "status": "ready",
           "baselineGlb": true,
-          "image": "evidence/2026-11-18/building-art/levee.webp",
-          "model": "../assets/3d/sumer-buildings/levee.glb",
-          "checked": "../docs/benchmarks/2026-11-18-building-art-webgl.json",
-          "previous": "evidence/2026-11-18/building-models/levee.webp",
-          "note": "У насыпи отчётливо видны узкий продольный гребень, крутые уплотнённые бока и сопряжение соседних участков.",
+          "image": "evidence/2026-12-02/earthen-bank-after.webp",
+          "checked": "evidence/2026-12-02/earthen-bank-after.webp",
+          "previous": "evidence/2026-12-02/earthen-bank-before.webp",
+          "note": "В игре берег образует непрерывную земляную насыпь. Высота плавно снижается к краям, полю остаётся вся сухая клетка.",
           "reference": "../docs/model-prototypes/sumer-building-set/levee.webp",
-          "release": "../docs/versions/2026-11-18-04.md"
+          "release": "reports/2026-12-02-earthen-bank-farewell.md",
+          "source": "../raised-bank.js"
         },
         {
           "id": "bridge",
