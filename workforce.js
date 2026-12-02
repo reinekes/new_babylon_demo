@@ -622,6 +622,7 @@ export function syncCitizens(s){
   for(const duty of ['carrier','builder']){
    if(duty==='carrier'&&!Object.values(q.remaining).some(n=>n>0))continue;
    let n=[...assignments.values()].filter(a=>a.site===key&&a.siteDuty===duty).length;
+   if(n>=2)continue;
    const rank=c=>{
     if(project){
      if(duty==='builder'&&c.id===project.organizerId)return -2;
@@ -645,9 +646,31 @@ export function syncCitizens(s){
   }
  }
  const jobsQueue=[...(s.trade?.deliveries||[]).map(q=>({q,sale:false})),...(s.trade?.sales||[]).map(q=>({q,sale:true}))].sort((a,b)=>a.q.id-b.q.id);
- for(const {q,sale} of jobsQueue){if(q.remaining<=0)continue;if(!sale&&laborKind==='unload')continue;if(sale&&s.trade.caravan?.id!==q.caravanId)continue;const market=ctx.ports.get(q.market),store=sale&&q.sources?closestStock(s,ctx,q.market,q.resource,{sources:q.sources}):closestStore(s,ctx,q.market);if(!market||!store)continue;
-  let assigned=citizens.filter(c=>locked.has(c.id)&&(c.tradeMarket||c.saleMarket)===q.market).length+[...tradeAssignments.values()].filter(a=>(a.tradeMarket||a.saleMarket)===q.market).length;
-  for(const c of [...citizens].sort((a,b)=>Number(!!a.work)-Number(!!b.work)||b.id-a.id)){if(assigned>=2)break;if(reserved.has(c.id)||locked.has(c.id)||assignments.has(c.id)||tradeAssignments.has(c.id)||!['auto','carrier'].includes(c.role)||!routeBetween(s,ctx.ports.get(c.home)?.key,market.key,ctx))continue;const home=ctx.buildings.get(c.home);if(c.phase==='home'&&home&&homeMealFood(home)<houseDemand(s,ctx,c.home)*4/3&&closestStock(s,ctx,c.home,'food'))continue;tradeAssignments.set(c.id,{...sale?{saleJob:q.id,saleMarket:q.market}:{tradeJob:q.id,tradeMarket:q.market},store});assigned++;}
+ if(jobsQueue.length){
+  // All orders at one market share two porters. Existing trips keep their seats.
+  const marketStaff=new Map();
+  function countPorter(market){
+   if(market)marketStaff.set(market,(marketStaff.get(market)||0)+1);
+  }
+  for(const c of citizens)if(locked.has(c.id))countPorter(c.tradeMarket||c.saleMarket);
+  for(const assignment of tradeAssignments.values())countPorter(assignment.tradeMarket||assignment.saleMarket);
+  let candidates;
+  for(const {q,sale} of jobsQueue){
+   if((marketStaff.get(q.market)||0)>=2||q.remaining<=0||!sale&&laborKind==='unload'||sale&&s.trade.caravan?.id!==q.caravanId)continue;
+   const market=ctx.ports.get(q.market);
+   const store=sale&&q.sources?closestStock(s,ctx,q.market,q.resource,{sources:q.sources}):closestStore(s,ctx,q.market);
+   if(!market||!store)continue;
+   candidates??=citizens.filter(c=>!locked.has(c.id)&&!reserved.has(c.id)&&!assignments.has(c.id)&&['auto','carrier'].includes(c.role))
+    .sort((a,b)=>Number(!!a.work)-Number(!!b.work)||b.id-a.id);
+   for(const c of candidates){
+    if(tradeAssignments.has(c.id)||!routeBetween(s,ctx.ports.get(c.home)?.key,market.key,ctx))continue;
+    const home=ctx.buildings.get(c.home);
+    if(c.phase==='home'&&home&&homeMealFood(home)<houseDemand(s,ctx,c.home)*4/3&&closestStock(s,ctx,c.home,'food'))continue;
+    tradeAssignments.set(c.id,{...sale?{saleJob:q.id,saleMarket:q.market}:{tradeJob:q.id,tradeMarket:q.market},store});
+    countPorter(q.market);
+    if(marketStaff.get(q.market)>=2)break;
+   }
+  }
  }
  assignDistrictFreight(false);
  if(isWorkday(s.simTime)&&laborKind!=='repair'){

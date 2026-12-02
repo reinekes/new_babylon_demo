@@ -1,13 +1,35 @@
 import {worldWidth,worldHeight,terrain,isShore} from './world.js';
 import {seed} from './city-life.js';
+const weatherPeriods=new WeakMap();
+const weatherTypes=['sunny','cloudy','rain','wind'];
+
+function periodWeather(worldSeed,index,start){
+ const season=Math.floor(start/45)%4,n=seed(worldSeed+index*17,season+13);
+ return n<.36?'sunny':n<.64?'cloudy':n<([.82,.73,.89,.84][season])?'rain':'wind';
+}
+
 export function weatherAt(s){
  const time=Math.max(0,s.simTime||0),worldSeed=s.world?.seed||73129;
- const choose=(i,start)=>{const season=Math.floor(start/45)%4,n=seed(worldSeed+i*17,season+13);return n<.36?'sunny':n<.64?'cloudy':n<([.82,.73,.89,.84][season])?'rain':'wind';};
- let start=0,index=0,duration=30+Math.floor(seed(worldSeed,0)*31),type=choose(0,0),previous=type;
- while(start+duration<=time){start+=duration;index++;duration=30+Math.floor(seed(worldSeed,index)*31);previous=type;type=choose(index,start);if(type===previous){const types=['sunny','cloudy','rain','wind'];type=types[(types.indexOf(type)+1+Math.floor(seed(index,worldSeed)*3))%4];}}
-
+ let period=weatherPeriods.get(s);
+ // A loaded city or a clock rewind must recover the same seeded sequence.
+ if(!period||period.worldSeed!==worldSeed||time<period.start){
+  const first=periodWeather(worldSeed,0,0);
+  period={worldSeed,start:0,index:0,duration:30+Math.floor(seed(worldSeed,0)*31),type:first,previous:first};
+  weatherPeriods.set(s,period);
+ }
+ while(period.start+period.duration<=time){
+  period.start+=period.duration;
+  period.index++;
+  period.duration=30+Math.floor(seed(worldSeed,period.index)*31);
+  period.previous=period.type;
+  period.type=periodWeather(worldSeed,period.index,period.start);
+  if(period.type===period.previous){
+   const offset=1+Math.floor(seed(period.index,worldSeed)*3);
+   period.type=weatherTypes[(weatherTypes.indexOf(period.previous)+offset)%weatherTypes.length];
+  }
+ }
  const override=t=>s.rain>0||s.buffs?.rain?'rain':s.drought>0&&t==='rain'?'cloudy':t;
- return {type:override(type),previous:override(previous),blend:Math.min(1,(time-start)/3),start,duration,index};
+ return {type:override(period.type),previous:override(period.previous),blend:Math.min(1,(time-period.start)/3),start:period.start,duration:period.duration,index:period.index};
 }
 // Palm placement is a fixed property of a dry cell. Road traffic can bend
 // around that trunk without changing its position or the surrounding grasses.

@@ -5,14 +5,14 @@ const seasons=['Весна','Лето','Осень','Зима'];
 const modes={awakening:'Пробуждение',mature:'Взрослый бог',legacy:'Прежний город'};
 const facts=entry=>`Год ${esc(entry.year)} · ${seasons[entry.season]||'—'} · ${esc(entry.population)} жителей · ${esc(entry.buildings)} построек`;
 const mapInfo=entry=>entry.generated?`Долина № ${esc(entry.seed)}`:'Первоначальная долина';
-export function saveLibraryHTML({entries=[],current,tab='all',busy=false,message='',error='',confirmDelete=null,renameId=null}={}){
+export function saveLibraryHTML({entries=[],current,autosaveStatus='',tab='all',busy=false,message='',error='',confirmDelete=null,renameId=null}={}){
  const filtered=entries.filter(e=>tab==='all'||e.kind===tab);
  return `<div class="save-library"><header class="save-heading"><span class="eyebrow">ТВОИ ГОРОДА И ИСТОРИИ</span><h2>Сохранения</h2><button class="management-close" data-save-action="close" aria-label="Закрыть сохранения" ${busy?'disabled':''}>×</button></header>
  <p class="save-help">Хранятся в этом браузере. Для переноса на другой компьютер или защиты от очистки браузера скачай файл.</p>
  <section class="save-current"><h3>Текущий город</h3><p>${facts(current)}<br><small>${mapInfo(current)} · ${esc(modes[current.mode]||current.mode)}</small></p>
  <form data-save-form="create"><label>Название снимка<input name="save-name" maxlength="80" required value="Год ${esc(current.year)} · ${seasons[current.season]}" ${busy?'disabled':''}></label><button class="primary" ${busy?'disabled':''}>Сохранить снимок</button></form>
  <div class="save-actions"><button data-save-action="export-current" ${busy?'disabled':''}>Скачать текущий город</button><label class="save-import">Импорт из файла<input type="file" accept=".json,application/json" data-save-import ${busy?'disabled':''}></label><button data-save-action="new" ${busy?'disabled':''}>Новая игра</button></div>
- <small>Автосохранение работает отдельно. Перед загрузкой другого города или новой игрой этот город попадёт в архив.</small></section>
+ <small><output data-autosave-state>${esc(autosaveStatus)}</output> Перед загрузкой другого города или началом новой игры текущий город попадёт в архив.</small></section>
  <div class="save-tabs" role="tablist" aria-label="Тип сохранений">${[['all','Все'],['manual','Снимки'],['archive','Архивы']].map(([id,label])=>`<button role="tab" aria-selected="${tab===id}" data-save-tab="${id}" ${busy?'disabled':''}>${label} · ${id==='all'?entries.length:entries.filter(e=>e.kind===id).length}</button>`).join('')}</div>
  <p class="save-status" role="status">${esc(busy?'Подожди, работаем с сохранением…':message)}</p>${error?`<p class="save-error" role="alert">${esc(error)}</p>`:''}
  <div class="save-grid">${filtered.map(e=>`<article class="save-card"><h3>${esc(e.name)}</h3><p>${facts(e)}</p><p><small>${mapInfo(e)} · ${esc(modes[e.mode]||e.mode)}<br>${esc(new Date(e.createdAt).toLocaleString('ru-RU'))} · ${e.kind==='archive'?'Архив':'Снимок'}</small></p>
@@ -25,9 +25,9 @@ export function downloadSave(raw,name='Город'){
  link.href=url;link.download=`${name.replace(/[\\/:*?"<>|\u0000-\u001f]/g,'-').slice(0,80)}.json`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-export function createSaveLibraryUI({root,library,getState,encode,onLoad,onClose,onNew,download=downloadSave}){
+export function createSaveLibraryUI({root,library,getState,getAutosaveStatus=()=>'',encode,onLoad,onClose,onNew,download=downloadSave}){
  let entries=[],tab='all',busy=false,message='',error='',confirmDelete=null,renameId=null,destroyed=false;
- const render=()=>{if(!destroyed)root.innerHTML=saveLibraryHTML({entries,current:saveMetadata(getState()),tab,busy,message,error,confirmDelete,renameId});};
+ const render=()=>{if(!destroyed)root.innerHTML=saveLibraryHTML({entries,current:saveMetadata(getState()),autosaveStatus:getAutosaveStatus(),tab,busy,message,error,confirmDelete,renameId});};
  async function run(action,success=''){
   if(busy||destroyed)return;busy=true;error='';render();
   try{await action();if(!destroyed){entries=await library.list();message=success;}}
@@ -60,5 +60,5 @@ export function createSaveLibraryUI({root,library,getState,encode,onLoad,onClose
  }
  root.addEventListener('click',click);root.addEventListener('submit',submit);root.addEventListener('change',change);
  render();const ready=run(async()=>{},'');
- return {ready,destroy(){destroyed=true;root.removeEventListener('click',click);root.removeEventListener('submit',submit);root.removeEventListener('change',change);}};
+ return {ready,refreshAutosave(){const label=root.querySelector('[data-autosave-state]');if(label)label.textContent=getAutosaveStatus();},destroy(){destroyed=true;root.removeEventListener('click',click);root.removeEventListener('submit',submit);root.removeEventListener('change',change);}};
 }

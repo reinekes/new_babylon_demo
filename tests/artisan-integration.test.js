@@ -24,8 +24,15 @@ test('brewer physically picks food and a vessel, works and delivers beer with va
  const beer=s.resources.beer+s.buildings.reduce((n,b)=>n+(b.workshopStock?.output?.beer||0)+(b.householdStock?.beer||0)+(b.type==='brewery'?b.artisan.ready:0),0)+s.citizens.reduce((n,c)=>n+(c.cargo.beer||0),0)+(s.firstBeerFeast.status==='done'?1:0)+(s.festival?.occasion==='firstBeer'&&!s.festival.consumed?1:0);
  assert.equal(beer,3,'three actual drinks remain accounted for, including the served first cup');assert.equal(s.firstBeerFeast.status,'done');assert.ok(s.delivered.beer>=2,'the remaining two drinks travel as real cargo');
  assert.equal(b.productionHistory.reduce((n,row)=>n+(row.resources.beer||0),0),3,'only the first batch has completed');
- assert.equal(b.artisan.stage,'brewing','after the party workers start a second batch before the last carrier arrives');assert.ok(b.artisan.elapsed>0&&b.artisan.elapsed<15);
+ // The second grain delivery and the last outgoing beer travel independently.
+ for(let i=0;i<1200&&b.artisan.stage!=='brewing';i++){s.event=null;advanceTime(s,.1);}
+ assert.equal(b.artisan.stage,'brewing','a resupplied brewer starts the second batch after the party');assert.ok(b.artisan.elapsed>0&&b.artisan.elapsed<15);
  assert.equal(b.artisan.vesselUses,2,'starting that second actual batch consumes exactly the second use');assert.ok(decode(encode(s)));
+ const beerProduced=()=>b.productionHistory.reduce((n,row)=>n+(row.resources.beer||0),0);
+ for(let i=0;i<1200&&beerProduced()<6;i++){s.event=null;advanceTime(s,.1);}
+ assert.equal(beerProduced(),6,'two completed batches are recorded');
+ assert.equal(b.artisan.vesselUses,2,'finishing a batch does not consume another use');
+ assert.ok(decode(encode(s)));
 });
 test('a full warehouse keeps completed pottery in the workshop until storage is freed',()=>{const s=fixture('pottery'),b=s.buildings.at(-1);for(const c of s.citizens)if(c.age>=16)setCitizenRole(s,c.id,'carrier');for(const h of s.buildings.filter(b=>b.type==='house'))h.householdStock.pottery=2;putStock(s,'9,8','pottery',200);Object.assign(b.artisan,{stage:'ready',ready:2});for(let i=0;i<300;i++){s.event=null;advanceTime(s,.1);}assert.equal(s.resources.pottery,200);assert.equal(b.workshopStock.output.pottery,2);assert.ok(decode(encode(s)));s.resources.pottery-=2;syncInventory(s);for(let i=0;i<1000&&s.resources.pottery<200;i++){s.event=null;advanceTime(s,.1);}assert.equal(s.resources.pottery,200);assert.ok(decode(encode(s)));});
 test('demolition refunds buffered food and an unused vessel; cancellation refunds only paid build materials',async()=>{const {cancelConstruction}=await import('../management.js');const s=fixture('brewery'),b=s.buildings.at(-1);Object.assign(b.artisan,{food:2,pottery:1});const food=s.resources.food,pottery=s.resources.pottery;assert.ok(demolish(s,10,9).ok);assert.equal(s.resources.food,food+2);assert.equal(s.resources.pottery,pottery+1);assert.ok(decode(encode(s)));const before={...s.resources};assert.ok(build(s,'pottery',10,9).ok);assert.ok(cancelConstruction(s,10,9).ok);assert.deepEqual(s.resources,before);assert.ok(decode(encode(s)));});

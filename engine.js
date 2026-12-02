@@ -638,7 +638,7 @@ export function decode(raw){
    for(const r of [s.resources,s.delivered,...(s.buildings||[]).map(b=>b.stock)])if(r){r.timber??=0;r.joinery??=0;}
    const c=s.trade?.caravan;if(c)for(const [k,sell]of [['timber',8],['joinery',24]]){c.stock[k]??=0;c.prices[k]??={buy:sell+2,sell};}
   }
-  if(oldGathering&&s.gathering===undefined)initializeGathering(s);if(!validateGathering(s)||!validateFisheries(s))return null;
+  if(oldGathering&&s.gathering===undefined)initializeGathering(s);if(!validateGathering(s,{recoverFishingGear:true})||!validateFisheries(s))return null;
   if(s.world&&!validateWorld(s)||!validateMineralPits(s,'clay')||!validateMineralPits(s,'stone')||!validateForests(s)||!validateReedBeds(s))return null;
   if(oldEcology)initializeEcology(s,{legacy:true});
   if(!validateEcology(s))return null;

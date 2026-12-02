@@ -1,0 +1,46 @@
+{
+  "population": 612,
+  "buildings": 303,
+  "seed": 1524547168,
+  "speed": 4,
+  "realSecondsPerFrame": 0.03333333333333333,
+  "steps": 240,
+  "runs": [
+    {
+      "version": "before",
+      "weather3000CpuMs": 2961.561,
+      "p50CpuMs": 48.821,
+      "p95CpuMs": 134.79,
+      "meanCpuMs": 61.00729999999994,
+      "p95ElapsedMs": 210.65137500000128,
+      "sha256": "fa47742174820c088a3656640b4baa60d8eaa2bd10cb753094362b1eba8947f1"
+    },
+    {
+      "version": "after",
+      "weather3000CpuMs": 3.581,
+      "p50CpuMs": 36.265,
+      "p95CpuMs": 121.009,
+      "meanCpuMs": 47.84411666666666,
+      "p95ElapsedMs": 142.7779159999991,
+      "sha256": "fa47742174820c088a3656640b4baa60d8eaa2bd10cb753094362b1eba8947f1"
+    },
+    {
+      "version": "after",
+      "weather3000CpuMs": 4.083,
+      "p50CpuMs": 28.227,
+      "p95CpuMs": 74.656,
+      "meanCpuMs": 36.682775000000014,
+      "p95ElapsedMs": 115.27708299999358,
+      "sha256": "fa47742174820c088a3656640b4baa60d8eaa2bd10cb753094362b1eba8947f1"
+    },
+    {
+      "version": "before",
+      "weather3000CpuMs": 2902.217,
+      "p50CpuMs": 34.679,
+      "p95CpuMs": 90.53,
+      "meanCpuMs": 45.63079166666666,
+      "p95ElapsedMs": 184.65737500000978,
+      "sha256": "fa47742174820c088a3656640b4baa60d8eaa2bd10cb753094362b1eba8947f1"
+    }
+  ]
+}

@@ -70,6 +70,7 @@ import {createUrukInterface} from './ui-uruk.js';
 import {manualGatheringView,orderManualGathering,cancelManualGathering} from './manual-gathering.js';
 import {manualGatheringHTML,bindManualGathering,reedBedHTML} from './ui-manual-gathering.js';
 import {createSaveLibrary} from './save-library.js';
+import {createAutosave} from './autosave.js';
 import {createSaveLibraryUI} from './ui-saves.js';
 import {runSeasonJump,seasonJumpReason} from './season-jump.js';
 import {festivalBlessingFrame} from './festival-blessing.js';
@@ -149,9 +150,12 @@ const desiredRoles=new Map();
 const entityAt=(x,y)=>state.buildings.find(b=>b.x===x&&b.y===y)||(state.roads||[]).find(b=>b.x===x&&b.y===y);
 const entityName=b=>b.type==='road'?'Участок дороги':buildingPresentation(state,b).name;
 let state=useOneDayCalendar(createNewCity({centeredStart:true})),loaded=false,storageOK=true,corrupt=false,legacyRaw=null;
-try{const raw=localStorage.getItem(key);if(raw){const saved=decode(raw);if(saved){state=enableCareerRules(useOneDayCalendar(saved));loaded=true;if(JSON.parse(raw).version<22)legacyRaw=raw;}else corrupt=true;}}catch{storageOK=false;}
 const saveLibrary=createSaveLibrary();
-let savesUI=null,switchingCity=false,citySwitchRevision=0;
+const autosave=createAutosave({key,local:()=>localStorage,library:saveLibrary});
+window.addEventListener('storage',event=>autosave.observeStorage(event));
+try{const raw=await autosave.read();if(raw){const saved=decode(raw);if(saved){state=enableCareerRules(useOneDayCalendar(saved));loaded=true;if(JSON.parse(raw).version<22)legacyRaw=raw;}else corrupt=true;}}catch{storageOK=false;}
+let savesUI=null,switchingCity=false,citySwitchRevision=0,cityWriteController=null,saveRevision=0;
+let autosaveStatus='';
 let encyclopediaUI=null,encyclopediaRequest=0;
 let seasonJumping=false;
 let urukUI=null,displayedOffer=null;
@@ -320,9 +324,30 @@ const godhoodUI=createGodhoodControls({root:$('city').parentNode,getState:()=>st
 const resident=value=>residentLinkHTML(state,value);
 bindResidentLinks(document,{getState:()=>state,onLiving:c=>{if(dialog.open)closeDialog();renderer.focusOn(c.x,c.y);personDetail(c);},onArchived:id=>showLifeAnalytics(id)});
 function toast(text){setHTML($('toast'),residentTextHTML(state,text));$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500);}
-function save(){
- try{if(legacyRaw){localStorage.setItem('new-babylon-backup-before-valley',legacyRaw);legacyRaw=null;}localStorage.setItem(key,encode(state));storageOK=true;$('save-status').textContent='●  Сохранено';$('save-status').title='Город, жители и грузы сохранены в этом браузере';}
- catch{if(storageOK)toast('Браузер не разрешает сохранение. Игра продолжится до закрытия вкладки.');storageOK=false;$('save-status').textContent='○  Без сохранения';}
+function markSaved(backend){
+ autosaveStatus=`Автосохранение завершено (${backend}).`;savesUI?.refreshAutosave();
+ storageOK=true;$('save-status').textContent='●  Сохранено';
+ $('save-status').title=`Город, жители и грузы сохранены в этом браузере (${backend})`;
+}
+async function save(){
+ if(switchingCity)return false;
+ const revision=++saveRevision,backup=legacyRaw;
+ autosaveStatus='Идёт автосохранение…';savesUI?.refreshAutosave();
+ try{
+  const backend=await autosave.write(encode(state),backup);
+  if(revision===saveRevision){
+   if(legacyRaw===backup)legacyRaw=null;
+   markSaved(backend);
+  }
+  return true;
+ }catch{
+  if(revision===saveRevision){
+   if(storageOK)toast('Не удалось сохранить город в браузере. Скачай текущий город в меню «Сохранения».');
+   autosaveStatus='Автосохранение не удалось. Скачай текущий город.';savesUI?.refreshAutosave();
+   storageOK=false;$('save-status').textContent='○  Без сохранения';$('save-status').title='Последние изменения не записаны';
+  }
+  return false;
+ }
 }
 const roles=PROFESSION_NAMES;
 const phases={toCollectCart:'Идёт во двор за тележкой',toReturnCart:'Возвращает тележку во двор',toEveningGame:'Идёт к соседям на игру',eveningGuest:'В гостях у соседей',toManualGathering:'Идёт к залежи за сырьём',manualGathering:'Медленно собирает сырьё вручную',awakening:'Идёт к источнику: первый знак бога',toWorkshop:'Несёт добытое сырьё в свой двор',waterTrip:'Несёт воду / набирает у берега',toClothesSupply:'Забирает одежду со склада',toClothesHome:'Несёт одежду семье',toCraftSupply:'Идёт за сырьём на склад',toDistrictSupply:'Идёт за грузом на склад',toDistrictStore:'Перевозит между складами',toSchool:'Идёт учиться в храм',studying:'Учится в храме',home:'Дома',resting:'Дома · груз сохранён до утра',toHealer:'Идёт к лекарю',treatment:'Лечится в доме лекаря',toRest:'Идёт домой с грузом',toWork:'Идёт на работу',working:'Собирает ресурс',toStore:'Несёт груз на склад',returnWork:'Возвращается к работе',toHome:'Возвращается домой',blocked:'Нет доступного пути',toSupply:'Идёт за материалами',toSite:'Идёт на стройку',constructing:'Возводит здание',waiting:'Ждёт материалы',unloading:'Ждёт свободного места на складе',toMarket:'Идёт за покупками на рынок',toSaleSupply:'Забирает проданное со склада',toSaleMarket:'Несёт проданный груз в караван',toPantrySupply:'Идёт за едой для семьи',toPantryHome:'Несёт еду домой',playing:'Играет у дома'};
@@ -1916,7 +1941,7 @@ function update(){
  $('city').parentElement.classList.toggle('is-night',clock.night>.45);updateRationScene();updateDetail();renderManagement();renderSupply();refreshCityOverview();refreshLifeAnalytics();renderFestival();for(const el of document.querySelectorAll('[data-cost]'))setHTML(el,costs(BUILDINGS[el.dataset.cost]));$('open-construction').textContent=`Стройки · ${orderedSites(state).length}`;$('open-trade').textContent=state.trade.caravan?`● Торговля · ${state.trade.silver}`:`Торговля · ${state.trade.silver}`;$('open-trade').classList.toggle('caravan-here',state.trade.caravan?.phase==='trading');$('open-trade').title=marketStatus(state);
 }
 function openDialog(kind,html){
- if(switchingCity)citySwitchRevision++;
+ if(switchingCity){citySwitchRevision++;cityWriteController?.abort(Error('Загрузка отменена. Текущий город остался открытым.'));}
  savesUI?.destroy();savesUI=null;encyclopediaUI?.destroy();encyclopediaUI=null;encyclopediaRequest++;
  modalKind=kind;dialog.dataset.kind=kind;
  $('dialog-content').innerHTML=`<div class="dialog-inner">${html}</div>`;
@@ -1929,7 +1954,7 @@ function openDialog(kind,html){
  endingTitle?.focus({preventScroll:true});
  dialog.scrollTop=0;$('dialog-content').scrollTop=0;resetFrameClock();
 }
-function closeDialog(){if(switchingCity)citySwitchRevision++;savesUI?.destroy();savesUI=null;encyclopediaUI?.destroy();encyclopediaUI=null;encyclopediaRequest++;dialog.close();modalKind=null;delete dialog.dataset.kind;delete dialog.dataset.replace;resetFrameClock();}
+function closeDialog(){if(switchingCity){citySwitchRevision++;cityWriteController?.abort(Error('Загрузка отменена. Текущий город остался открытым.'));}savesUI?.destroy();savesUI=null;encyclopediaUI?.destroy();encyclopediaUI=null;encyclopediaRequest++;dialog.close();modalKind=null;delete dialog.dataset.kind;delete dialog.dataset.replace;resetFrameClock();}
 function intro(){
  const barley=state.cropCalendar===AUTUMN_CROPS
   ?'Ячмень сеют осенью, зимой он растёт при поливе, весной его жнут. Уже посеянные по прежним правилам поля завершат свой цикл.'
@@ -2169,9 +2194,16 @@ async function archiveCurrentCity(){
 }
 async function replaceCity(next,{fresh=false}={}){
  if(switchingCity)throw Error('Дождись завершения загрузки города.');
- switchingCity=true;paused=true;const revision=++citySwitchRevision;
- try{await archiveCurrentCity();if(revision!==citySwitchRevision)throw Error('Загрузка отменена. Текущий город остался открытым.');state=enableCareerRules(useOneDayCalendar(next));loaded=true;legacyRaw=null;resetCityPresentation();save();update();if(fresh)intro();else{toast('Город загружен. Предыдущая история лежит в архиве. Нажми ▶, чтобы продолжить.');checkDialogs();}}
- finally{switchingCity=false;}
+ switchingCity=true;paused=true;saveRevision++;const revision=++citySwitchRevision;
+ try{
+  await archiveCurrentCity();
+  if(revision!==citySwitchRevision)throw Error('Загрузка отменена. Текущий город остался открытым.');
+  const nextState=enableCareerRules(useOneDayCalendar(next));
+  cityWriteController=new AbortController();
+  const backend=await autosave.write(encode(nextState),legacyRaw,cityWriteController.signal);
+  cityWriteController=null;state=nextState;loaded=true;legacyRaw=null;resetCityPresentation();markSaved(backend);update();
+  if(fresh)intro();else{toast('Город загружен. Предыдущая история лежит в архиве. Нажми ▶, чтобы продолжить.');checkDialogs();}
+ }finally{cityWriteController=null;switchingCity=false;}
 }
 async function newGame(mode){
  if(switchingCity)return;
@@ -2190,7 +2222,7 @@ async function newGame(mode){
 function showSaves(){
  if(relicControlActive(state)){toast('Сначала заверши путь избранного');return;}
  paused=true;save();openDialog('saves','<div id="saves-root"></div>');
- savesUI=createSaveLibraryUI({root:$('saves-root'),library:saveLibrary,getState:()=>state,encode,onClose:()=>{closeDialog();update();},onNew:askReset,onLoad:next=>replaceCity(next)});update();
+ savesUI=createSaveLibraryUI({root:$('saves-root'),library:saveLibrary,getState:()=>state,getAutosaveStatus:()=>autosaveStatus,encode,onClose:()=>{closeDialog();update();},onNew:askReset,onLoad:next=>replaceCity(next)});update();
 }
 function chooseNewMode(replace=false){paused=true;openDialog('mode',modeChooserHTML({replace}));dialog.dataset.replace=String(replace);document.querySelectorAll('[data-new-mode]').forEach(button=>button.onclick=()=>newGame(button.dataset.newMode));if($('cancel-mode'))$('cancel-mode').onclick=()=>{closeDialog();checkDialogs();};}
 function askReset(){chooseNewMode(true);}

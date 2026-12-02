@@ -46,3 +46,9 @@ test('closing the library while reading a snapshot never starts a late city repl
  const ui=createSaveLibraryUI({root,library,getState:()=>state,encode,onLoad:()=>{loads++;},onClose(){},onNew(){}});
  await ui.ready;root.querySelector('[data-save-action="load"]').click();ui.destroy();finish({raw:encode(state),name:'Снимок'});await new Promise(resolve=>setTimeout(resolve,0));assert.equal(loads,0);dom.window.close();
 });
+
+test('active autosave feedback updates without replacing a typed snapshot name',async()=>{
+ const dom=new JSDOM('<main/>'),root=dom.window.document.querySelector('main'),s=createGame(),lib=createSaveLibrary({indexedDB:new IDBFactory()});let status='Сохранение…';
+ const ui=createSaveLibraryUI({root,library:lib,getState:()=>s,getAutosaveStatus:()=>status,encode});
+ try{await ui.ready;const input=root.querySelector('[name=save-name]');input.value='Мой снимок';status='Автосохранение завершено (IndexedDB).';ui.refreshAutosave();assert.equal(root.querySelector('[data-autosave-state]').textContent,status);assert.equal(root.querySelector('[name=save-name]'),input);assert.equal(input.value,'Мой снимок');}finally{ui.destroy();lib.close();dom.window.close();}
+});

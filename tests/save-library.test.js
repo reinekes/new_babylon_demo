@@ -20,7 +20,7 @@ test('corrupt imports and unsupported saves never write records',async()=>{
 test('unavailable or aborted storage reports a failure, preserving earlier records',async()=>{
  const unavailable=createSaveLibrary({indexedDB:null});await assert.rejects(unavailable.list(),/хранилищ/i);
  const factory=new IDBFactory(),lib=createSaveLibrary({indexedDB:factory}),raw=encode(createGame());await lib.create(raw,'До ошибки');
- const db=await new Promise((resolve,reject)=>{const r=factory.open('new-babylon-save-library',1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
+ const db=await new Promise((resolve,reject)=>{const r=factory.open('new-babylon-save-library');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
  const original=db.constructor.prototype.transaction;db.constructor.prototype.transaction=function(...args){const tx=original.apply(this,args);if(args[1]==='readwrite')queueMicrotask(()=>tx.abort());return tx;};
  try{await assert.rejects(lib.create(raw,'Не сохранено'));assert.equal((await lib.list()).length,1);}finally{db.constructor.prototype.transaction=original;db.close();lib.close();}
 });

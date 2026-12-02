@@ -13,7 +13,7 @@ import {fisheryKey,fisheryStock} from './fishery-stock.js';
 import {isStrictSumer} from './scenario-profiles.js';
 import {fishingWaterTargets,validFishingWaterTarget} from './fishing-water.js';
 import {manualGatheringActivity} from './manual-gathering.js';
-import {naturalAnimalsFor} from './fauna.js';
+import {naturalAnimalsFor,naturalFishFor} from './fauna.js';
 import {catPettingPairs} from './pests.js';
 import {isDryPoint,worldWidth,worldHeight} from './world.js';
 import {BUILDINGS,buildingKey,isOperational} from './definitions.js';
@@ -23,8 +23,8 @@ const kindFor={logging:'tree',quarry:'rock'},clamp=n=>Math.max(0,Math.min(1,n));
 const localLegs=new WeakMap();
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function initializeGathering(s){s.gathering??={features:[],jobs:[],kills:[]};return s.gathering;}
-export function clearGround(s,p){return isDryPoint(s,p.x,p.y)&&!s.buildings.some(b=>!isExtractionCourt(b)&&!['field','garden','canal','bridge'].includes(b.type)&&Math.abs(p.x-b.x)<.43&&Math.abs(p.y-b.y)<.43);}
-export function gatheringPathClear(s,a,b){const steps=Math.max(1,Math.ceil(distance(a,b)*18));for(let i=0;i<=steps;i++)if(!clearGround(s,{x:a.x+(b.x-a.x)*i/steps,y:a.y+(b.y-a.y)*i/steps}))return false;return true;}
+export function clearGround(s,p,ignoreBuilding=null){return isDryPoint(s,p.x,p.y)&&!s.buildings.some(b=>b!==ignoreBuilding&&!isExtractionCourt(b)&&!['field','garden','canal','bridge'].includes(b.type)&&Math.abs(p.x-b.x)<.43&&Math.abs(p.y-b.y)<.43);}
+export function gatheringPathClear(s,a,b,ignoreBuilding=null){const steps=Math.max(1,Math.ceil(distance(a,b)*18));for(let i=0;i<=steps;i++)if(!clearGround(s,{x:a.x+(b.x-a.x)*i/steps,y:a.y+(b.y-a.y)*i/steps},ignoreBuilding))return false;return true;}
 function pointNear(s,origin,radius,angle){return {x:origin.x+Math.cos(angle)*radius,y:origin.y+Math.sin(angle)*radius};}
 function featureTargets(s,b,origin){
  const g=initializeGathering(s),kind=kindFor[b.type],prefix=`${kind}:${buildingKey(b)}:`;
@@ -40,8 +40,8 @@ function fishAvailable(state,target){
  return !stock.resting&&stock.stock>1e-8;
 }
 function nearbyFish(state,origin){
- return [...naturalAnimalsFor(state),...fishingWaterTargets(state,origin)]
-  .filter(target=>target.kind==='fish'&&distance(origin,target)<3);
+ return [...naturalFishFor(state),...fishingWaterTargets(state,origin)]
+  .filter(target=>distance(origin,target)<3);
 }
 function fishingStand(state,from,target,jobs=[]){
  for(let d=.23;d<1.7;d+=.09)for(let i=0;i<12;i++){
@@ -88,7 +88,7 @@ function newJob(s,c,b,origin){
   const fish=nearbyFish(s,origin).filter(a=>!reserved.has(a.id)).sort((a,b)=>distance(c,a)-distance(c,b));
   for(const a of fish){
    if(!fishAvailable(s,a))continue;
-   stand=fishingStand(s,c,a,g.jobs);
+   stand=fishingStand(s,origin,a,g.jobs);
    if(stand){target={id:a.id,kind:'fish',x:a.x,y:a.y};break;}
   }
  }
@@ -190,7 +190,7 @@ export function actorWorkActivity(s,c,pettingPairs,workplaces){
  const pair=(pettingPairs||catPettingPairs(s)).find(p=>p.citizenId===c.id);return pair?{kind:'petting',target:{x:pair.x,y:pair.y},progress:((s.simTime||0)%3)/3,stage:'working'}:null;
 }
 export function fishingLandingSeconds(landing){return landing.firstBlessed?8:1.8;}
-export function validateGathering(s){
+export function validateGathering(s,{recoverFishingGear=false}={}){
  const g=s.gathering,finite=(n,min=0,max=1e9)=>Number.isFinite(n)&&n>=min&&n<=max,point=p=>p&&finite(p.x,-.5,worldWidth(s)-.5)&&finite(p.y,-.5,worldHeight(s)-.5),unique=a=>new Set(a).size===a.length;
  if(!g||!Array.isArray(s.citizens)||!Array.isArray(s.buildings)||!Array.isArray(g.features)||!Array.isArray(g.jobs)||!Array.isArray(g.kills)||g.features.length>worldWidth(s)*worldHeight(s)*4||g.jobs.length>s.population||g.kills.length>128)return false;
  for(const c of s.citizens){
@@ -203,10 +203,18 @@ export function validateGathering(s){
  if(g.kills.some(k=>typeof k.id!=='string'||!/^gazelle-\d+$/.test(k.id)||k.kind!=='gazelle'||!point(k)||!finite(k.time,0,s.simTime+.1)||!finite(k.respawnAt,k.time, k.time+180.001)||k.taken!==undefined&&k.taken!==true||k.hauler!==undefined&&(!k.taken||!Number.isInteger(k.hauler)||!s.citizens.some(c=>c.id===k.hauler))))return false;
  const natural=new Map(naturalAnimalsFor(s).map(a=>[a.id,a]));
  if(!unique(g.jobs.map(j=>j.target?.id)))return false;
- return !g.jobs.some(j=>{
+ const retryGear=new Set();
+ const invalid=g.jobs.some(j=>{
   const building=s.buildings.find(b=>buildingKey(b)===j.work&&b.type===j.kind),court=isExtractionCourt(building)&&extractableCourts.has(j.kind);
   if(!Number.isInteger(j.citizen)||!s.citizens.some(c=>c.id===j.citizen&&c.work===j.work)||typeof j.work!=='string'||!building||!GATHERING_TYPES.includes(j.kind)&&!court||!point(j.target)||typeof j.target.id!=='string'||!point(j.stand)||!point(j.origin)||!(['approach','working','return'].includes(j.stage)||j.stage==='gear'&&j.kind==='fishing'||j.stage==='retrieve'&&j.kind==='hunting'&&g.kills.some(k=>k.id===j.target.id&&!k.taken))||!finite(j.progress,0,1))return true;
-  if(!clearGround(s,j.stand)||!gatheringPathClear(s,j.origin,j.stand))return true;
+  if(!clearGround(s,j.stand))return true;
+  if(!gatheringPathClear(s,j.origin,j.stand)){
+   // Older crews sometimes chose a bank from their previous position before collecting the rod.
+   // The next live gathering tick would cancel this unstarted trip through its own yard.
+   if(!recoverFishingGear||j.kind!=='fishing'||j.stage!=='gear'||j.progress!==0||j.source!==undefined||
+    distance(j.origin,building)>.71||!validFishingWaterTarget(s,j.target,j.origin,j.stand)||!gatheringPathClear(s,j.origin,j.stand,building))return true;
+   retryGear.add(j);return false;
+  }
   if(j.source!==undefined){
    if(!court||!j.source||Object.keys(j.source).length!==2||j.target.kind!==extractionKinds[j.kind])return true;
    const {x,y}=j.source,standIndex=Number(j.target.id.slice(-1));
@@ -217,4 +225,7 @@ export function validateGathering(s){
   if(j.kind==='fishing'&&j.target.id.startsWith('fish:water:'))return !validFishingWaterTarget(s,j.target,j.origin,j.stand);
   return natural.get(j.target.id)?.kind!==(j.kind==='hunting'?'gazelle':'fish')||j.target.kind!==(j.kind==='hunting'?'gazelle':'fish');
  });
+ if(invalid)return false;
+ if(retryGear.size)g.jobs=g.jobs.filter(j=>!retryGear.has(j));
+ return true;
 }

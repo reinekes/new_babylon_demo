@@ -1,0 +1,250 @@
+{
+  "ab-612": {
+    "source": "y177-s1-p612.json.gz",
+    "steps": 240,
+    "speed": 4,
+    "startingDigest": "caab0d5d054b225bba479fc2629cb1a3981d8604734fb3995e7768f5ade9e64e",
+    "runs": [
+      {
+        "version": "baseline",
+        "queryCpuMs": 28.05,
+        "fishPositions": "2f6a066d6455ad402829341c5fcef9ff581c2bbbd554e01205e48e64630205b3",
+        "cpuMean": 37.31870833333336,
+        "cpuMedian": 30.36,
+        "cpu95": 79.188,
+        "wallMean": 22.809665975000005,
+        "wall95": 38.16687499999989,
+        "savedBytes": 4888639,
+        "sha": "fa47742174820c088a3656640b4baa60d8eaa2bd10cb753094362b1eba8947f1",
+        "valid": true
+      },
+      {
+        "version": "candidate",
+        "queryCpuMs": 3.073,
+        "fishPositions": "2f6a066d6455ad402829341c5fcef9ff581c2bbbd554e01205e48e64630205b3",
+        "cpuMean": 32.21089166666664,
+        "cpuMedian": 23.463,
+        "cpu95": 76.739,
+        "wallMean": 19.9880846958333,
+        "wall95": 36.46791699999994,
+        "savedBytes": 4888639,
+        "sha": "fa47742174820c088a3656640b4baa60d8eaa2bd10cb753094362b1eba8947f1",
+        "valid": true
+      },
+      {
+        "version": "candidate",
+        "queryCpuMs": 0.514,
+        "fishPositions": "2f6a066d6455ad402829341c5fcef9ff581c2bbbd554e01205e48e64630205b3",
+        "cpuMean": 23.605675,
+        "cpuMedian": 18.71,
+        "cpu95": 54.297,
+        "wallMean": 18.39904495416665,
+        "wall95": 33.25629100000151,
+        "savedBytes": 4888639,
+        "sha": "fa47742174820c088a3656640b4baa60d8eaa2bd10cb753094362b1eba8947f1",
+        "valid": true
+      },
+      {
+        "version": "baseline",
+        "queryCpuMs": 25.28,
+        "fishPositions": "2f6a066d6455ad402829341c5fcef9ff581c2bbbd554e01205e48e64630205b3",
+        "cpuMean": 27.193345833333336,
+        "cpuMedian": 20.897,
+        "cpu95": 61.333,
+        "wallMean": 20.91630645833308,
+        "wall95": 40.6974999999984,
+        "savedBytes": 4888639,
+        "sha": "fa47742174820c088a3656640b4baa60d8eaa2bd10cb753094362b1eba8947f1",
+        "valid": true
+      }
+    ]
+  },
+  "ab-637": {
+    "source": "y178-s3-p637.json.gz",
+    "steps": 240,
+    "speed": 4,
+    "startingDigest": "5585e90cff7ce1f7336cf90434cd4d76501756c947f7887b7ae4d8d7aac3a336",
+    "runs": [
+      {
+        "version": "baseline",
+        "queryCpuMs": 35.568,
+        "fishPositions": "f92ebda78df2a3a6644680e37c754cd052a668f5460e618e3c4d9239db0511a7",
+        "cpuMean": 45.6241333333333,
+        "cpuMedian": 34.163,
+        "cpu95": 91.542,
+        "wallMean": 27.82237116666668,
+        "wall95": 42.96245799999997,
+        "savedBytes": 5032465,
+        "sha": "d96588c562e2e23978b9ea435bc2ef76af46c0243876b2650ec9ca40b37a91db",
+        "valid": true
+      },
+      {
+        "version": "candidate",
+        "queryCpuMs": 3.026,
+        "fishPositions": "f92ebda78df2a3a6644680e37c754cd052a668f5460e618e3c4d9239db0511a7",
+        "cpuMean": 42.2036375,
+        "cpuMedian": 30.279,
+        "cpu95": 87.316,
+        "wallMean": 26.2369994416667,
+        "wall95": 44.926290999999765,
+        "savedBytes": 5032465,
+        "sha": "d96588c562e2e23978b9ea435bc2ef76af46c0243876b2650ec9ca40b37a91db",
+        "valid": true
+      },
+      {
+        "version": "candidate",
+        "queryCpuMs": 0.793,
+        "fishPositions": "f92ebda78df2a3a6644680e37c754cd052a668f5460e618e3c4d9239db0511a7",
+        "cpuMean": 27.5830375,
+        "cpuMedian": 23.021,
+        "cpu95": 59.16,
+        "wallMean": 23.597880158333517,
+        "wall95": 37.54179199999999,
+        "savedBytes": 5032465,
+        "sha": "d96588c562e2e23978b9ea435bc2ef76af46c0243876b2650ec9ca40b37a91db",
+        "valid": true
+      },
+      {
+        "version": "baseline",
+        "queryCpuMs": 43.932,
+        "fishPositions": "f92ebda78df2a3a6644680e37c754cd052a668f5460e618e3c4d9239db0511a7",
+        "cpuMean": 34.59233333333334,
+        "cpuMedian": 27.083,
+        "cpu95": 73.48,
+        "wallMean": 28.528247020833184,
+        "wall95": 46.704125000000204,
+        "savedBytes": 5032465,
+        "sha": "d96588c562e2e23978b9ea435bc2ef76af46c0243876b2650ec9ca40b37a91db",
+        "valid": true
+      }
+    ]
+  },
+  "ab-681": {
+    "source": "y182-s2-p681.json.gz",
+    "steps": 240,
+    "speed": 4,
+    "startingDigest": "fdd1364e6f35e2fe61bd867c3ed1119bdd1d8f2e9bd4728eac6c1c1ba695e2e9",
+    "runs": [
+      {
+        "version": "baseline",
+        "queryCpuMs": 30.259,
+        "fishPositions": "b84ead11c29bf20ee438f1f2d0fc98debb51a99593d85740fecfc6e467e7734c",
+        "cpuMean": 47.10655000000001,
+        "cpuMedian": 36.721,
+        "cpu95": 97.228,
+        "wallMean": 33.29367693333332,
+        "wall95": 63.97724999999991,
+        "savedBytes": 5305889,
+        "sha": "909b1065df6960db5398d452a8d84257de7969d9e0e71462f39ceaca3373a550",
+        "valid": true
+      },
+      {
+        "version": "candidate",
+        "queryCpuMs": 3.91,
+        "fishPositions": "b84ead11c29bf20ee438f1f2d0fc98debb51a99593d85740fecfc6e467e7734c",
+        "cpuMean": 43.49957083333331,
+        "cpuMedian": 34.855,
+        "cpu95": 90.113,
+        "wallMean": 38.55509170416675,
+        "wall95": 77.14570800000001,
+        "savedBytes": 5305889,
+        "sha": "909b1065df6960db5398d452a8d84257de7969d9e0e71462f39ceaca3373a550",
+        "valid": true
+      },
+      {
+        "version": "candidate",
+        "queryCpuMs": 0.583,
+        "fishPositions": "b84ead11c29bf20ee438f1f2d0fc98debb51a99593d85740fecfc6e467e7734c",
+        "cpuMean": 26.768075000000007,
+        "cpuMedian": 20.154,
+        "cpu95": 63.784,
+        "wallMean": 22.809611149999895,
+        "wall95": 40.0660420000022,
+        "savedBytes": 5305889,
+        "sha": "909b1065df6960db5398d452a8d84257de7969d9e0e71462f39ceaca3373a550",
+        "valid": true
+      },
+      {
+        "version": "baseline",
+        "queryCpuMs": 26.611,
+        "fishPositions": "b84ead11c29bf20ee438f1f2d0fc98debb51a99593d85740fecfc6e467e7734c",
+        "cpuMean": 28.81250416666668,
+        "cpuMedian": 23.104,
+        "cpu95": 56.003,
+        "wallMean": 24.601325008333273,
+        "wall95": 40.02170800000022,
+        "savedBytes": 5305889,
+        "sha": "909b1065df6960db5398d452a8d84257de7969d9e0e71462f39ceaca3373a550",
+        "valid": true
+      }
+    ]
+  },
+  "stages": {
+    "y177-s1-p612": {
+      "sampleCount": 25,
+      "workerObservations": 1300,
+      "stages": [
+        "approach",
+        "working",
+        "gear",
+        "toHome",
+        "toWork",
+        "toWorkshop",
+        "waterTrip",
+        "toPantryHome"
+      ],
+      "tasks": [
+        "fishing",
+        "take-rod",
+        "land-fish"
+      ],
+      "trajectorySha256": "469ff17b8dd4b7f6bf83466d462d9a63fb46ef6578ab116959a3d009ea1bf532",
+      "saveSha256": "fa47742174820c088a3656640b4baa60d8eaa2bd10cb753094362b1eba8947f1"
+    },
+    "y178-s3-p637": {
+      "sampleCount": 25,
+      "workerObservations": 1300,
+      "stages": [
+        "approach",
+        "gear",
+        "home",
+        "toHome",
+        "toWork",
+        "toPantrySupply",
+        "waterTrip",
+        "working",
+        "toWorkshop",
+        "toPantryHome"
+      ],
+      "tasks": [
+        "fishing",
+        "land-fish",
+        "take-rod"
+      ],
+      "trajectorySha256": "ca31306618d5b53b28d5145edda87f1918e166c9418c2f0b5d32908b32416878",
+      "saveSha256": "d96588c562e2e23978b9ea435bc2ef76af46c0243876b2650ec9ca40b37a91db"
+    },
+    "y182-s2-p681": {
+      "sampleCount": 25,
+      "workerObservations": 1300,
+      "stages": [
+        "approach",
+        "working",
+        "gear",
+        "toPantryHome",
+        "toWork",
+        "toHome",
+        "waterTrip",
+        "toWorkshop",
+        "home"
+      ],
+      "tasks": [
+        "fishing",
+        "take-rod",
+        "land-fish"
+      ],
+      "trajectorySha256": "16e16477cf359cd5e494e3083e606b4b95f986d024c398ca85436d046ca681d5",
+      "saveSha256": "909b1065df6960db5398d452a8d84257de7969d9e0e71462f39ceaca3373a550"
+    }
+  }
+}

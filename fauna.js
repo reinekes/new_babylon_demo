@@ -182,6 +182,11 @@ export function naturalAnimalsFor(s,{displayGroups=false}={}){
   const behavior=motion.walking?'walking':motion.behavior|| (motion.atWater&&idle===0?'drinking':idle===1?'looking':idle===2?'resting':kind==='bird'?'perched':'grazing');
   result.push({id,kind,...decorative?{decorative,growth:.79+herdIndex*.055}:{},...motion,step:phase*5,behavior,headTurn:Math.sin(phase*.9)*.5});
  }
+ return result.concat(naturalFishFor(s,displayGroups));
+}
+
+export function naturalFishFor(s,displayGroups=false){
+ const time=motionTimeFor(s),result=[];
  // River coordinates follow the actual continuous river instead of cutting across bends.
  const riverFish=ecologyCount(s,'fish',36),length=riverLength(s),reach=Math.min(1.45,(length-2)/2);
  for(let i=0;i<riverFish;i++){
