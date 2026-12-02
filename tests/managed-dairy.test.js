@@ -73,3 +73,29 @@ test('every cow and calf has a separate standing position through the legal herd
   }
  }
 });
+
+test('reed delivered after the herd shrinks stays in its feed bin up to physical capacity',async()=>{
+ const {putBuildingInput,buildingInputRoom}=await import('../building-inventory.js');
+ const s=createGame({start:'established',scenario:strictScenario()});
+ const cow={type:'cowshed',x:10,y:9,level:1},sheep={type:'sheepfold',x:11,y:9,level:1};
+ startManagedDairy(cow);startManagedFlock(sheep);s.buildings.push(cow,sheep);syncCitizens(s);
+ Object.assign(cow.dairy,{cows:0,calves:0});Object.assign(sheep.flock,{adults:1,lambs:0,fleece:2});
+ for(const [yard,feed] of [[cow,cow.dairy],[sheep,sheep.flock]]){
+  const room=buildingInputRoom(s,yard,'reed');assert.ok(room>1);
+  assert.equal(putBuildingInput(s,yard,'reed',room+2),room);
+  assert.equal(feed.reed,room);assert.equal(putBuildingInput(s,yard,'reed',2),0);
+  assert.equal(yard.toolKit,undefined);
+ }
+ const raw=encode(s);assert.equal(encode(decode(raw)),raw);
+});
+
+test('loading a legacy feed delivery repairs only its null reed marker and preserves real tool supplies',()=>{
+ const s=createGame({start:'established',scenario:strictScenario()});
+ const b={type:'cowshed',x:10,y:9,level:1};startManagedDairy(b);s.buildings.push(b);syncCitizens(s);
+ b.dairy.reed=2;b.toolKit={edge:null,blade:.5,copper:0};
+ const good=encode(s),saved=JSON.parse(good),yard=saved.buildings.find(b=>b.type==='cowshed');
+ yard.toolKit.reed=null;
+ const recovered=decode(JSON.stringify(saved));assert.ok(recovered);assert.equal(encode(recovered),good);
+ yard.toolKit.reed=1;assert.equal(decode(JSON.stringify(saved)),null);
+ yard.toolKit.reed=null;yard.toolKit.copper=-1;assert.equal(decode(JSON.stringify(saved)),null);
+});

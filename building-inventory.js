@@ -98,7 +98,10 @@ export function putBuildingInput(s,b,k,amount){
  const actual=Math.min(n(amount),isResidence(b)&&k==='food'?Infinity:buildingInputRoom(s,b,k));if(actual<=0)return 0;
  if(isResidence(b)){if(k==='food'){b.pantry=n(b.pantry)+actual;b.pantryDelivered=n(b.pantryDelivered)+actual;}else if(k==='water'){b.water=n(b.water)+actual;b.waterDelivered=n(b.waterDelivered)+actual;}else b.householdStock[k]=n(b.householdStock[k])+actual;}
  else {
-  const process=Math.min(actual,processNeeds(b)[k]||0);
+  // Feed may already be on the way when a herd's ration shrinks. The bin
+  // accepts that delivery up to its physical capacity, independent of demand.
+  const toolSupply=k===toolResource(b)||k==='copper';
+  const process=toolSupply?Math.min(actual,processNeeds(b)[k]||0):actual;
   if(process){const buffer=inputBuffer(b);buffer[k]=n(buffer[k])+process;}
   if(actual>process)putToolSupply(b,k,actual-process);
  }return actual;

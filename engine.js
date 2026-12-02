@@ -656,6 +656,8 @@ export function decode(raw){
   const roadIds=new Set();for(const r of s.roads){if(r.type!=='road'||r.built!==undefined&&typeof r.built!=='boolean'||!integer(r.level,1,3)||typeof r.id!=='string'||roadIds.has(r.id)||!r.a||!r.b||!finite(r.x,-.5,worldWidth(s))||!finite(r.y,-.5,worldHeight(s))||Math.abs(Math.abs(r.a.x-r.b.x)+Math.abs(r.a.y-r.b.y)-1)>1e-7||[r.a,r.b,{x:r.x,y:r.y}].some(p=>!isDryPoint(s,p.x,p.y))||r.id!==roadKey(r.a,r.b)||r.x!==(r.a.x+r.b.x)/2||r.y!==(r.a.y+r.b.y)/2)return null;roadIds.add(r.id);}
   const cells=new Set(),bridgeRows=new Set();
   for(const b of s.buildings){
+   // Older livestock deliveries could write NaN as toolKit.reed (JSON null).
+   if(isStrictSumer(s)&&b.toolKit?.reed===null&&(b.type==='cowshed'&&b.dairy?.shortage!==undefined||b.type==='sheepfold'&&b.flock?.adults!==undefined))delete b.toolKit.reed;
    const key=buildingKey(b),land=terrain(b.x,b.y,s);
    if(b.campVacating!==undefined&&(b.campVacating!==true||!b.reedCamp)||
     b.campSalvage!==undefined&&(!b.campVacating||!b.campSalvage||Object.keys(b.campSalvage).length!==1||!finite(b.campSalvage.reed,0,CAMP_REEDS)))return null;
