@@ -11,6 +11,6 @@
 date: 2026-12-02
 type: report
 release: bank-and-petitions-20261202
-publication: local
+publication: github-pages
 groups: simulation; people
 source: GAME_DESIGN.md

@@ -52,8 +52,9 @@ class Handler(SimpleHTTPRequestHandler):
             if not isinstance(facts, dict) or facts.get("outcome") not in {"fallen", "sky"}:
                 return self.reply(400, {"error": "invalid ending"})
             message = json.dumps({
-                "model": os.environ.get("DEEPSEEK_MODEL", "deepseek-chat"),
+                "model": os.environ.get("DEEPSEEK_MODEL", "deepseek-flash"),
                 "max_tokens": 550,
+                "thinking": {"type": "disabled"},
                 "messages": [
                     {"role": "system", "content": PROMPT},
                     {"role": "user", "content": json.dumps(facts, ensure_ascii=False)}
