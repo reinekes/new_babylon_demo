@@ -46,13 +46,21 @@ export function fishingHands(activity,time){
  return {right:[.14,1.04+lift.catch*.08+beat,.42],left:[-.09,1.02+lift.catch*.04,.36]};
 }
 
+// Babylon creates a private shader when it constructs a line mesh. The shader's
+// initial fill mode cannot invalidate existing city meshes, which do not use it.
+export function createPropLines(B,scene,name,options){
+ const previous=scene.blockMaterialDirtyMechanism;
+ scene._forceBlockMaterialDirtyMechanism?.(true);
+ try{return options.lines?B.MeshBuilder.CreateLineSystem(name,options,scene):B.MeshBuilder.CreateLines(name,options,scene);}
+ finally{scene._forceBlockMaterialDirtyMechanism?.(previous);}
+}
 export function createFishingProps(B,scene,a,materials,meshes,reducedMotion=false){
  a.stillFishing=reducedMotion;
  a.aimingCane=false;a.caneBend=null;a.canePath=Array.from({length:8},()=>B.Vector3.Zero());a.lineVertices=new Float32Array(9);
  const v=(x,y,z)=>new B.Vector3(x,y,z),path=Array.from({length:8},(_,i)=>v(0,.20*i,.11*i));
  a.cane=B.MeshBuilder.CreateTube('fishing-rod',{path,radiusFunction:i=>.026-i*.0027,tessellation:7,updatable:true},scene);
  a.cane.parent=a.tool;a.cane.material=materials.reed;meshes.push(a.cane);
- a.fishingLine=B.MeshBuilder.CreateLines('fishing-line',{points:[v(0,0,0),v(0,-.5,0),v(0,-1,0)],updatable:true},scene);
+ a.fishingLine=createPropLines(B,scene,'fishing-line',{points:[v(0,0,0),v(0,-.5,0),v(0,-1,0)],updatable:true});
  a.fishingLine.isPickable=false;a.fishingLine.color=B.Color3.FromHexString('#c5b295');a.fishingLine.metadata={citizenId:a.root.metadata.citizenId};meshes.push(a.fishingLine);
  a.fishingProps=new B.TransformNode('fishing-at-bank',scene);a.fishingProps.parent=a.root;
  a.caughtFish=fishMesh(B,scene,'fish-on-line',materials.fish);a.caughtFish.parent=a.fishingProps;meshes.push(a.caughtFish);a.caughtFish.setEnabled(false);
@@ -60,9 +68,9 @@ export function createFishingProps(B,scene,a,materials,meshes,reducedMotion=fals
  const arcs=[0,1].map(r=>Array.from({length:23},(_,i)=>{
   const angle=i*Math.PI*.081+.65*r;return v(Math.cos(angle)*(.44+.17*r),0,Math.sin(angle)*(.40+.17*r));
  }));
- a.hookRipple=B.MeshBuilder.CreateLineSystem('bite-at-water',{lines:arcs},scene);
+ a.hookRipple=createPropLines(B,scene,'bite-at-water',{lines:arcs});
  a.hookRipple.parent=a.fishingProps;a.hookRipple.color=B.Color3.FromHexString('#bdcec1');a.hookRipple.isPickable=false;a.hookRipple.setEnabled(false);meshes.push(a.hookRipple);
- a.drops=B.MeshBuilder.CreateLineSystem('drops-over-catch-basket',{lines:[-.045,.022,.072].map((x,i)=>[v(x,i*.094,0),v(x,i*.094-.052,0)])},scene);
+ a.drops=createPropLines(B,scene,'drops-over-catch-basket',{lines:[-.045,.022,.072].map((x,i)=>[v(x,i*.094,0),v(x,i*.094-.052,0)])});
  a.drops.parent=a.fishingProps;a.drops.color=B.Color3.FromHexString('#b9c6bb');a.drops.isPickable=false;a.drops.setEnabled(false);meshes.push(a.drops);
  a.schoolFactory=()=>{
   const group=new B.TransformNode('rich-catch-school',scene);group.parent=a.fishingProps;
@@ -73,7 +81,7 @@ export function createFishingProps(B,scene,a,materials,meshes,reducedMotion=fals
    fish.parent=group;fish.isPickable=false;
    const length=.56+((i*17)%11)*.047;fish.scaling.set(length*1.12,length*.64,length*.80);
    if([2,5,6,8,10,11].includes(i)){
-    const glint=B.MeshBuilder.CreateLines('wet-silver-flank',{points:[v(-.152,.024,-.044),v(-.06,.032,-.064),v(.05,.035,-.064),v(.122,.027,-.055)]},scene);
+    const glint=createPropLines(B,scene,'wet-silver-flank',{points:[v(-.152,.024,-.044),v(-.06,.032,-.064),v(.05,.035,-.064),v(.122,.027,-.055)]});
     glint.color=B.Color3.FromHexString('#d3d8c7');glint.isPickable=false;glint.parent=fish;a.flankReflections.set(i,glint);
    }
    return fish;

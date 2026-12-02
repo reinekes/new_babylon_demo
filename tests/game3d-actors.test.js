@@ -571,3 +571,16 @@ test('paused Idle zoom and unsampled distant Walk keep their last rendered clip 
   view.update(s,.01,{...options,camera:far,paused:true});scene.render();assert.equal(walk.animatables[0].masterFrame,frozenWalk,'pause must hold the rendered frame, not the newer unsampled walk phase');
  }finally{view?.dispose();B.SceneLoader.LoadAssetContainerAsync=originalLoader;scene.dispose();engine.dispose();}
 });
+
+test('overview keeps each resident selectable, parks their individual rig and restores it on approach or selection',async()=>{
+ const engine=new B.NullEngine(),scene=new B.Scene(engine),original=B.SceneLoader.LoadAssetContainerAsync;
+ B.SceneLoader.LoadAssetContainerAsync=async()=>mockContainer(scene,'resident');let actors;
+ try{
+  actors=await createGameActors(B,scene,{}, {includeFauna:false});const state=createGame({start:'established'}),c=state.citizens.find(c=>c.age>=16);
+  Object.assign(c,{phase:'toHome',x:8,y:10});const initial=JSON.stringify(state),options={paused:false,viewportHeight:720,camera:{fov:.8,position:{x:48,y:10,z:32}}};
+  actors.update(state,.1,options);const detailed=actors.rootFor({citizenId:c.id});assert.ok(detailed?.isEnabled());
+  options.camera.position.z=-900;actors.update(state,.1,options);const distant=actors.rootFor({citizenId:c.id});assert.equal(distant.metadata.distantResident,'robe');assert.equal(distant.metadata.citizenId,c.id);assert.equal(distant.isPickable,true);assert.equal(detailed.isEnabled(),false);
+  actors.update(state,.1,{...options,focusId:c.id});assert.equal(actors.rootFor({citizenId:c.id}),detailed);assert.ok(detailed.isEnabled());assert.ok(distant.isDisposed());
+  actors.update(state,.1,options);options.camera.position.z=32;actors.update(state,.1,options);assert.equal(actors.rootFor({citizenId:c.id}),detailed);assert.ok(detailed.isEnabled());assert.equal(JSON.stringify(state),initial);
+ }finally{actors?.dispose();B.SceneLoader.LoadAssetContainerAsync=original;scene.dispose();engine.dispose();}
+});

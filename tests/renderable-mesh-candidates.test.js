@@ -22,8 +22,8 @@ test('whole offscreen fish/person hierarchies are rejected once, without visitin
  owner.getAbsolutePosition=()=>({x:0,y:0,z:0});scene.meshes.forEach(m=>m.isInFrustum=()=>true);assert.equal(read().length,3);
 });
 test('subpixel parts disappear only from rendering and return on zoom; visible silhouettes remain',()=>{
- const eye={x:0,y:0,z:0},camera={layerMask:1,position:eye,fov:.8},part=(radius,z)=>mesh({getBoundingInfo:()=>({boundingSphere:{centerWorld:{x:0,y:0,z},radiusWorld:radius}})}),fine=part(.01,700),body=part(1,700),scene={meshes:[fine,body],activeCamera:camera,getEngine:()=>({getRenderHeight:()=>720})},read=createRenderableMeshCandidates(scene);
- assert.deepEqual(read().data,[body]);eye.z=695;assert.deepEqual(read().data,[fine,body]);assert.equal(scene.meshes.length,2);
+ const eye={x:0,y:0,z:0},camera={layerMask:1,position:eye,fov:.8},part=(radius,z)=>mesh({getBoundingInfo:()=>({boundingSphere:{centerWorld:{x:0,y:0,z},radiusWorld:radius}})}),fine=part(.01,700),body=part(1,700),representative=part(.01,700),scene={meshes:[fine,body,representative],activeCamera:camera,getEngine:()=>({getRenderHeight:()=>720})},read=createRenderableMeshCandidates(scene);
+ representative.metadata={distantResident:'robe'};assert.deepEqual(read().data,[body,representative]);eye.z=695;assert.deepEqual(read().data,[fine,body,representative]);assert.equal(scene.meshes.length,3);
 });
 test('frustum and screen-size checks share one world-matrix update per candidate',()=>{
  let matrices=0;const part=mesh({computeWorldMatrix(){matrices++;},isInFrustum:()=>true,getBoundingInfo:()=>({boundingSphere:{centerWorld:{x:0,y:0,z:100},radiusWorld:1}})});

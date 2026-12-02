@@ -134,6 +134,7 @@ test('far geometry shares the real resident rig and restores the original mesh w
 
 test('working residents keep their full fitted garment while the body switches LOD and their saved load stays owned',async()=>studio(({state,c,frame})=>{
  const near={camera:{position:{x:42,y:3,z:58},fov:.8},viewportHeight:800};
+ const middle={camera:{position:{x:42,y:3,z:235},fov:.8},viewportHeight:800};
  const far={camera:{position:{x:-1200,y:800,z:-1200},fov:.8},viewportHeight:400};
  state.buildings=[{id:'yard',type:'pottery',x:2,y:2}];c.work='yard';c.cargo={pottery:3};c.phase='toStore';
  const before=JSON.stringify(c),root=frame(state,near),potter=garment(root);
@@ -141,8 +142,13 @@ test('working residents keep their full fitted garment while the body switches L
  assert.equal(potter.material.albedoTexture.name,'resident-fine-woven-cloth');
  const body=root.getChildMeshes().find(m=>m.skeleton&&m.geometry&&/civilian skin|adapted skin|source body/i.test(m.name));
  assert.ok(body);const full=body.geometry;
- frame(state,far);assert.notEqual(body.geometry,full);assert.equal(garment(root),potter);
- state.buildings[0].type='brickyard';frame(state,far);const brickmaker=garment(root);
+ assert.equal(frame(state,middle),root);assert.notEqual(body.geometry,full);assert.equal(garment(root),potter);
+ const distant=frame(state,far);assert.equal(distant.metadata.distantResident,'robe');assert.equal(distant.metadata.citizenId,c.id);
+ assert.equal(distant.metadata.workClothing,'potter');assert.equal(distant.metadata.clothShape,'apron');assert.equal(root.isEnabled(),false);
+ state.buildings[0].type='brickyard';const current=frame(state,far);
+ assert.equal(current.metadata.workClothing,'brickmaker');assert.equal(current.metadata.clothShape,'wrap');assert.equal(current.metadata.clothColor,'#b46b42');
+ assert.equal(frame(state,middle),root);assert.ok(root.isEnabled());assert.ok(current.isDisposed());assert.notEqual(body.geometry,full);
+ const brickmaker=garment(root);
  assert.equal(root.metadata.workClothing,'brickmaker');assert.equal(brickmaker.metadata.clothShape,'wrap');
  assert.ok(potter.isDisposed());assert.ok(brickmaker.skeleton);assert.equal(root.metadata.clothColor,'#b46b42');
  const count=brickmaker.getTotalIndices();assert.ok(count>100);

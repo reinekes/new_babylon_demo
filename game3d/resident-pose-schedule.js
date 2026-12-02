@@ -8,7 +8,12 @@ export function residentScreenHeight(camera,point,viewportHeight,height=1.7){
 export function residentPoseInterval(camera,point,viewportHeight,height=1.7,important=false){
  return important?0:residentPoseIntervalForPixels(residentScreenHeight(camera,point,viewportHeight,height));
 }
-export function residentPoseIntervalForPixels(pixels){
+export function residentPoseIntervalForPixels(pixels,slowFrame=false){
+ // In a full-valley overview each body covers at most three pixels. Root motion
+ // remains continuous while joint poses can be sampled less often.
+ if(pixels<3)return 1/3;
+ if(slowFrame&&pixels<14)return 1/4;
+ if(slowFrame&&pixels<22)return 1/7;
  return pixels<12?1/10:pixels<28?1/15:0;
 }
 export function useResidentGeometryLOD(pixels,wasReduced,important){

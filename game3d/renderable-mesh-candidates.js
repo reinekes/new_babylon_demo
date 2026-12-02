@@ -56,7 +56,7 @@ export function createRenderableMeshCandidates(scene){
    if(!mesh.actionManager&&!mesh.alwaysSelectAsActiveMesh&&!mesh.billboardMode&&halfFovTangent){
     if(!matrixReady)mesh.computeWorldMatrix?.();const sphere=mesh.getBoundingInfo?.()?.boundingSphere;
     if(sphere){const p=sphere.centerWorld,depth=view?Math.abs(p.x*view[2]+p.y*view[6]+p.z*view[10]+view[14]):Math.hypot(p.x-eye.x,p.y-eye.y,p.z-eye.z)*.7,pixels=sphere.radiusWorld*height/(halfFovTangent*Math.max(.01,depth));
-     if(pixels<1&&!(scene.metadata?.nightWindows&&mesh.metadata?.litHomeLamp))return false;
+     if(pixels<1&&mesh.metadata?.distantResident!=='robe'&&!(scene.metadata?.nightWindows&&mesh.metadata?.litHomeLamp))return false;
     }
    }
   return true;

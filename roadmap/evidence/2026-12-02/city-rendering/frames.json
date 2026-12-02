@@ -1,0 +1,1351 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "fixture": {
+    "file": "year177-pop612.json.gz",
+    "sha256Uncompressed": "caab0d5d054b225bba479fc2629cb1a3981d8604734fb3995e7768f5ade9e64e",
+    "year": 177,
+    "seasonIndex": 1,
+    "residents": 612,
+    "buildings": 303
+  },
+  "measurement": {
+    "hardware": "Apple M2",
+    "api": "WebGL 2 / ANGLE Metal",
+    "browser": "Chrome headless=new",
+    "viewportCssPixels": [
+      1440,
+      773
+    ],
+    "deviceScaleFactor": 1,
+    "quality": "high",
+    "simulationSpeed": 4,
+    "warmupSimSeconds": 45,
+    "windowSimSeconds": 55,
+    "frameTiming": "intervals between successive requestAnimationFrame callbacks during continuous gameplay",
+    "fps": "frame intervals / elapsed wall seconds",
+    "p95FrameMs": "95th percentile of intervals (nearest rank)",
+    "capture": "Counters after initial warmup. Screenshot after timing window. Each independent run with a new Chrome profile."
+  },
+  "runs": [
+    {
+      "run": "fresh-b",
+      "camera": "valley",
+      "rendering": "before",
+      "sceneStats": {
+        "animatedKinds": [
+          [
+            "__root__",
+            1973
+          ],
+          [
+            "nature-supplied-snake-0",
+            192
+          ],
+          [
+            "nature-supplied-snake-1",
+            192
+          ],
+          [
+            "nature-supplied-snake-2",
+            192
+          ],
+          [
+            "caravan-merchant-0",
+            158
+          ],
+          [
+            "GoldenJackalMetres",
+            134
+          ],
+          [
+            "ambient-dog-3",
+            117
+          ],
+          [
+            "ambient-dog-4",
+            117
+          ],
+          [
+            "ambient-dog-5",
+            117
+          ],
+          [
+            "ambient-dog-1",
+            117
+          ],
+          [
+            "ambient-dog-2",
+            117
+          ],
+          [
+            "ambient-dog-0",
+            117
+          ]
+        ],
+        "meshes": 10397,
+        "activeMeshes": 3643,
+        "materials": 2109,
+        "animated": 11779,
+        "activeGroups": 352,
+        "skeletons": 486,
+        "quality": "high",
+        "radius": 739.10423044749
+      },
+      "seconds": 25.065699999999996,
+      "frames": 91,
+      "fps": 3.6304591533450097,
+      "p95FrameMs": 433.3999999999942,
+      "simulated": 55.20000000053551,
+      "speed": 4,
+      "citizens": 612,
+      "buildings": 303,
+      "webGL": 2,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "width": 1440,
+      "height": 773
+    },
+    {
+      "run": "fresh-c",
+      "camera": "valley",
+      "rendering": "before",
+      "sceneStats": {
+        "animatedKinds": [
+          [
+            "__root__",
+            1973
+          ],
+          [
+            "nature-supplied-snake-0",
+            192
+          ],
+          [
+            "nature-supplied-snake-1",
+            192
+          ],
+          [
+            "nature-supplied-snake-2",
+            192
+          ],
+          [
+            "caravan-merchant-0",
+            158
+          ],
+          [
+            "GoldenJackalMetres",
+            134
+          ],
+          [
+            "ambient-dog-3",
+            117
+          ],
+          [
+            "ambient-dog-4",
+            117
+          ],
+          [
+            "ambient-dog-5",
+            117
+          ],
+          [
+            "ambient-dog-1",
+            117
+          ],
+          [
+            "ambient-dog-2",
+            117
+          ],
+          [
+            "ambient-dog-0",
+            117
+          ]
+        ],
+        "meshes": 10397,
+        "activeMeshes": 3643,
+        "materials": 2109,
+        "animated": 11779,
+        "activeGroups": 352,
+        "skeletons": 486,
+        "quality": "high",
+        "radius": 739.10423044749
+      },
+      "seconds": 25.548999999999992,
+      "frames": 91,
+      "fps": 3.5617832400485354,
+      "p95FrameMs": 416.59999999999127,
+      "simulated": 55.20000000053551,
+      "speed": 4,
+      "citizens": 612,
+      "buildings": 303,
+      "webGL": 2,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "width": 1440,
+      "height": 773
+    },
+    {
+      "run": "distant-b",
+      "camera": "valley",
+      "rendering": "before",
+      "sceneStats": {
+        "animatedKinds": [
+          [
+            "__root__",
+            1973
+          ],
+          [
+            "nature-supplied-snake-0",
+            192
+          ],
+          [
+            "nature-supplied-snake-1",
+            192
+          ],
+          [
+            "nature-supplied-snake-2",
+            192
+          ],
+          [
+            "caravan-merchant-0",
+            158
+          ],
+          [
+            "GoldenJackalMetres",
+            134
+          ],
+          [
+            "ambient-dog-3",
+            117
+          ],
+          [
+            "ambient-dog-4",
+            117
+          ],
+          [
+            "ambient-dog-5",
+            117
+          ],
+          [
+            "ambient-dog-1",
+            117
+          ],
+          [
+            "ambient-dog-2",
+            117
+          ],
+          [
+            "ambient-dog-0",
+            117
+          ]
+        ],
+        "meshes": 10397,
+        "activeMeshes": 3640,
+        "materials": 2109,
+        "animated": 11779,
+        "activeGroups": 352,
+        "skeletons": 486,
+        "quality": "high",
+        "radius": 739.10423044749
+      },
+      "seconds": 24.049100000000006,
+      "frames": 91,
+      "fps": 3.783925385981179,
+      "p95FrameMs": 366.59999999999854,
+      "simulated": 55.20000000053551,
+      "speed": 4,
+      "citizens": 612,
+      "buildings": 303,
+      "webGL": 2,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "width": 1440,
+      "height": 773,
+      "screenshot": "valley-before.webp"
+    },
+    {
+      "run": "distant-a",
+      "camera": "valley",
+      "rendering": "after",
+      "sceneStats": {
+        "animatedKinds": [
+          [
+            "__root__",
+            1973
+          ],
+          [
+            "nature-supplied-snake-0",
+            192
+          ],
+          [
+            "nature-supplied-snake-1",
+            192
+          ],
+          [
+            "nature-supplied-snake-2",
+            192
+          ],
+          [
+            "caravan-merchant-0",
+            158
+          ],
+          [
+            "GoldenJackalMetres",
+            134
+          ],
+          [
+            "ambient-dog-3",
+            117
+          ],
+          [
+            "ambient-dog-4",
+            117
+          ],
+          [
+            "ambient-dog-5",
+            117
+          ],
+          [
+            "ambient-dog-1",
+            117
+          ],
+          [
+            "ambient-dog-2",
+            117
+          ],
+          [
+            "ambient-dog-0",
+            117
+          ]
+        ],
+        "meshes": 6765,
+        "activeMeshes": 3453,
+        "materials": 471,
+        "animated": 11779,
+        "activeGroups": 22,
+        "skeletons": 135,
+        "quality": "high",
+        "radius": 739.10423044749
+      },
+      "seconds": 22.782500000000006,
+      "frames": 197,
+      "fps": 8.646987819598374,
+      "p95FrameMs": 166.60000000000582,
+      "simulated": 55.036319999955595,
+      "speed": 4,
+      "citizens": 612,
+      "buildings": 303,
+      "webGL": 2,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "width": 1440,
+      "height": 773
+    },
+    {
+      "run": "distant-c",
+      "camera": "valley",
+      "rendering": "after",
+      "sceneStats": {
+        "animatedKinds": [
+          [
+            "__root__",
+            1973
+          ],
+          [
+            "nature-supplied-snake-0",
+            192
+          ],
+          [
+            "nature-supplied-snake-1",
+            192
+          ],
+          [
+            "nature-supplied-snake-2",
+            192
+          ],
+          [
+            "caravan-merchant-0",
+            158
+          ],
+          [
+            "GoldenJackalMetres",
+            134
+          ],
+          [
+            "ambient-dog-3",
+            117
+          ],
+          [
+            "ambient-dog-4",
+            117
+          ],
+          [
+            "ambient-dog-5",
+            117
+          ],
+          [
+            "ambient-dog-1",
+            117
+          ],
+          [
+            "ambient-dog-2",
+            117
+          ],
+          [
+            "ambient-dog-0",
+            117
+          ]
+        ],
+        "meshes": 6805,
+        "activeMeshes": 3458,
+        "materials": 487,
+        "animated": 11779,
+        "activeGroups": 26,
+        "skeletons": 138,
+        "quality": "high",
+        "radius": 739.10423044749
+      },
+      "seconds": 22.899099999999997,
+      "frames": 210,
+      "fps": 9.170666096047444,
+      "p95FrameMs": 150,
+      "simulated": 55.035839999996824,
+      "speed": 4,
+      "citizens": 612,
+      "buildings": 303,
+      "webGL": 2,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "width": 1440,
+      "height": 773
+    },
+    {
+      "run": "complete-a",
+      "camera": "valley",
+      "rendering": "after",
+      "sceneStats": {
+        "animatedKinds": [
+          [
+            "__root__",
+            1973
+          ],
+          [
+            "nature-supplied-snake-0",
+            192
+          ],
+          [
+            "nature-supplied-snake-1",
+            192
+          ],
+          [
+            "nature-supplied-snake-2",
+            192
+          ],
+          [
+            "caravan-merchant-0",
+            158
+          ],
+          [
+            "GoldenJackalMetres",
+            134
+          ],
+          [
+            "ambient-dog-3",
+            117
+          ],
+          [
+            "ambient-dog-4",
+            117
+          ],
+          [
+            "ambient-dog-5",
+            117
+          ],
+          [
+            "ambient-dog-1",
+            117
+          ],
+          [
+            "ambient-dog-2",
+            117
+          ],
+          [
+            "ambient-dog-0",
+            117
+          ]
+        ],
+        "meshes": 6776,
+        "activeMeshes": 3450,
+        "materials": 475,
+        "animated": 11779,
+        "activeGroups": 23,
+        "skeletons": 136,
+        "quality": "high",
+        "radius": 739.10423044749
+      },
+      "seconds": 22.949,
+      "frames": 207,
+      "fps": 9.020000871497668,
+      "p95FrameMs": 150.09999999999854,
+      "simulated": 55.07759999985865,
+      "speed": 4,
+      "citizens": 612,
+      "buildings": 303,
+      "webGL": 2,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "width": 1440,
+      "height": 773,
+      "screenshot": "valley-after.webp"
+    },
+    {
+      "run": "cityview-before",
+      "camera": "city",
+      "rendering": "before",
+      "sceneStats": {
+        "animatedKinds": [
+          [
+            "__root__",
+            1973
+          ],
+          [
+            "residents",
+            684
+          ],
+          [
+            "nature-supplied-snake-0",
+            192
+          ],
+          [
+            "nature-supplied-snake-1",
+            192
+          ],
+          [
+            "nature-supplied-snake-2",
+            192
+          ],
+          [
+            "caravan-merchant-0",
+            158
+          ],
+          [
+            "GoldenJackalMetres",
+            134
+          ],
+          [
+            "ambient-dog-3",
+            117
+          ],
+          [
+            "ambient-dog-4",
+            117
+          ],
+          [
+            "ambient-dog-5",
+            117
+          ],
+          [
+            "ambient-dog-1",
+            117
+          ],
+          [
+            "ambient-dog-2",
+            117
+          ]
+        ],
+        "meshes": 10397,
+        "activeMeshes": 3475,
+        "materials": 2109,
+        "animated": 12463,
+        "activeGroups": 356,
+        "skeletons": 486,
+        "quality": "high",
+        "radius": 55
+      },
+      "seconds": 24.132400000000008,
+      "frames": 91,
+      "fps": 3.770864066566109,
+      "p95FrameMs": 366.8000000000029,
+      "simulated": 55.20000000053551,
+      "speed": 4,
+      "citizens": 612,
+      "buildings": 303,
+      "webGL": 2,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "width": 1440,
+      "height": 773
+    },
+    {
+      "run": "city-frustum-b",
+      "camera": "city",
+      "rendering": "before",
+      "sceneStats": {
+        "animatedKinds": [
+          [
+            "__root__",
+            1973
+          ],
+          [
+            "residents",
+            684
+          ],
+          [
+            "nature-supplied-snake-0",
+            192
+          ],
+          [
+            "nature-supplied-snake-1",
+            192
+          ],
+          [
+            "nature-supplied-snake-2",
+            192
+          ],
+          [
+            "caravan-merchant-0",
+            158
+          ],
+          [
+            "GoldenJackalMetres",
+            134
+          ],
+          [
+            "ambient-dog-3",
+            117
+          ],
+          [
+            "ambient-dog-4",
+            117
+          ],
+          [
+            "ambient-dog-5",
+            117
+          ],
+          [
+            "ambient-dog-1",
+            117
+          ],
+          [
+            "ambient-dog-2",
+            117
+          ]
+        ],
+        "meshes": 10397,
+        "activeMeshes": 3475,
+        "materials": 2109,
+        "animated": 12463,
+        "activeGroups": 356,
+        "skeletons": 486,
+        "quality": "high",
+        "radius": 55
+      },
+      "seconds": 24.415699999999998,
+      "frames": 91,
+      "fps": 3.7271100152770558,
+      "p95FrameMs": 433.3000000000029,
+      "simulated": 55.20000000053551,
+      "speed": 4,
+      "citizens": 612,
+      "buildings": 303,
+      "webGL": 2,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "width": 1440,
+      "height": 773
+    },
+    {
+      "run": "city-adaptive-b",
+      "camera": "city",
+      "rendering": "before",
+      "sceneStats": {
+        "animatedKinds": [
+          [
+            "__root__",
+            1973
+          ],
+          [
+            "residents",
+            684
+          ],
+          [
+            "nature-supplied-snake-0",
+            192
+          ],
+          [
+            "nature-supplied-snake-1",
+            192
+          ],
+          [
+            "nature-supplied-snake-2",
+            192
+          ],
+          [
+            "caravan-merchant-0",
+            158
+          ],
+          [
+            "GoldenJackalMetres",
+            134
+          ],
+          [
+            "ambient-dog-3",
+            117
+          ],
+          [
+            "ambient-dog-4",
+            117
+          ],
+          [
+            "ambient-dog-5",
+            117
+          ],
+          [
+            "ambient-dog-1",
+            117
+          ],
+          [
+            "ambient-dog-2",
+            117
+          ]
+        ],
+        "meshes": 10397,
+        "activeMeshes": 3475,
+        "materials": 2109,
+        "animated": 12463,
+        "activeGroups": 356,
+        "skeletons": 486,
+        "quality": "high",
+        "radius": 55
+      },
+      "seconds": 23.832299999999996,
+      "frames": 91,
+      "fps": 3.8183473689069043,
+      "p95FrameMs": 400,
+      "simulated": 55.20000000053551,
+      "speed": 4,
+      "citizens": 612,
+      "buildings": 303,
+      "webGL": 2,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "width": 1440,
+      "height": 773,
+      "screenshot": "city-before.webp"
+    },
+    {
+      "run": "city-adaptive-a",
+      "camera": "city",
+      "rendering": "after",
+      "sceneStats": {
+        "animatedKinds": [
+          [
+            "__root__",
+            1973
+          ],
+          [
+            "nature-supplied-snake-0",
+            192
+          ],
+          [
+            "nature-supplied-snake-1",
+            192
+          ],
+          [
+            "nature-supplied-snake-2",
+            192
+          ],
+          [
+            "caravan-merchant-0",
+            158
+          ],
+          [
+            "residents",
+            158
+          ],
+          [
+            "GoldenJackalMetres",
+            134
+          ],
+          [
+            "ambient-dog-3",
+            117
+          ],
+          [
+            "ambient-dog-4",
+            117
+          ],
+          [
+            "ambient-dog-5",
+            117
+          ],
+          [
+            "ambient-dog-1",
+            117
+          ],
+          [
+            "ambient-dog-2",
+            117
+          ]
+        ],
+        "meshes": 9280,
+        "activeMeshes": 3475,
+        "materials": 1619,
+        "animated": 11937,
+        "activeGroups": 250,
+        "skeletons": 377,
+        "quality": "high",
+        "radius": 55
+      },
+      "seconds": 20.0325,
+      "frames": 94,
+      "fps": 4.692374890802446,
+      "p95FrameMs": 283.29999999999563,
+      "simulated": 55.157280000523315,
+      "speed": 4,
+      "citizens": 612,
+      "buildings": 303,
+      "webGL": 2,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "width": 1440,
+      "height": 773
+    },
+    {
+      "run": "city-adaptive-c",
+      "camera": "city",
+      "rendering": "after",
+      "sceneStats": {
+        "animatedKinds": [
+          [
+            "__root__",
+            1973
+          ],
+          [
+            "nature-supplied-snake-0",
+            192
+          ],
+          [
+            "nature-supplied-snake-1",
+            192
+          ],
+          [
+            "nature-supplied-snake-2",
+            192
+          ],
+          [
+            "caravan-merchant-0",
+            158
+          ],
+          [
+            "residents",
+            158
+          ],
+          [
+            "GoldenJackalMetres",
+            134
+          ],
+          [
+            "ambient-dog-3",
+            117
+          ],
+          [
+            "ambient-dog-4",
+            117
+          ],
+          [
+            "ambient-dog-5",
+            117
+          ],
+          [
+            "ambient-dog-1",
+            117
+          ],
+          [
+            "ambient-dog-2",
+            117
+          ]
+        ],
+        "meshes": 9280,
+        "activeMeshes": 3475,
+        "materials": 1619,
+        "animated": 11937,
+        "activeGroups": 250,
+        "skeletons": 377,
+        "quality": "high",
+        "radius": 55
+      },
+      "seconds": 20.499200000000005,
+      "frames": 94,
+      "fps": 4.58554480174836,
+      "p95FrameMs": 299.90000000000146,
+      "simulated": 55.51776000049722,
+      "speed": 4,
+      "citizens": 612,
+      "buildings": 303,
+      "webGL": 2,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "width": 1440,
+      "height": 773,
+      "screenshot": "city-after.webp"
+    },
+    {
+      "run": "fresh-a",
+      "camera": "valley",
+      "rendering": "intermediate",
+      "change": "private-prop-shaders-and-joint-sampling",
+      "sceneStats": {
+        "animatedKinds": [
+          [
+            "__root__",
+            1973
+          ],
+          [
+            "nature-supplied-snake-0",
+            192
+          ],
+          [
+            "nature-supplied-snake-1",
+            192
+          ],
+          [
+            "nature-supplied-snake-2",
+            192
+          ],
+          [
+            "caravan-merchant-0",
+            158
+          ],
+          [
+            "GoldenJackalMetres",
+            134
+          ],
+          [
+            "ambient-dog-3",
+            117
+          ],
+          [
+            "ambient-dog-4",
+            117
+          ],
+          [
+            "ambient-dog-5",
+            117
+          ],
+          [
+            "ambient-dog-1",
+            117
+          ],
+          [
+            "ambient-dog-2",
+            117
+          ],
+          [
+            "ambient-dog-0",
+            117
+          ]
+        ],
+        "meshes": 10397,
+        "activeMeshes": 3643,
+        "materials": 2109,
+        "animated": 11779,
+        "activeGroups": 352,
+        "skeletons": 486,
+        "quality": "high",
+        "radius": 739.10423044749
+      },
+      "seconds": 20.432500000000008,
+      "frames": 91,
+      "fps": 4.453688975896242,
+      "p95FrameMs": 300,
+      "simulated": 55.20000000053551,
+      "speed": 4,
+      "citizens": 612,
+      "buildings": 303,
+      "webGL": 2,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "width": 1440,
+      "height": 773
+    },
+    {
+      "run": "fresh-d",
+      "camera": "valley",
+      "rendering": "intermediate",
+      "change": "private-prop-shaders-and-joint-sampling",
+      "sceneStats": {
+        "animatedKinds": [
+          [
+            "__root__",
+            1973
+          ],
+          [
+            "nature-supplied-snake-0",
+            192
+          ],
+          [
+            "nature-supplied-snake-1",
+            192
+          ],
+          [
+            "nature-supplied-snake-2",
+            192
+          ],
+          [
+            "caravan-merchant-0",
+            158
+          ],
+          [
+            "GoldenJackalMetres",
+            134
+          ],
+          [
+            "ambient-dog-3",
+            117
+          ],
+          [
+            "ambient-dog-4",
+            117
+          ],
+          [
+            "ambient-dog-5",
+            117
+          ],
+          [
+            "ambient-dog-1",
+            117
+          ],
+          [
+            "ambient-dog-2",
+            117
+          ],
+          [
+            "ambient-dog-0",
+            117
+          ]
+        ],
+        "meshes": 10397,
+        "activeMeshes": 3643,
+        "materials": 2109,
+        "animated": 11779,
+        "activeGroups": 352,
+        "skeletons": 486,
+        "quality": "high",
+        "radius": 739.10423044749
+      },
+      "seconds": 20.515900000000002,
+      "frames": 92,
+      "fps": 4.484326790440584,
+      "p95FrameMs": 300,
+      "simulated": 55.3576800005394,
+      "speed": 4,
+      "citizens": 612,
+      "buildings": 303,
+      "webGL": 2,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "width": 1440,
+      "height": 773
+    },
+    {
+      "run": "skeleton-a",
+      "camera": "valley",
+      "rendering": "intermediate",
+      "change": "held-skin-matrices",
+      "sceneStats": {
+        "animatedKinds": [
+          [
+            "__root__",
+            1973
+          ],
+          [
+            "nature-supplied-snake-0",
+            192
+          ],
+          [
+            "nature-supplied-snake-1",
+            192
+          ],
+          [
+            "nature-supplied-snake-2",
+            192
+          ],
+          [
+            "caravan-merchant-0",
+            158
+          ],
+          [
+            "GoldenJackalMetres",
+            134
+          ],
+          [
+            "ambient-dog-3",
+            117
+          ],
+          [
+            "ambient-dog-4",
+            117
+          ],
+          [
+            "ambient-dog-5",
+            117
+          ],
+          [
+            "ambient-dog-1",
+            117
+          ],
+          [
+            "ambient-dog-2",
+            117
+          ],
+          [
+            "ambient-dog-0",
+            117
+          ]
+        ],
+        "meshes": 10397,
+        "activeMeshes": 3643,
+        "materials": 2109,
+        "animated": 11779,
+        "activeGroups": 352,
+        "skeletons": 486,
+        "quality": "high",
+        "radius": 739.10423044749
+      },
+      "seconds": 20.6824,
+      "frames": 101,
+      "fps": 4.883379104939465,
+      "p95FrameMs": 300,
+      "simulated": 55.157280000450555,
+      "speed": 4,
+      "citizens": 612,
+      "buildings": 303,
+      "webGL": 2,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "width": 1440,
+      "height": 773
+    },
+    {
+      "run": "skeleton-c",
+      "camera": "valley",
+      "rendering": "intermediate",
+      "change": "held-skin-matrices",
+      "sceneStats": {
+        "animatedKinds": [
+          [
+            "__root__",
+            1973
+          ],
+          [
+            "nature-supplied-snake-0",
+            192
+          ],
+          [
+            "nature-supplied-snake-1",
+            192
+          ],
+          [
+            "nature-supplied-snake-2",
+            192
+          ],
+          [
+            "caravan-merchant-0",
+            158
+          ],
+          [
+            "GoldenJackalMetres",
+            134
+          ],
+          [
+            "ambient-dog-3",
+            117
+          ],
+          [
+            "ambient-dog-4",
+            117
+          ],
+          [
+            "ambient-dog-5",
+            117
+          ],
+          [
+            "ambient-dog-1",
+            117
+          ],
+          [
+            "ambient-dog-2",
+            117
+          ],
+          [
+            "ambient-dog-0",
+            117
+          ]
+        ],
+        "meshes": 10397,
+        "activeMeshes": 3643,
+        "materials": 2109,
+        "animated": 11779,
+        "activeGroups": 352,
+        "skeletons": 486,
+        "quality": "high",
+        "radius": 739.10423044749
+      },
+      "seconds": 20.799199999999995,
+      "frames": 97,
+      "fps": 4.663640909265742,
+      "p95FrameMs": 300,
+      "simulated": 55.4774400004826,
+      "speed": 4,
+      "citizens": 612,
+      "buildings": 303,
+      "webGL": 2,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "width": 1440,
+      "height": 773
+    },
+    {
+      "run": "city-frustum-a",
+      "camera": "city",
+      "rendering": "intermediate",
+      "change": "offscreen-instances-before-slow-camera-adaptation",
+      "sceneStats": {
+        "animatedKinds": [
+          [
+            "__root__",
+            1973
+          ],
+          [
+            "nature-supplied-snake-0",
+            192
+          ],
+          [
+            "nature-supplied-snake-1",
+            192
+          ],
+          [
+            "nature-supplied-snake-2",
+            192
+          ],
+          [
+            "caravan-merchant-0",
+            158
+          ],
+          [
+            "residents",
+            158
+          ],
+          [
+            "GoldenJackalMetres",
+            134
+          ],
+          [
+            "ambient-dog-3",
+            117
+          ],
+          [
+            "ambient-dog-4",
+            117
+          ],
+          [
+            "ambient-dog-5",
+            117
+          ],
+          [
+            "ambient-dog-1",
+            117
+          ],
+          [
+            "ambient-dog-2",
+            117
+          ]
+        ],
+        "meshes": 9280,
+        "activeMeshes": 3475,
+        "materials": 1619,
+        "animated": 11937,
+        "activeGroups": 250,
+        "skeletons": 377,
+        "quality": "high",
+        "radius": 55
+      },
+      "seconds": 24.099,
+      "frames": 91,
+      "fps": 3.7760902942030787,
+      "p95FrameMs": 416.59999999999854,
+      "simulated": 55.20000000053551,
+      "speed": 4,
+      "citizens": 612,
+      "buildings": 303,
+      "webGL": 2,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "width": 1440,
+      "height": 773
+    },
+    {
+      "run": "city-frustum-c",
+      "camera": "city",
+      "rendering": "intermediate",
+      "change": "offscreen-instances-before-slow-camera-adaptation",
+      "sceneStats": {
+        "animatedKinds": [
+          [
+            "__root__",
+            1973
+          ],
+          [
+            "nature-supplied-snake-0",
+            192
+          ],
+          [
+            "nature-supplied-snake-1",
+            192
+          ],
+          [
+            "nature-supplied-snake-2",
+            192
+          ],
+          [
+            "caravan-merchant-0",
+            158
+          ],
+          [
+            "residents",
+            158
+          ],
+          [
+            "GoldenJackalMetres",
+            134
+          ],
+          [
+            "ambient-dog-3",
+            117
+          ],
+          [
+            "ambient-dog-4",
+            117
+          ],
+          [
+            "ambient-dog-5",
+            117
+          ],
+          [
+            "ambient-dog-1",
+            117
+          ],
+          [
+            "ambient-dog-2",
+            117
+          ]
+        ],
+        "meshes": 9280,
+        "activeMeshes": 3475,
+        "materials": 1619,
+        "animated": 11937,
+        "activeGroups": 250,
+        "skeletons": 377,
+        "quality": "high",
+        "radius": 55
+      },
+      "seconds": 21.632500000000007,
+      "frames": 91,
+      "fps": 4.206633537501443,
+      "p95FrameMs": 316.6999999999971,
+      "simulated": 55.20000000053551,
+      "speed": 4,
+      "citizens": 612,
+      "buildings": 303,
+      "webGL": 2,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "width": 1440,
+      "height": 773
+    }
+  ]
+}

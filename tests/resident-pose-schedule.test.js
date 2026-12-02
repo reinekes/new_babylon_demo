@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {residentPoseInterval,residentPoseSlot} from '../game3d/resident-pose-schedule.js';
+import {residentPoseInterval,residentPoseIntervalForPixels,residentPoseSlot} from '../game3d/resident-pose-schedule.js';
 test('large and important people retain every-frame poses; distant figures use screen-size cadence',()=>{
  const camera={fov:Math.PI/4,position:{x:0,y:0,z:0}},point={x:0,y:0,z:20};
  assert.equal(residentPoseInterval(camera,point,720,1.7),0);
@@ -22,4 +22,13 @@ test('geometry detail has screen-size hysteresis and never simplifies an importa
  assert.equal(useResidentGeometryLOD(17,true,false),false);
  assert.equal(useResidentGeometryLOD(3,true,true),false);
  assert.equal(useResidentGeometryLOD(Infinity,true,false),false);
+});
+
+test('slow views continue moving every root while budgeting only the small joint poses',()=>{
+ assert.equal(residentPoseIntervalForPixels(2),1/3);
+ assert.equal(residentPoseIntervalForPixels(11,false),1/10);
+ assert.equal(residentPoseIntervalForPixels(11,true),1/4);
+ assert.equal(residentPoseIntervalForPixels(18,true),1/7);
+ assert.equal(residentPoseIntervalForPixels(23,true),1/15);
+ assert.equal(residentPoseIntervalForPixels(30,true),0);
 });

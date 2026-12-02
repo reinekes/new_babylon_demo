@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {createGame} from '../engine.js';
-import {createFishingProps,updateFishingTackle} from '../game3d/harvest-gear.js';
+import {createPropLines,createFishingProps,updateFishingTackle} from '../game3d/harvest-gear.js';
 import {WATER_HEIGHT} from '../game3d/water.js';
 
 const sandbox={console,setTimeout,clearTimeout,performance,window:{addEventListener(){},removeEventListener(){}},navigator:{userAgent:'node'}};
@@ -37,4 +37,16 @@ test('updating the bent reed keeps its narrow section, and only a confirmed bles
   assert.equal(a.fishingLine.metadata.phase,'basket');
   assert.ok(Math.abs(a.caughtFish.position.x-a.catchBasket.position.x)<.02);
  }finally{scene.dispose();engine.dispose();}
+});
+
+test('new private line shaders restore the previous material invalidation policy even on failure',()=>{
+ const scene={blockMaterialDirtyMechanism:false,_forceBlockMaterialDirtyMechanism(value){this.blockMaterialDirtyMechanism=value;}};
+ const build=()=>{assert.equal(scene.blockMaterialDirtyMechanism,true);return {};};
+ assert.ok(createPropLines({MeshBuilder:{CreateLines:build}},scene,'line',{points:[]}));
+ assert.equal(scene.blockMaterialDirtyMechanism,false);
+ const fail={MeshBuilder:{CreateLineSystem(){throw Error('invalid points');}}};
+ for(const previous of [false,true]){
+  scene.blockMaterialDirtyMechanism=previous;assert.throws(()=>createPropLines(fail,scene,'lines',{lines:[]}),/invalid points/);
+  assert.equal(scene.blockMaterialDirtyMechanism,previous);
+ }
 });

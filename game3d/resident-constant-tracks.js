@@ -45,3 +45,15 @@ export function prepareResidentClip(group){
   runtime.goToFrame=sampleConstant;
  }
 }
+
+// A distance-sampled resident has no running clock during held poses. Its mesh
+// still moves with the actor root. Babylon can keep the previous model-space
+// skin matrices until the next authored pose; a forced or dirty skin always runs.
+export function reuseSampledResidentPose(skeleton,actor){
+ const prepare=skeleton.prepare;let lastClip=null;
+ skeleton.prepare=function(force=false){
+  if(!force&&!this.needInitialSkinMatrix&&this._transformMatrices&&!this._isDirty&&
+   actor.poseSample===false&&actor.sampledChannels&&lastClip===actor.clip)return;
+  prepare.call(this,force);lastClip=actor.clip;
+ };
+}
