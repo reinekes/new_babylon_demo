@@ -35,3 +35,31 @@ test('event auto-pause follows the active city and can be changed in an open set
   assert.ok(document.getElementById('event-offer').hidden);
  }finally{ui.dispose();dom.window.close();}
 });
+
+test('personal DeepSeek key is hidden, kept in memory and sent only to DeepSeek',async t=>{
+ const {hasEpilogueKey,requestEpilogue,setEpilogueKey}=await import('../settlement-epilogue.js');
+ const {dom,document:d,ui}=setup();
+ t.after(()=>{setEpilogueKey('');ui.dispose();dom.window.close();});
+ ui.open('menu');
+ const input=d.querySelector('#deepseek-key');
+ assert.equal(input.type,'password');
+ input.value='local-test-token';
+ d.querySelector('[data-deepseek-save]').click();
+ assert.equal(hasEpilogueKey(),true);
+ assert.equal(input.value,'');
+ assert.equal(dom.window.localStorage.length,0);
+ assert.equal(dom.window.sessionStorage.length,0);
+ const city={lost:true,year:3,news:[]};
+ t.mock.method(globalThis,'fetch',async (url,options)=>{
+  assert.equal(url,'https://api.deepseek.com/chat/completions');
+  assert.equal(options.headers.Authorization,'Bearer local-test-token');
+  assert.equal(options.redirect,'error');
+  const body=JSON.parse(options.body);
+  assert.equal(JSON.parse(body.messages[1].content).outcome,'fallen');
+  assert.ok(!options.body.includes('local-test-token'));
+  return {ok:true,json:async()=>({choices:[{message:{content:'Эпилог'}}]})};
+ });
+ assert.equal(await requestEpilogue(city),'Эпилог');
+ d.querySelector('[data-deepseek-clear]').click();
+ assert.equal(hasEpilogueKey(),false);
+});

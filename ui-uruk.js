@@ -1,3 +1,4 @@
+import {hasEpilogueKey,setEpilogueKey} from './settlement-epilogue.js';
 // Presentation only: existing controls, listeners and authoritative game fields survive.
 const icon=name=>`<img src="assets/ui/icons/${name}.svg" alt="" aria-hidden="true">`;
 export function createUrukInterface({document=globalThis.document,onResize=()=>{},getState=()=>({}),getEventAutoPause=()=>true,onEventAutoPause=()=>{}}={}){
@@ -38,6 +39,17 @@ export function createUrukInterface({document=globalThis.document,onResize=()=>{
  const eventToggle=eventSetting.querySelector('input');
  listen(eventToggle,'change',()=>onEventAutoPause(eventToggle.checked));
  settings.append(settingsLabel,eventSetting);
+ const deepseek=d.createElement('section');
+ deepseek.className='uruk-deepseek-settings';
+ deepseek.innerHTML='<label for="deepseek-key">Личный ключ DeepSeek</label><input id="deepseek-key" type="password" maxlength="256" autocomplete="off" spellcheck="false" aria-describedby="deepseek-key-hint"><div><button type="button" data-deepseek-save>Включить</button> <button type="button" data-deepseek-clear>Удалить ключ</button></div><small id="deepseek-key-hint">До перезагрузки вкладки. При финале летопись уйдёт напрямую в DeepSeek. Запрос оплачивается по тарифу твоего аккаунта.</small><small role="status" data-deepseek-status></small>';
+ const keyInput=deepseek.querySelector('input'),keyStatus=deepseek.querySelector('[data-deepseek-status]'),clearKey=deepseek.querySelector('[data-deepseek-clear]');
+ const keyRefresh=()=>{clearKey.disabled=!hasEpilogueKey();keyStatus.textContent=hasEpilogueKey()?'Ключ введён. Эпилог включён.':'Личный ключ не введён.';};
+ listen(deepseek.querySelector('[data-deepseek-save]'),'click',()=>{
+  if(!keyInput.value.trim()||!setEpilogueKey(keyInput.value)){keyStatus.textContent='Введи непустой ключ без пробелов.';return;}
+  keyInput.value='';keyRefresh();
+ });
+ listen(clearKey,'click',()=>{setEpilogueKey('');keyInput.value='';keyRefresh();});
+ keyRefresh();settings.append(deepseek);
  const viewOptions=d.querySelector('.game3d-options,.panel-dock-2d');
  const qualityLabel=viewOptions?.querySelector(':scope > span:first-child');
  if(qualityLabel&&viewOptions.classList.contains('game3d-options'))qualityLabel.textContent='Качество 3D';

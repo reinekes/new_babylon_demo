@@ -805,3 +805,6 @@ details[open]>summary.production-total span::after{content:' −'}
 .city-output-table tbody tr:hover{background:rgba(255,230,190,.06)}
 .city-production{grid-template-columns:minmax(0,1fr)}
 .city-output-comparison,.city-output-scroll{min-width:0}
+.uruk-deepseek-settings{display:grid;gap:7px;padding:12px 0;border-bottom:1px solid #95724a66}
+.uruk-deepseek-settings input{width:100%;min-width:0;box-sizing:border-box}
+.uruk-deepseek-settings small{color:#d4bfa0;line-height:1.35}
