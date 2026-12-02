@@ -1,0 +1,179 @@
+{
+  "date": "2026-12-02",
+  "candidateBaseCommit": "fa15769f6f9011a93bf4ade8cd69fdcd5b75f409",
+  "candidateSourceFilesChangedFromBase": {
+    "index.html": "10683113001296de7da10311f3aaa660a40ff93cbc99987c888596f1f997bb58",
+    "game3d/resident-pose-schedule.js": "32f2749b3a0b08d5a5c0fbeba6983873be5f5c054b3d5cfaa9efffa7e02c4a6a",
+    "game3d/actors.js": "1ee5fedd02a793265f92e84ab60924f3915098467438d8aa55ca0fa94fb17526",
+    "game3d/harvest-gear.js": "1061f3c0623af742fea3bd3f196a8da6bc94016872c8b39dc0a647276fa247cb",
+    "game3d/distant-residents.js": "821f606de68518152a871edf16e60dff1c7db5f8bc04cb19c1bc1e1b0d362741",
+    "game3d/renderable-mesh-candidates.js": "5a7b0e7aeed58e3478a048f0aafe35e63bcaa922418940b43203e77bef9d805c",
+    "game3d/resident-constant-tracks.js": "b6c24899e91495af3fda735ae7f6e956fa5d2af224ae43aa37aa4524512642e5"
+  },
+  "chrome": "Google Chrome 158.0.8127.91",
+  "webGL": 2,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+  "method": "Two new profiles, first 612 then 1004; second 1004 then 612. Each city loads its own untouched save in the actual game, starts at the same home camera on High at 4x, waits for full building and resident visuals, warms for 45 simulation seconds, then counts requestAnimationFrame intervals for 55 simulation seconds. Physical size 1440x860, viewport 1440x773, DPR 1. Autosave and game simulation enabled. Each mean is total frames or simulation seconds divided by total elapsed real time.",
+  "saves": {
+    "612": {
+      "file": "year177-pop612.json.gz",
+      "sha256OfJson": "caab0d5d054b225bba479fc2629cb1a3981d8604734fb3995e7768f5ade9e64e"
+    },
+    "1004": {
+      "file": "../settlement/year202-pop1004.json",
+      "sha256OfJson": "aebcf5fa6c77ece78f1eab5e66107ecb53fec5b98dffe1a6151d4c6726c2adb9"
+    }
+  },
+  "runs": [
+    {
+      "round": 1,
+      "city": 612,
+      "sourcePopulation": 612,
+      "sourceBuildings": 303,
+      "citizens": 612,
+      "buildings": 303,
+      "seconds": 21.5825,
+      "frames": 133,
+      "fps": 6.162400092667671,
+      "p95FrameMs": 216.79999999999563,
+      "simulated": 55.31616000022041,
+      "effectiveSimulationSpeed": 2.56300984595021,
+      "meshes": 9280,
+      "activeMeshes": 3475,
+      "skeletons": 377,
+      "activeGroups": 250,
+      "viewport": [
+        1440,
+        773
+      ],
+      "quality": "high",
+      "radius": 55,
+      "angle": [
+        1.0471975511965976,
+        0.96
+      ],
+      "cameraTarget": [
+        180,
+        0,
+        188.39999999999998
+      ]
+    },
+    {
+      "round": 1,
+      "city": 1004,
+      "sourcePopulation": 1004,
+      "sourceBuildings": 520,
+      "citizens": 1004,
+      "buildings": 521,
+      "seconds": 31.382100000000005,
+      "frames": 91,
+      "fps": 2.8997422097310244,
+      "p95FrameMs": 483.3000000000029,
+      "simulated": 55.19999999998254,
+      "effectiveSimulationSpeed": 1.7589645052428782,
+      "meshes": 13860,
+      "activeMeshes": 4742,
+      "skeletons": 505,
+      "activeGroups": 372,
+      "viewport": [
+        1440,
+        773
+      ],
+      "quality": "high",
+      "radius": 55,
+      "angle": [
+        1.0471975511965976,
+        0.96
+      ],
+      "cameraTarget": [
+        180,
+        0,
+        188.39999999999998
+      ]
+    },
+    {
+      "round": 2,
+      "city": 1004,
+      "sourcePopulation": 1004,
+      "sourceBuildings": 520,
+      "citizens": 1004,
+      "buildings": 521,
+      "seconds": 31.398699999999998,
+      "frames": 91,
+      "fps": 2.898209161525796,
+      "p95FrameMs": 500,
+      "simulated": 55.19999999998254,
+      "effectiveSimulationSpeed": 1.758034568309597,
+      "meshes": 13920,
+      "activeMeshes": 4783,
+      "skeletons": 509,
+      "activeGroups": 373,
+      "viewport": [
+        1440,
+        773
+      ],
+      "quality": "high",
+      "radius": 55,
+      "angle": [
+        1.0471975511965976,
+        0.96
+      ],
+      "cameraTarget": [
+        180,
+        0,
+        188.39999999999998
+      ]
+    },
+    {
+      "round": 2,
+      "city": 612,
+      "sourcePopulation": 612,
+      "sourceBuildings": 303,
+      "citizens": 612,
+      "buildings": 303,
+      "seconds": 20.015800000000002,
+      "frames": 106,
+      "fps": 5.295816305118955,
+      "p95FrameMs": 250,
+      "simulated": 55.037280000411556,
+      "effectiveSimulationSpeed": 2.7496917435431785,
+      "meshes": 9308,
+      "activeMeshes": 3506,
+      "skeletons": 379,
+      "activeGroups": 258,
+      "viewport": [
+        1440,
+        773
+      ],
+      "quality": "high",
+      "radius": 55,
+      "angle": [
+        1.0471975511965976,
+        0.96
+      ],
+      "cameraTarget": [
+        180,
+        0,
+        188.39999999999998
+      ]
+    }
+  ],
+  "combined": {
+    "612": {
+      "framesPerSecond": 5.745427096780397,
+      "effectiveSimulationSpeed": 2.652835332228287,
+      "p95FrameMsPerRun": [
+        216.79999999999563,
+        250
+      ]
+    },
+    "1004": {
+      "framesPerSecond": 2.8989754829502012,
+      "effectiveSimulationSpeed": 1.7584994138329724,
+      "p95FrameMsPerRun": [
+        483.3000000000029,
+        500
+      ]
+    }
+  }
+}
