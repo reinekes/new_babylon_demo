@@ -374,6 +374,33 @@ export function syncCitizens(s){
  // private bed sooner. A resident with a delivery always finishes it first.
  const camps=new Set(s.buildings.filter(b=>b.reedCamp).map(buildingKey));
  const communalHomes=new Set(s.buildings.filter(b=>b.type==='communalHouse').map(buildingKey));
+ // Founding relatives, incoming strangers and lodgers use the same free beds.
+ // Keep settled households together whenever a suitable alternative is free.
+ let occupants;
+ function placeRank(c,key){
+  occupants??=residentsByHome(s.citizens.filter(person=>homes[person.id]),person=>homes[person.id]);
+  const people=occupants.get(key)||[];
+  if(people.some(p=>p.id===c.partner||p.parents?.includes(c.id)||c.parents?.includes(p.id)))return 0;
+  if(camps.has(key))return 5;
+  if(communalHomes.has(key))return 3;
+  if(!people.length)return 1;
+  return people.some(p=>p.partner!=null||p.age<16||p.parents?.some(id=>people.some(parent=>parent.id===id)))?4:2;
+ }
+ function chooseHome(c,accept){
+  let selected,rank=Infinity;
+  for(const [key,beds] of available){
+   if(beds<=0)continue;
+   const candidateRank=placeRank(c,key);
+   if(candidateRank>=rank||accept&&!accept(key,candidateRank))continue;
+   selected=key;rank=candidateRank;
+   if(!rank)break;
+  }
+  return selected;
+ }
+ function recordResident(c,key){
+  if(!occupants.has(key))occupants.set(key,[]);
+  occupants.get(key).push(c);
+ }
  const caregivers=communalHomes.size?new Set(s.citizens.filter(c=>c.age<16).flatMap(c=>c.parents||[])):null;
  const privateVacancy=communalHomes.size&&[...available].some(([key,beds])=>beds>0&&!communalHomes.has(key)&&!camps.has(key));
  cache.waitingForPrivateHome=null;
@@ -386,11 +413,13 @@ export function syncCitizens(s){
   }
   if(inCamp&&!readyForHousingMove(c))continue;
   const origin=ctx.ports.get(c.home);
-  const destination=[...available].find(([key,beds])=>beds>0&&!camps.has(key)&&(inCamp||!communalHomes.has(key))&&!householdAwaitingFamily(s,ctx.buildings.get(key))&&origin&&routeBetween(s,origin.key,ctx.ports.get(key)?.key,ctx))?.[0];
+  const destination=chooseHome(c,(key,rank)=>key!==current&&!camps.has(key)&&(inCamp||!communalHomes.has(key)&&rank<4)&&!householdAwaitingFamily(s,ctx.buildings.get(key))&&origin&&routeBetween(s,origin.key,ctx.ports.get(key)?.key,ctx));
   if(!destination)continue;
   available.set(c.home,(available.get(c.home)||0)+Number(!flooded?.has(c.home)));
   available.set(destination,available.get(destination)-1);
   if(inCamp)ctx.buildings.get(c.home).campVacating=true;
+  occupants.set(current,occupants.get(current).filter(person=>person!==c));
+  recordResident(c,destination);
   c.home=homes[c.id]=destination;
   c.rehousing=true;
  }
@@ -399,7 +428,14 @@ export function syncCitizens(s){
  if(s.demography)s.demography.nextId=nextId;
  const citizens=[];
  for(let c of s.citizens){
-  const id=c.id;if(!homes[id]){const home=[...available].find(([,beds])=>beds>0)?.[0];if(!home)continue;homes[id]=home;available.set(home,available.get(home)-1);}
+  const id=c.id;
+  if(!homes[id]){
+   // The founding roster receives its kinship links after the initial population is created.
+   const home=s.demography?chooseHome(c):[...available].find(([,beds])=>beds>0)?.[0];
+   if(!home)continue;
+   if(occupants)recordResident(c,home);
+   homes[id]=home;available.set(home,available.get(home)-1);
+  }
   const home=homes[id],p=ctx.ports.get(home);if(!p)continue;
   if(c.phase===undefined)Object.assign(c,{home,work:null,store:null,x:p.x,y:p.y,phase:'home',route:[],routeIndex:0,workElapsed:0,cargo:{},site:null,sitePort:null,buildCargo:{},role:'auto',siteDuty:null});
   if(c.futureRole&&canWork(c)){c.role=c.futureRole;delete c.futureRole;}

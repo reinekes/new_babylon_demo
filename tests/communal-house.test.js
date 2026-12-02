@@ -51,12 +51,14 @@ test('builders deliver the price and complete all four cells before the lodge op
  }
 });
 
-test('private beds fill first and both scenarios save all 24 residents with their identities',()=>{
+test('newcomers can use the lodge while private families retain their beds, and all 24 lodge residents survive reload',()=>{
  for(const scenario of [strictScenario(),legacyScenario()]){
   const {s,lodge}=withLodge(scenario),key=buildingKey(lodge),initial=s.citizens.map(c=>[c.id,c.home,c.parents]);
   s.population=17;syncCitizens(s);
-  assert.equal(household(s,lodge).residents.length,1);
-  assert.deepEqual(arrivalHousing(s),[{home:key,beds:23}]);
+  assert.equal(household(s,lodge).residents.length,5);
+  const vacant=arrivalHousing(s);
+  assert.equal(vacant.find(h=>h.home===key).beds,19);
+  assert.equal(vacant.reduce((n,h)=>n+h.beds,0),23);
   fillHomes(s);
   const {residents,free}=household(s,lodge);
   assert.equal(residents.length,24);

@@ -1,9 +1,10 @@
-import {householdInitiativeReserved,householdMovingFamily,householdMoveActivityReason,householdMoveSiteReason} from './household-initiative.js';
+import {immediateRelatives,householdInitiativeReserved,householdMovingFamily,householdMoveActivityReason,householdMoveSiteReason} from './household-initiative.js';
 import {reservedArrivalBeds,shelterHome} from './arrival-hospitality.js';
 import {prepareMemorialMove} from './life-analytics.js';
 import {mealRation,mournResidents} from './wellbeing.js';
 import {homeMealFood,supplyHome,totalFood} from './households.js';
 import {networkFor,syncCitizens} from './workforce.js';
+import {floodFootprint,floodPhase} from './river-flood.js';
 import {buildingKey,capacityOf,citizenName} from './definitions.js';
 export const lifeStage=c=>c.age<16?'child':c.age<55?'adult':'elder';
 export const canWork=c=>c.age===undefined||c.age>=16;
@@ -61,31 +62,64 @@ export function advanceGenerations(s,recover=()=>{}){
   const partner=singles.find(c=>c!==a&&c.partner===null&&c.sex!==a.sex&&!a.parents.includes(c.id)&&!c.parents.includes(a.id)&&!a.parents.some(id=>c.parents.includes(id))&&canMeet(a,c));
   if(partner){a.partner=partner.id;partner.partner=a.id;}
  }
- const reservedHomes=new Map(),communalHomes=new Set(),privateHomes=new Map();
+ const reservedHomes=new Map(),privateHomes=new Map();
  for(const b of s.buildings){
-  if(b.type==='communalHouse')communalHomes.add(buildingKey(b));
   if(b.type==='house'&&!b.reedCamp)privateHomes.set(buildingKey(b),b);
   const project=b.householdInitiative,first=project?.members[0];
   if(!reservedHomes.has(first)&&householdInitiativeReserved(project,living.get(first)))reservedHomes.set(first,b);
  }
+ const awaiting=b=>householdInitiativeReserved(b.householdInitiative,living.get(b.householdInitiative?.members[0]));
+ const flooded=floodPhase(s)==='active'?floodFootprint(s,s.riverFlood):null;
+ const emptyHomes=new Map([...privateHomes].filter(([key,b])=>!(homes.get(key)||[]).length&&!awaiting(b)&&
+  !b.floodDamage&&!flooded?.has(key)&&capacityOf(b)>0));
+ const chooseVacancy=(family,component)=>{
+  if(component===undefined)return null;
+  let choice=null,distance=Infinity;
+  const from=privateHomes.get(family[0].home)||housingPorts.get(family[0].home)?.building;
+  for(const [key,b] of emptyHomes){
+   if(capacityOf(b)-reservedArrivalBeds(s,key)<family.length||districtAt(key)!==component)continue;
+   const gap=from?Math.hypot(b.x-from.x,b.y-from.y):0;
+   if(gap<distance){choice=b;distance=gap;}
+  }
+  return choice;
+ };
+ const moveInto=(family,house)=>{
+  const destination=buildingKey(house);
+  if(householdMoveActivityReason(s,family,destination))return false;
+  const origins=new Set(family.map(c=>c.home).filter(key=>key!==destination));
+  for(const key of origins){
+   const staying=homes.get(key).filter(c=>!family.includes(c));
+   if(staying.length&&staying.every(c=>c.age<16))return false;
+  }
+  emptyHomes.delete(destination);
+  for(const c of family){
+   if(c.home===destination)continue;
+   const old=c.home,source=housingPorts.get(old);
+   if(source&&Math.hypot(c.x-source.x,c.y-source.y)<.05)prepareMemorialMove(s,c,house);
+   const staying=homes.get(old).filter(person=>person!==c);
+   homes.set(old,staying);
+   const vacated=privateHomes.get(old);
+   if(!staying.length&&vacated&&!vacated.floodDamage&&!flooded?.has(old)&&!awaiting(vacated)&&capacityOf(vacated)>0)emptyHomes.set(old,vacated);
+   c.home=destination;c.rehousing=true;
+   if(!homes.has(destination))homes.set(destination,[]);
+   homes.get(destination).push(c);
+  }
+  return true;
+ };
  if(!s.funeral)for(const a of s.citizens.filter(c=>c.sex==='f'&&c.partner!==null)){
   const partner=living.get(a.partner);if(!partner)continue;
   const current=homes.get(a.home)||[];
-  const awaiting=b=>householdInitiativeReserved(b.householdInitiative,living.get(b.householdInitiative?.members[0]));
   const reserved=reservedHomes.get(a.id)||reservedHomes.get(partner.id);
-  if(!reserved&&!communalHomes.has(a.home)&&a.home===partner.home&&!current.some(c=>c.sex==='f'&&c.partner!==null&&c.id!==a.id))continue;
+  if(!reserved&&privateHomes.has(a.home)&&a.home===partner.home&&!current.some(c=>c.sex==='f'&&c.partner!==null&&c.id!==a.id))continue;
   const family=householdMovingFamily(s,a,partner);
   const component=districtAt(a.home);
-  if(!reserved&&(component===undefined||family.some(c=>districtAt(c.home)!==component)))continue;
-  const available=b=>b.type==='house'&&!b.reedCamp&&!(homes.get(buildingKey(b))||[]).length&&buildingKey(b)!==a.home&&capacityOf(b)-reservedArrivalBeds(s,buildingKey(b))>=family.length&&districtAt(buildingKey(b))===component;
-  if(reserved&&householdMoveSiteReason(s,reserved,family,districtAt))continue;
-  let house=reserved||s.buildings.find(b=>available(b)&&!awaiting(b));
+  if(component===undefined||family.some(c=>districtAt(c.home)!==component))continue;
+  if(reserved&&(reserved.floodDamage||flooded?.has(buildingKey(reserved))||householdMoveSiteReason(s,reserved,family,districtAt)))continue;
+  let house=reserved||chooseVacancy(family,component);
   if(!house&&a.home!==partner.home){
-   // In a populated town every house may already have residents. A split
-   // couple can reunite in a spouse's own house without displacing anyone.
    for(const key of [a.home,partner.home]){
     const dwelling=privateHomes.get(key),occupants=homes.get(key)||[];
-    if(!dwelling||dwelling.floodDamage||awaiting(dwelling))continue;
+    if(!dwelling||dwelling.floodDamage||flooded?.has(key)||awaiting(dwelling))continue;
     if(occupants.some(c=>!family.includes(c)&&living.get(c.partner)?.home===key))continue;
     const moving=family.filter(c=>c.home!==key);
     if(moving.some(c=>c.districtJob||c.saleJob||c.tradeJob||c.freightCart))continue;
@@ -93,14 +127,25 @@ export function advanceGenerations(s,recover=()=>{}){
     house=dwelling;break;
    }
   }
-  if(!house||householdMoveActivityReason(s,family,buildingKey(house)))continue;
-  const destination=buildingKey(house);for(const c of family){
-   if(c.home===destination)continue;
-   const source=housingPorts.get(c.home);
-   if(source&&Math.hypot(c.x-source.x,c.y-source.y)<.05)prepareMemorialMove(s,c,house);
-   homes.set(c.home,(homes.get(c.home)||[]).filter(p=>p.id!==c.id));c.home=destination;c.rehousing=true;if(!homes.has(destination))homes.set(destination,[]);homes.get(destination).push(c);}
+  if(!house||!moveInto(family,house))continue;
   if(reserved)reserved.householdInitiative.settled=true;
-  news(s,'Семья обрела дом',`${citizenName(a.id)} и ${citizenName(partner.id)} поселились в доме ${destination}.`);
+  news(s,'Семья обрела дом',`${citizenName(a.id)} и ${citizenName(partner.id)} поселились в доме ${buildingKey(house)}.`);
+ }
+ const reviewed=new Set();
+ if(!s.funeral&&emptyHomes.size)for(const adult of s.citizens){
+  if(adult.age<16||adult.partner!==null||reviewed.has(adult.id))continue;
+  const courtyard=homes.get(adult.home);
+  const family=[adult];
+  // Resident siblings, widowed parents and their children stay together.
+  for(const relative of family){
+   for(const c of courtyard)if(!family.includes(c)&&immediateRelatives(relative,c))family.push(c);
+  }
+  for(const relative of family)reviewed.add(relative.id);
+  if(family.some(c=>c.partner!==null)||!courtyard.some(c=>c.age>=16&&!family.includes(c)))continue;
+  const house=chooseVacancy(family,districtAt(adult.home));
+  if(!house||!moveInto(family,house))continue;
+  news(s,family.length>1?'Семья обрела дом':'Житель обрёл дом',`${citizenName(adult.id)}: новый двор ${buildingKey(house)}.`);
+  if(!emptyHomes.size)break;
  }
  const newborns=[];
  for(const b of s.buildings.filter(b=>b.type==='house'&&!b.reedCamp&&b.construction?.kind!=='new')){

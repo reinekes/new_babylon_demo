@@ -43,3 +43,26 @@ test('reserved source and disconnected founding hut reject demolition without mo
 });
 
 test('initial map camera centres the spread founding homes without affecting established cities',async()=>{const{foundingCameraTarget}=await import('../starter-settlement.js');const s=createGame(),before=JSON.stringify(s),v=foundingCameraTarget(s);assert.ok(v.radius>=55);assert.equal(v.x,7);assert.equal(v.y,8.8);assert.equal(foundingCameraTarget(createGame({start:'established'})),null);assert.equal(JSON.stringify(s),before);});
+
+test('founder couples live in separate homes with their children on the generated map',()=>{
+ const s=createGame({centeredStart:true,seed:137});
+ const families=new Set();
+ for(const person of s.citizens){
+  if(person.partner!==null){
+   assert.equal(s.citizens.find(c=>c.id===person.partner).home,person.home);
+   families.add(person.home);
+  }
+  for(const id of person.parents)assert.equal(s.citizens.find(c=>c.id===id).home,person.home);
+ }
+ assert.equal(families.size,5);
+ assert.deepEqual(decode(encode(s)).citizens.map(c=>c.home),s.citizens.map(c=>c.home));
+});
+
+test('a newly arrived stranger takes the empty private house before a place in a family home',async()=>{
+ const {syncCitizens}=await import('../workforce.js');
+ const s=createGame(),before=s.citizens.map(c=>[c.id,c.home]);
+ const empty={type:'house',x:8,y:8,level:1};s.buildings.push(empty);
+ s.population++;syncCitizens(s);
+ assert.equal(s.citizens.at(-1).home,buildingKey(empty));
+ assert.deepEqual(s.citizens.slice(0,-1).map(c=>[c.id,c.home]),before);
+});

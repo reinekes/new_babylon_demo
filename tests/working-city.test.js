@@ -21,7 +21,7 @@ test('many divine names follow repeated miracle domains and stay in a collection
 test('season boundary never adds phantom production on top of delivered goods',()=>{const s=createGame({start:'established'});run(s,44);const clay=s.resources.clay,deliveries=s.deliveries;advanceTime(s,0);assert.equal(s.resources.clay,clay);assert.equal(s.deliveries,deliveries);advanceTime(s,1);assert.equal(s.tick,1);assert.equal(s.resources.clay,s.delivered.clay+90);});
 test('upgrading a home never relocates existing residents across disconnected riverbanks',()=>{
  const s=createGame({start:'established'});s.buildings=s.buildings.filter(b=>!(b.type==='house'&&b.x===9));s.citizens=[];s.resources.firedBrick=100;s.resources.clay=1000;s.resources.reed=1000;s.world=null;s.buildings.push({type:'house',x:25,y:8,level:1});initializeWorld(s);s.capacity=16;syncCitizens(s);
- const homes=s.citizens.map(c=>c.home);s.resources.brick=100;assert.equal(homes[8],'25,8');assert.ok(upgrade(s,8,8).ok);assert.deepEqual(s.citizens.map(c=>c.home),homes);run(s,80);assert.ok(s.citizens.every(c=>c.phase!=='blocked'));
+ const homes=s.citizens.map(c=>c.home);s.resources.brick=100;assert.ok(homes.includes('25,8'));assert.ok(homes.includes('8,8'));assert.ok(upgrade(s,8,8).ok);assert.deepEqual(s.citizens.map(c=>c.home),homes);run(s,80);assert.ok(s.citizens.every(c=>c.phase!=='blocked'));
 });
 test('achievement names remain in the collection after the first miracle',()=>{
  const s=createGame({start:'established'});s.resources.food=160;advanceTime(s,.1);const earned=s.name;assert.equal(earned,'Наполняющий амбары');assert.ok(s.divinity.names.includes(earned));s.resources.faith=100;miracle(s,'rain');assert.ok(s.divinity.names.includes(earned));

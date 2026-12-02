@@ -5,15 +5,21 @@ import {createNewCity} from '../new-game.js';
 import {beginFirstWaterHelp,firstWaterHelpChoices} from '../godhood.js';
 import {personalMemory} from '../life-analytics.js';
 import {lifeAnalyticsHTML} from '../ui-life-analytics.js';
+import {awakeningHTML} from '../ui-godhood.js';
+import {syncCitizens} from '../workforce.js';
 
 test('a child hears the first water story at dinner and keeps the source after the teller dies',async()=>{
  const {hearthEndingOffer,recordHearthEnding}=await import('../campaign.js');
  let s=createNewCity({mode:'awakening',seed:137});
- const choice=firstWaterHelpChoices(s)[0],helper=s.citizens.find(c=>c.id===choice.helperId);
- const spouse=s.citizens.find(c=>c.id===helper.partner),child=s.citizens.find(c=>c.age<16&&c.home===helper.home);
- assert.ok(spouse);
+ const choices=firstWaterHelpChoices(s);
+ const children=s.citizens.filter(c=>c.age<16);
+ const choice=choices.find(({helperId})=>children.some(c=>c.parents.includes(helperId)));
+ assert.ok(choice,'the opening offers include a parent who can tell the story at home');
+ assert.ok(choices.length<=4);
+ assert.match(awakeningHTML(s),new RegExp(`data-first-water-helper="${choice.helperId}" data-first-water-recipient="${choice.recipientId}"`));
+ const helper=s.citizens.find(c=>c.id===choice.helperId),spouse=s.citizens.find(c=>c.id===helper.partner);
+ const child=children.find(c=>c.parents.includes(helper.id)&&c.home===helper.home);
  assert.ok(child);
- child.parents=[helper.id,spouse.id].sort((a,b)=>a-b);
  assert.ok(beginFirstWaterHelp(s,choice.helperId,choice.recipientId).ok);
  for(const b of s.buildings.filter(b=>b.type==='house')){
   b.pantry=b.pantryDelivered=40;
@@ -53,6 +59,10 @@ test('a child hears the first water story at dinner and keeps the source after t
  assert.ok(familyAtHome.length);
  const shelter={host:familyCity.citizens.find(c=>c.id===choice.recipientId).home};
  listener.fireShelter=shelter;
+ const sibling=hearthEndingOffer(familyCity);
+ assert.notEqual(sibling?.listenerId,listener.id);
+ const otherListeners=familyAtHome.filter(c=>personalMemory(familyCity,c.id)?.role==='listener');
+ for(const member of otherListeners)member.fireShelter=shelter;
  assert.equal(hearthEndingOffer(familyCity),null);
  delete listener.fireShelter;
  for(const member of familyAtHome)member.fireShelter=shelter;
@@ -71,10 +81,15 @@ test('a child hears the first water story at dinner and keeps the source after t
  corrupt.lifeAnalytics.people.find(p=>p.id===child.id).waterStory.tellerId=choice.recipientId;
  assert.equal(decode(encode(corrupt)),null);
 
- const next=restored.citizens.find(c=>c.id>child.id&&c.age<16);
+ // Both founding siblings already know the story; only a later listener can learn it anew.
+ const nextId=restored.demography.nextId;
+ restored.population++;
+ syncCitizens(restored);
+ const next=restored.citizens.find(c=>c.id===nextId);
  const survivingTeller=restored.citizens.find(c=>c.id===child.id);
- const coParent=restored.citizens.find(c=>c.home===survivingTeller.home&&c.id<survivingTeller.id);
+ const coParent=restored.citizens.find(c=>c.age>=16&&!survivingTeller.parents.includes(c.id)&&!personalMemory(restored,c.id));
  assert.ok(next&&coParent);
+ assert.equal(personalMemory(restored,next.id),null);
  survivingTeller.age=32;
  Object.assign(next,{age:8,parents:[coParent.id,survivingTeller.id],generation:3,home:survivingTeller.home,
   phase:'home',x:survivingTeller.x,y:survivingTeller.y,route:[],routeIndex:0});

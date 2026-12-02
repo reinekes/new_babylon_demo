@@ -94,6 +94,27 @@ test('an arrival route uses a connected map edge and a dry house with vacancies'
  assert.equal(arrivalRoute(s,{...network,components:new Map()}),null);
 });
 
+test('a provisioned empty courtyard hosts the whole group before an equally suitable occupied house',async()=>{
+ const {arrivalOffer,reserveArrival}=await import('../arrival-hospitality.js');
+ const {networkFor}=await import('../workforce.js');
+ const s=createNewCity({mode:'awakening',seed:1});
+ const homes=s.buildings.filter(b=>b.type==='house'),empty=homes[3],host=homes[4];
+ const key=b=>[b.x,b.y].join(',');
+ for(const c of s.citizens.filter(c=>c.home===key(empty)))c.home=key(homes[1]);
+ for(const b of homes)b.water=0;
+ empty.level=2;host.level=2;empty.water=6;host.water=12;
+ const network=networkFor(s);
+ const privateOffer=arrivalOffer(s,network);
+ assert.equal(privateOffer.beds,6);
+ assert.equal(privateOffer.home,key(empty));
+ // A hosted libation still has an accepting household when one is available.
+ assert.equal(arrivalOffer(s,network,{custom:'libation'}).home,key(host));
+ empty.water=1;
+ assert.equal(reserveArrival(s,network,{count:6,home:key(empty),homeRef:empty}),false);
+ assert.equal(arrivalOffer(s,network).home,key(host));
+ assert.equal(s.arrivalGroup,undefined);
+});
+
 test('arrival offer limits the group to water surplus and reachable food outside seed reserves',async()=>{
  const {arrivalOffer,arrivalQuote}=await import('../arrival-hospitality.js');
  const {syncInventory}=await import('../inventory.js');

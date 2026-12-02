@@ -37,14 +37,15 @@ test('food on the family courtyard reaches an away resident while protected grai
  startDinner(s);
  syncDistrictJobs(s);
 
- assert.equal(home.pantry,dinner);
- assert.equal(home.pantryDelivered,dinner);
+ // Subtracting protected seed and an outgoing order can round a fractional ration.
+ assert.ok(Math.abs(home.pantry-dinner)<1e-12);
+ assert.equal(home.pantryDelivered,home.pantry);
  assert.equal(s.resources.food,seed+ordered);
  assert.equal(home.stock.food,seed+ordered);
  assert.equal(foodAvailableAt(s,key),ordered);
  assert.equal(s.district.jobs.find(q=>q.id===order.id).remaining,ordered);
- assert.equal(giftAmount(home.giftHome),dinner);
- assert.deepEqual(home.grainPantry,[{field:buildingKey(field),amount:dinner,end:dinner}]);
+ assert.equal(giftAmount(home.giftHome),home.pantry);
+ assert.deepEqual(home.grainPantry,[{field:buildingKey(field),amount:home.pantry,end:home.pantry}]);
  assert.equal(home.lastRation,undefined);
  assert.deepEqual(s.richCatchEvidence.homes,[]);
  assert.equal(s.deliveries,0);

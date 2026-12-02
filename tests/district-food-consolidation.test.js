@@ -141,3 +141,42 @@ test('food freight uses larger physical loads on foot, with a basket and with a 
   assert.equal(restored.district.jobs.find(q=>q.id===order.id).remaining,40-expected);
  }
 });
+
+function emptyStores(s){
+ for(const b of s.buildings)if(b.stock)b.stock.food=0;
+ s.resources.food=0;syncInventory(s);
+}
+
+test('a full freight queue can still top up an existing emergency route without taking a new slot',async()=>{
+ const {putStock}=await import('../inventory.js');
+ const {s,source}=settlement();emptyStores(s);
+ assert.ok(putProductionOutput(s,source,{food:18}));
+ const home=s.buildings.find(b=>b.x===8&&b.y===8);home.pantry=0;
+ const own=requestTransfer(s,from,'8,8','food',1,{automatic:true,targetKind:'input'});
+ assert.ok(own.ok);
+ putStock(s,'9,8','wood',140);
+ for(let i=0;i<127;i++)assert.ok(requestTransfer(s,'9,8',to,'wood',1).ok);
+ assert.equal(indexDistrictJobs(s).active,128);
+ scan(s);
+ assert.ok(s.district.jobs.find(q=>q.id===own.id).remaining>1);
+ assert.equal(indexDistrictJobs(s).active,128);
+ assert.equal(s.district.jobs.filter(q=>!q.automatic&&q.remaining===1).length,127);
+ assert.equal(source.workshopStock.output.food,18);assert.ok(validateDistricts(s));
+});
+
+test('a family courier can top up from loose food at a producer while the central stores are empty',async()=>{
+ const {mealRation}=await import('../wellbeing.js');
+ const {s,source}=settlement();emptyStores(s);
+ const home=s.buildings.find(b=>b.x===8&&b.y===8);home.pantry=0;
+ assert.ok(putProductionOutput(s,source,{food:18}));
+ assert.ok(requestTransfer(s,from,to,'food',5).ok);
+ const other=requestTransfer(s,from,'9,9','food',3,{automatic:true,targetKind:'input'});
+ const own=requestTransfer(s,from,'8,8','food',1,{automatic:true,targetKind:'input'});
+ const c=s.citizens.find(c=>c.age>=16);Object.assign(c,{districtJob:own.id,work:null,site:null,phase:'home'});
+ const dinner=s.citizens.filter(c=>c.home==='8,8').reduce((n,c)=>n+mealRation(c),0);
+ const load=districtPickup(s,c);c.phase='toDistrictStore';
+ assert.ok(Math.abs(load-Math.min(10,3*dinner))<1e-7);
+ assert.equal(load+source.workshopStock.output.food,18);assert.equal(home.pantry,0);
+ assert.equal(s.district.jobs.find(q=>q.id===other.id).remaining,3);
+ assert.ok(decode(encode(s)));
+});

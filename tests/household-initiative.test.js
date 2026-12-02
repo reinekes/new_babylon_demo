@@ -196,6 +196,20 @@ test('a house with reserved places does not prevent another family from proposin
  assert.ok(householdInitiative(s,source).ok);
 });
 
+test('demolition keeps a couple and their dependent children in one available courtyard',async()=>{
+ const {demolish}=await import('../management.js');
+ const {createNewCity}=await import('../new-game.js');
+ const s=createNewCity({mode:'mature',seed:1}),homes=s.buildings.filter(b=>b.type==='house');
+ const removed=homes[4],vacant=homes[3],family=s.citizens.filter(c=>c.home===buildingKey(removed));
+ for(const c of s.citizens.filter(c=>c.home===buildingKey(vacant)))c.home=buildingKey(homes[1]);
+ const before=family.map(c=>[c.id,c.partner,c.parents]);
+ const result=demolish(s,removed.x,removed.y);
+ assert.ok(result.ok,result.reason);
+ const after=s.citizens.filter(c=>before.some(([id])=>id===c.id));
+ assert.deepEqual(after.map(c=>[c.id,c.partner,c.parents]),before);
+ assert.deepEqual([...new Set(after.map(c=>c.home))],[buildingKey(vacant)]);
+});
+
 test('demolition cannot relocate neighbors into a courtyard reserved for another family',async()=>{
  const {canDemolish,demolish}=await import('../management.js');
  const {networkFor}=await import('../workforce.js');
@@ -378,4 +392,21 @@ test('a ready courtyard names its next seasonal review and explains funeral dela
  assert.match(householdMoveWaitingStatus(s,target,family),new RegExp(MONTH_NAMES[0]+'.*год 2'));
  s.funeral={scope:'family'};
  assert.match(householdMoveWaitingStatus(s,target,family),/похорон/);
+});
+
+test('a couple sharing with an unrelated adult can request its own courtyard when every house is occupied',()=>{
+ const s=createGame({start:'established',mode:'mature',scenario:strictScenario()});
+ const [father,mother,lodger,sibling]=s.citizens;
+ const source=s.buildings.find(b=>buildingKey(b)===father.home);
+ const second=s.buildings.find(b=>b.type==='house'&&b!==source);
+ s.citizens=[father,mother,lodger,sibling];s.population=s.citizens.length;
+ father.home=mother.home=lodger.home=buildingKey(source);sibling.home=buildingKey(second);
+ father.partner=mother.id;mother.partner=father.id;lodger.partner=sibling.partner=null;
+ lodger.age=55;sibling.age=50;
+ const offer=householdInitiative(s,source);
+ assert.ok(offer.ok,offer.reason);
+ assert.deepEqual(offer.members,[father.id,mother.id]);
+ // A resident parent belongs to the extended household.
+ father.parents=[lodger.id,114];
+ assert.equal(householdInitiative(s,source).ok,false);
 });

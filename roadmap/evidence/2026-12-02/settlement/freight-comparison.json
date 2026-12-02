@@ -1,0 +1,87 @@
+{
+  "scenario": "Normal engine advanceFrame, same input and skip all offered events, no direct city commands, no edits to time, population or cargo. One-day calendar. served/partial/missed are resident-meals: >=95%, >0%, 0%. homeDelivered is actual increase of all residential pantryDelivered counters. production is the sum of annual food production by every building since the starting year minus the same initial counters. storeDelivered is increase in global delivered.food, excluding local stock.",
+  "cases": [
+    {
+      "case": "freight-128",
+      "days": 24,
+      "inputSha256": "62107d808f8c6649566e20e288fd8290869737a4de3bffa4ae52525d4ebb9518",
+      "before": {
+        "pop": 141,
+        "production": 1635.9,
+        "homeDelivered": 2012.107,
+        "storeDelivered": 278.135,
+        "served": 2211,
+        "partial": 764,
+        "missed": 553,
+        "output": 46.796,
+        "home": 14.618,
+        "foodCarried": 74.472,
+        "starvationDeaths": 4,
+        "otherDeaths": 6,
+        "validAfterEveryDay": true,
+        "initialPopulation": 151,
+        "initialActiveOrders": 128
+      },
+      "after": {
+        "pop": 145,
+        "production": 1854.844,
+        "homeDelivered": 2285.259,
+        "storeDelivered": 457.23,
+        "served": 2608,
+        "partial": 569,
+        "missed": 394,
+        "output": 54.156,
+        "home": 43.26,
+        "foodCarried": 23.151,
+        "starvationDeaths": 0,
+        "otherDeaths": 7,
+        "validAfterEveryDay": true,
+        "initialPopulation": 151,
+        "initialActiveOrders": 128
+      }
+    },
+    {
+      "case": "recovered-year99",
+      "days": 12,
+      "inputSha256": "e4a4b906f1924a83eb22d048f11d412cf75bdc07406d75aaa8c08251890aadab",
+      "before": {
+        "pop": 162,
+        "production": 813.9,
+        "homeDelivered": 963.713,
+        "storeDelivered": 22.4,
+        "served": 994,
+        "partial": 603,
+        "missed": 413,
+        "output": 103.271,
+        "home": 17.755,
+        "foodCarried": 90.077,
+        "starvationDeaths": 3,
+        "otherDeaths": 6,
+        "validAfterEveryDay": true,
+        "initialPopulation": 171,
+        "initialActiveOrders": 126
+      },
+      "after": {
+        "pop": 162,
+        "production": 844.4,
+        "homeDelivered": 1078.524,
+        "storeDelivered": 22.4,
+        "served": 1259,
+        "partial": 353,
+        "missed": 398,
+        "output": 64.8,
+        "home": 26.964,
+        "foodCarried": 46.693,
+        "starvationDeaths": 1,
+        "otherDeaths": 8,
+        "validAfterEveryDay": true,
+        "initialPopulation": 171,
+        "initialActiveOrders": 126
+      }
+    }
+  ],
+  "tests": {
+    "total": 161,
+    "failed": 0
+  }
+}

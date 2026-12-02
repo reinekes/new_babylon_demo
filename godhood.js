@@ -242,9 +242,23 @@ export function firstWaterHelpChoices(s){
   for(const c of s.citizens){
    if(!neighborWaterRoute(s,c,homes.get(home)))continue;
    choices.push({helperId:c.id,recipientId:recipient.id,home});
-   if(choices.length===4)return choices;
-   if(++helpers===2)break;
+   if(++helpers===2||choices.length===4)break;
   }
+  if(choices.length===4)break;
+ }
+ // A parent who can share the first water story at dinner should be visible in the short list.
+ const families=new Set();
+ for(const child of s.citizens){
+  if(child.age>=16||child.floodShelter||child.fireShelter)continue;
+  for(const id of child.parents||[])families.add(id+':'+child.home);
+ }
+ const parents=s.citizens.filter(c=>families.has(c.id+':'+c.home));
+ if(!parents.length||choices.some(choice=>parents.some(c=>c.id===choice.helperId)))return choices;
+ for(const [home,recipient] of residents){
+  const parent=parents.find(c=>neighborWaterRoute(s,c,homes.get(home)));
+  if(!parent)continue;
+  choices[Math.min(choices.length,3)]={helperId:parent.id,recipientId:recipient.id,home};
+  break;
  }
  return choices;
 }

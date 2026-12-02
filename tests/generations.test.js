@@ -166,6 +166,12 @@ test('a prosperous private household can have another child after four seasons, 
 test('a mature town reunites split couples and dependent children in already occupied private homes',async()=>{
  const {createNewCity}=await import('../new-game.js');
  const s=createNewCity({mode:'mature',seed:137,centeredStart:true});
+ // Earlier settlements placed founders in turn in each house before pairing them.
+ const homes=s.buildings.filter(b=>b.type==='house');
+ for(const [i,c] of s.citizens.entries()){
+  const b=homes[i%homes.length];
+  Object.assign(c,{home:b.x+','+b.y,x:b.x,y:b.y});
+ }
  const pairs=s.citizens.filter(c=>c.sex==='f'&&c.partner!==null).map(c=>[c,s.citizens.find(p=>p.id===c.partner)]);
  assert.equal(pairs.length,5);assert.ok(pairs.every(([a,b])=>a.home!==b.home));
  for(const h of s.buildings.filter(b=>b.type==='house'))h.pantry=h.pantryDelivered=4;

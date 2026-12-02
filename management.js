@@ -105,12 +105,53 @@ export function cancelConstruction(s,x,y,expected){
  s.capacity=housingOf(s);rerouteCitizens(s);note(s,`Отменено: ${(BUILDINGS[b.type]?.name||'Дорога')}`,'Зарезервированная цена полностью возвращена, включая доставленные материалы и груз в пути.');return {ok:true,refund};
 }
 function ports(s){const net=networkFor(s),map=new Map(net.ports.filter(p=>!p.building.siteKey).map(p=>[buildingKey(p.building),p]));for(const p of net.ports.filter(p=>p.building.siteKey))map.set(`site:${p.building.siteKey}:${p.building.side}`,p);return {net,map};}
+const moveTogether=(a,b)=>a.partner===b.id||b.partner===a.id||
+ a.age<16&&a.parents?.includes(b.id)||b.age<16&&b.parents?.includes(a.id);
+function displacedFamilies(residents){
+ const remaining=new Set(residents),families=[];
+ for(const first of remaining){
+  const family=[first];remaining.delete(first);
+  for(const person of family)for(const other of remaining){
+   if(moveTogether(person,other)){family.push(other);remaining.delete(other);}
+  }
+  families.push(family);
+ }
+ return families.sort((a,b)=>b.length-a.length);
+}
 function relocations(s,b){
  if(!isResidence(b))return new Map();
  const {net,map}=ports(s),source=map.get(buildingKey(b)),residents=s.citizens.filter(c=>c.home===buildingKey(b));
- const beds=s.buildings.filter(h=>h!==b&&isResidence(h)&&isComplete(h)&&!householdAwaitingFamily(s,h)).sort((a,b)=>housingPriority(a)-housingPriority(b)).map(h=>({key:buildingKey(h),free:capacityOf(h)-reservedArrivalBeds(s,buildingKey(h))-s.citizens.filter(c=>c.home===buildingKey(h)).length}));
  const result=new Map();
- for(const c of residents){const target=beds.find(h=>h.free>0&&source&&map.get(h.key)&&net.components.get(source.key)===net.components.get(map.get(h.key).key));if(!target)return null;target.free--;result.set(c.id,target.key);}
+ if(!residents.length)return result;
+ const component=source&&net.components.get(source.key);
+ if(component===undefined)return null;
+ const beds=[];
+ for(const house of s.buildings){
+  const key=buildingKey(house),port=map.get(key);
+  if(house===b||!isResidence(house)||!isComplete(house)||householdAwaitingFamily(s,house)||
+   !port||net.components.get(port.key)!==component||net.navigation.flooded?.has(key))continue;
+  const occupants=s.citizens.filter(c=>c.home===key),free=capacityOf(house)-reservedArrivalBeds(s,key)-occupants.length;
+  if(free>0)beds.push({key,house,occupants,free});
+ }
+ const choose=(family,count)=>{
+  let best=null,rank=Infinity;
+  for(const bed of beds){
+   if(bed.free<count)continue;
+   const relative=bed.occupants.some(c=>family.some(person=>moveTogether(person,c)));
+   const empty=bed.house.type==='house'&&!bed.house.reedCamp&&bed.free===capacityOf(bed.house);
+   const priority=relative?-2:empty?-1:housingPriority(bed.house);
+   if(priority<rank){best=bed;rank=priority;}
+  }
+  return best;
+ };
+ for(const family of displacedFamilies(residents)){
+  const shared=choose(family,family.length);
+  for(const c of family){
+   const target=shared||choose([c],1);
+   if(!target)return null;
+   target.free--;target.occupants.push(c);result.set(c.id,target.key);
+  }
+ }
  return result;
 }
 // A founding hut may be removed with its supplies. Plan first without writes:

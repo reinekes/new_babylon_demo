@@ -91,9 +91,10 @@ export function arrivalHousing(s,{includeReserved=false}={}){
  return [...vacancies].filter(([,beds])=>beds>0).map(([home,beds])=>({home,beds}));
 }
 
-export function arrivalRoute(s,network,limit=(_port,beds)=>beds){
- const vacancies=new Map(arrivalHousing(s).map(row=>[row.home,Math.min(6,row.beds)]));
+export function arrivalRoute(s,network,limit=(_port,beds)=>beds,{custom}={}){
+ const vacancies=new Map(arrivalHousing(s).map(row=>[row.home,row.beds]));
  if(!vacancies.size)return null;
+ const hosts=custom==='libation'?new Set(s.citizens.filter(c=>c.age>=16&&!shelterHome(c)).map(c=>c.home)):null;
  const east=worldWidth(s)-.5,south=worldHeight(s)-.5,entries=new Map();
  for(const p of network.nodes.values()){
   if(p.x!==-.5&&p.y!==-.5&&p.x!==east&&p.y!==south)continue;
@@ -108,12 +109,13 @@ export function arrivalRoute(s,network,limit=(_port,beds)=>beds){
   if(!vacant)continue;
   const reachable=entries.get(network.components.get(port.key));
   if(!reachable)continue;
-  const beds=limit(port,vacant);
+  const beds=limit(port,Math.min(6,vacant));
   if(!beds||best&&beds<best.beds)continue;
-  const priority=housingPriority(port.building);
+  const emptyCourt=port.building.type==='house'&&vacant===capacityOf(port.building);
+  const priority=hosts?.has(home)?-2:emptyCourt?-1:housingPriority(port.building);
   for(const entry of reachable){
    const distance=Math.hypot(port.x-entry.x,port.y-entry.y);
-   if(!best||beds>best.beds||priority<housingPriority(best.port.building)||priority===housingPriority(best.port.building)&&distance<best.distance)best={home,beds,entry,port,distance};
+   if(!best||beds>best.beds||priority<best.priority||priority===best.priority&&distance<best.distance)best={home,beds,priority,entry,port,distance};
   }
  }
  if(!best)return null;
@@ -148,7 +150,7 @@ export function arrivalQuote(s,network,{custom}={}){
   waterReady||=supplied>0;
   provisioned||=count>0;
   return count;
- });
+ },{custom});
  if(!offer){
   const reason=!arrivalHousing(s).length?'Нет свободного места в сухом доме.':
    !reachable||provisioned?'Нет сухого пути от границы долины к свободному дому.':

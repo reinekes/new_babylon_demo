@@ -1,0 +1,46 @@
+{
+  "start": {
+    "year": 150,
+    "season": 1,
+    "tick": 597,
+    "pop": 292,
+    "deaths": 1265,
+    "births": 114,
+    "couples": 98,
+    "split": 21,
+    "together": 77,
+    "own": 77,
+    "exclusive": 55,
+    "mixed": 22,
+    "communal": 0,
+    "young": 28,
+    "youngExclusive": 19,
+    "freeHomes": 3
+  },
+  "after": {
+    "year": 152,
+    "season": 1,
+    "tick": 605,
+    "pop": 315,
+    "deaths": 1277,
+    "births": 149,
+    "couples": 100,
+    "split": 23,
+    "together": 77,
+    "own": 77,
+    "exclusive": 51,
+    "mixed": 26,
+    "communal": 0,
+    "young": 30,
+    "youngExclusive": 22,
+    "freeHomes": 1
+  },
+  "info": {
+    "survived": 280,
+    "uniqueIds": 315,
+    "parentsChanged": 0,
+    "oldLivingPartnerChanged": 0,
+    "moved": 17,
+    "reloadExact": true
+  }
+}

@@ -25,6 +25,10 @@ const add=(map,key,n)=>map.set(key,(map.get(key)||0)+n);
 const mealRoute=(source,target,k,targetKind)=>`${source}>${target}:${k}:${targetKind||''}`;
 const looseMeal=(k,from)=>['food','milk'].includes(k)&&from&&from.grainFieldId===undefined&&from.grainEvidence===undefined;
 
+function canExtendOrder(pass,order,amount){
+ return order&&order.remaining+(pass.carried.get(order.id)||0)>eps&&order.amount+amount<=1e9;
+}
+
 function indexMealOrders(s,pass,protectedJobs){
  const routes=new Map(),duplicates=new Set();
  for(const q of s.district.jobs){
@@ -116,7 +120,7 @@ export function requestTransfer(s,source,target,k,n,{automatic=false,targetKind=
  if(!pass){initializeBuildingInventory(s);initializeDistricts(s);pass=createDistrictPass(s);}
  const route=automatic&&pass.mealOrders&&looseMeal(k,from)?mealRoute(source,target,k,targetKind):null;
  const existing=route&&pass.mealOrders.get(route);
- const growing=existing&&existing.amount+n<=1e9;
+ const growing=canExtendOrder(pass,existing,n);
  if(!growing&&pass.active>=128)return {ok:false,reason:'Слишком много перевозок'};
  if(!connectedStores(s,source,target,pass))return {ok:false,reason:'Нет дороги между складами: нужен готовый мост'};
  if(exportable(s,source,k,pass)-(pass.queued.get(entry(source,k))||0)+eps<n)return {ok:false,reason:'Нет свободного груза: проверь местный запас, минимум и разрешение отправки'};
@@ -312,8 +316,10 @@ export function syncDistrictJobs(s){
   const producers=freshFood.filter(a=>connectedStores(s,buildingKey(a),target,pass))
    .sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y));
   for(const a of producers){
-   if(short<=eps||pass.active>=128)break;
+   if(short<=eps)break;
    const source=buildingKey(a),key=entry(source,'food');
+   const existing=pass.mealOrders?.get(mealRoute(source,target,'food','input'));
+   if(pass.active>=128&&!canExtendOrder(pass,existing,short))continue;
    let free=Math.max(0,exportable(s,source,'food',pass)-(pass.queued.get(key)||0));
    for(const q of reroutable.get(source)||[]){
     const n=Math.min(q.remaining,short-free);
@@ -361,9 +367,12 @@ export function districtPickup(s,c){
  const cartLimit=mealFreight?37.5:24;
  const loadLimit=c.freightCart?cartLimit:basket?basketLimit:handLimit;
  // At pickup the porter can top up a small household order with spare food.
- if(s.calendarDaysPerMonth===1&&s.resources.food>=1.6*s.population&&q.automatic&&q.resource==='food'&&q.targetKind==='input'&&isResidence(target)&&!q.shapingBatch){
+ const producerMeal=!fromStock&&looseMeal(q.resource,source);
+ if(s.calendarDaysPerMonth===1&&(s.resources.food>=1.6*s.population||producerMeal)&&q.automatic&&q.resource==='food'&&q.targetKind==='input'&&isResidence(target)&&!q.shapingBatch){
   const dinner=s.citizens.reduce((sum,person)=>supplyHome(person)===q.target?sum+mealRation(person):sum,0);
-  const room=Math.min(logisticsRoom(s,target,'food','input',pass),pantryRestockTarget(s,dinner)-homeMealFood(target));
+  const targetStock=pantryRestockTarget(s,dinner);
+  const meals=producerMeal?Math.max(3*dinner,targetStock):targetStock;
+  const room=Math.min(logisticsRoom(s,target,'food','input',pass),meals-homeMealFood(target));
   const key=entry(q.target,'food');
   const wanted=Math.min(loadLimit-q.remaining,room-(pass.incoming.get(key)||0)-(pass.extra.get(key)||0),1e9-q.amount);
   let free=surplus('food');

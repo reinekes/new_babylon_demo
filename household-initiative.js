@@ -30,6 +30,10 @@ export function householdAwaitingFamily(s,building){
  return !!project&&householdInitiativeReserved(project,s.citizens.find(c=>c.id===project.members[0]));
 }
 
+export function immediateRelatives(a,b){
+ return a.parents.includes(b.id)||b.parents.includes(a.id)||a.parents.some(id=>b.parents.includes(id));
+}
+
 export function householdMovingFamily(s,first,partner){
  const dependents=s.citizens.filter(child=>{
   if(child.age>=16)return false;
@@ -86,11 +90,14 @@ export function householdInitiative(s,source){
   const partner=byId.get(c.partner);
   if(c.age<16||!partner||partner.age<16)return [];
   const split=c.home!==partner.home;
-  const crowded=source.type==='communalHouse'||residents.some(other=>other!==c&&other!==partner&&other.partner!==null&&byId.get(other.partner)?.home===sourceKey);
+  const crowded=source.type==='communalHouse'||residents.some(other=>other!==c&&other!==partner&&(
+   other.partner!==null&&byId.get(other.partner)?.home===sourceKey||
+   other.age>=16&&!immediateRelatives(c,other)&&!immediateRelatives(partner,other)
+  ));
   if(!split&&(!crowded||c.id>partner.id))return [];
   return [householdMovingFamily(s,c,partner)];
  });
- if(!families.length)return refuse('Новый двор нужен паре, которая живёт порознь или делит дом с другой семьёй');
+ if(!families.length)return refuse('Новый двор нужен паре, которая живёт порознь или делит дом с другими жильцами');
  const fitting=families.filter(family=>family.length<=4);
  if(!fitting.length)return refuse('В малом дворе четыре места, а семье нужно больше');
  const unreserved=fitting.filter(family=>family.every(member=>!inProgress.has(member.id)));
