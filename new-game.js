@@ -30,6 +30,7 @@ export function createNewCity({mode,seed,centeredStart=false}={}){
  if(!centeredStart)state.world.deposits=state.world.deposits.filter(d=>d.kind!=='forest'&&d.kind!=='stone');
  expandResourceSites(state);
  if(mode==='awakening'){
+  state.godhood.craftRequests={};
   state.civicOrder=newCivicOrder();
   state.fearCrisis={version:1};
   state.rainDiscovery=newRainDiscovery();

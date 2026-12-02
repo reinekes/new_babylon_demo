@@ -1,3 +1,4 @@
+import {requestEpilogue} from './settlement-epilogue.js';
 import {freightCartCapacity,availableFreightCarts} from './freight-carts.js';
 import {extractionKinds,extractionSources} from './extraction-courts.js';
 import {extractionStock} from './extraction-stock.js';
@@ -2005,7 +2006,11 @@ function checkDialogs(){
  if(relicControlActive(state))return;
  if(dialog.open||cityFuneral(state)&&!state.event)return;
  if(state.lost||state.godhood?.namelessEndingAt===undefined&&state.won&&!state.continued){
-  openDialog('end',`<span class="eyebrow">${state.lost?'ИСТОРИЯ ОСТАЛАСЬ В ГЛИНЕ':'ТВОЯ ПЕРВАЯ ЛЕГЕНДА'}</span><span class="dialog-emblem">${state.lost?'☾':'▲'}</span><h2>${state.lost?'В долине погасли огни.':'Город коснулся неба.'}</h2><p>${state.lost?'Люди покинули город. У новой истории может быть другое начало.':`Долина знает тебя как «${esc(state.name)}». Через руки твоих жителей прошло ${state.deliveries} доставок.`}</p><div class="dialog-stats"><div><strong>${state.year}</strong><small>ГОД ИСТОРИИ</small></div><div><strong>${state.population}</strong><small>ЖИТЕЛЕЙ</small></div><div><strong>${state.miracleCount}</strong><small>ЧУДЕС</small></div></div><div class="dialog-actions">${state.lost?'':'<button class="primary" id="continue-game">Продолжить историю</button>'}<button class="secondary" id="end-new">Новая долина</button></div>`);
+  openDialog('end',`<span class="eyebrow">${state.lost?'ИСТОРИЯ ОСТАЛАСЬ В ГЛИНЕ':'ТВОЯ ПЕРВАЯ ЛЕГЕНДА'}</span><span class="dialog-emblem">${state.lost?'☾':'▲'}</span><h2>${state.lost?'В долине погасли огни.':'Город коснулся неба.'}</h2><p>${state.lost?'Люди покинули город. У новой истории может быть другое начало.':`Долина знает тебя как «${esc(state.name)}». Через руки твоих жителей прошло ${state.deliveries} доставок.`}</p><p id="ending-chronicle" hidden style="white-space:pre-line"></p><div class="dialog-stats"><div><strong>${state.year}</strong><small>ГОД ИСТОРИИ</small></div><div><strong>${state.population}</strong><small>ЖИТЕЛЕЙ</small></div><div><strong>${state.miracleCount}</strong><small>ЧУДЕС</small></div></div><div class="dialog-actions">${state.lost?'':'<button class="primary" id="continue-game">Продолжить историю</button>'}<button class="secondary" id="end-new">Новая долина</button></div>`);
+  const chronicle=$('ending-chronicle');
+  if(chronicle){
+   requestEpilogue(state).then(story=>{if(story&&chronicle.isConnected){chronicle.textContent=story;chronicle.hidden=false;}}).catch(()=>{});
+  }
   if($('continue-game'))$('continue-game').onclick=()=>{state.continued=true;closeDialog();save();update();checkDialogs();};$('end-new').onclick=askReset;return;
  }
  if(state.event&&state.godhood?.namelessEndingAt===undefined)showBlockingEvent(state.event);

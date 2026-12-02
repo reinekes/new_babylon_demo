@@ -1,7 +1,7 @@
 import {createReferenceWorkshop,isReferenceWorkshop,workshopAngle,turnWorkshopParts} from './reference-workshops.js';
 import {drawReferenceYard} from './reference-yards.js';
 import {visualSurfaceElevation} from './shore-profile.js';
-import {riverAxis} from '../world.js';
+import {riverAxis,riverLeveeCell,signedRiverDistance} from '../world.js';
 import {footprintSize} from '../footprints.js';
 import {fortificationLayout} from '../fortification-layout.js';
 import {isStrictSumer} from '../scenario-profiles.js';
@@ -196,6 +196,8 @@ export function createArchitecture(B,scene,b,m,state){
   break;}
  case 'levee':{
   const angle=(riverAxis(state)==='x'?0:Math.PI/2)-(b.rotation||0)*Math.PI/2;
+  const inRiver=riverLeveeCell(b.x,b.y,state);
+  const bankOffset=inRiver?Math.sign(signedRiverDistance(b.x,b.y,state))*2.35:0;
   const profile=[[-1.83,-.09],[-1.58,.10],[-.72,.81],[-.58,.89],[.58,.89],[.72,.82],[1.61,.10],[1.83,-.09]];
   const positions=[],indices=[],uvs=[];
   const endHeight=adjacent=>adjacent?.type==='levee'&&!adjacent.construction?1:.62;
@@ -203,7 +205,8 @@ export function createArchitecture(B,scene,b,m,state){
   const neighbor=side=>state?.buildings?.find(other=>other.x===b.x+(alongX?side:0)&&other.y===b.y+(alongX?0:side));
   for(const [i,x] of [-3,-2.46,0,2.46,3].entries()){
    const height=i===0?endHeight(neighbor(-1)):i===4?endHeight(neighbor(1)):1;
-   for(const [z,y] of profile){
+   for(const [width,y] of profile){
+    const z=bankOffset+width*(inRiver?.48:1);
     const ground=state?.world?visualSurfaceElevation(b.x+(alongX?x:z)/6,b.y+(alongX?z:-x)/6,state):0;
     const elevation=y>0?y*height+ground*Math.max(0,1-y/.89):ground-.055;
     positions.push(x*Math.cos(angle)+z*Math.sin(angle),elevation,-x*Math.sin(angle)+z*Math.cos(angle));

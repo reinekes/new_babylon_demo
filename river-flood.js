@@ -70,12 +70,16 @@ function drainFlood(state,flooded,along){
 
 function protectWithLevees(state,potential){
  const walls=new Set((state.buildings||[]).filter(b=>b.type==='levee'&&isOperational(b)).map(b=>tileKey(b.x,b.y)));
- if(![...walls].some(key=>potential.has(key)))return potential;
+ if(!walls.size)return potential;
+ if(![...potential].some(id=>{
+  const [x,y]=id.split(',').map(Number);
+  return walls.has(id)||neighbors.some(([dx,dy])=>walls.has(tileKey(x+dx,y+dy)));
+ }))return potential;
  const exposed=new Set(),queue=[];
  for(const id of potential){
   if(walls.has(id))continue;
   const [x,y]=id.split(',').map(Number);
-  if(neighbors.some(([dx,dy])=>Math.abs(signedRiverDistance(x+dx,y+dy,state))<1.1)){
+  if(neighbors.some(([dx,dy])=>Math.abs(signedRiverDistance(x+dx,y+dy,state))<1.1&&!walls.has(tileKey(x+dx,y+dy)))){
    exposed.add(id);queue.push([x,y]);
   }
  }

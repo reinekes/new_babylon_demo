@@ -215,14 +215,27 @@ test('finished levee sections keep inland ground dry and a construction gap lets
  assert.ok(!floodFootprint(s,event).has('22,20'));
 });
 
-test('a strict city can reserve a levee through normal construction and reload the unfinished section',()=>{
+test('river tiles block flooding while a gap exposes the adjacent dry planting cell',()=>{
+ const s={world:{...world('y'),river:{...world('y').river,amplitude:0}},buildings:[]};
+ for(let y=15;y<=25;y++)s.buildings.push({type:'levee',x:24,y,level:1});
+ assert.ok(floodFootprint(s,event,{withLevees:false}).has('23,20'));
+ assert.ok(!floodFootprint(s,event).has('23,20'));
+ s.buildings[5].construction={kind:'new'};
+ assert.ok(floodFootprint(s,event).has('23,20'));
+});
+
+test('a strict city can reserve a levee through normal construction and reload the unfinished section',async()=>{
+ const {riverLeveeCell,terrain}=await import('../world.js');
  const s=createGame({start:'established',mode:'mature',scenario:strictScenario()});
- assert.ok(build(s,'levee',13,6).ok);
+ assert.equal(build(s,'levee',13,6).ok,false);
+ assert.ok(riverLeveeCell(12,9,s));
+ assert.equal(terrain(12,9,s),'water');
+ assert.ok(build(s,'levee',12,9).ok);
  const raw=encode(s),restored=decode(raw);
  assert.ok(restored);
  assert.equal(encode(restored),raw);
  assert.equal(restored.buildings.find(b=>b.type==='levee').construction.kind,'new');
- assert.equal(build(createGame({start:'established',mode:'mature'}),'levee',13,6).ok,false);
+ assert.equal(build(createGame({start:'established',mode:'mature'}),'levee',12,9).ok,false);
  assert.equal(build(s,'levee',5,5).ok,false);
 });
 

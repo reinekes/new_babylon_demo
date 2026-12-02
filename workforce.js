@@ -50,7 +50,7 @@ import {advanceRelicQuest,relicCitizenView,recoverRelicCitizen} from './relic-qu
 import {recordCitizenDelivery,recordCitizenHarvest,recordProfessionEpithet} from './citizen-epithets.js';
 import {recordBuildingProduction} from './building-production-history.js';
 import {workMusic} from './music.js';
-import {canStaffBuilding,workplaceCapacity,hasWorkplace,professionForBuilding,professionRole,innateProfession,residentCareerRoll} from './professions.js';
+import {PROFESSIONS,canStaffBuilding,workplaceCapacity,hasWorkplace,professionForBuilding,professionRole,innateProfession,residentCareerRoll} from './professions.js';
 import {queueGranaryReceipt,workOnAccount} from './scribes.js';
 import {canCopyLaw,copyLaw} from './civic-order.js';
 import {workDairy} from './dairy.js';
@@ -1342,6 +1342,32 @@ export function residentWalkingSpeed(s,c,buildings,road,position=c){
  }
  return speed;
 }
+function advanceCraftPetition(s,c,dt,ctx){
+ const request=s.godhood?.craftRequests?.[c.calling];
+ const visiting=c.phase==='craftPetition';
+ if(!visiting&&(!request||request.heard||request.residentId!==c.id||!['home','resting'].includes(c.phase)))return false;
+ const homePort=ctx.ports.get(c.home),component=ctx.network.components.get(homePort?.key);
+ const builder=component===undefined?null:s.citizens.find(p=>p.id!==c.id&&p.calling==='builder'&&p.role==='builder'&&p.age>=16&&
+  ['home','resting'].includes(p.phase)&&ctx.network.components.get(ctx.ports.get(p.home)?.key)===component);
+ if(!request||request.heard||request.residentId!==c.id||!builder||c.age<16||s.funeral||hasCargo(c)||hasBuildCargo(c)||waterBusy(c)||c.pantryTrip){
+  if(visiting)startTrip(s,c,c.home,'toHome',ctx);
+  return visiting;
+ }
+ if(distance(c,builder)<1.5){
+  request.heard=true;
+  s.news.unshift({title:'Строитель услышал просьбу',text:`${PROFESSIONS[c.calling].name}: теперь у нас есть чертёж для работы.`,kind:'good',year:s.year,season:s.season,tick:s.tick});s.news.length=Math.min(80,s.news.length);
+  if(visiting)startTrip(s,c,c.home,'toHome',ctx);
+  return true;
+ }
+ if(!visiting){startTrip(s,c,builder.home,'craftPetition',ctx);return c.phase==='craftPetition';}
+ const next=c.route[c.routeIndex];
+ if(!next||!navigationSegmentClear(s,c,next,ctx.network.navigation.obstacles)||
+  ctx.network.navigation.flooded&&floodedSegment(ctx.network.navigation.flooded,c,next)){startTrip(s,c,c.home,'toHome',ctx);return true;}
+ const length=distance(c,next),step=Math.min(length,dt*motionRateFor(s));
+ if(length>0){c.x+=(next.x-c.x)*step/length;c.y+=(next.y-c.y)*step/length;}
+ if(step>=length-1e-8)c.routeIndex++;
+ return true;
+}
 function advanceCitizen(s,c,dt,ctx,constructionWork,fishingTimerRate){
  reconcileManualGathering(s,c,ctx);
  if(c.phase==='festival'||advanceFloodShelter(s,c,dt,ctx)||advanceFireShelter(s,c,dt,ctx)){
@@ -1349,6 +1375,7 @@ function advanceCitizen(s,c,dt,ctx,constructionWork,fishingTimerRate){
   if(c.hangingFishElapsed!==undefined)delete c.hangingFishElapsed;
   return;
  }
+ if(advanceCraftPetition(s,c,dt,ctx))return;
  if(c.hangingFishElapsed!==undefined){
   if(c.phase==='working'&&ctx.buildings.get(c.work)?.fishRack?.batch){
    const hold=Math.min(dt,(1.5-c.hangingFishElapsed)/fishingTimerRate);c.hangingFishElapsed+=hold*fishingTimerRate;dt-=hold;
@@ -1613,6 +1640,7 @@ function advanceCareerChoices(s,ctx){
  const jobs=[];
  for(const b of s.buildings){
   const profession=professionForBuilding(b.type),key=buildingKey(b);
+  if(s.godhood?.craftRequests&&profession&&!s.godhood.craftRequests[profession]?.heard)continue;
   if(!profession||profession==='healer'||profession==='fisher'&&s.catDiscovery&&s.catDiscovery.phase!=='opened'||!isOperational(b)||b.type==='field'&&!fieldActive(s,b))continue;
   const port=ctx.ports.get(key),component=port&&ctx.network.components.get(port.key);
   const free=workplaceCapacity(b.type)-(pinned.get(key)||0);
@@ -1695,7 +1723,7 @@ function guardView(s,c){
 }
 export function visibleCitizens(s){
  const footpathPosition=residentFootpathPositions(s),motionTime=motionTimeFor(s);
- const people=(s.citizens||[]).filter(c=>!['home','resting','studying'].includes(c.phase)||c.phase==='studying'&&!!c.school||c.phase==='home'&&c.age>=3&&c.age<16&&canDepartForWork(undefined,c.id,s.simTime,s)).map(c=>({...c,lifeStage:lifeStage(c),kind:'person',walking:(c.floodShelter||c.fireShelter)&&c.routeIndex<c.route.length||waterBusy(c)||['toCollectCart','toReturnCart','toEveningGame','toManualGathering','toCommonMeal','toWork','toWorkshop','toStore','returnWork','toHome','toSupply','toSite','toMarket','toSaleSupply','toSaleMarket','toPantrySupply','toPantryHome','toRest','toHealer','toSchool','toDistrictSupply','toDistrictStore','toCraftSupply','toClothesSupply','toClothesHome'].includes(c.phase),carrying:c.memorialMove?true:c.waterTrip?.load>0?true:c.clothingLoad>0?true:craftLoad(c)>0?true:c.seedFood>0?true:c.pantryTrip?c.pantryFood>0:hasCargo(c)||Object.values(c.buildCargo||{}).some(n=>n>0),cargo:c.waterTrip?.load>0?{water:c.waterTrip.load}:c.clothingLoad>0?{clothing:c.clothingLoad}:craftLoad(c)>0?c.craftMaterial?{[c.craftMaterial]:c.craftAmount}:c.craftCloth>0?{cloth:c.craftCloth}:{wool:c.craftWool}:c.seedFood>0?{food:c.seedFood}:c.pantryTrip?{food:c.pantryFood||0}:hasCargo(c)?c.cargo:c.buildCargo,robe:c.role==='tailor'?'#ad826b':c.role==='healer'?(medicalLevel(c)?'#e6eee1':'#80aaa3'):['#f0dfb5','#b76c4e','#527f82','#d2b66e','#a195ac','#e6e4cf'][c.id%6],step:motionTime*(4+(c.id%4)*.2),...guardView(s,c),...childPlay(s,c),...festivalCitizenView(s,c),...relicCitizenView(s,c),...godhoodCitizenView(s,c),...treatmentViewPosition(s,c),...(c.fishingLanding&&c.phase==='toWorkshop'?{walking:false,carrying:false}:{})}));
+ const people=(s.citizens||[]).filter(c=>!['home','resting','studying'].includes(c.phase)||c.phase==='studying'&&!!c.school||c.phase==='home'&&c.age>=3&&c.age<16&&canDepartForWork(undefined,c.id,s.simTime,s)).map(c=>({...c,lifeStage:lifeStage(c),kind:'person',walking:(c.floodShelter||c.fireShelter)&&c.routeIndex<c.route.length||waterBusy(c)||['craftPetition','toCollectCart','toReturnCart','toEveningGame','toManualGathering','toCommonMeal','toWork','toWorkshop','toStore','returnWork','toHome','toSupply','toSite','toMarket','toSaleSupply','toSaleMarket','toPantrySupply','toPantryHome','toRest','toHealer','toSchool','toDistrictSupply','toDistrictStore','toCraftSupply','toClothesSupply','toClothesHome'].includes(c.phase),carrying:c.memorialMove?true:c.waterTrip?.load>0?true:c.clothingLoad>0?true:craftLoad(c)>0?true:c.seedFood>0?true:c.pantryTrip?c.pantryFood>0:hasCargo(c)||Object.values(c.buildCargo||{}).some(n=>n>0),cargo:c.waterTrip?.load>0?{water:c.waterTrip.load}:c.clothingLoad>0?{clothing:c.clothingLoad}:craftLoad(c)>0?c.craftMaterial?{[c.craftMaterial]:c.craftAmount}:c.craftCloth>0?{cloth:c.craftCloth}:{wool:c.craftWool}:c.seedFood>0?{food:c.seedFood}:c.pantryTrip?{food:c.pantryFood||0}:hasCargo(c)?c.cargo:c.buildCargo,robe:c.role==='tailor'?'#ad826b':c.role==='healer'?(medicalLevel(c)?'#e6eee1':'#80aaa3'):['#f0dfb5','#b76c4e','#527f82','#d2b66e','#a195ac','#e6e4cf'][c.id%6],step:motionTime*(4+(c.id%4)*.2),...guardView(s,c),...childPlay(s,c),...festivalCitizenView(s,c),...relicCitizenView(s,c),...godhoodCitizenView(s,c),...treatmentViewPosition(s,c),...(c.fishingLanding&&c.phase==='toWorkshop'?{walking:false,carrying:false}:{})}));
 
  const walkingPlots=s.gathering?.jobs.filter(j=>j.source&&j.stage==='approach');
  if(s.civicOrder?.law?.copyRemaining&&isWorkday(s.simTime)){

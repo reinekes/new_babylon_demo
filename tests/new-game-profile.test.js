@@ -108,3 +108,29 @@ test('depleted starter materials stay depleted after loading and forest recovery
  loaded.simTime+=DAY_SECONDS*3;
  assert.equal(forestStock(loaded,key).stock,24);assert.equal(takeWood(loaded,key,1000),24);
 });
+
+
+test('an inspired shepherd walks to the first builder before a pasture can be built',async()=>{
+ const {advanceTime,encode,decode}=await import('../engine.js');
+ const {beginFirstSign,buildingKnowledgeReason}=await import('../godhood.js');
+ const {inspireCitizen,inspirationReason}=await import('../management.js');
+ const {createNewCity}=await import('../new-game.js');
+ let s=createNewCity({mode:'awakening',seed:137});
+ assert.ok(beginFirstSign(s).ok);
+ for(let i=0;i<500&&s.godhood.stage!=='recognized';i++)advanceTime(s,.1);
+ assert.equal(s.godhood.stage,'recognized');
+ const builder=s.citizens.find(c=>c.id===s.godhood.witnessId);
+ assert.match(inspirationReason(s,builder.id,'shepherd'),/первого строителя/);
+ assert.ok(inspireCitizen(s,builder.id,'builder').success);
+ const shepherd=s.citizens.find(c=>c.age>=16&&c.id!==builder.id&&c.home!==builder.home);
+ s.godhood.believerIds.push(shepherd.id);s.resources.faith+=20;s.rngState=634785765;
+ assert.ok(inspireCitizen(s,shepherd.id,'shepherd').success);
+ assert.match(buildingKnowledgeReason(s,'sheepfold'),/просьба мастера/);
+ for(let i=0;i<650&&shepherd.phase!=='craftPetition';i++)advanceTime(s,.1);
+ assert.equal(shepherd.phase,'craftPetition');
+ s=decode(encode(s));
+ assert.ok(s);
+ for(let i=0;i<650&&!s.godhood.craftRequests.shepherd.heard;i++)advanceTime(s,.1);
+ assert.ok(s.godhood.craftRequests.shepherd.heard);
+ assert.equal(buildingKnowledgeReason(s,'sheepfold'),'');
+});

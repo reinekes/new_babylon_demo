@@ -23,6 +23,7 @@ import {networkFor,routeBetween,invalidateAssignments} from './workforce.js';
 import {navigationSegmentClear} from './navigation.js';
 import {isDryPoint,worldWidth,worldHeight} from './world.js';
 import {footprintSize} from './footprints.js';
+import {PROFESSIONS,professionForBuilding} from './professions.js';
 const BASIC=new Set(['house','communalHouse','clay','reed','field','garden','fishing','hunting','waterpoint','bridge','canal','brickyard','granary','sheepfold']);
 const MONUMENTS=new Set(['shrine','ziggurat','ishtarGate','harbor']);
 const cargo=c=>!!c.memorialMove||Object.values(c.cargo||{}).some(n=>n>0)||Object.values(c.buildCargo||{}).some(n=>n>0);
@@ -96,6 +97,8 @@ export function buildingKnowledgeReason(s,type,level=1){
  if(isCityFortification(type)&&!isStrictSumer(s))return 'Городские стены и ворота доступны в Южном Шумере';
  if(!isAwakening(s))return '';
  const g=s.godhood;if(g.stage!=='recognized')return 'Сначала заяви о присутствии: нужен первый свидетель';
+ const profession=professionForBuilding(type);
+ if(level===1&&!starterCrafts.has(type)&&g.craftRequests&&profession&&petitionProfession(profession)&&!g.craftRequests[profession]?.heard&&!s.buildings.some(b=>b.type===type))return `Нужна просьба мастера: ${PROFESSIONS[profession].name}. Вдохнови жителя и дождись его встречи со строителем.`;
  const required=knowledgeTier(type,level,s),master=s.citizens.some(c=>c.age>=16&&c.calling==='builder'&&c.role==='builder'&&knowsPresence(s,c)&&builderLevel(c)>=required);
  return master?'':`Нужен вдохновлённый строитель ${['','I','II','III'][required]} уровня`;
 }
@@ -117,9 +120,18 @@ export function miracleKnowledgeReason(s,id){
  if(id==='fertility'&&s.earthDiscovery)return s.earthDiscovery.qualifiedAt==null?'Нужна доставка урожая с трёх полей, включая урожай вдохновлённого земледельца':'';
  if(id==='rain'&&s.rainDiscovery)return s.irrigatedHarvest?'':'Нужна жатва вдохновлённого земледельца на поле, выросшем с водой из канала';
  if(id==='cat'&&usesCatDiscovery(s))return s.catDiscovery?.phase==='opened'?'':'Дар кошки откроется через историю рыбака';if(!isAwakening(s))return '';if(s.godhood.stage!=='recognized')return 'Пока никто не признал твоё присутствие';const need=['rain','bless','peace'].includes(id)?1:['inannaProtection','relicAwakening','earthMemory'].includes(id)?3:2;return godhoodView(s).builderLevel>=need?'':`Чудо откроется с мастером ${['','I','II','III'][need]} уровня`;}
-export function godhoodInspirationReason(s,c,profession){if(!isAwakening(s))return '';if(s.godhood.stage!=='recognized')return 'Сначала помоги первому человеку заметить присутствие бога';if(!knowsPresence(s,c)&&!preparedFisherInspiration(s,c,profession))return 'Этот человек ещё не признал присутствие бога: помоги ему увидеть дело общины';return '';}
+const starterCrafts=new Set(['field','clay','reed','waterpoint','granary']);
+const petitionProfession=p=>p!=='builder'&&Boolean(PROFESSIONS[p]?.buildings.length);
+export function godhoodInspirationReason(s,c,profession){if(!isAwakening(s))return '';if(s.godhood.stage!=='recognized')return 'Сначала помоги первому человеку заметить присутствие бога';if(s.godhood.craftRequests&&!s.godhood.firstBuilderGift&&!firstBuilderInspiration(s,c,profession))return 'Сначала вдохнови первого строителя';if(!knowsPresence(s,c)&&!preparedFisherInspiration(s,c,profession))return 'Этот человек ещё не признал присутствие бога: помоги ему увидеть дело общины';return '';}
 export function firstBuilderInspiration(s,c,profession){return isAwakening(s)&&profession==='builder'&&s.godhood.stage==='recognized'&&!s.godhood.firstBuilderGift&&s.godhood.witnessId===c.id;}
-export function acceptGodhoodInspiration(s,c,profession){if(!s.godhood||!isAwakening(s))return;recordCreatorInspiration(s,profession);if(profession==='builder'){c.builderSkill??={level:1,projects:0};if(c.id===s.godhood.witnessId)s.godhood.firstBuilderGift=true;}}
+export function acceptGodhoodInspiration(s,c,profession){if(!s.godhood||!isAwakening(s))return;recordCreatorInspiration(s,profession);
+ const requests=s.godhood.craftRequests;
+ if(requests&&petitionProfession(profession)&&!requests[profession]?.heard&&
+  !s.citizens.some(p=>p.id===requests[profession]?.residentId&&p.calling===profession)){
+  requests[profession]={residentId:c.id,heard:false};
+  s.news.unshift({title:'Мастер хочет поговорить со строителем',text:`${PROFESSIONS[profession].name}: нужна постройка для моего ремесла.`,kind:'info',year:s.year,season:s.season,tick:s.tick});s.news.length=Math.min(80,s.news.length);
+ }
+ if(profession==='builder'){c.builderSkill??={level:1,projects:0};if(c.id===s.godhood.witnessId)s.godhood.firstBuilderGift=true;}}
 export function canLeadConstruction(s,c,b){return !isAwakening(s)||c&&c.age>=16&&(b.type==='house'&&b.householdInitiative&&b.construction?.kind==='new'||c.calling==='builder'&&c.role==='builder'&&knowsPresence(s,c)&&builderLevel(c)>=knowledgeTier(b.type,b.construction?.kind==='repair'?1:b.construction?.target||b.level||1,s));}
 export function recordBuilderCompletion(s,b){
  if(!isAwakening(s)||b.householdInitiative&&b.construction?.kind==='new')return false;
@@ -301,6 +313,7 @@ export function validateGodhood(s){
  const g=s.godhood;if(g===undefined)return !(s.citizens||[]).some(c=>c.phase==='awakening');
  const id=n=>Number.isSafeInteger(n)&&n>=0&&n<s.demography.nextId,point=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-.5&&p.x<=worldWidth(s)-.5&&p.y>=-.5&&p.y<=worldHeight(s)-.5&&isDryPoint(s,p.x,p.y);
  if(!g||typeof g!=='object'||Array.isArray(g)||g.version!==1||!['awakening','mature'].includes(g.mode)||!['unseen','sign','help','recognized'].includes(g.stage)||!Array.isArray(g.believerIds)||new Set(g.believerIds).size!==g.believerIds.length||g.believerIds.some(n=>!id(n))||typeof g.firstBuilderGift!=='boolean'||!Array.isArray(g.completedProjects)||g.completedProjects.length>10000||new Set(g.completedProjects).size!==g.completedProjects.length||g.completedProjects.some(v=>!validProjectStamp(v,s)))return false;
+ if(g.craftRequests!==undefined&&(g.mode!=='awakening'||!g.craftRequests||typeof g.craftRequests!=='object'||Array.isArray(g.craftRequests)||Object.entries(g.craftRequests).some(([p,q])=>!petitionProfession(p)||!q||!id(q.residentId)||typeof q.heard!=='boolean'||Object.keys(q).length!==2)))return false;
  if(g.witnessId!==null&&!id(g.witnessId)||g.recognitionAt!==null&&(!Number.isFinite(g.recognitionAt)||g.recognitionAt<0||g.recognitionAt>(s.simTime||0)+.1))return false;
  if(g.signTarget!==null&&!point(g.signTarget)||g.signOrigin!==null&&!point(g.signOrigin))return false;
  if(g.namelessEndingAt!==undefined&&(!isStrictSumer(s)||g.mode!=='awakening'||g.stage!=='unseen'||g.recognitionAt===null||

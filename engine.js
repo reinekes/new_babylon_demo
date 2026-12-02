@@ -114,6 +114,7 @@ import {WIDTH,HEIGHT,worldWidth,worldHeight,bridgeSpanAt,riverLocal,signedRiverD
 import {isResidence,BUILDINGS,MIRACLES,RESOURCE_NAMES,MATERIALS,levelOf,capacityOf,outputMultiplier,buildingKey,storageOf,housingOf,citizenName,guardCapacity,isCityFortification} from './definitions.js';
 import {networkFor,syncCitizens,advanceWorkers,workforceStats,recoverCitizenCargo} from './workforce.js';
 import {createDivinity,registerMiracle,refreshResultName,usesResultNames} from './divinity.js';
+import {riverLeveeCell} from './world.js';
 export {WIDTH,HEIGHT,terrain,river,bridgeSpan,BUILDINGS,MIRACLES};
 export const VERSION=36;
 export const SEASONS=['Весна','Лето','Осень','Зима'];
@@ -154,8 +155,8 @@ function placementReason(s,type,{x,y,deposit},placementOnly,rotation,{householdI
  if(type==='bridge'){
   if(terrain(x,y,s)!=='water'||terrain(x,y,{world:{...s.world,lakes:[]}})!=='water')return 'Выбери клетку воды: мост соединит оба берега';
   if(s.buildings.some(b=>b.type==='bridge'&&riverLocal(b.x,b.y,s).along===riverLocal(x,y,s).along))return 'На этом участке уже есть мост';
- }else if(terrain(x,y,s)==='water')return 'На воде можно построить мост';
- if(type==='levee'&&(!isStrictSumer(s)||Math.abs(signedRiverDistance(x,y,s))>=3.5))return 'Береговой вал строится на суше у реки в Южном Шумере';
+ }else if(terrain(x,y,s)==='water'&&type!=='levee')return 'На воде можно построить мост или береговой вал';
+ if(type==='levee'&&(!isStrictSumer(s)||!riverLeveeCell(x,y,s)))return 'Выбери мелководье главной реки вплотную к сухому берегу';
  if(extractionKinds[type]&&!deposit)return 'Выбери отмеченное месторождение для открытого двора 2 × 2';
  if(['quarry','clay'].includes(type)&&!availableExtractionSources(s,{type,x,y,deposit,footprint:2}).length)return type==='quarry'?'Месторождение камня исчерпано':'Залежь глины исчерпана';
  if(type==='harbor'&&!isRiverBank(s,x,y))return 'Пристани нужен сухой берег главной реки, не озеро';
@@ -673,8 +674,8 @@ export function decode(raw){
    if(b.legacyMasonryLevel!==undefined&&!integer(b.legacyMasonryLevel,1,b.level))return null;
    if(b.legacyFiringLevel!==undefined&&!integer(b.legacyFiringLevel,1,b.level))return null;
    if(b.type==='bridge'){if(land!=='water'||bridgeRows.has(riverLocal(b.x,b.y,s).along))return null;bridgeRows.add(riverLocal(b.x,b.y,s).along);}
-   else if(land==='water'||b.type==='harbor'&&!isRiverBank(s,b.x,b.y)||['canal','levee'].includes(b.type)&&(b.level!==1||b.construction?.kind==='upgrade')||b.type==='levee'&&(!isStrictSumer(s)||Math.abs(signedRiverDistance(b.x,b.y,s))>=3.5))return null;
-   for(const cell of footprintCells(b)){const k=`${cell.x},${cell.y}`;if(cells.has(k)||terrain(cell.x,cell.y,s)==='void'||b.type!=='bridge'&&terrain(cell.x,cell.y,s)==='water')return null;cells.add(k);}
+   else if(land==='water'&&!(b.type==='levee'&&riverLeveeCell(b.x,b.y,s))||b.type==='harbor'&&!isRiverBank(s,b.x,b.y)||['canal','levee'].includes(b.type)&&(b.level!==1||b.construction?.kind==='upgrade')||b.type==='levee'&&(!isStrictSumer(s)||Math.abs(signedRiverDistance(b.x,b.y,s))>=3.5))return null;
+   for(const cell of footprintCells(b)){const k=`${cell.x},${cell.y}`;if(cells.has(k)||terrain(cell.x,cell.y,s)==='void'||!['bridge','levee'].includes(b.type)&&terrain(cell.x,cell.y,s)==='water')return null;cells.add(k);}
   }
   if(s.roadAnchors!==undefined&&(!Array.isArray(s.roadAnchors)||s.roadAnchors.length>worldWidth(s)*worldHeight(s)||s.roadAnchors.some(b=>terrain(b.x,b.y,s)==='void'||!['road'].includes(b.type))))return null;
   if(s.buildings.filter(b=>b.type==='ziggurat').length>1||Object.entries(BUILDINGS).some(([type,def])=>def.unique&&s.buildings.filter(b=>b.type===type).length>1)||s.capacity!==housingOf(s)||s.population>s.capacity+s.buildings.reduce((n,b)=>n+(b.reedCamp?capacityOf(b):0),0))return null;
@@ -699,7 +700,7 @@ export function decode(raw){
   if(!validateFreightCarts(s,buildings))return null;
   const point=p=>p&&finite(p.x,-.5,worldWidth(s)-.5)&&finite(p.y,-.5,worldHeight(s)-.5);
   for(const c of s.citizens){
-   if(!integer(c.id)||ids.has(c.id)||!point(c)||(!isResidence(buildings.get(c.home))||!isComplete(buildings.get(c.home)))||!['toCollectCart','toReturnCart','toEveningGame','eveningGuest','toManualGathering','manualGathering','toCommonMeal','commonMeal','home','toWork','toWorkshop','working','toStore','returnWork','toHome','blocked','toSupply','toSite','constructing','waiting','unloading','toMarket','toSaleSupply','toSaleMarket','toPantrySupply','toPantryHome','toRest','resting','toHealer','treatment','toSchool','studying','toDistrictSupply','toDistrictStore','waterTrip','toCraftSupply','toClothesSupply','toClothesHome','festival','relic','relicGuest','awakening'].includes(c.phase))return null;
+   if(!integer(c.id)||ids.has(c.id)||!point(c)||(!isResidence(buildings.get(c.home))||!isComplete(buildings.get(c.home)))||!['craftPetition','toCollectCart','toReturnCart','toEveningGame','eveningGuest','toManualGathering','manualGathering','toCommonMeal','commonMeal','home','toWork','toWorkshop','working','toStore','returnWork','toHome','blocked','toSupply','toSite','constructing','waiting','unloading','toMarket','toSaleSupply','toSaleMarket','toPantrySupply','toPantryHome','toRest','resting','toHealer','treatment','toSchool','studying','toDistrictSupply','toDistrictStore','waterTrip','toCraftSupply','toClothesSupply','toClothesHome','festival','relic','relicGuest','awakening'].includes(c.phase))return null;
    if(c.basketCondition!==undefined&&(!isStrictSumer(s)||c.age<16||!integer(c.basketCondition,0,6)))return null;
    if(['toEveningGame','eveningGuest'].includes(c.phase)&&(!isStrictSumer(s)||c.age<16))return null;
    if(c.floodShelter!==undefined&&(typeof c.floodShelter!=='string'||!/^\d+,\d+$/.test(c.floodShelter)||c.phase!=='blocked'||!isStrictSumer(s)))return null;
