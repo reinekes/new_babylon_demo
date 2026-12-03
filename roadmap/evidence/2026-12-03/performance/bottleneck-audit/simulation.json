@@ -1,0 +1,734 @@
+{
+  "commit": "2d7ed966",
+  "file": "roadmap/evidence/2026-12-02/settlement/year202-pop1004.json",
+  "startPopulation": 1004,
+  "endPopulation": 1004,
+  "buildingEntries": 521,
+  "warmFrames": 60,
+  "measuredFrames": 400,
+  "stepRealSeconds": 0.03333333333333333,
+  "speed": 4,
+  "simSeconds": 31.999999994877726,
+  "elapsedMs": 17568.625708,
+  "node": "v22.22.3",
+  "platform": "darwin",
+  "arch": "arm64",
+  "sourceSha256": "aebcf5fa6c77ece78f1eab5e66107ecb53fec5b98dffe1a6151d4c6726c2adb9",
+  "resultSha256": "40a3448d00b120bc8f53d3233139c68fb671d857ff8a799774ce00514ceae6e7",
+  "scope": "Node Inspector CPU sampling; inclusive estimates overlap except direct sibling stacks. No display, no FPS.",
+  "samplingIntervalUsec": 500,
+  "sampleCount": 25761,
+  "sampledMs": 17678.88,
+  "advanceWorkersChildren": [
+    {
+      "function": "advanceCitizen",
+      "file": "workforce.js",
+      "line": 1430,
+      "sampledMs": 6828.89
+    },
+    {
+      "function": "syncCitizens",
+      "file": "workforce.js",
+      "line": 342,
+      "sampledMs": 4695.96
+    },
+    {
+      "function": "advanceWater",
+      "file": "water.js",
+      "line": 309,
+      "sampledMs": 1907.62
+    },
+    {
+      "function": "syncDistrictJobs",
+      "file": "district-logistics.js",
+      "line": 193,
+      "sampledMs": 1032.34
+    },
+    {
+      "function": "advancePests",
+      "file": "pests.js",
+      "line": 56,
+      "sampledMs": 385.88
+    },
+    {
+      "function": "advanceWellbeing",
+      "file": "wellbeing.js",
+      "line": 232,
+      "sampledMs": 258.29
+    },
+    {
+      "function": "advanceGathering",
+      "file": "labor-life.js",
+      "line": 145,
+      "sampledMs": 186.21
+    },
+    {
+      "function": "context",
+      "file": "workforce.js",
+      "line": 178,
+      "sampledMs": 167.75
+    },
+    {
+      "function": "advanceClothing",
+      "file": "clothing.js",
+      "line": 6,
+      "sampledMs": 133.45
+    },
+    {
+      "function": "prepareCare",
+      "file": "workforce.js",
+      "line": 1698,
+      "sampledMs": 86.74
+    },
+    {
+      "function": "waterBusy",
+      "file": "water.js",
+      "line": 33,
+      "sampledMs": 57.84
+    },
+    {
+      "function": "advanceReedBeds",
+      "file": "reed-stock.js",
+      "line": 42,
+      "sampledMs": 43.87
+    }
+  ],
+  "directChildren": {
+    "advanceCitizen": [
+      {
+        "function": "residentWalkingSpeed",
+        "file": "workforce.js",
+        "line": 1386,
+        "sampledMs": 835.2
+      },
+      {
+        "function": "productionOutputFits",
+        "file": "building-inventory.js",
+        "line": 55,
+        "sampledMs": 788.25
+      },
+      {
+        "function": "collectFoodOnWalk",
+        "file": "workforce.js",
+        "line": 233,
+        "sampledMs": 644.88
+      },
+      {
+        "function": "urgentHouseholdSupply",
+        "file": "workforce.js",
+        "line": 1151,
+        "sampledMs": 532.84
+      },
+      {
+        "function": "workGathering",
+        "file": "labor-life.js",
+        "line": 101,
+        "sampledMs": 514.49
+      },
+      {
+        "function": "workshopIncoming",
+        "file": "workforce.js",
+        "line": 753,
+        "sampledMs": 235.8
+      },
+      {
+        "function": "arrival",
+        "file": "workforce.js",
+        "line": 894,
+        "sampledMs": 200.54
+      },
+      {
+        "function": "recordFootsteps",
+        "file": "footpaths.js",
+        "line": 110,
+        "sampledMs": 183.42
+      },
+      {
+        "function": "roadSegment",
+        "file": "roads.js",
+        "line": 49,
+        "sampledMs": 123.37
+      },
+      {
+        "function": "reconcileManualGathering",
+        "file": "workforce.js",
+        "line": 96,
+        "sampledMs": 114.42
+      },
+      {
+        "function": "(anonymous)",
+        "file": "workforce.js",
+        "line": 1605,
+        "sampledMs": 110.59
+      },
+      {
+        "function": "distance",
+        "file": "workforce.js",
+        "line": 136,
+        "sampledMs": 95.59
+      }
+    ],
+    "syncCitizens": [
+      {
+        "function": "(anonymous)",
+        "file": "workforce.js",
+        "line": 346,
+        "sampledMs": 500.41
+      },
+      {
+        "function": "createDistrictPass",
+        "file": "district-logistics.js",
+        "line": 76,
+        "sampledMs": 321.0
+      },
+      {
+        "function": "(anonymous)",
+        "file": "workforce.js",
+        "line": 635,
+        "sampledMs": 243.12
+      },
+      {
+        "function": "reconcileManualGathering",
+        "file": "workforce.js",
+        "line": 96,
+        "sampledMs": 223.72
+      },
+      {
+        "function": "siteAccess",
+        "file": "workforce.js",
+        "line": 332,
+        "sampledMs": 179.33
+      },
+      {
+        "function": "initializeWellbeing",
+        "file": "wellbeing.js",
+        "line": 42,
+        "sampledMs": 150.54
+      },
+      {
+        "function": "(anonymous)",
+        "file": "workforce.js",
+        "line": 468,
+        "sampledMs": 134.0
+      },
+      {
+        "function": "assignDistrictFreight",
+        "file": "workforce.js",
+        "line": 540,
+        "sampledMs": 124.63
+      },
+      {
+        "function": "context",
+        "file": "workforce.js",
+        "line": 178,
+        "sampledMs": 124.5
+      },
+      {
+        "function": "laborCandidates",
+        "file": "city-labor.js",
+        "line": 31,
+        "sampledMs": 120.12
+      },
+      {
+        "function": "advanceGathering",
+        "file": "labor-life.js",
+        "line": 145,
+        "sampledMs": 106.75
+      },
+      {
+        "function": "shelterHome",
+        "file": "arrival-hospitality.js",
+        "line": 74,
+        "sampledMs": 84.42
+      }
+    ],
+    "advanceWater": [
+      {
+        "function": "advanceTrip",
+        "file": "water.js",
+        "line": 244,
+        "sampledMs": 482.3
+      },
+      {
+        "function": "supplyHome",
+        "file": "households.js",
+        "line": 37,
+        "sampledMs": 170.83
+      },
+      {
+        "function": "navigation",
+        "file": "water.js",
+        "line": 41,
+        "sampledMs": 110.96
+      },
+      {
+        "function": "initializeWater",
+        "file": "water.js",
+        "line": 118,
+        "sampledMs": 73.29
+      },
+      {
+        "function": "eligible",
+        "file": "water.js",
+        "line": 134,
+        "sampledMs": 62.0
+      },
+      {
+        "function": "waterDemand",
+        "file": "water.js",
+        "line": 37,
+        "sampledMs": 51.46
+      },
+      {
+        "function": "(anonymous)",
+        "file": "water.js",
+        "line": 332,
+        "sampledMs": 39.21
+      },
+      {
+        "function": "(anonymous)",
+        "file": "water.js",
+        "line": 311,
+        "sampledMs": 37.13
+      },
+      {
+        "function": "(anonymous)",
+        "file": "water.js",
+        "line": 352,
+        "sampledMs": 27.13
+      },
+      {
+        "function": "(anonymous)",
+        "file": "water.js",
+        "line": 319,
+        "sampledMs": 11.67
+      },
+      {
+        "function": "dispatch",
+        "file": "water.js",
+        "line": 335,
+        "sampledMs": 11.5
+      },
+      {
+        "function": "(anonymous)",
+        "file": "water.js",
+        "line": 330,
+        "sampledMs": 9.46
+      }
+    ],
+    "syncDistrictJobs": [
+      {
+        "function": "inbound",
+        "file": "district-logistics.js",
+        "line": 262,
+        "sampledMs": 536.25
+      },
+      {
+        "function": "nearest",
+        "file": "district-logistics.js",
+        "line": 254,
+        "sampledMs": 64.46
+      },
+      {
+        "function": "createDistrictPass",
+        "file": "district-logistics.js",
+        "line": 76,
+        "sampledMs": 57.67
+      },
+      {
+        "function": "inputNeeds",
+        "file": "building-inventory.js",
+        "line": 34,
+        "sampledMs": 28.54
+      },
+      {
+        "function": "buildingInputRoom",
+        "file": "building-inventory.js",
+        "line": 88,
+        "sampledMs": 27.66
+      },
+      {
+        "function": "(anonymous)",
+        "file": "district-logistics.js",
+        "line": 218,
+        "sampledMs": 14.88
+      },
+      {
+        "function": "residentsByHome",
+        "file": "households.js",
+        "line": 2,
+        "sampledMs": 8.04
+      },
+      {
+        "function": "(anonymous)",
+        "file": "district-logistics.js",
+        "line": 254,
+        "sampledMs": 6.54
+      },
+      {
+        "function": "logisticsRoom",
+        "file": "district-logistics.js",
+        "line": 82,
+        "sampledMs": 6.5
+      },
+      {
+        "function": "connectedStores",
+        "file": "district-logistics.js",
+        "line": 86,
+        "sampledMs": 5.12
+      },
+      {
+        "function": "(anonymous)",
+        "file": "district-logistics.js",
+        "line": 197,
+        "sampledMs": 4.79
+      },
+      {
+        "function": "(anonymous)",
+        "file": "district-logistics.js",
+        "line": 348,
+        "sampledMs": 4.12
+      }
+    ]
+  },
+  "inclusive": [
+    {
+      "function": "(root)",
+      "file": "",
+      "line": 0,
+      "sampledMs": 17678.88
+    },
+    {
+      "function": "(anonymous)",
+      "file": "profile.mjs",
+      "line": 0,
+      "sampledMs": 17286.34
+    },
+    {
+      "function": "advanceFrame",
+      "file": "engine.js",
+      "line": 461,
+      "sampledMs": 17174.63
+    },
+    {
+      "function": "frame",
+      "file": "profile.mjs",
+      "line": 10,
+      "sampledMs": 17174.63
+    },
+    {
+      "function": "advanceTime",
+      "file": "engine.js",
+      "line": 467,
+      "sampledMs": 17171.46
+    },
+    {
+      "function": "advanceWorkers",
+      "file": "workforce.js",
+      "line": 1744,
+      "sampledMs": 16868.84
+    },
+    {
+      "function": "advanceCitizen",
+      "file": "workforce.js",
+      "line": 1430,
+      "sampledMs": 6831.55
+    },
+    {
+      "function": "syncCitizens",
+      "file": "workforce.js",
+      "line": 342,
+      "sampledMs": 4695.96
+    },
+    {
+      "function": "advanceWater",
+      "file": "water.js",
+      "line": 309,
+      "sampledMs": 1907.62
+    },
+    {
+      "function": "syncDistrictJobs",
+      "file": "district-logistics.js",
+      "line": 193,
+      "sampledMs": 1032.34
+    },
+    {
+      "function": "residentWalkingSpeed",
+      "file": "workforce.js",
+      "line": 1386,
+      "sampledMs": 836.5
+    },
+    {
+      "function": "productionOutputFits",
+      "file": "building-inventory.js",
+      "line": 55,
+      "sampledMs": 789.5
+    },
+    {
+      "function": "shouldThresh",
+      "file": "agriculture.js",
+      "line": 40,
+      "sampledMs": 777.84
+    },
+    {
+      "function": "seedTarget",
+      "file": "food-planning.js",
+      "line": 13,
+      "sampledMs": 700.71
+    },
+    {
+      "function": "availableFood",
+      "file": "food-planning.js",
+      "line": 23,
+      "sampledMs": 686.13
+    },
+    {
+      "function": "seedReserve",
+      "file": "food-planning.js",
+      "line": 22,
+      "sampledMs": 655.71
+    },
+    {
+      "function": "collectFoodOnWalk",
+      "file": "workforce.js",
+      "line": 233,
+      "sampledMs": 648.09
+    },
+    {
+      "function": "(anonymous)",
+      "file": "food-planning.js",
+      "line": 20,
+      "sampledMs": 610.26
+    },
+    {
+      "function": "urgentHouseholdSupply",
+      "file": "workforce.js",
+      "line": 1151,
+      "sampledMs": 537.97
+    },
+    {
+      "function": "inbound",
+      "file": "district-logistics.js",
+      "line": 262,
+      "sampledMs": 536.25
+    },
+    {
+      "function": "workGathering",
+      "file": "labor-life.js",
+      "line": 101,
+      "sampledMs": 515.16
+    },
+    {
+      "function": "(anonymous)",
+      "file": "workforce.js",
+      "line": 346,
+      "sampledMs": 501.04
+    },
+    {
+      "function": "advanceTrip",
+      "file": "water.js",
+      "line": 244,
+      "sampledMs": 483.09
+    },
+    {
+      "function": "syncInventory",
+      "file": "inventory.js",
+      "line": 38,
+      "sampledMs": 475.87
+    },
+    {
+      "function": "newJob",
+      "file": "labor-life.js",
+      "line": 63,
+      "sampledMs": 445.17
+    },
+    {
+      "function": "createDistrictPass",
+      "file": "district-logistics.js",
+      "line": 76,
+      "sampledMs": 438.26
+    },
+    {
+      "function": "(garbage collector)",
+      "file": "",
+      "line": 0,
+      "sampledMs": 391.25
+    },
+    {
+      "function": "advancePests",
+      "file": "pests.js",
+      "line": 56,
+      "sampledMs": 386.54
+    },
+    {
+      "function": "stockStores",
+      "file": "inventory.js",
+      "line": 20,
+      "sampledMs": 374.36
+    },
+    {
+      "function": "homeFoodInTransit",
+      "file": "households.js",
+      "line": 29,
+      "sampledMs": 369.55
+    },
+    {
+      "function": "reconcileManualGathering",
+      "file": "workforce.js",
+      "line": 96,
+      "sampledMs": 338.14
+    },
+    {
+      "function": "closestStock",
+      "file": "workforce.js",
+      "line": 283,
+      "sampledMs": 330.79
+    },
+    {
+      "function": "suppliesHome",
+      "file": "households.js",
+      "line": 21,
+      "sampledMs": 326.47
+    },
+    {
+      "function": "networkFor",
+      "file": "workforce.js",
+      "line": 144,
+      "sampledMs": 298.63
+    },
+    {
+      "function": "buildingKey",
+      "file": "definitions.js",
+      "line": 75,
+      "sampledMs": 295.34
+    },
+    {
+      "function": "advanceGathering",
+      "file": "labor-life.js",
+      "line": 145,
+      "sampledMs": 292.96
+    }
+  ],
+  "self": [
+    {
+      "function": "advanceCitizen",
+      "file": "workforce.js",
+      "line": 1430,
+      "sampledMs": 1735.39
+    },
+    {
+      "function": "syncCitizens",
+      "file": "workforce.js",
+      "line": 342,
+      "sampledMs": 1649.05
+    },
+    {
+      "function": "advanceWorkers",
+      "file": "workforce.js",
+      "line": 1744,
+      "sampledMs": 878.05
+    },
+    {
+      "function": "advanceWater",
+      "file": "water.js",
+      "line": 309,
+      "sampledMs": 799.16
+    },
+    {
+      "function": "(anonymous)",
+      "file": "food-planning.js",
+      "line": 20,
+      "sampledMs": 610.26
+    },
+    {
+      "function": "residentWalkingSpeed",
+      "file": "workforce.js",
+      "line": 1386,
+      "sampledMs": 576.42
+    },
+    {
+      "function": "(garbage collector)",
+      "file": "",
+      "line": 0,
+      "sampledMs": 391.25
+    },
+    {
+      "function": "(anonymous)",
+      "file": "workforce.js",
+      "line": 346,
+      "sampledMs": 363.33
+    },
+    {
+      "function": "suppliesHome",
+      "file": "households.js",
+      "line": 21,
+      "sampledMs": 326.47
+    },
+    {
+      "function": "buildingKey",
+      "file": "definitions.js",
+      "line": 75,
+      "sampledMs": 295.34
+    },
+    {
+      "function": "stockStores",
+      "file": "inventory.js",
+      "line": 20,
+      "sampledMs": 257.66
+    },
+    {
+      "function": "supplyHome",
+      "file": "households.js",
+      "line": 37,
+      "sampledMs": 246.08
+    },
+    {
+      "function": "syncDistrictJobs",
+      "file": "district-logistics.js",
+      "line": 193,
+      "sampledMs": 238.67
+    },
+    {
+      "function": "advanceTrip",
+      "file": "water.js",
+      "line": 244,
+      "sampledMs": 238.63
+    },
+    {
+      "function": "syncInventory",
+      "file": "inventory.js",
+      "line": 38,
+      "sampledMs": 216.16
+    },
+    {
+      "function": "isOperational",
+      "file": "definitions.js",
+      "line": 68,
+      "sampledMs": 211.33
+    },
+    {
+      "function": "(anonymous)",
+      "file": "world.js",
+      "line": 31,
+      "sampledMs": 202.98
+    },
+    {
+      "function": "shelterHome",
+      "file": "arrival-hospitality.js",
+      "line": 74,
+      "sampledMs": 190.04
+    },
+    {
+      "function": "inbound",
+      "file": "district-logistics.js",
+      "line": 262,
+      "sampledMs": 175.71
+    },
+    {
+      "function": "(anonymous)",
+      "file": "workforce.js",
+      "line": 753,
+      "sampledMs": 165.43
+    }
+  ]
+}

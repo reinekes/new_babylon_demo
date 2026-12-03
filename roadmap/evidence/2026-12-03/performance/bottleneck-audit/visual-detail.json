@@ -1,0 +1,591 @@
+{
+  "commit": "2d7ed966",
+  "conditions": "Same fixture, main game and window as browser.json. Two additional reloads with nested timers. The second also counted reconstruction by type and simTime.",
+  "detailScope": {
+    "activity": "actorViewFrame",
+    "visits": "homeVisits including weather / blessing inputs",
+    "crowdPlacement": "residentViewPositions",
+    "residentModels": "from geometrySwitches declaration through the end of the for (const c of visible) loop",
+    "faunaAndCeremony": "from living-resident cleanup through sheep, goats, imported and ambient animals, rodents, wildlife and festivalCourt.update",
+    "signatures": "visualSignature during buildings.sync",
+    "rebuild.field": "elapsed since looking up the prior record until the replacement field instances and walkways are registered, including removal and acquisition of model templates"
+  },
+  "runs": [
+    {
+      "stage": "detail",
+      "errors": [],
+      "detail": {
+        "signatures": {
+          "calls": 20360,
+          "ms": 83.40000116825104
+        },
+        "reused": 20258,
+        "newOrRebuilt": 102,
+        "activity": {
+          "calls": 40,
+          "ms": 493.89999973773956
+        },
+        "visits": {
+          "calls": 40,
+          "ms": 122.40000021457672
+        },
+        "crowdPlacement": {
+          "calls": 40,
+          "ms": 306.09999990463257
+        },
+        "residentModels": {
+          "calls": 40,
+          "ms": 1849.5000001192093
+        },
+        "faunaAndCeremony": {
+          "calls": 40,
+          "ms": 993.1000002622604
+        }
+      },
+      "frames": 40,
+      "seconds": 20.132599999999993,
+      "fps": 1.9868273347704726,
+      "simulated": 24.00000000023283,
+      "actualSpeed": 1.9868273347897474,
+      "sim": {
+        "ms": 8095.400000214577,
+        "calls": 40,
+        "capped": 40
+      },
+      "p95IntervalMs": 1250,
+      "framesMs": [
+        1800,
+        1149.8999999999942,
+        800,
+        450,
+        466.6000000000058,
+        400,
+        500,
+        466.59999999999127,
+        483.3000000000029,
+        1250,
+        366.6999999999971,
+        333.3000000000029,
+        300,
+        299.90000000000873,
+        483.29999999998836,
+        316.70000000001164,
+        350,
+        333.29999999998836,
+        300,
+        383.3000000000029,
+        1283.300000000003,
+        350,
+        299.8999999999942,
+        283.40000000000873,
+        616.5999999999913,
+        433.3000000000029,
+        433.3000000000029,
+        466.6999999999971,
+        433.3000000000029,
+        583.3000000000029,
+        350.09999999999127,
+        299.90000000000873,
+        583.3000000000029,
+        350.09999999999127,
+        416.5,
+        400,
+        300.1000000000058,
+        366.59999999999127,
+        300,
+        350
+      ],
+      "meters": {
+        "draw": {
+          "ms": 9531.000000715256,
+          "calls": 40
+        },
+        "scene": {
+          "ms": 3872.600000143051,
+          "calls": 40
+        },
+        "animate": {
+          "ms": 493.8000000715256,
+          "calls": 40
+        },
+        "activeMeshes": {
+          "ms": 877.3999996185303,
+          "calls": 40
+        },
+        "candidates": {
+          "ms": 430.5999993085861,
+          "calls": 40
+        },
+        "actors": {
+          "ms": 3803.4000005722046,
+          "calls": 40
+        },
+        "buildings": {
+          "ms": 1312.9000000953674,
+          "calls": 40
+        },
+        "landscape": {
+          "ms": 366.59999990463257,
+          "calls": 40
+        },
+        "lighting": {
+          "ms": 107.700000166893,
+          "calls": 40
+        },
+        "shadow": {
+          "ms": 473.200000166893,
+          "calls": 20
+        }
+      },
+      "work": {
+        "otherPasses.other": {
+          "calls": 30806,
+          "triangles": 157091050
+        },
+        "otherPasses.landscape": {
+          "calls": 1247,
+          "triangles": 13082564
+        },
+        "otherPasses.residents": {
+          "calls": 8936,
+          "triangles": 9333583
+        },
+        "otherPasses.animals": {
+          "calls": 1587,
+          "triangles": 4697121
+        },
+        "shadow.other": {
+          "calls": 12435,
+          "triangles": 73740602
+        },
+        "shadow.residents": {
+          "calls": 2312,
+          "triangles": 2348893
+        },
+        "shadow.animals": {
+          "calls": 1965,
+          "triangles": 8297415
+        },
+        "shadow.landscape": {
+          "calls": 100,
+          "triangles": 5038080
+        }
+      },
+      "gpuTimerSupported": true,
+      "gpuSceneMs": [
+        21.426499,
+        42.876583,
+        15.086166,
+        47.460833,
+        16.853458,
+        20.244374,
+        16.668541,
+        55.895958,
+        48.274583,
+        35.083375,
+        15.786416,
+        18.792624,
+        16.238,
+        23.148249,
+        19.246083,
+        20.637708,
+        19.013291,
+        25.810166,
+        18.985458,
+        98.861291,
+        17.443874,
+        23.045833,
+        18.257749,
+        24.484083,
+        19.918583,
+        112.360499,
+        17.427291,
+        21.235,
+        20.635749,
+        21.072333,
+        18.672541,
+        21.266124,
+        19.386041,
+        27.163833,
+        18.289041,
+        21.478833,
+        21.448125,
+        21.943416,
+        17.510499
+      ],
+      "gpuInFlight": 1,
+      "sceneCounts": {
+        "meshes": 10847,
+        "active": 3370,
+        "animatables": 11579,
+        "buildings": 5316
+      },
+      "simStart": 144735.60000000012,
+      "citizens": 1004,
+      "buildings": 521,
+      "width": 1440,
+      "height": 773,
+      "radius": 55,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"
+    },
+    {
+      "stage": "building-rebuilds",
+      "errors": [],
+      "detail": {
+        "signatures": {
+          "calls": 20360,
+          "ms": 95.1999990940094
+        },
+        "reused": 20258,
+        "newOrRebuilt": 102,
+        "rebuilds": {
+          "144738": {
+            "field": 5
+          },
+          "144741": {
+            "field": 6
+          },
+          "144744": {
+            "field": 8
+          },
+          "144736.2": {
+            "field": 16
+          },
+          "144736.8": {
+            "field": 5
+          },
+          "144737.4": {
+            "field": 5
+          },
+          "144738.6": {
+            "field": 6
+          },
+          "144739.2": {
+            "field": 5
+          },
+          "144739.8": {
+            "field": 6
+          },
+          "144740.4": {
+            "field": 8
+          },
+          "144741.6": {
+            "field": 3
+          },
+          "144742.2": {
+            "field": 7
+          },
+          "144742.8": {
+            "field": 5
+          },
+          "144743.4": {
+            "field": 4
+          },
+          "144744.6": {
+            "field": 6
+          },
+          "144745.2": {
+            "field": 5
+          },
+          "144745.8": {
+            "field": 2
+          }
+        },
+        "rebuild.field": {
+          "calls": 102,
+          "ms": 1200.7999993562698
+        },
+        "activity": {
+          "calls": 40,
+          "ms": 522.100000500679
+        },
+        "visits": {
+          "calls": 40,
+          "ms": 217.59999918937683
+        },
+        "crowdPlacement": {
+          "calls": 40,
+          "ms": 383.7000002861023
+        },
+        "residentModels": {
+          "calls": 40,
+          "ms": 2689.5000001192093
+        },
+        "faunaAndCeremony": {
+          "calls": 40,
+          "ms": 1181.5000003576279
+        }
+      },
+      "frames": 40,
+      "seconds": 21.64920000000001,
+      "fps": 1.847643330931396,
+      "simulated": 24.00000000023283,
+      "actualSpeed": 1.8476433309493205,
+      "sim": {
+        "ms": 8501.299999833107,
+        "calls": 40,
+        "capped": 40
+      },
+      "p95IntervalMs": 1349.9000000000087,
+      "framesMs": [
+        500.1000000000058,
+        599.8999999999942,
+        366.70000000001164,
+        283.29999999998836,
+        383.3000000000029,
+        383.3000000000029,
+        316.6999999999971,
+        283.3000000000029,
+        366.6999999999971,
+        1349.9000000000087,
+        566.6999999999971,
+        799.8999999999942,
+        650,
+        566.6999999999971,
+        766.5,
+        400.1000000000058,
+        466.6000000000058,
+        450,
+        283.29999999998836,
+        400,
+        1433.2000000000116,
+        566.7999999999884,
+        316.6000000000058,
+        300,
+        816.6000000000058,
+        1766.5999999999913,
+        1066.6000000000058,
+        650,
+        533.3000000000029,
+        566.6999999999971,
+        383.1999999999971,
+        466.6999999999971,
+        450,
+        250,
+        350,
+        316.6000000000058,
+        283.3000000000029,
+        366.6999999999971,
+        283.3000000000029,
+        300
+      ],
+      "meters": {
+        "draw": {
+          "ms": 11808.699999928474,
+          "calls": 40
+        },
+        "scene": {
+          "ms": 4789.499999523163,
+          "calls": 40
+        },
+        "animate": {
+          "ms": 974.3000001907349,
+          "calls": 40
+        },
+        "activeMeshes": {
+          "ms": 1116.5999997854233,
+          "calls": 40
+        },
+        "candidates": {
+          "ms": 572.200000166893,
+          "calls": 40
+        },
+        "actors": {
+          "ms": 5043.300000429153,
+          "calls": 40
+        },
+        "buildings": {
+          "ms": 1379.5999997854233,
+          "calls": 40
+        },
+        "landscape": {
+          "ms": 407.6999999284744,
+          "calls": 40
+        },
+        "lighting": {
+          "ms": 116.299999833107,
+          "calls": 40
+        },
+        "shadow": {
+          "ms": 495.90000009536743,
+          "calls": 20
+        }
+      },
+      "work": {
+        "otherPasses.other": {
+          "calls": 30799,
+          "triangles": 157050730
+        },
+        "otherPasses.landscape": {
+          "calls": 1247,
+          "triangles": 13082564
+        },
+        "otherPasses.residents": {
+          "calls": 8811,
+          "triangles": 9186379
+        },
+        "otherPasses.animals": {
+          "calls": 1587,
+          "triangles": 4697121
+        },
+        "shadow.other": {
+          "calls": 12435,
+          "triangles": 73740602
+        },
+        "shadow.residents": {
+          "calls": 2312,
+          "triangles": 2348893
+        },
+        "shadow.animals": {
+          "calls": 1965,
+          "triangles": 8297415
+        },
+        "shadow.landscape": {
+          "calls": 100,
+          "triangles": 5038080
+        }
+      },
+      "gpuTimerSupported": true,
+      "gpuSceneMs": [
+        14.960416,
+        27.900666,
+        16.396249,
+        27.943208,
+        14.521874,
+        18.694833,
+        16.441749,
+        18.505458,
+        96.931583,
+        185.465041,
+        17.782541,
+        21.755749,
+        19.7125,
+        22.607749,
+        17.409416,
+        80.50875,
+        16.1675,
+        24.655541,
+        18.143875,
+        331.293833,
+        17.989791,
+        21.7295,
+        19.1885,
+        29.451999,
+        191.932541,
+        141.951041,
+        18.790249,
+        22.2185,
+        17.73075,
+        18.669,
+        18.81725,
+        21.955166,
+        16.808249,
+        74.080249,
+        17.497749,
+        20.351874,
+        18.32725,
+        20.559625,
+        15.1085
+      ],
+      "gpuInFlight": 1,
+      "sceneCounts": {
+        "meshes": 10847,
+        "active": 3369,
+        "animatables": 11579,
+        "buildings": 5316
+      },
+      "simStart": 144735.60000000012,
+      "citizens": 1004,
+      "buildings": 521,
+      "width": 1440,
+      "height": 773,
+      "radius": 55,
+      "quality": "high",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"
+    }
+  ],
+  "cropReplay": {
+    "method": "Node decode of original save, 21 warm steps and 40 measured steps of advanceFrame(state,0.25,4). Diff districtCropVisual(field).signature at each step. Counts verified against WebGL field replacement counts for each simTime.",
+    "initial": 144723,
+    "start": 144735.6,
+    "end": 144759.60000000036,
+    "fields": 99,
+    "reasons": {
+      "standing": 24,
+      "standing+sheaves": 21,
+      "sheaves": 56,
+      "stage+standing": 1
+    },
+    "byFrame": [
+      {
+        "simTime": 144736.2,
+        "changed": 16
+      },
+      {
+        "simTime": 144736.8,
+        "changed": 5
+      },
+      {
+        "simTime": 144737.4,
+        "changed": 5
+      },
+      {
+        "simTime": 144738,
+        "changed": 5
+      },
+      {
+        "simTime": 144738.6,
+        "changed": 6
+      },
+      {
+        "simTime": 144739.2,
+        "changed": 5
+      },
+      {
+        "simTime": 144739.8,
+        "changed": 6
+      },
+      {
+        "simTime": 144740.4,
+        "changed": 8
+      },
+      {
+        "simTime": 144741,
+        "changed": 6
+      },
+      {
+        "simTime": 144741.6,
+        "changed": 3
+      },
+      {
+        "simTime": 144742.2,
+        "changed": 7
+      },
+      {
+        "simTime": 144742.8,
+        "changed": 5
+      },
+      {
+        "simTime": 144743.4,
+        "changed": 4
+      },
+      {
+        "simTime": 144744,
+        "changed": 8
+      },
+      {
+        "simTime": 144744.6,
+        "changed": 6
+      },
+      {
+        "simTime": 144745.2,
+        "changed": 5
+      },
+      {
+        "simTime": 144745.8,
+        "changed": 2
+      }
+    ]
+  }
+}
