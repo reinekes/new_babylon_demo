@@ -116,8 +116,20 @@ export function waterSummary(s,b){
  return {stock:targetStock(b)||0,demand:daily,capacity:targetCapacity(s,b),delivered:b.waterDelivered||0,inTransit:trips.reduce((n,c)=>n+c.waterTrip.load,0),couriers:trips.length,thirsty:residents.filter(c=>(c.thirst||0)>30).length};
 }
 export function initializeWater(s){
- const demands=new Map();for(const c of s.citizens||[]){c.thirst??=0;demands.set(c.home,(demands.get(c.home)||0)+waterDemand(c));}
- for(const b of s.buildings||[])if(isResidence(b)){const daily=demands.get(buildingKey(b))||0;b.water??=daily*2;b.waterDelivered??=b.water;}
+ const houses=(s.buildings||[]).filter(isResidence);
+ const residents=s.citizens||[];
+ for(const c of residents)c.thirst??=0;
+ let demands;
+ for(const house of houses){
+  if(house.water==null){
+   if(!demands){
+    demands=new Map();
+    for(const c of residents)demands.set(c.home,(demands.get(c.home)||0)+waterDemand(c));
+   }
+   house.water=(demands.get(buildingKey(house))||0)*2;
+  }
+  house.waterDelivered??=house.water;
+ }
 }
 function eligible(c){return c.age>=16&&c.health>20&&!c.clinic&&!c.school&&!c.waterTrip&&!c.pantryTrip&&!c.craftSite&&!c.seedField&&c.clothingTarget===undefined&&!c.districtJob&&!c.tradeJob&&!c.saleJob&&!Object.values(c.cargo||{}).some(n=>n>0)&&!Object.values(c.buildCargo||{}).some(n=>n>0);}
 // Read-only hint for the 3D presentation. Preparing a rig never schedules a
