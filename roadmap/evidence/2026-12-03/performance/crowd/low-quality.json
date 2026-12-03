@@ -1,0 +1,88 @@
+[
+  {
+    "version": "b1004",
+    "errors": [],
+    "sceneStats": {
+      "animatedKinds": [
+        [
+          "__root__",
+          1815
+        ],
+        [
+          "nature-supplied-snake-0",
+          192
+        ],
+        [
+          "residents",
+          158
+        ],
+        [
+          "GoldenJackalMetres",
+          134
+        ],
+        [
+          "ambient-dog-0",
+          117
+        ],
+        [
+          "ambient-dog-1",
+          117
+        ],
+        [
+          "ambient-dog-2",
+          117
+        ],
+        [
+          "ambient-dog-5",
+          117
+        ],
+        [
+          "ambient-dog-4",
+          117
+        ],
+        [
+          "ambient-dog-3",
+          117
+        ],
+        [
+          "ambient-donkey-0",
+          115
+        ],
+        [
+          "ambient-donkey-1",
+          115
+        ]
+      ],
+      "meshes": 10856,
+      "activeMeshes": 3443,
+      "materials": 593,
+      "animated": 11194,
+      "activeGroups": 37,
+      "skeletons": 149,
+      "quality": "low",
+      "radius": 55,
+      "residentVisibility": {
+        "world": 937,
+        "anyInFrustum": 400,
+        "withDetailedRig": 42,
+        "activeDetailed": 14,
+        "withSharedShape": 895,
+        "activeResidentMeshes": 896,
+        "offCameraResidentMeshes": 1375
+      },
+      "mediumResidents": 0
+    },
+    "seconds": 14.532800000000003,
+    "frames": 39,
+    "fps": 2.683584718705273,
+    "p95FrameMs": 966.6999999999971,
+    "simulated": 24.00000000023283,
+    "speed": 4,
+    "citizens": 1004,
+    "buildings": 521,
+    "webGL": 2,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "width": 1440,
+    "height": 773
+  }
+]
