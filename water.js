@@ -241,8 +241,8 @@ function waterDetour(s,c,t,nav,phase=t.phase){
  blockedWaterTrips.set(t,{nav,phase});
  return null;
 }
-function advanceTrip(s,c,dt,nav){
- const t=c.waterTrip,b=s.buildings.find(b=>buildingKey(b)===t.target&&isOperational(b));
+function advanceTrip(s,c,dt,nav,targetsByKey){
+ const t=c.waterTrip,b=targetsByKey.get(t.target);
  if(t.fire&&t.phase==='deliver'&&!b?.kilnFire){
   const route=waterDetour(s,c,t,nav,'return');
   if(!route)return;
@@ -314,7 +314,17 @@ export function advanceWater(s,dt){
   if(c.thirst>30){c.health=Math.max(0,c.health-dt*.025*(c.thirst/100));c.mood=Math.max(0,c.mood-dt*.04);}}
  if(s.funeral&&s.funeral.scope!=='family')return;
  const nav=navigation(s),mourning=new Set(s.funeral?.actors.map(a=>a.id)||[]),day=workHourAt(s.simTime);
- for(const c of s.citizens)if(c.waterTrip&&!mourning.has(c.id))advanceTrip(s,c,dt,nav);
+ let tripTargets;
+ for(const c of s.citizens)if(c.waterTrip&&!mourning.has(c.id)){
+  if(!tripTargets){
+   tripTargets=new Map();
+   for(const b of s.buildings)if(isOperational(b)){
+    const key=buildingKey(b);
+    if(!tripTargets.has(key))tripTargets.set(key,b);
+   }
+  }
+  advanceTrip(s,c,dt,nav,tripTargets);
+ }
  if(isStrictSumer(s)){
   const assigned=new Set(s.citizens.filter(c=>c.waterTrip).map(c=>c.waterTrip.target));
   for(const c of s.citizens){

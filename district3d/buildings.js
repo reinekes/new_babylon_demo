@@ -57,7 +57,7 @@ function supplements(B,scene) {
  materialCache.set(scene,mats);return mats;
 }
 
-export function createDistrictBuilding(B,scene,b,materials,s,{standalone=true,walkways}={}) {
+export function createDistrictBuilding(B,scene,b,materials,s,{standalone=true,walkways,fieldPart='all'}={}) {
  const plan=districtBuildingPlan(b), extra=supplements(B,scene),m={...extra,...materials};
  const finish=extra.plasters[plan.variant];
  if(!finish.albedoTexture){finish.albedoTexture=materials.plaster?.albedoTexture;finish.bumpTexture=materials.plaster?.bumpTexture;}
@@ -162,16 +162,20 @@ export function createDistrictBuilding(B,scene,b,materials,s,{standalone=true,wa
  };
  const field=()=>{
   const visual=districtCropVisual(b);
-  if(typeof Image!=='undefined'&&!extra.silt.albedoTexture){
+  if((fieldPart==='all'||fieldPart==='soil')&&typeof Image!=='undefined'&&!extra.silt.albedoTexture){
    const color=new B.Texture('assets/3d/textures/ploughed-loam_color.webp',scene),relief=new B.Texture('assets/3d/textures/ploughed-loam_normal.webp',scene);
    relief.gammaSpace=false;relief.level=.48;
    for(const bed of [extra.silt,extra.joinedSilt]){bed.albedoTexture=color;bed.bumpTexture=relief;}
   }
-  {
+  if(fieldPart==='all'||fieldPart==='soil'){
    const bed=new B.Mesh('field-soil-ridges',scene),data=new B.VertexData();
    Object.assign(data,fieldPatchBedGeometry(b.fieldPatch?b:{...b,fieldPatch:{joins:[false,false,false,false]}},b.fieldPatch?2.9:2.65));data.normals=[];
    B.VertexData.ComputeNormals(data.positions,data.indices,data.normals);data.applyToMesh(bed);bed.useVertexColors=true;add(bed,b.fieldPatch?'joinedSilt':'silt');
   }
+  if(fieldPart==='all'||fieldPart==='plants')fieldPlants(visual);
+  if(fieldPart==='all'||fieldPart==='sheaves')fieldSheaves(visual);
+ };
+ const fieldPlants=visual=>{
   const positions=[],indices=[],colors=[],h=.25+visual.growth*.74;
   for(let row=0;row<8;row++)for(let i=0;i<13;i++){
    if((row*13+i+.5)/104>visual.sown*visual.standing)continue;
@@ -205,6 +209,8 @@ export function createDistrictBuilding(B,scene,b,materials,s,{standalone=true,wa
    const leaves=new B.Mesh('field-blade-clumps',scene),data=new B.VertexData(),normals=[];
    B.VertexData.ComputeNormals(positions,indices,normals);Object.assign(data,{positions,indices,colors,normals});data.applyToMesh(leaves);add(leaves,'blades');
   }
+ };
+ const fieldSheaves=visual=>{
   for(let n=0;n<Math.min(6,Math.ceil(visual.sheaves/14));n++){
    const x=1.3+(n%2)*.45,z=1.15+Math.floor(n/2)*.46;
    for(let j=0;j<5;j++)beam([x-.13+j*.065,.09,z-.3],[x-.1+j*.05,.32,z+.3],.027,'straw');
@@ -331,7 +337,7 @@ export function createDistrictBuilding(B,scene,b,materials,s,{standalone=true,wa
    courtyard();box(1.5,.65,.6,.7,.1,1.4,'wood');mat(1.5,.6,.65,1.3,.72);for(let i=0;i<4;i++)pot(-.8+i*.35,-.72,.3);break;
   default:workshop();pot(1.6,1.5,1);mat(.6,1.6);break;
  }
- if(plan.upgrading){for(const x of [-2.6,2.6]){cyl(x,1.6,-2.6,.055,3.2);beam([x,1.8,-2.6],[x,1.8,2.4],.05);}for(let i=0;i<5;i++)box(-1+i*.43,.12,2.62,.39,.18,.24,'brick');}
+ if(plan.upgrading&&(fieldPart==='all'||fieldPart==='soil')){for(const x of [-2.6,2.6]){cyl(x,1.6,-2.6,.055,3.2);beam([x,1.8,-2.6],[x,1.8,2.4],.05);}for(let i=0;i<5;i++)box(-1+i*.43,.12,2.62,.39,.18,.24,'brick');}
 
  // Merge while unparented and at local origin: otherwise translation would be baked twice.
  const meshes=[];

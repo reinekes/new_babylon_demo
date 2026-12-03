@@ -19,8 +19,14 @@ export function seedTarget(s){
  }
  return Math.max(0,target-(s.citizens||[]).reduce((n,c)=>n+(resting.has(c.seedField)?0:c.seedFood||0),0));
 }
-export const seedReserve=s=>s.foodPlan?.protectSeeds===false?0:Math.min(s.resources.food,seedTarget(s));
-export const availableFood=s=>Math.max(0,s.resources.food-seedReserve(s));
+export function seedReserve(s,pass){
+ if(s.foodPlan?.protectSeeds===false)return 0;
+ // A worker pass invalidates this target on seed pickup, delivery and sowing.
+ // Warehouse food can also change between workers, so always read it live.
+ const required=pass?(pass.mealSeedTarget??=seedTarget(s)):seedTarget(s);
+ return Math.min(s.resources.food,required);
+}
+export const availableFood=(s,pass)=>Math.max(0,s.resources.food-seedReserve(s,pass));
 export function setSeedProtection(s,value){const lock=relicCommandReason(s);if(lock)return {ok:false,reason:lock};if(typeof value!=='boolean')return {ok:false,reason:'Неверное правило'};if(s.event||s.lost)return {ok:false,reason:'Сначала заверши событие'};initializeFoodPlan(s);s.foodPlan.protectSeeds=value;s.news.unshift({title:value?'Семена защищены':'Семенной резерв открыт',text:value?'Часть складской еды снова сохраняется для посева.':'Семена разрешено съесть или продать. Следующему посеву может не хватить зерна.',kind:value?'good':'bad',year:s.year,season:s.season,tick:s.tick});s.news=s.news.slice(0,80);return {ok:true};}
 function foodStoreAccess(s,occupied){
  const stores=stockStores(s),food=foodAvailability(s,{reconcile:false,stores}),milk=projectedStoreStock(s,'milk',stores);

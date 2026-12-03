@@ -34,7 +34,7 @@ for(const fallback of [true,false])test(`field soil geometry survives sowing and
   const b=field(),s={buildings:[b],citizens:[],world:{lakes:[]}};t.layer.sync(s);const original=soil(t.layer.meshes),geometry=original.geometry,hash=digest(original);
   for(const crop of [{sown:.002},{sown:.202},{sown:.602},{sown:1,growth:1,total:100,remaining:100},{remaining:40,sheaves:20},{remaining:0,harvested:100,sheaves:35}]){
    Object.assign(b.crop,crop);const before=JSON.stringify(s);t.layer.sync(s);const bed=soil(t.layer.meshes);
-   assert.ok(bed.geometry===geometry,'crop-only change must retain uploaded soil geometry');assert.equal(digest(bed),hash);assert.equal(JSON.stringify(s),before);
+   assert.ok(bed===original,'crop-only change must retain the live soil mesh');assert.equal(bed.geometry,geometry);assert.equal(digest(bed),hash);assert.equal(JSON.stringify(s),before);
    assert.deepEqual(snapshot(t.layer.meshes),await t.fresh(s),'all field geometry/materials/picking/shadows match a fresh render');
   }
   // On this river edge the sheaf positions are submerged; move inland to
@@ -53,8 +53,8 @@ test('soil cache follows rotation, relocation, lake edits, replacement state and
   b.x=3;b.y=3;t.layer.sync(s);assert.ok(soil(t.layer.meshes).geometry!==geometry);geometry=soil(t.layer.meshes).geometry;
   s.world.lakes[0].cells.push({x:4,y:3});t.layer.sync(s);assert.ok(soil(t.layer.meshes).geometry!==geometry);assert.deepEqual(snapshot(t.layer.meshes),await t.fresh(s));
   geometry=soil(t.layer.meshes).geometry;s=structuredClone(s);t.layer.sync(s);
-  assert.equal(t.scene.meshes.filter(m=>m.metadata?.fieldBedCache).length,0,'a replacement save clears previous cache owners even with identical lakes');
-  s.buildings[0].crop.sown=.2;t.layer.sync(s);assert.ok(soil(t.layer.meshes).geometry!==geometry);assert.deepEqual(snapshot(t.layer.meshes),await t.fresh(s));
+  const loadedBed=soil(t.layer.meshes);assert.notEqual(loadedBed.geometry,geometry,'the replacement save owns its layout');
+  s.buildings[0].crop.sown=.2;t.layer.sync(s);assert.equal(soil(t.layer.meshes),loadedBed);assert.deepEqual(snapshot(t.layer.meshes),await t.fresh(s));
   s=structuredClone(s);s.world.lakes=[];t.layer.sync(s);assert.deepEqual(snapshot(t.layer.meshes),await t.fresh(s));
   s.buildings=[];t.layer.sync(s);assert.equal(t.layer.meshes.length,0);assert.equal(t.scene.meshes.filter(m=>m.metadata?.fieldBedCache).length,0,'removed fields release retained soil');
  }finally{t.dispose();}

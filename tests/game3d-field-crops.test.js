@@ -47,6 +47,30 @@ test('whole rotated barley clumps avoid real river and rounded saved-lake shore,
  }finally{assets?.dispose();t.dispose();}
 });
 
+test('harvest draw ranges match the remaining clumps on dry land and clipped shores',async()=>{
+ const t=setup();let assets;try{
+  assets=await loadFieldCrops(B,t.scene);
+  for(const x of [3,12]){
+   const b=field({},x,8),state={buildings:[b],world:{lakes:[]}},stand=assets.createStanding(b,state);
+   assert.ok(stand);
+   for(const remaining of [70,30]){
+    b.crop.remaining=remaining;
+    const [reference]=assets.create(b,state);
+    stand.update({sown:1,standing:remaining/100});
+    const range=stand.mesh.subMeshes[0],expected=reference?.getIndices()||[];
+    assert.equal(range.indexCount,expected.length);
+    assert.deepEqual(Array.from(stand.mesh.getIndices().slice(0,range.indexCount)),Array.from(expected));
+    if(reference){
+     const positions=reference.getVerticesData(B.VertexBuffer.PositionKind);
+     assert.deepEqual(Array.from(stand.mesh.getVerticesData(B.VertexBuffer.PositionKind).slice(0,positions.length)),Array.from(positions));
+     reference.dispose();
+    }
+   }
+   stand.mesh.dispose();
+  }
+ }finally{assets?.dispose();t.dispose();}
+});
+
 test('crop state alone controls empty fields, early sprouts, standing harvest loss and construction',async()=>{
  const t=setup();let assets;try{
   assets=await loadFieldCrops(B,t.scene);
@@ -61,7 +85,11 @@ test('adapter loads barley once, removes only old standing stalks and rebuilds o
   layer=await createGameBuildings(B,t.scene,t.materials);const b=field(),state={buildings:[b],citizens:[],season:'summer',tick:10},before=structuredClone(state);layer.sync(state);
   const crop=layer.meshes.find(m=>m.name.includes('game-field-barley'));assert.ok(crop);assert.ok(layer.meshes.some(m=>m.material.name==='district-wet-silt'));assert.ok(!layer.meshes.some(m=>m.material.name==='district-barley-blades'));const count=t.scene.meshes.length;
   for(let i=0;i<40;i++){state.tick++;b.workers=0;layer.sync(state);}assert.ok(layer.meshes.includes(crop));assert.equal(t.scene.meshes.length,count);assert.deepEqual(b.crop,before.buildings[0].crop);assert.equal(t.loads.filter(p=>p===FIELD_CROP_ASSET).length,1);
-  b.crop.remaining=50;layer.sync(state);assert.ok(crop.isDisposed());assert.equal(layer.meshes.find(m=>m.name.includes('game-field-barley')).sourceMesh.metadata.clumps,32);
+  const bed=layer.meshes.find(m=>m.material.name==='district-wet-silt'),originalIndices=crop.subMeshes[0].indexCount;
+  b.crop.sheaves=14;layer.sync(state);assert.ok(layer.meshes.includes(bed));assert.ok(layer.meshes.includes(crop));assert.equal(crop.subMeshes[0].indexCount,originalIndices);
+  const sheaf=layer.meshes.find(m=>m.material.name==='district-dry-straw');assert.ok(sheaf);
+  b.crop.remaining=50;layer.sync(state);assert.ok(layer.meshes.includes(sheaf));assert.ok(layer.meshes.includes(crop));assert.equal(crop.metadata.clumps,32);
+  assert.equal(crop.subMeshes[0].indexCount,originalIndices/2,'cut clumps leave the rendered index range');
   b.crop.remaining=0;b.crop.harvested=100;b.crop.sheaves=20;layer.sync(state);assert.ok(!layer.meshes.some(m=>m.name.includes('game-field-barley')));assert.ok(layer.meshes.some(m=>m.material.name==='district-dry-straw'),'retained actual sheaves');
   layer.preview(b,state);layer.dispose();assert.equal(t.scene.meshes.length,0);
  }finally{layer?.dispose();t.dispose();}

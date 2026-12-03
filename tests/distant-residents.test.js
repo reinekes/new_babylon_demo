@@ -17,6 +17,9 @@ test('distant residents share geometry and shaders, keep real pickable identitie
   assert.equal(a.sourceMesh,b.sourceMesh);assert.equal(a.getChildMeshes()[0].sourceMesh,b.getChildMeshes()[0].sourceMesh);
   assert.equal(a.getChildMeshes()[0].isPickable,true);assert.equal(pickedEntity(a.getChildMeshes()[0]).citizenId,18);assert.equal(pickedEntity(b).citizenId,19);
   assert.equal(b.scaling.y,.65);assert.deepEqual(Array.from(a.position.asArray()),[1,.4,2]);
+  a.computeWorldMatrix(true);
+  view.update(c,look,1,.4,2);
+  assert.equal(a.position._isDirty,false);assert.equal(a.rotation._isDirty,false);assert.equal(a.scaling._isDirty,false);
   assert.equal(view.update(c,look,2,.45,2),a);assert.equal(a.rotation.y,Math.PI/2);
   const red=view.update(c,{...look,profession:{color:'#a04030'}},2,.45,2);assert.notEqual(red.sourceMesh,b.sourceMesh);assert.equal(red.metadata.citizenId,c.id);
   assert.ok(a.isDisposed());assert.deepEqual(view.shadowMeshes().map(m=>m.metadata.citizenId).sort(),[18,19]);

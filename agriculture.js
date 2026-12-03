@@ -37,7 +37,7 @@ export function tillageSeason(s,b){
 export function canTillField(s,b){return tillageSeason(s,b)&&!(b.crop.tilled>=1-1e-8);}
 export function fieldActive(s,b){const c=cropFor(s,b),calendar=fieldCalendar(s,b);return isOperational(b)&&(canTillField(s,b)||s.season===calendar.sow&&!fieldResting(s,b)&&c.sown<1-1e-8||s.season===calendar.harvest&&c.remaining>1e-8||c.sheaves>1e-8);}
 // Uncut barley spoils at the season boundary. Sheaves survive it.
-export function shouldThresh(s,b,grainRoom=Infinity){
+export function shouldThresh(s,b,grainRoom=Infinity,seedBudget){
  const crop=b.crop;
  if(!(crop?.sheaves>1e-8))return false;
  if(s.calendarDaysPerMonth!==1)return true;
@@ -47,14 +47,14 @@ export function shouldThresh(s,b,grainRoom=Infinity){
  // A full grain store can wait while the crew stacks sheaves on the threshing floor.
  if(grainRoom+1e-7<Math.min(crop.sheaves,7*outputMultiplier(b)))return false;
  const reserve=1.2*s.population;
- return s.resources.food<reserve||availableFood(s)<reserve;
+ return s.resources.food<reserve||availableFood(s,seedBudget)<reserve;
 }
-export function workField(s,b,seconds,worker,grainRoom=Infinity){
+export function workField(s,b,seconds,worker,grainRoom=Infinity,seedBudget){
  const c=cropFor(s,b),calendar=fieldCalendar(s,b);if(!isOperational(b)||seconds<=0)return 0;
  // One field hand has three short workdays in a season. Leave time to walk
  // to the field even for the longer preparatory pass.
  if(canTillField(s,b)){c.tilled=Math.min(1,(c.tilled||0)+seconds*Math.max(1/3,motionRateFor(s))/24);return 0;}
- if(shouldThresh(s,b,grainRoom)){const amount=Math.min(c.sheaves,7*outputMultiplier(b));c.sheaves=Math.max(0,c.sheaves-amount);c.threshed+=amount;if(c.humanSheaves!==undefined)c.humanSheaves=Math.max(0,c.humanSheaves-amount);return amount;}
+ if(shouldThresh(s,b,grainRoom,seedBudget)){const amount=Math.min(c.sheaves,7*outputMultiplier(b));c.sheaves=Math.max(0,c.sheaves-amount);c.threshed+=amount;if(c.humanSheaves!==undefined)c.humanSheaves=Math.max(0,c.humanSheaves-amount);return amount;}
  if(s.season===calendar.sow&&!fieldResting(s,b)){const delta=Math.max(0,Math.min(1-c.sown,seconds*motionRateFor(s)/12,c.seedStock/SEED_COST));c.sown+=delta;if(c.sown>=1-1e-8)c.sown=1;if(b.giftSeedStock)takeGiftFood(b,'giftSeedStock',delta*SEED_COST,c.seedStock);c.seedStock=Math.max(0,c.seedStock-delta*SEED_COST);c.seedUsed=c.sown*SEED_COST;return 0;}
  if(s.season!==calendar.harvest||c.remaining<=0)return 0;
  const tool=b.sickle;

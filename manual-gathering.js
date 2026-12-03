@@ -71,7 +71,8 @@ export function manualGatheringStillAssigned(s,c){
 }
 export function releaseManualGathering(c){delete c.manualGathering;}
 export function manualGatheringActivity(s,c){
- const q=manualGatheringOrder(s,c);if(!q||!customPhase(c.phase))return null;
+ if(!customPhase(c.phase))return null;
+ const q=manualGatheringOrder(s,c);if(!q)return null;
  const {task,workSeconds}=MANUAL_GATHERING[q.resource];
  return {kind:['quarry','logging'].includes(task)?task:'gathering',task,target:{x:q.x,y:q.y},progress:c.manualGathering.progress/workSeconds,stage:c.phase==='toManualGathering'?'approach':'working'};
 }

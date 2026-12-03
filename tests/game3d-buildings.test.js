@@ -141,7 +141,7 @@ test('river and saved-lake fields keep their dry portions and clip all crop tria
    t.layer.sync(s);assert.ok(t.layer.meshes.length>1,'ground and actual standing crops remain');
    const points=[];assert.ok(t.layer.meshes.reduce((n,m)=>n+m.getTotalVertices(),0)<150000,'adaptive shoreline geometry remains bounded');
    for(const mesh of t.layer.meshes){
-    const src=mesh.sourceMesh,p=src.getVerticesData(B.VertexBuffer.PositionKind),indices=src.getIndices();
+    const p=mesh.getVerticesData(B.VertexBuffer.PositionKind),indices=mesh.getIndices();
     for(let i=0;i<p.length;i+=3){const world=fieldWorldPoint(b,p[i],p[i+2]),d=renderedShoreDistance(world.x,world.y,s);assert.ok(d>=FIELD_SHORE_BUFFER-1e-6,`wet field vertex ${d}`);points.push([p[i],p[i+2]]);}
     // Interior and edges matter too: testing only vertices misses river-straddling triangles.
     for(let i=0;i<indices.length;i+=3){const a=indices.slice(i,i+3).map(k=>[p[k*3],p[k*3+2]]);for(const weights of [[1/3,1/3,1/3],[.5,.5,0],[0,.5,.5],[.5,0,.5]]){const xx=a.reduce((n,v,j)=>n+v[0]*weights[j],0),zz=a.reduce((n,v,j)=>n+v[1]*weights[j],0);const world=fieldWorldPoint(b,xx,zz);assert.ok(renderedShoreDistance(world.x,world.y,s)>=FIELD_SHORE_BUFFER-.0001);}}

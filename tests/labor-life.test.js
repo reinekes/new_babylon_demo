@@ -7,6 +7,13 @@ import {invalidateAssignments,syncCitizens} from '../workforce.js';
 
 function worker(s,b,p){s.buildings.push(b);const c=s.citizens.find(c=>c.age>=16);c.work=`${b.x},${b.y}`;c.phase='working';c.workElapsed=0;c.x=p.x;c.y=p.y;return c;}
 function step(s,c,b,p,until,limit=1000){for(let i=0;i<limit;i++){const done=workGathering(s,c,b,.1,1,p);s.simTime+=.1;if(until(done))return done;}assert.fail('local work did not progress');}
+test('commuters skip gathering lists and retain authored arrival and petting gestures',()=>{
+ const state={simTime:1,gathering:{get jobs(){assert.fail('commuter searched active gathering jobs');}},manualGathering:{get orders(){assert.fail('commuter searched manual orders');}}};
+ const commuter={id:1,phase:'toWork',work:'8,9'};
+ assert.equal(actorWorkActivity(state,commuter,[]),null);
+ assert.equal(actorWorkActivity(state,{...commuter,phase:'toWorkshop',fishingLanding:{elapsed:1,target:{x:4,y:3}}},[]).task,'land-fish');
+ assert.equal(actorWorkActivity(state,{...commuter,phase:'playing'},[{citizenId:1,x:4,y:3}]).kind,'petting');
+});
 test('hunter approaches one existing gazelle, kills that identity once, receives one completed load permission',()=>{
  const s=createGame({start:'established'}),a=naturalAnimalsFor(s).find(a=>a.kind==='gazelle'),b={type:'hunting',x:5,y:15,level:1},p={x:a.x-.8,y:a.y},c=worker(s,b,p),food=s.resources.food;
  assert.ok(gatheringPathClear(s,p,a));workGathering(s,c,b,.1,1,p);const job=s.gathering.jobs[0];assert.ok(job);assert.equal(job.stage,'approach');assert.equal(s.gathering.kills.length,0);assert.equal(s.resources.food,food);

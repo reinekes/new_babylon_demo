@@ -7,7 +7,7 @@ import {renderedShoreDistance,visualSurfaceElevation} from './shore-profile.js';
 
 export const FIELD_CROP_ASSET='assets/3d/crops/barley-tillers.glb';
 export const EMMER_CROP_ASSET='assets/art-courtyard/models/crop-emmer.glb';
-export const usesBarleyCards=b=>b.type==='field'&&b.construction?.kind!=='new'&&districtCropVisual(b).growth>.35;
+export const usesBarleyCards=(b,visual)=>b.type==='field'&&b.construction?.kind!=='new'&&(visual||districtCropVisual(b)).growth>.35;
 
 // One material animates the whole crop. The feet are fixed, and the tallest
 // seed heads move a few centimetres in a broad ripple across neighbouring plots.
@@ -78,14 +78,14 @@ export async function loadFieldCrops(B,scene){
    const emmerRadius=Math.max(...Array.from({length:emmer.positions.length/3},(_,i)=>Math.hypot(emmer.positions[i*3],emmer.positions[i*3+2])));
    sourcesByKind.set('emmer',{data:emmer,radius:emmerRadius,material:mat,orientation:reflected?B.Material.ClockWiseSideOrientation:B.Material.CounterClockWiseSideOrientation,count:4});owned.push(merged);
   }catch{/* A missing optional wheat does not remove the original barley. */}
-  function create(b,state){
+  function create(b,state,stand){
    if(!usesBarleyCards(b))return [];
    const visual=districtCropVisual(b),kind=fieldCropKind(b),source=sourcesByKind.get(kind)||sourcesByKind.get('barley'),{data,radius,material,count}=source;
    if(!['growing','ripe'].includes(visual.stage)||visual.standing<=0)return [];
    const growth=Math.ceil(visual.growth*6)/6,scale=.2+growth*.8,contours=lakeContours(state),layout=bankFieldLayout(b,state),points=[];
    let allDry=true;
    for(let row=0;row<count;row++)for(let i=0;i<count;i++){
-    if((row*count+i+.5)/(count*count)>visual.sown*visual.standing)continue;
+    if(!stand&&(row*count+i+.5)/(count*count)>visual.sown*visual.standing)continue;
     const spacing=b.fieldPatch?6/count:count===8?.62:1.25,start=b.fieldPatch?-3+spacing/2:count===8?-2.2:-1.875,isBarley=kind==='barley';
     const wind=Math.sin(row*.55+i*.32),jitter=Math.sin(i*12.37+row*7.91);
     const a=start+row*spacing+(isBarley?.085*wind:0),h=start+i*spacing+(isBarley?.086*jitter:0);
@@ -93,8 +93,13 @@ export async function loadFieldCrops(B,scene){
     // Whole clumps stay on the dry part of the rounded bank. A conservative
     // radius covers all triangles after rotation, not just their centre.
     if(renderedShoreDistance(world.x,world.y,state,contours)<FIELD_SHORE_BUFFER+radius*scale/6*1.3){allDry=false;continue;}
+    if(stand)stand.slots.push(row*count+i);
     points.push({x,z,angle:isBarley?.40*wind+.24*jitter:(row*1.71+i*.83)%Math.PI,
      height:isBarley?.92+.08*Math.cos(row*1.7+i*.81):1});
+   }
+   if(stand){
+    stand.slotCount=count*count;
+    stand.indicesPerClump=data.indices.length;
    }
    if(!points.length)return [];
    // Inland batches share their geometry across fields. Their rows and stages
@@ -122,6 +127,21 @@ export async function loadFieldCrops(B,scene){
     while(batches.size>24){const oldest=batches.keys().next().value;batches.get(oldest).dispose();batches.delete(oldest);}
    }
    return [mesh];
+  }
+  // Clumps occupy contiguous index ranges in their original field order. During
+  // harvest move the draw boundary; clipped shoreline slots remain absent.
+  function createStanding(b,state){
+   const stand={slots:[]};
+   const [mesh]=create(b,state,stand);
+   if(!mesh)return null;
+   return {mesh,update(visual){
+    const limit=visual.sown*visual.standing*stand.slotCount;
+    let clumps=0;
+    while(clumps<stand.slots.length&&stand.slots[clumps]+.5<=limit)clumps++;
+    mesh.metadata.clumps=clumps;
+    mesh.subMeshes[0].indexCount=clumps*stand.indicesPerClump;
+    mesh.setEnabled(clumps>0);
+   }};
   }
   function createGarden(b,state){
    if(b.type!=='house'||b.construction?.kind==='new')return [];
@@ -156,7 +176,7 @@ export async function loadFieldCrops(B,scene){
    }else mesh=botanicalMesh(B,scene,name,{positions,indices,colors},botanicalMaterial);
    mesh.metadata={householdGarden:true,plants,cropKinds:[kinds[variant],kinds[(seed+1)%kinds.length]]};return [mesh];
   }
-  return {create,createGarden,dispose(){const sources=[...flatGardens.values()];flatGardens.clear();for(const mesh of sources)mesh.dispose();for(const mesh of batches.values())mesh.dispose();batches.clear();for(const item of owned)item.dispose();for(const extra of extraContainers)extra.dispose();base.dispose();container.dispose();}};
+  return {create,createStanding,createGarden,dispose(){const sources=[...flatGardens.values()];flatGardens.clear();for(const mesh of sources)mesh.dispose();for(const mesh of batches.values())mesh.dispose();batches.clear();for(const item of owned)item.dispose();for(const extra of extraContainers)extra.dispose();base.dispose();container.dispose();}};
  }catch{
   base?.dispose();container?.dispose();return null;
  }

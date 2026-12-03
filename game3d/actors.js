@@ -20,7 +20,7 @@ import {miracleCelebrationView} from '../miracle-celebration.js';
 import {festivalView} from '../festival.js';
 import {createFestivalCourt} from './festival-court.js';
 import {loadModel} from './asset-loading.js';
-import {workstationHands,workstationPose} from './workstations.js';
+import {workstationContext,workstationHands,workstationPose} from './workstations.js';
 import {professionClothing,createProfessionClothing} from './profession-clothing.js';
 import {openResidentNeckline} from './resident-garments.js';
 import {visibleCitizens,networkFor} from '../workforce.js';
@@ -51,13 +51,15 @@ export {residentMotion,residentViewPositions,residentWalkPhase,residentIdentity}
 
 // These helpers read state only. The renderer never advances workers or writes saves.
 export function actorViewFrame(state){
- const residents=visibleCitizens(state).map(c=>c.eventContact?{...c,x:c.eventContact.x,y:c.eventContact.y}:c.waterTrip?waterCarrierAtBank(state,c):c),byId=new Map(residents.map(c=>[c.id,c]));
+ const residents=visibleCitizens(state).map(c=>c.eventContact?{...c,x:c.eventContact.x,y:c.eventContact.y}:c.waterTrip?waterCarrierAtBank(state,c):c),visible=new Map(residents.map(c=>[c.id,c]));
  // Pair once, using the actual rendered child-play positions and walking flags.
  // A hand must be able to reach the cat; the general neighbourhood test is wider.
- const pettingPairs=catPettingPairs(state,residents).filter(p=>{const c=byId.get(p.citizenId),scale=c.age<16?.55+Math.max(0,Math.min(c.age,15))*.022:1;return Math.hypot(c.x-p.x,c.y-p.y)<=.16*scale;});
- const workplaces=workplaceIndex(state);let kilnTenders;
- const visible=new Map(residents.map(c=>{
-  const activity=c.controlled&&c.activity?c.activity:actorWorkActivity(state,c,pettingPairs,workplaces)||workplaceActivity(state,c,workplaces);
+ const pettingPairs=catPettingPairs(state,residents).filter(p=>{const c=visible.get(p.citizenId),scale=c.age<16?.55+Math.max(0,Math.min(c.age,15))*.022:1;return Math.hypot(c.x-p.x,c.y-p.y)<=.16*scale;});
+ const workplaces=workplaceIndex(state),workPass={stations:workstationContext(state),seedBudget:{}};let kilnTenders;
+ // visibleCitizens produced detached presentation records, including visitors.
+ // Fill those records in place so every walking resident is copied only once.
+ for(const c of residents){
+  const activity=c.controlled&&c.activity?c.activity:actorWorkActivity(state,c,pettingPairs,workplaces)||workplaceActivity(state,c,workplaces,workPass);
   if(!c.controlled&&activity?.task==='light-kiln'&&activity.stage==='working'){
    // Only the worker whose interval completes first takes a taper. A second
    // member of the crew tends the charge at the loading bench.
@@ -70,8 +72,10 @@ export function actorViewFrame(state){
   }
   const freightHandoff=freightGesture(c,workplaces,state.district?.jobs);
   const flock=activity?.task==='sheepfold'&&activity.stage==='waiting'&&!c.carrying?flockLeader(state,workplaces.get(c.work)):null;
-  return [c.id,flock?{...c,x:flock.x,y:flock.y,walking:flock.walking,herding:true,activity}:{...c,activity,...(freightHandoff?{freightHandoff}:{})}];
- }));
+  if(flock){c.x=flock.x;c.y=flock.y;c.walking=flock.walking;c.herding=true;}
+  c.activity=activity;
+  if(!flock&&freightHandoff)c.freightHandoff=freightHandoff;
+ }
  const funeral=funeralView(state);
  for(const id of funeral?.mourners||[]){
   const c=visible.get(id)||(state.citizens||[]).find(c=>c.id===id);
@@ -118,7 +122,7 @@ export function residentSwimmingPresentation(c,time=0,{reducedMotion=false}={}){
 /** Licensed articulated GLB actors following the real city. No decorative routes. */
 export async function createGameActors(B,scene,materials,{includeFauna=true,includeFuneralFauna=includeFauna,deferFauna=false,warmHiddenResidents=false,homeCatalogue=()=>true,homePlatform=()=>null,floorHeight=(x,y,ground)=>ground}={}){
  const meshes=[],people=new Map(),sheep=new Map(),ownedMaterials=[],sheepCoats=new Map();
- const distantResidents=createDistantResidents(B,scene);
+ const distantResidents=createDistantResidents(B,scene),bridges=[];
  let disposed=false,poseTime=0,poseClock=0,bier=null,riteState=null,riteView=null,presentedState=null;
  const reducedMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false;
  const ritual=createFuneralRitual(B,scene,meshes),festivalCourt=createFestivalCourt(B,scene,meshes);
@@ -622,7 +626,7 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
   if(c.controlled||c.miracleContact){a.viewOffsetX=0;a.viewOffsetY=0;}
   const shownX=c.x+a.viewOffsetX,shownY=c.y+a.viewOffsetY,swim=residentSwimmingPresentation(c,a.time,{reducedMotion});
   dx=a.lastX===null?0:shownX-a.lastX;dz=a.lastY===null?0:shownY-a.lastY;distance=Math.hypot(dx,dz)*6;
-  a.root.position.set(shownX*6,swim?swim.height:onBridge(state.buildings,c.x,c.y,state)?.22:floorHeight(shownX,shownY,surfaceElevation(shownX,shownY,state)),shownY*6);a.root.metadata.swimming=!!swim;
+  a.root.position.set(shownX*6,swim?swim.height:(bridges.length>0&&onBridge(bridges,c.x,c.y,state))?.22:floorHeight(shownX,shownY,surfaceElevation(shownX,shownY,state)),shownY*6);a.root.metadata.swimming=!!swim;
   if(c.homeVisit){
    const home=c.homeVisit;
    a.root.position.y=(home.deck??a.root.position.y)+home.height;
@@ -997,7 +1001,7 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
   for(const team of teams)positions.set(team.driverId,{...team.driver,plough:team});
   // Match residentAppearance's first array.find, including falsy-ID fallback.
   // Rebuild each update: a building may keep its ID while changing its type.
-  const buildingTypes=new Map();for(const b of state.buildings||[]){const key=b.id||`${b.x},${b.y}`;if(!buildingTypes.has(key))buildingTypes.set(key,b.type);}
+  const buildingTypes=new Map();bridges.length=0;for(const b of state.buildings||[]){if(b.type==='bridge'&&b.construction?.kind!=='new')bridges.push(b);const key=b.id||`${b.x},${b.y}`;if(!buildingTypes.has(key))buildingTypes.set(key,b.type);}
   if(visible.some(usesHistoricalMan))requestHistoricalResident();
   const distantVisible=new Set();
   const planes=camera?.getViewMatrix&&camera?.getProjectionMatrix?B.Frustum.GetPlanes(camera.getViewMatrix().multiply(camera.getProjectionMatrix())):null;
@@ -1013,7 +1017,7 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
    const wasDistant=distantResidents.people.has(c.id);
    if(useDistantResident(pixels,wasDistant,keepRig,planes,view.x*6,ground+1,view.y*6,state.citizens.length>=500)){
     if(a&&!a.sleepingRig)storeSleepingRig(a);
-    const y=onBridge(state.buildings,c.x,c.y,state)?.22:floorHeight(view.x,view.y,planes?ground:surfaceElevation(view.x,view.y,state));
+    const y=(bridges.length>0&&onBridge(bridges,c.x,c.y,state))?.22:floorHeight(view.x,view.y,planes?ground:surfaceElevation(view.x,view.y,state));
     const yaw=view.yaw??(!wasDistant?a?.root.rotation.y:undefined);
     distantResidents.update(c,residentVisual(c,state,buildingTypes),view.x*6,y,view.y*6,yaw,a?.nativeResident??residentSource.nativeResident);
     distantVisible.add(c.id);continue;

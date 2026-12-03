@@ -184,7 +184,7 @@ function context(s){
  const stores=stockStores(s);
  if(!stores.length&&s.buildings.some(b=>isResidence(b)&&isComplete(b)))stores.push(s.buildings.find(b=>isResidence(b)&&isComplete(b)));
  for(const r of s.roads||[])ports.set(r.id,{...r.a,building:r});
- return cache.context={network,ports,stores,roadSource:s.roads,roadCount:s.roads.length,closestStores:new Map(),mealDepots:s.buildings.filter(b=>b.type==='depot'),healers:s.buildings.filter(b=>b.type==='healer'),temples:s.buildings.filter(b=>['shrine','ziggurat'].includes(b.type)),buildings:new Map(constructionEntities(s).map(b=>[buildingKey(b),b]))};
+ return cache.context={network,ports,stores,roadSource:s.roads,roadCount:s.roads.length,closestStores:new Map(),bridges:s.buildings.filter(b=>b.type==='bridge'),mealDepots:s.buildings.filter(b=>b.type==='depot'),healers:s.buildings.filter(b=>b.type==='healer'),temples:s.buildings.filter(b=>['shrine','ziggurat'].includes(b.type)),buildings:new Map(constructionEntities(s).map(b=>[buildingKey(b),b]))};
 }
 function houseDemand(s,ctx,home){if(ctx.foodCitizens!==s.citizens){ctx.foodCitizens=s.citizens;ctx.foodDemand=new Map();for(const c of s.citizens){const key=supplyHome(c);ctx.foodDemand.set(key,(ctx.foodDemand.get(key)||0)+ration(c));}}return ctx.foodDemand.get(home)||0;}
 function pantryDeficit(s,ctx,key){
@@ -269,7 +269,7 @@ function invalidateSeedBudget(ctx){
 }
 function workFieldWithSeedBudget(s,b,seconds,ctx,worker){
  const crop=cropFor(s,b),seed=crop.seedStock,sown=crop.sown;
- const food=workField(s,b,seconds,worker,outputRoom(b,'food'));
+ const food=workField(s,b,seconds,worker,outputRoom(b,'food'),ctx.citizenPass);
  if(crop.seedStock!==seed||crop.sown!==sown)invalidateSeedBudget(ctx);
  return food;
 }
@@ -632,9 +632,10 @@ export function syncCitizens(s){
     if(localCrew)return c.role===duty?0:supplyHomes.has(homes[c.id])?1:2;
     return c.role===duty?0:c.site===key&&c.siteDuty===duty?1:c.work?3:2;
    };
-   const candidates=[...citizens].sort((first,second)=>rank(first)-rank(second)||
+   const candidates=citizens.filter(c=>(duty!=='carrier'||c.id!==project?.organizerId)&&!reserved.has(c.id)&&!locked.has(c.id)&&!assignments.has(c.id)&&(c.role==='auto'||c.role===duty));
+   candidates.sort((first,second)=>rank(first)-rank(second)||
     (localCrew?distance(first,b)-distance(second,b):0)||first.id-second.id);
-   for(const c of candidates){if(n>=2)break;if(duty==='carrier'&&c.id===project?.organizerId||reserved.has(c.id)||locked.has(c.id)||assignments.has(c.id)||!['auto',duty].includes(c.role))continue;
+   for(const c of candidates){if(n>=2)break;
     // Automatic workers deliver first, rather than leaving scarce carriers idle.
     if(duty==='builder'&&!canLeadConstruction(s,c,b))continue;
     if(duty==='builder'&&c.role==='auto'&&!materialsReady(q)){
@@ -1383,7 +1384,7 @@ function urgentMealFreight(s,c){
  const job=districtJobById(s,c.districtJob);
  return job?.automatic&&(job.resource==='food'||job.resource==='milk')&&(s.resources.food<s.population*.8||c.walkPantryPickup&&job.targetKind==='input'&&job.target===supplyHome(c));
 }
-export function residentWalkingSpeed(s,c,buildings,road,position=c){
+export function residentWalkingSpeed(s,c,buildings,road,position=c,bridges=s.buildings){
  let speed=motionRateFor(s)*1.05*(s.buffs?.haste?1.5:1)*roadPace(road);
  // A district food delivery uses the same walking pace as a family grocery
  // trip. Applying the work-output penalty also to travel stalls relief when
@@ -1395,8 +1396,8 @@ export function residentWalkingSpeed(s,c,buildings,road,position=c){
   const duty=c.siteDuty==='builder'?'builder':c.siteDuty==='carrier'||c.districtJob||c.tradeJob||c.saleJob?'carrier':c.work?buildings.get(c.work)?.type:null;
   speed*=workRate(c,duty,buildings.get(c.home));
  }
- if(onBridge(s.buildings,position.x,position.y,s)){
-  const bridge=s.buildings.find(b=>b.type==='bridge'&&Math.abs(b.y+.5-position.y)<.16);
+ if(bridges.length&&onBridge(bridges,position.x,position.y,s)){
+  const bridge=bridges.find(b=>b.type==='bridge'&&Math.abs(b.y+.5-position.y)<.16);
   speed*=1+((bridge?.level||1)-1)*.25;
  }
  return speed;
@@ -1669,13 +1670,13 @@ function advanceCitizen(s,c,dt,ctx,constructionWork,fishingTimerRate){
    watch==='night'&&c.phase==='returnWork'&&!navigationSegmentClear(s,c,next,ctx.network.navigation.obstacles)){c.phase='blocked';c.route=[];c.routeIndex=0;return;}
   const dist=distance(c,next);
   const road=roadSegment(s,c,next);
-  const speed=residentWalkingSpeed(s,c,ctx.buildings,road,c);
+  const speed=residentWalkingSpeed(s,c,ctx.buildings,road,c,ctx.bridges);
   const travel=dist/speed;
   if(c.phase==='toDistrictStore'&&c.windCargo&&!c.windRoute&&!s.windDelivery.path&&dist>1e-8&&remaining>0){
    if(road?.level>=2&&!road.floodDamage)c.windRoute='road';
    else {
     const mid=Math.min(1,remaining/travel)/2;
-    if(onBridge(s.buildings,c.x+(next.x-c.x)*mid,c.y+(next.y-c.y)*mid,s))c.windRoute='bridge';
+    if(ctx.bridges.length&&onBridge(ctx.bridges,c.x+(next.x-c.x)*mid,c.y+(next.y-c.y)*mid,s))c.windRoute='bridge';
    }
   }
   const step=Math.min(dist,remaining*speed);

@@ -17,7 +17,7 @@
     },
     {
       "file": "game3d/actors.js",
-      "sha256": "5e0eecbccc317a2971527e4f1cd909d804c5718ac0cc6f2e7ff948807e0386c5"
+      "sha256": "14c54ed7b9e3d390a1804bef1f196ab1ae2f866bd6dbc025acc3d02203cc0a23"
     },
     {
       "file": "game3d/ambient-fauna.js",
@@ -29,7 +29,7 @@
     },
     {
       "file": "game3d/buildings.js",
-      "sha256": "5b8ad1e0e362713d227f73c9742b7f9701b223fd89dd3cfdee78eeb11363c3a3"
+      "sha256": "8b8ce422272ffe16c0bdbc7eec039e3cf34a8f0efadc28d17f8e87eee49f4fee"
     },
     {
       "file": "game3d/caravan.js",
@@ -49,7 +49,7 @@
     },
     {
       "file": "game3d/field-crops.js",
-      "sha256": "4425aa36d4cb89da7355c2f1def8b34c671c320566e4b790f31d7fddaf9bc9a2"
+      "sha256": "59fee5cf33eeeaf8b764de85d97f96be84bf9cca01dae746a7619b0a8474ceaa"
     },
     {
       "file": "game3d/goats.js",
@@ -913,7 +913,7 @@
         {
           "model": "historical-man.glb",
           "file": "game3d/actors.js",
-          "line": 142,
+          "line": 146,
           "kind": "literal"
         }
       ]
@@ -945,7 +945,7 @@
         {
           "model": "human-native-adolescent.glb",
           "file": "game3d/actors.js",
-          "line": 131,
+          "line": 135,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -977,7 +977,7 @@
         {
           "model": "human-native-child.glb",
           "file": "game3d/actors.js",
-          "line": 131,
+          "line": 135,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -1009,7 +1009,7 @@
         {
           "model": "human-native-female.glb",
           "file": "game3d/actors.js",
-          "line": 131,
+          "line": 135,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -1041,7 +1041,7 @@
         {
           "model": "human-native-male.glb",
           "file": "game3d/actors.js",
-          "line": 131,
+          "line": 135,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -2094,7 +2094,7 @@
         {
           "model": "resident.glb",
           "file": "game3d/actors.js",
-          "line": 90,
+          "line": 94,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -2282,7 +2282,7 @@
         {
           "model": "sheep.glb",
           "file": "game3d/actors.js",
-          "line": 93,
+          "line": 97,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -2440,7 +2440,7 @@
         {
           "model": "source-walk-adolescent.glb",
           "file": "game3d/actors.js",
-          "line": 131,
+          "line": 135,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -2472,7 +2472,7 @@
         {
           "model": "source-walk-child.glb",
           "file": "game3d/actors.js",
-          "line": 131,
+          "line": 135,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -2504,7 +2504,7 @@
         {
           "model": "source-walk-female.glb",
           "file": "game3d/actors.js",
-          "line": 131,
+          "line": 135,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -2536,7 +2536,7 @@
         {
           "model": "source-walk-male.glb",
           "file": "game3d/actors.js",
-          "line": 131,
+          "line": 135,
           "kind": "reviewed-dynamic-expansion"
         },
         {
@@ -2574,7 +2574,7 @@
         {
           "model": "sumer-adolescent.glb",
           "file": "game3d/actors.js",
-          "line": 133,
+          "line": 137,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -2606,7 +2606,7 @@
         {
           "model": "sumer-child.glb",
           "file": "game3d/actors.js",
-          "line": 133,
+          "line": 137,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -2638,7 +2638,7 @@
         {
           "model": "sumer-people.glb",
           "file": "game3d/actors.js",
-          "line": 132,
+          "line": 136,
           "kind": "reviewed-dynamic-expansion"
         }
       ]

@@ -21,7 +21,7 @@ export const WORK_POSES=new Set(['work','building','farming','gathering','potter
 export function workplaceIndex(s){return new Map([...(s.buildings||[]),...(s.roads||[])].map(b=>[buildingKey(b),b]));}
 // View-only contract: the same active/waiting gates as workforce, without cropFor
 // or any initializer (rendering must never migrate or mutate a saved city).
-export function workplaceActivity(s,c,index){
+export function workplaceActivity(s,c,index,pass){
  if(c.age<16)return null;
  if(c.waterTrip?.phase==='fill')return {kind:'gathering',task:'water-filling',stage:'working',target:c.waterDip||{x:c.x,y:c.y},progress:(c.waterTrip.elapsed||0)/2};
  if(c.carrying)return null;
@@ -31,15 +31,16 @@ export function workplaceActivity(s,c,index){
   return c.role==='healer'&&school&&isOperational(school)&&['shrine','ziggurat'].includes(school.type)?
    {kind:'scribing',task:'school-tablet',stage:'working',target:school}:null;
  }
+ if(c.phase!=='working'&&c.phase!=='constructing')return null;
  const b=index.get(c.phase==='constructing'?c.site:c.work);
- if(c.phase==='constructing'&&b?.construction&&c.siteDuty==='builder')return {kind:'building',stage:materialsReady(b.construction)?'working':'waiting',target:workstationBuilding(b,s),progress:b.construction.work/workRequired(b)};
+ if(c.phase==='constructing'&&b?.construction&&c.siteDuty==='builder')return {kind:'building',stage:materialsReady(b.construction)?'working':'waiting',target:workstationBuilding(b,s,pass?.stations),progress:b.construction.work/workRequired(b)};
  if(c.phase!=='working'||!b)return null;
  if(['shrine','ziggurat'].includes(b.type)&&isOperational(b)&&!c.guarding)return {kind:'work',task:'offering',stage:'working',target:b};
  if(b.type==='canal')return {kind:'farming',task:'canal-cleaning',stage:needsCanalCleaning(b)?'working':'waiting',target:b};
  if(b.type==='granary'&&isOperational(b)&&!c.guarding&&c.calling==='scribe'&&c.role==='production'&&c.workplace===c.work){
-  return {kind:'scribing',task:'account',stage:'working',target:workstationBuilding(b,s),progress:(c.workElapsed||0)/ACCOUNT_WORK_SECONDS};
+  return {kind:'scribing',task:'account',stage:'working',target:workstationBuilding(b,s,pass?.stations),progress:(c.workElapsed||0)/ACCOUNT_WORK_SECONDS};
  }
- if(b.type==='musicHouse')return {kind:'music',task:musicPerformance(s,b).lyrist?.id===c.id?'lyre':'lithophone',stage:musicWorking(s,b,c)?'working':'waiting',target:workstationBuilding(b,s),progress:(c.workElapsed||0)/12};
+ if(b.type==='musicHouse')return {kind:'music',task:musicPerformance(s,b).lyrist?.id===c.id?'lyre':'lithophone',stage:musicWorking(s,b,c)?'working':'waiting',target:workstationBuilding(b,s,pass?.stations),progress:(c.workElapsed||0)/12};
  if(b.type==='healer'){
   const waiting={kind:'healing',stage:'waiting',target:b};
   if(!isOperational(b)||c.guarding||c.role!=='healer'||!qualifiedHealer(c)||!isWorkday(s.simTime||0)||s.funeral?.actors.some(a=>a.id===c.id))return waiting;
@@ -52,7 +53,7 @@ export function workplaceActivity(s,c,index){
  if(!isOperational(b)||c.guarding||['depot','waterpoint','healer','logging','quarry','hunting','fishing'].includes(b.type))return {kind:'gathering',task:b.type,stage:'waiting',target:b};
  let kind='gathering',task=b.type,active=true;
  if(b.type==='field'){
-  const crop=b.crop||{},{sow,harvest}=fieldCalendar(s,b);kind='farming';task=canTillField(s,b)?'ploughing':shouldThresh(s,b,outputRoom(b,'food'))?'threshing':s.season===harvest?'harvesting':'sowing';
+  const crop=b.crop||{},{sow,harvest}=fieldCalendar(s,b);kind='farming';task=canTillField(s,b)?'ploughing':shouldThresh(s,b,outputRoom(b,'food'),pass?.seedBudget)?'threshing':s.season===harvest?'harvesting':'sowing';
   active=task==='ploughing'||crop.sheaves>1e-8||s.season===sow&&!fieldResting(s,b)&&crop.sown<1-1e-8&&crop.seedStock>1e-8||s.season===harvest&&crop.remaining>1e-8;
  }else if(isArtisan(b)){
   kind=b.type==='pottery'?'pottery':b.type==='brewery'?'brewing':'work';task=b.artisan?.stage;
@@ -67,7 +68,7 @@ export function workplaceActivity(s,c,index){
  else if(b.type==='garden')active=orchardMaturity(s,b).yield>0;
  else if(b.type==='sheepfold')active=(b.flock?.fleece||0)>=1-1e-8;
  if(active&&!productionOutputFits(s,b))active=false;
- return {kind,task,stage:active?'working':'waiting',target:workstationBuilding(b,s),progress:(c.workElapsed||0)/(BUILDINGS[b.type]?.workTime||12)};
+ return {kind,task,stage:active?'working':'waiting',target:workstationBuilding(b,s,pass?.stations),progress:(c.workElapsed||0)/(BUILDINGS[b.type]?.workTime||12)};
 }
 // Palm coordinates are in the resident root's metre space. Cargo and the specialised
 // hunting/fishing solves retain priority in actors.js. Distinct cycles read task time.

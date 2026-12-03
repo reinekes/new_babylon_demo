@@ -173,7 +173,7 @@ export function actorWorkActivity(s,c,pettingPairs,workplaces){
    return {kind:'gathering',task:'dress-game',stage:'working',prey:catchLoad.id,stand:a.stand,target:a.surface,progress:clamp(c.workElapsed/dressingSeconds)};}
  }
  const manual=manualGatheringActivity(s,c);if(manual)return manual;
- const j=s.gathering?.jobs.find(j=>j.citizen===c.id&&j.work===c.work&&c.phase==='working');
+ const j=c.phase==='working'&&s.gathering?.jobs.find(j=>j.citizen===c.id&&j.work===c.work);
  const building=j&&(workplaces?.get(j.work)||s.buildings.find(b=>buildingKey(b)===j.work));
  if(j&&s.calendarDaysPerMonth===1&&GATHERING_TYPES.includes(j.kind)&&!isWorkplaceOpen(j.kind,s.simTime))return {kind:'gathering',task:j.kind,stage:'waiting'};
  if(j&&j.stage!=='approach'){

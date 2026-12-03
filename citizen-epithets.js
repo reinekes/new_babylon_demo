@@ -53,6 +53,14 @@ export function recordCitizenHarvest(s,c,goods){
  * reconstructed. No heroism is inferred from an ID, role or random nickname. */
 export function syncCitizenEpithets(s){
  const people=s.lifeAnalytics?.people||s.citizens||[];
+ const childrenByParent=new Map();
+ for(const child of people){
+  for(const parentId of new Set(child.parents||[])){
+   let children=childrenByParent.get(parentId);
+   if(!children)childrenByParent.set(parentId,children=[]);
+   children.push(child.id);
+  }
+ }
  for(const c of s.citizens||[]){const e=evidence(c);recordProfessionEpithet(s,c);const candidates=[];
   const fact=(key,ready,reason,priority)=>{if(ready&&remembered(e,key))candidates.push({key,reason,priority});};
   if((c.hunger||0)>=90&&(c.health??100)<=40||(c.missedMeals||0)>=3)e.hungerCrisis=true;
@@ -61,10 +69,10 @@ export function syncCitizenEpithets(s){
   if(candidates.some(v=>v.key==='famineSurvivor'))e.famineRecovered=true;
   fact('recovered',e.wasPatient&&!c.clinic&&(c.health??0)>=85,'После наблюдавшегося лечения восстановил здоровье до 85% или выше.',55);
   if(adult(c)){
-   const children=people.filter(p=>(p.parents||[]).includes(c.id)),grandchildren=people.filter(p=>(p.parents||[]).some(id=>children.some(child=>child.id===id)));
+   const children=childrenByParent.get(c.id)||[];
    fact('parent',children.length>0,`В родословной записан родитель ${children.length} ${children.length===1?'ребёнка':'детей'}.`,25);
    fact('manyChildren',children.length>=3,'В родословной записаны как минимум трое детей.',35);
-   fact('grandparent',grandchildren.length>0,'В родословной записаны внуки.',45);
+   fact('grandparent',children.some(id=>childrenByParent.has(id)),'В родословной записаны внуки.',45);
    fact('elder',c.age>=55,'Достиг возраста 55 лет.',30);fact('venerable',c.age>=70,'Достиг возраста 70 лет.',50);
    fact('prayer',(c.prayerTotal||0)>=5,'Личные молитвы принесли городу не менее 5 единиц веры.',20);
    fact('healer',(c.medicine?.practice||0)>=30,'Врачебная практика восстановила пациентам не менее 30 единиц здоровья.',70);

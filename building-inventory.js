@@ -56,7 +56,8 @@ export function productionOutputFits(s,b){
  if(!isProductionStore(b))return true;
  if(b.type==='field'&&s.calendarDaysPerMonth===1){
   const room=outputRoom(b,'food');
-  return !shouldThresh(s,b,room)||room+eps>=Math.min(b.crop.sheaves,7*outputMultiplier(b));
+  // With room for a whole batch either choice (cutting or threshing) fits.
+  return room+eps>=Math.min(b.crop?.sheaves||0,7*outputMultiplier(b))||!shouldThresh(s,b,room);
  }
  const artisan=isArtisan(b),selected=b.type==='coppersmith'?artisanOutput(b):null;
  for(const [key,amount] of Object.entries(BUILDINGS[b.type].output)){

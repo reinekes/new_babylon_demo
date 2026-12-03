@@ -40,6 +40,16 @@ test('seasonal epithets rely on observed medical, kinship, age and recovery fact
  other.hunger=0;other.health=90;other.missedMeals=0;syncCitizenEpithets(s);assert.match(displayName(s,other),/Переживший голод/);
  const model=lifeAnalytics(s);assert.match(model.people.find(p=>p.id===c.id).name,/Лекарь|Лекар|Целител/);assert.match(lifeAnalyticsHTML(s,{tab:'family',selectedId:c.id}),/История прозвищ/);
 });
+test('seasonal family names include archived children and share a single pass over their parents',()=>{
+ const citizens=[0,1,2,3].map(id=>({id,age:40,role:'auto'}));
+ let reads=0;
+ const archived=[{id:7,parents:[0,1]},{id:8,parents:[7,2]},{id:9,parents:[2]},{id:10,parents:[2]}];
+ const people=archived.map(({id,parents})=>({id,get parents(){reads++;return parents;}}));
+ const s={citizens,lifeAnalytics:{people},year:1,season:0,tick:0};
+ syncCitizenEpithets(s);
+ assert.deepEqual(citizens.map(c=>c.epithet?.key),['grandparent','grandparent','manyChildren',undefined]);
+ assert.ok(reads<=2*people.length,`read parents ${reads} times for ${people.length} records`);
+});
 test('the catalog offers broad context and validation rejects fabricated or unbounded records',()=>{
  assert.ok(Object.keys(EPITHETS).length>=30);
  const s=createGame({start:'established'}),c=s.citizens[0];assert.equal(validateCitizenEpithets(s),true);

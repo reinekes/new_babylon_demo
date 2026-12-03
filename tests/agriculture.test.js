@@ -154,6 +154,22 @@ test('cutting barley can continue beside a full grain store until the standing c
  assert.equal(productionOutputFits(s,b),false);
 });
 
+test('a complete batch fits without a seed count and threshing reuses only the seed target',async()=>{
+ const {productionOutputFits}=await import('../building-inventory.js');
+ const {shouldThresh}=await import('../agriculture.js');
+ let rosterReads=0;
+ const b={type:'field',level:1,crop:{remaining:14,total:21,sheaves:7}};
+ const s={buildings:[b],year:1,season:2,population:10,calendarDaysPerMonth:1,
+  resources:{food:14},get citizens(){rosterReads++;return [];}};
+ assert.equal(productionOutputFits(s,b),true);
+ assert.equal(rosterReads,0);
+ const pass={};
+ assert.equal(shouldThresh(s,b,24,pass),true);
+ s.resources.food=20;
+ assert.equal(shouldThresh(s,b,24,pass),false);
+ assert.equal(rosterReads,1);
+});
+
 test('sowing uses delivered seed while last season’s sheaves wait, and threshing resumes after sowing',async()=>{
  const {shouldThresh}=await import('../agriculture.js');
  const s=createGame({start:'established'}),b=field(s),c=cropFor(s,b);

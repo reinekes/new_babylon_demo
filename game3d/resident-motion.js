@@ -48,7 +48,14 @@ export function residentViewPositions(state,citizens){
  // Allocate work aprons first so passing pedestrians cannot reshuffle colleagues.
  const order=[...citizens].sort((a,b)=>Number(fixed(b))-Number(fixed(a))||String(a.id).localeCompare(String(b.id)));
  const key=(x,y)=>`${Math.floor(x/gap)},${Math.floor(y/gap)}`;
- const neighbours=(x,y)=>{const found=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)found.push(...(cells.get(`${Math.floor(x/gap)+dx},${Math.floor(y/gap)+dy}`)||[]));return found;};
+ function clear(x,y){
+  const col=Math.floor(x/gap),row=Math.floor(y/gap);
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+   const nearby=cells.get(`${col+dx},${row+dy}`);
+   if(nearby)for(const other of nearby)if(Math.hypot(other.x-x,other.y-y)<gap-.001)return false;
+  }
+  return true;
+ }
  for(const c of order){
   // Funeral rails and the solved palms share these exact presentation anchors.
   if(c.funeralContact||c.eventContact){const contact=c.funeralContact||c.eventContact;result.set(c.id,{x:contact.x,y:contact.y});continue;}
@@ -57,25 +64,26 @@ export function residentViewPositions(state,citizens){
   if(c.festivalContact){result.set(c.id,{x:c.festivalContact.x,y:c.festivalContact.y});continue;}
   let p={x:c.x,y:c.y};
   const target=c.activity?.target,workKey=target?.type?`${target.x},${target.y}`:c.activity?.kind==='healing'?`patient:${c.activity.patientId}`:null,slot=workKey?(workSlots.get(workKey)||0):0;
-  let contact=workKey?(serviceWorkContact(state,target,c,slot)||canalWorkContact(state,target,c)||workstationFor(target,c,slot)):gatheringContact(state,c);
+  let contact=null;
   if(c.clinicPlace){
    const q=c.clinicPlace;
    contact={kind:'patient',task:'recovery',building:target,stand:q.stand,target:q.target,via:q.via,seatHeight:q.seatHeight};
   }else if(c.activity?.kind==='healing'&&c.activity.stage==='working'&&!c.carrying&&!c.walking)contact=clinicProvider(c.activity.clinic,c.activity,c);
+  else if(c.activity)contact=workKey?(serviceWorkContact(state,target,c,slot)||canalWorkContact(state,target,c)||workstationFor(target,c,slot)):gatheringContact(state,c);
   if(contact){workSlots.set(workKey,slot+1);const q=contact.stand;
-   const clearApproach=[0,.25,.5,.75,1].every(t=>{const x=c.x+(q.x-c.x)*t,y=c.y+(q.y-c.y)*t;return isDryPoint(state,x,y)&&!solids(x,y)?.some(o=>o.b!==contact.building&&!(contact.kind==='gathering-site'&&c.work===o.b.x+','+o.b.y)&&o.b!==target&&(o.b.x!==target.x||o.b.y!==target.y)&&Math.abs(x-o.b.x-(o.half-.5))<o.half-.04&&Math.abs(y-o.b.y-(o.half-.5))<o.half-.04);});
-   if(clearApproach&&neighbours(q.x,q.y).every(other=>Math.hypot(other.x-q.x,other.y-q.y)>=gap-.001)){p={x:q.x,y:q.y,contact};}
+   // Occupied hands/feet slots cannot be used even if their approach is dry.
+   const clearApproach=clear(q.x,q.y)&&[0,.25,.5,.75,1].every(t=>{const x=c.x+(q.x-c.x)*t,y=c.y+(q.y-c.y)*t;return isDryPoint(state,x,y)&&!solids(x,y)?.some(o=>o.b!==contact.building&&!(contact.kind==='gathering-site'&&c.work===o.b.x+','+o.b.y)&&o.b!==target&&(o.b.x!==target.x||o.b.y!==target.y)&&Math.abs(x-o.b.x-(o.half-.5))<o.half-.04&&Math.abs(y-o.b.y-(o.half-.5))<o.half-.04);});
+   if(clearApproach)p={x:q.x,y:q.y,contact};
   }
   const bridge=bridges.length>0&&onBridge(bridges,c.x,c.y,state),phase=residentMotion(c.id).phase;
   const safe=q=>{if(bridge)return onBridge(bridges,q.x,q.y,state)&&Math.abs(q.y-c.y)<.025;
    if(!isDryPoint(state,q.x,q.y))return false;
    return !solids(q.x,q.y)?.some(({x,y,half})=>{const edge=half-.035;return Math.abs(q.x-x)<edge&&Math.abs(q.y-y)<edge&&!(Math.abs(c.x-x)<edge&&Math.abs(c.y-y)<edge);});};
-  const clear=q=>neighbours(q.x,q.y).every(other=>Math.hypot(other.x-q.x,other.y-q.y)>=gap-.001);
   if(c.walking&&!c.followingFootpath&&!contact&&!bridge){
    const route=c.waterTrip?.route||c.route,next=route?.[c.waterTrip?.index??c.routeIndex],dx=(next?.x??c.x)-c.x,dy=(next?.y??c.y)-c.y,length=Math.hypot(dx,dy);
    if(length>1e-6){const lane=.065+.015*(phase/(Math.PI*2)),q={x:c.x+dy/length*lane,y:c.y-dx/length*lane};if([.25,.5,.75,1].every(t=>safe({x:c.x+(q.x-c.x)*t,y:c.y+(q.y-c.y)*t})))p=q;}
   }
-  if(fixed(c)&&!clear(p)){
+  if(fixed(c)&&!clear(p.x,p.y)){
    const target=c.activity?.target;let dx=(target?.x??c.x)-c.x,dy=(target?.y??c.y-1)-c.y;if(Math.hypot(dx,dy)<1e-6)dy=-1;
    const length=Math.hypot(dx,dy),tangent={x:-dy/length,y:dx/length},away={x:-dx/length,y:-dy/length};
    // A deterministic line along the actual facade/field edge; a second row is
@@ -83,12 +91,12 @@ export function residentViewPositions(state,citizens){
    const slots=[1,-1,2,-2,3,-3];let placed=false;
    for(let row=0;row<3&&!placed;row++)for(const n of row===0?slots:[0,...slots]){
     const q={x:c.x+tangent.x*n*.115+away.x*row*.115,y:c.y+tangent.y*n*.115+away.y*row*.115};
-    if(Math.hypot(q.x-c.x,q.y-c.y)<=.43&&safe(q)&&clear(q)){p=q;placed=true;break;}
+    if(Math.hypot(q.x-c.x,q.y-c.y)<=.43&&safe(q)&&clear(q.x,q.y)){p=q;placed=true;break;}
    }
   }
-  if(!fixed(c)&&!clear(p))for(let ring=1,done=false;ring<=4&&!done;ring++)for(let n=0;n<(ring+1)*6;n++){
+  if(!fixed(c)&&!clear(p.x,p.y))for(let ring=1,done=false;ring<=4&&!done;ring++)for(let n=0;n<(ring+1)*6;n++){
    const radius=.10+(ring-1)*.06,angle=phase+n/((ring+1)*6)*Math.PI*2,q=bridge?{x:c.x+(n%2?1:-1)*radius,y:c.y}:{x:c.x+Math.cos(angle)*radius,y:c.y+Math.sin(angle)*radius};
-   if(safe(q)&&clear(q)){p=q;done=true;break;}
+   if(safe(q)&&clear(q.x,q.y)){p=q;done=true;break;}
   }
   result.set(c.id,p);const cell=key(p.x,p.y);if(!cells.has(cell))cells.set(cell,[]);cells.get(cell).push(p);
  }

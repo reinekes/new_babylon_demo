@@ -19,7 +19,8 @@ export function scaleResident(scaling,look,native){
  const {scale,motion}=look;
  const width=native?.97+(motion.width-.80)*.15:motion.width;
  const height=native?.97+(motion.height-.89)*.27:motion.height;
- scaling.set(scale*width,scale*height,scale*(native?1:.96+motion.width*.04));
+ const x=scale*width,y=scale*height,z=scale*(native?1:.96+motion.width*.04);
+ if(x!==scaling.x||y!==scaling.y||z!==scaling.z)scaling.set(x,y,z);
 }
 
 export function createDistantResidents(B,scene){
@@ -71,7 +72,10 @@ export function createDistantResidents(B,scene){
    root.metadata.clothColor=look.profession?.color||null;
    if(Number.isFinite(yaw))p.yaw=yaw;
    else if(p.x!==undefined&&Math.hypot(x-p.x,z-p.z)>.0001)p.yaw=Math.atan2(x-p.x,z-p.z);
-   p.x=x;p.z=z;root.rotation.y=p.yaw;root.position.set(x,height,z);
+   p.x=x;p.z=z;
+   // Babylon marks transforms dirty even when a setter receives its current value.
+   if(root.rotation.y!==p.yaw)root.rotation.y=p.yaw;
+   if(root.position.x!==x||root.position.y!==height||root.position.z!==z)root.position.set(x,height,z);
    scaleResident(root.scaling,look,native);
    return root;
   },
