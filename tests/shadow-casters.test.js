@@ -10,6 +10,17 @@ test('overview shadow reuse alternates only on stable live views',()=>{
  assert.equal(render('night',true,true),true);assert.equal(render('night',false),true);
  assert.equal(render('night'),true);state.buildings.push({});assert.equal(render('night'),true);
 });
+test('large city shadow reuse is bounded and refreshes immediately after camera motion',()=>{
+ const refresh=createOverviewShadowCadence(),state={buildings:[],season:0};
+ const camera={alpha:1,beta:1,radius:55,target:{x:1,y:0,z:2}};
+ const render=(elapsed=.25)=>refresh(state,'auto',camera,true,false,elapsed,.25);
+ assert.equal(render(),true);
+ assert.equal(render(),false);
+ camera.alpha+=.1;
+ assert.equal(render(),true);
+ assert.equal(render(.251),true);
+ assert.equal(render(),false);
+});
 test('small-person shadow uses only the proxy, then switches back to authored rig on zoom/focus',()=>{
  const root={simplifiedShadow:true},model={parent:root},mesh={parent:model,isEnabled:()=>true,isDisposed:()=>false},proxy={parent:root,shadowProxy:true,isEnabled:()=>true,isDisposed:()=>false},accept=createActorShadowFilter();
  assert.equal(accept(mesh),false);assert.equal(accept(proxy),true);

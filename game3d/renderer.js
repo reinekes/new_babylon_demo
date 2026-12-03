@@ -250,8 +250,9 @@ export class GameRenderer3D{
   return withTerrainElevationIndex(state,()=>{
    const changedState=state!==this.state,dt=this.lastTime===null?0:Math.max(0,Math.min(.25,(now-this.lastTime)/1000)),simDelta=this.lastSim===null?0:state.simTime-this.lastSim;this.lastTime=now;this.lastSim=state.simTime;this.state=state;this.selection=selection;if(changedState)this.resize();if(changedState&&foundingCameraTarget(state))this.home();
    const paused=options.paused??simDelta<=0,shadowMap=this.shadow.getShadowMap();
-   const overviewCadence=this.mapOverview&&!this.photoMode&&this.scene.shadowsEnabled&&state.citizens.length>=300&&!state.funeral&&!state.festival&&!state.miracleCelebration;
-   this.refreshShadow=this.renderOverviewShadow?.(state,this.lightMode,this.camera,overviewCadence,paused,dt)??true;
+   const largeCityView=state.citizens.length>=500&&this.camera.radius>=45;
+   const overviewCadence=(this.mapOverview||largeCityView)&&!this.photoMode&&this.scene.shadowsEnabled&&state.citizens.length>=300&&!state.funeral&&!state.festival&&!state.miracleCelebration;
+   this.refreshShadow=this.renderOverviewShadow?.(state,this.lightMode,this.camera,overviewCadence,paused,dt,largeCityView ? .25 : undefined)??true;
    const refreshRate=overviewCadence&&!paused?2:1;if(shadowMap.refreshRate!==refreshRate)shadowMap.refreshRate=refreshRate;
    if(this.refreshShadow&&refreshRate>1)shadowMap.resetRefreshCounter();
    const weather=weatherAt(state);
