@@ -11,9 +11,29 @@ export function residentsByHome(citizens,homeOf=c=>c.home){
 }
 // Food values are meal equivalents: two units of actual milk replace one food.
 export const homeMealFood=b=>(b?.pantry||0)+(b?.householdStock?.milk||0)*.5;
-export function homeFoodCouriers(s,key){const jobs=new Set((s.district?.jobs||[]).filter(q=>q.target===key&&q.targetKind==='input'&&['food','milk'].includes(q.resource)).map(q=>q.id));return (s.citizens||[]).filter(c=>c.pantryTrip&&(c.pantryTarget||c.home)===key||jobs.has(c.districtJob));}
+function homeFoodJobs(s,key){
+ const jobs=new Set();
+ for(const job of s.district?.jobs||[]){
+  if(job.target===key&&job.targetKind==='input'&&(job.resource==='food'||job.resource==='milk'))jobs.add(job.id);
+ }
+ return jobs;
+}
+function suppliesHome(c,key,jobs){
+ return c.pantryTrip&&(c.pantryTarget||c.home)===key||jobs.has(c.districtJob);
+}
+export function homeFoodCouriers(s,key){
+ const jobs=homeFoodJobs(s,key);
+ return (s.citizens||[]).filter(c=>suppliesHome(c,key,jobs));
+}
 export const carriedMealFood=c=>(c.pantryFood||0)+(c.districtJob?(c.cargo?.food||0)+(c.cargo?.milk||0)*.5:0);
-export const homeFoodInTransit=(s,key,{deliverable=false}={})=>homeFoodCouriers(s,key).reduce((n,c)=>n+(deliverable&&c.phase==='blocked'?0:carriedMealFood(c)),0);
+export function homeFoodInTransit(s,key,{deliverable=false}={}){
+ const jobs=homeFoodJobs(s,key);
+ let total=0;
+ for(const c of s.citizens||[]){
+  if(suppliesHome(c,key,jobs)&&(!deliverable||c.phase!=='blocked'))total+=carriedMealFood(c);
+ }
+ return total;
+}
 export function supplyHome(c,{arrived=false}={}){
  if(c.fireShelter){
   if(c.fireShelter.returning)return arrived?null:c.home;
