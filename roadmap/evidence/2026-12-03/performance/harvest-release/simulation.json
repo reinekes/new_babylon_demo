@@ -1,0 +1,243 @@
+{
+  "base": "5579ff47",
+  "sample": "year202-pop1004.json",
+  "runtime": "v22.22.3",
+  "advanceFrame": [
+    {
+      "name": "baseline",
+      "steps": 180,
+      "warm": 60,
+      "realStep": 0.03333333333333333,
+      "speed": 4,
+      "gameSeconds": 14.399999997694977,
+      "ms": 8097.755125,
+      "pop": 1004,
+      "sha256": "3fe613aa0c4afc219da6391eee47fff40481f986881c6b1fc1ac9d9a5998fa01"
+    },
+    {
+      "name": "candidate",
+      "steps": 180,
+      "warm": 60,
+      "realStep": 0.03333333333333333,
+      "speed": 4,
+      "gameSeconds": 14.399999997694977,
+      "ms": 5219.139583,
+      "pop": 1004,
+      "sha256": "3fe613aa0c4afc219da6391eee47fff40481f986881c6b1fc1ac9d9a5998fa01"
+    },
+    {
+      "name": "candidate",
+      "steps": 180,
+      "warm": 60,
+      "realStep": 0.03333333333333333,
+      "speed": 4,
+      "gameSeconds": 14.399999997694977,
+      "ms": 8761.465625,
+      "pop": 1004,
+      "sha256": "3fe613aa0c4afc219da6391eee47fff40481f986881c6b1fc1ac9d9a5998fa01"
+    },
+    {
+      "name": "base",
+      "steps": 180,
+      "warm": 60,
+      "realStep": 0.03333333333333333,
+      "speed": 4,
+      "gameSeconds": 14.399999997694977,
+      "ms": 12654.166458,
+      "pop": 1004,
+      "sha256": "3fe613aa0c4afc219da6391eee47fff40481f986881c6b1fc1ac9d9a5998fa01"
+    }
+  ],
+  "allFields": [
+    {
+      "variant": "base",
+      "fields": 99,
+      "groups": 13,
+      "fits": 76,
+      "medianMs": 0.507000000000005,
+      "populationReads": 156
+    },
+    {
+      "variant": "candidate",
+      "fields": 99,
+      "groups": 13,
+      "fits": 76,
+      "medianMs": 0.038167000000015605,
+      "populationReads": 0
+    },
+    {
+      "variant": "candidate",
+      "fields": 99,
+      "groups": 13,
+      "fits": 76,
+      "medianMs": 0.03829199999999844,
+      "populationReads": 0
+    },
+    {
+      "variant": "base",
+      "fields": 99,
+      "groups": 13,
+      "fits": 76,
+      "medianMs": 0.443895499999968,
+      "populationReads": 156
+    }
+  ],
+  "actorSnapshot": {
+    "outsideResidents": 935,
+    "serializedValues": "actorViewFrame and residentViewPositions in original order",
+    "sha256": {
+      "before.json": "7a815ecacea1a21715d379ed8f1c48c1494d0f5024126c90dd84d18400292485",
+      "after-v2.json": "7a815ecacea1a21715d379ed8f1c48c1494d0f5024126c90dd84d18400292485"
+    }
+  },
+  "seasonalNames": [
+    {
+      "stage": "baseline",
+      "ms": 105.879958,
+      "citizens": 1004,
+      "archive": 3027,
+      "sha256": "aebcf5fa6c77ece78f1eab5e66107ecb53fec5b98dffe1a6151d4c6726c2adb9"
+    },
+    {
+      "stage": "candidate",
+      "ms": 4.924166000000014,
+      "citizens": 1004,
+      "archive": 3027,
+      "sha256": "aebcf5fa6c77ece78f1eab5e66107ecb53fec5b98dffe1a6151d4c6726c2adb9"
+    },
+    {
+      "stage": "candidate",
+      "ms": 2.5483330000000137,
+      "citizens": 1004,
+      "archive": 3027,
+      "sha256": "aebcf5fa6c77ece78f1eab5e66107ecb53fec5b98dffe1a6151d4c6726c2adb9"
+    },
+    {
+      "stage": "baseline",
+      "ms": 91.532667,
+      "citizens": 1004,
+      "archive": 3027,
+      "sha256": "aebcf5fa6c77ece78f1eab5e66107ecb53fec5b98dffe1a6151d4c6726c2adb9"
+    }
+  ],
+  "assignmentTrace": [
+    {
+      "name": "instrumented",
+      "steps": 180,
+      "warm": 60,
+      "realStep": 0.03333333333333333,
+      "speed": 4,
+      "gameSeconds": 14.399999997694977,
+      "ms": 5870.991249999999,
+      "counters": {
+        "syncCalls": {
+          "workforce.js:1747": 180,
+          "workforce.js:1774": 64
+        },
+        "contextChecks": {
+          "workforce.js:346": 244,
+          "workforce.js:1747": 180,
+          "afterTrade": 180,
+          "workforce.js:1774": 64
+        },
+        "networkChecks": {
+          "all": 706
+        },
+        "measuredMs": {
+          "allNetworkFingerprint": 137.92208999998184,
+          "prepareAndFingerprint": 572.5214579999938,
+          "fullAfterFingerprint": 1404.7612040000022
+        },
+        "syncFast": {
+          "workforce.js:1747": 165
+        },
+        "invalidations": {
+          "workforce.js:957": 12,
+          "workforce.js:962": 27,
+          "district-logistics.js:249": 34,
+          "workforce.js:1064": 18,
+          "workforce.js:959": 13,
+          "workforce.js:906": 1,
+          "district-logistics.js:203": 6,
+          "district-logistics.js:153": 16,
+          "district-logistics.js:424": 11,
+          "workforce.js:778": 2
+        },
+        "syncFull": {
+          "workforce.js:1774": 64,
+          "workforce.js:1747": 15
+        },
+        "fullReason": {
+          "explicitOrGeometry": 79
+        },
+        "signatureChanges": {
+          "unchanged": 52,
+          "districtJobs": 26,
+          "seasonArrivalOrFields": 2
+        },
+        "fullPendingInvalidations": {
+          "workforce.js:957": 12,
+          "workforce.js:962": 24,
+          "district-logistics.js:249": 15,
+          "workforce.js:1064": 17,
+          "workforce.js:959": 11,
+          "workforce.js:906": 1,
+          "district-logistics.js:203": 5,
+          "district-logistics.js:153": 9,
+          "district-logistics.js:424": 11,
+          "workforce.js:778": 2
+        },
+        "fullSlicesMs": {
+          "housingAndPrepareRoster": 188.73774899999808,
+          "normalizePeopleAndRelatedOrders": 161.39745600000424,
+          "preserveWorkAndAssignLabor": 293.1909599999908,
+          "districtPreparationAndUrgent": 156.54408000000876,
+          "assignBuildersAndCarriers": 109.25720999999976,
+          "tradesDistrictAndCanals": 219.13291599999138,
+          "allocateWorkplaces": 235.6557510000075,
+          "finish": 40.78604400000586
+        }
+      },
+      "pop": 1004,
+      "sha256": "3fe613aa0c4afc219da6391eee47fff40481f986881c6b1fc1ac9d9a5998fa01"
+    },
+    {
+      "name": "control",
+      "steps": 180,
+      "warm": 60,
+      "realStep": 0.03333333333333333,
+      "speed": 4,
+      "gameSeconds": 14.399999997694977,
+      "ms": 5716.352917,
+      "counters": {},
+      "pop": 1004,
+      "sha256": "3fe613aa0c4afc219da6391eee47fff40481f986881c6b1fc1ac9d9a5998fa01"
+    },
+    {
+      "name": "context",
+      "steps": 180,
+      "warm": 60,
+      "realStep": 0.03333333333333333,
+      "speed": 4,
+      "gameSeconds": 14.399999997694977,
+      "ms": 6278.361083000002,
+      "counters": {},
+      "pop": 1004,
+      "sha256": "3fe613aa0c4afc219da6391eee47fff40481f986881c6b1fc1ac9d9a5998fa01"
+    }
+  ],
+  "seasonalNamesFreshAwards": [
+    {
+      "stage": "baseline",
+      "awards": 710,
+      "familyAwards": 356,
+      "sha256": "28eb9fdf1474c8efe7cdf67d680b1a91bbd658d5ab48024e7f1b2a73970f1739"
+    },
+    {
+      "stage": "candidate",
+      "awards": 710,
+      "familyAwards": 356,
+      "sha256": "28eb9fdf1474c8efe7cdf67d680b1a91bbd658d5ab48024e7f1b2a73970f1739"
+    }
+  ]
+}
