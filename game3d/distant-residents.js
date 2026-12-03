@@ -1,8 +1,8 @@
 // A far resident still has an individual world transform and pickable ID. Each
 // robe or skin colour uses one shared mesh, so the whole group draws as instances.
-export function useDistantResident(pixels,alreadyDistant,important,planes=null,x=0,y=0,z=0){
+export function useDistantResident(pixels,alreadyDistant,important,planes=null,x=0,y=0,z=0,crowd=false){
  if(important)return false;
- if(pixels<(alreadyDistant?4:3))return true;
+ if(pixels<(crowd?(alreadyDistant?42:36):(alreadyDistant?4:3)))return true;
  // Fully detailed bodies are restored well before their silhouettes enter the view.
  // The off-camera group keeps moving and can still cast shadows into the picture.
  const margin=alreadyDistant?10:18;
@@ -46,6 +46,7 @@ export function createDistantResidents(B,scene){
   const key=part+color;if(sources.has(key))return sources.get(key);
   const mesh=shape(part).clone('distant-'+key,null,true),material=new B.StandardMaterial('distant-'+key,scene);
   material.diffuseColor=B.Color3.FromHexString(color);material.specularColor=B.Color3.Black();
+  material.emissiveColor=material.diffuseColor.scale(.28);
   mesh.material=material;mesh.isPickable=false;mesh.isVisible=false;mesh.receiveShadows=true;
   sources.set(key,mesh);return mesh;
  }

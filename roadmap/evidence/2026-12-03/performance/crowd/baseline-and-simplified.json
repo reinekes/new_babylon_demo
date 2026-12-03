@@ -1,0 +1,346 @@
+[
+  {
+    "version": "a1004",
+    "errors": [],
+    "sceneStats": {
+      "animatedKinds": [
+        [
+          "__root__",
+          1815
+        ],
+        [
+          "residents",
+          962
+        ],
+        [
+          "nature-supplied-snake-0",
+          192
+        ],
+        [
+          "nature-supplied-snake-1",
+          192
+        ],
+        [
+          "nature-supplied-snake-2",
+          192
+        ],
+        [
+          "GoldenJackalMetres",
+          134
+        ],
+        [
+          "ambient-dog-0",
+          117
+        ],
+        [
+          "ambient-dog-1",
+          117
+        ],
+        [
+          "ambient-dog-2",
+          117
+        ],
+        [
+          "ambient-dog-5",
+          117
+        ],
+        [
+          "ambient-dog-4",
+          117
+        ],
+        [
+          "ambient-dog-3",
+          117
+        ]
+      ],
+      "meshes": 17528,
+      "activeMeshes": 6071,
+      "materials": 3055,
+      "animated": 12382,
+      "activeGroups": 479,
+      "skeletons": 683,
+      "quality": "high",
+      "radius": 55,
+      "residentVisibility": {
+        "world": 937,
+        "anyInFrustum": 402,
+        "withDetailedRig": 574,
+        "activeDetailed": 402,
+        "withSharedShape": 363,
+        "activeResidentMeshes": 3513,
+        "offCameraResidentMeshes": 3039
+      },
+      "mediumResidents": 0
+    },
+    "seconds": 18.9992,
+    "frames": 39,
+    "fps": 2.0527180091793342,
+    "p95FrameMs": 999.9000000000087,
+    "simulated": 24.00000000023283,
+    "speed": 4,
+    "citizens": 1004,
+    "buildings": 521,
+    "webGL": 2,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "width": 1440,
+    "height": 773
+  },
+  {
+    "version": "b1004",
+    "errors": [],
+    "sceneStats": {
+      "animatedKinds": [
+        [
+          "__root__",
+          1815
+        ],
+        [
+          "nature-supplied-snake-0",
+          192
+        ],
+        [
+          "nature-supplied-snake-1",
+          192
+        ],
+        [
+          "nature-supplied-snake-2",
+          192
+        ],
+        [
+          "residents",
+          158
+        ],
+        [
+          "GoldenJackalMetres",
+          134
+        ],
+        [
+          "ambient-dog-0",
+          117
+        ],
+        [
+          "ambient-dog-1",
+          117
+        ],
+        [
+          "ambient-dog-2",
+          117
+        ],
+        [
+          "ambient-dog-5",
+          117
+        ],
+        [
+          "ambient-dog-4",
+          117
+        ],
+        [
+          "ambient-dog-3",
+          117
+        ]
+      ],
+      "meshes": 10957,
+      "activeMeshes": 3454,
+      "materials": 592,
+      "animated": 11578,
+      "activeGroups": 37,
+      "skeletons": 151,
+      "quality": "high",
+      "radius": 55,
+      "residentVisibility": {
+        "world": 937,
+        "anyInFrustum": 400,
+        "withDetailedRig": 42,
+        "activeDetailed": 14,
+        "withSharedShape": 895,
+        "activeResidentMeshes": 896,
+        "offCameraResidentMeshes": 1375
+      },
+      "mediumResidents": 0
+    },
+    "seconds": 12.7995,
+    "frames": 39,
+    "fps": 3.0469940232040313,
+    "p95FrameMs": 483.3000000000029,
+    "simulated": 24.00000000023283,
+    "speed": 4,
+    "citizens": 1004,
+    "buildings": 521,
+    "webGL": 2,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "width": 1440,
+    "height": 773
+  },
+  {
+    "version": "b1004",
+    "errors": [],
+    "sceneStats": {
+      "animatedKinds": [
+        [
+          "__root__",
+          1815
+        ],
+        [
+          "nature-supplied-snake-0",
+          192
+        ],
+        [
+          "nature-supplied-snake-1",
+          192
+        ],
+        [
+          "nature-supplied-snake-2",
+          192
+        ],
+        [
+          "residents",
+          158
+        ],
+        [
+          "GoldenJackalMetres",
+          134
+        ],
+        [
+          "ambient-dog-0",
+          117
+        ],
+        [
+          "ambient-dog-1",
+          117
+        ],
+        [
+          "ambient-dog-2",
+          117
+        ],
+        [
+          "ambient-dog-5",
+          117
+        ],
+        [
+          "ambient-dog-4",
+          117
+        ],
+        [
+          "ambient-dog-3",
+          117
+        ]
+      ],
+      "meshes": 10957,
+      "activeMeshes": 3454,
+      "materials": 592,
+      "animated": 11578,
+      "activeGroups": 37,
+      "skeletons": 151,
+      "quality": "high",
+      "radius": 55,
+      "residentVisibility": {
+        "world": 937,
+        "anyInFrustum": 400,
+        "withDetailedRig": 42,
+        "activeDetailed": 14,
+        "withSharedShape": 895,
+        "activeResidentMeshes": 896,
+        "offCameraResidentMeshes": 1375
+      },
+      "mediumResidents": 0
+    },
+    "seconds": 11.882900000000008,
+    "frames": 39,
+    "fps": 3.282027114593237,
+    "p95FrameMs": 466.59999999999854,
+    "simulated": 24.00000000023283,
+    "speed": 4,
+    "citizens": 1004,
+    "buildings": 521,
+    "webGL": 2,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "width": 1440,
+    "height": 773
+  },
+  {
+    "version": "a1004",
+    "errors": [],
+    "sceneStats": {
+      "animatedKinds": [
+        [
+          "__root__",
+          1815
+        ],
+        [
+          "residents",
+          962
+        ],
+        [
+          "nature-supplied-snake-0",
+          192
+        ],
+        [
+          "nature-supplied-snake-1",
+          192
+        ],
+        [
+          "nature-supplied-snake-2",
+          192
+        ],
+        [
+          "GoldenJackalMetres",
+          134
+        ],
+        [
+          "ambient-dog-0",
+          117
+        ],
+        [
+          "ambient-dog-1",
+          117
+        ],
+        [
+          "ambient-dog-2",
+          117
+        ],
+        [
+          "ambient-dog-5",
+          117
+        ],
+        [
+          "ambient-dog-4",
+          117
+        ],
+        [
+          "ambient-dog-3",
+          117
+        ]
+      ],
+      "meshes": 17528,
+      "activeMeshes": 6066,
+      "materials": 3055,
+      "animated": 12382,
+      "activeGroups": 479,
+      "skeletons": 683,
+      "quality": "high",
+      "radius": 55,
+      "residentVisibility": {
+        "world": 937,
+        "anyInFrustum": 402,
+        "withDetailedRig": 574,
+        "activeDetailed": 401,
+        "withSharedShape": 363,
+        "activeResidentMeshes": 3508,
+        "offCameraResidentMeshes": 3041
+      },
+      "mediumResidents": 0
+    },
+    "seconds": 27.69890000000001,
+    "frames": 39,
+    "fps": 1.4079981515511442,
+    "p95FrameMs": 1233.300000000003,
+    "simulated": 24.00000000023283,
+    "speed": 4,
+    "citizens": 1004,
+    "buildings": 521,
+    "webGL": 2,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "width": 1440,
+    "height": 773
+  }
+]

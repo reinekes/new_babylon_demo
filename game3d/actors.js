@@ -1011,7 +1011,7 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
    const keepRig=important||c.freightCart||view.plough||c.mourningTorch||c.nightWatch||c.homeVisit||c.activity?.kind==='fishing';
    const ground=planes?surfaceElevation(view.x,view.y,state):0;
    const wasDistant=distantResidents.people.has(c.id);
-   if(useDistantResident(pixels,wasDistant,keepRig,planes,view.x*6,ground+1,view.y*6)){
+   if(useDistantResident(pixels,wasDistant,keepRig,planes,view.x*6,ground+1,view.y*6,state.citizens.length>=500)){
     if(a&&!a.sleepingRig)storeSleepingRig(a);
     const y=onBridge(state.buildings,c.x,c.y,state)?.22:floorHeight(view.x,view.y,planes?ground:surfaceElevation(view.x,view.y,state));
     const yaw=view.yaw??(!wasDistant?a?.root.rotation.y:undefined);

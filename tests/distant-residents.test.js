@@ -28,6 +28,15 @@ test('a focused resident immediately regains the detailed rig and the zoom thres
  assert.equal(useDistantResident(4,true,false),false);assert.equal(useDistantResident(1,true,true),false);
  const planes=[{normal:{x:1,y:0,z:0},d:0}];assert.equal(useDistantResident(12,false,false,planes,-20,0,0),true);assert.equal(useDistantResident(12,true,false,planes,-9,0,0),false);assert.equal(useDistantResident(12,false,true,planes,-80,0,0),false);assert.equal(useDistantResident(Infinity,false,false),false);
 });
+test('large crowds switch to shared figures at city scale and maintain detail on close or focused residents',()=>{
+ const shared=(pixels,previous=false,focused=false)=>useDistantResident(pixels,previous,focused,null,0,0,0,true);
+ assert.equal(shared(35),true);
+ assert.equal(shared(39),false);
+ assert.equal(shared(39,true),true);
+ assert.equal(shared(42,true),false);
+ assert.equal(shared(20,true,true),false);
+ assert.equal(useDistantResident(35,false,false),false);
+});
 test('held manual poses reuse prepared skin; new clip, forced, dirty and mesh-specific matrices always refresh',()=>{
  let calls=0;const rig={poseSample:true,sampledChannels:[{}],clip:'Idle_Loop'},skin={_transformMatrices:new Float32Array(16),prepare(){calls++;}};
  reuseSampledResidentPose(skin,rig);skin.prepare();rig.poseSample=false;skin.prepare();assert.equal(calls,1);
