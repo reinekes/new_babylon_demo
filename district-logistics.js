@@ -51,6 +51,22 @@ function indexMealOrders(s,pass,protectedJobs){
  return routes;
 }
 /** A transient read-only index: no saved cache and no repeated resident scan per job. */
+const districtJobLookups=new WeakMap();
+
+// The queue appends orders in place and replaces its array when pruning.
+export function districtJobById(state,id){
+ const jobs=state.district?.jobs;
+ if(!jobs||id==null)return undefined;
+ let lookup=districtJobLookups.get(jobs);
+ if(!lookup||lookup.length!==jobs.length){
+  const byId=new Map();
+  for(const job of jobs)if(!byId.has(job.id))byId.set(job.id,job);
+  lookup={length:jobs.length,byId};
+  districtJobLookups.set(jobs,lookup);
+ }
+ return lookup.byId.get(id);
+}
+
 export function indexDistrictJobs(s){
  const jobsById=new Map((s.district?.jobs||[]).map(q=>[q.id,q])),owners=new Map(),carried=new Map(),incoming=new Map(),queued=new Map(),outgoing=new Map(),carriedTo=new Map(),routeOwners=new Map(),extra=new Map();let active=0;
  for(const c of s.citizens||[]){const id=c.districtJob,q=jobsById.get(id);if(id!=null){if(!owners.has(id))owners.set(id,[]);owners.get(id).push(c);if(q)add(carried,id,c.cargo?.[q.resource]||0);}if(c.pantryTrip)add(extra,entry(c.pantryTarget||c.home,'food'),c.pantryFood||0);if(c.craftSite)add(extra,entry(c.craftSite,c.craftMaterial||(c.craftCloth!==undefined?'cloth':'wool')),(c.craftAmount||0)+(c.craftWool||0)+(c.craftCloth||0));}

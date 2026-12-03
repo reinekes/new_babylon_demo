@@ -26,3 +26,16 @@ test('district report explains a full destination while retaining the queued loa
  assert.equal(row.reason,'В месте назначения нет места для этого груза');
  assert.equal(row.remaining,6);
 });
+
+test('lookup follows appended orders, live delivery counters and a pruned queue',()=>{
+ const first={id:1,remaining:4},second={id:2,remaining:6};
+ const state={district:{jobs:[first]}};
+ assert.equal(districts.districtJobById(state,2),undefined);
+ state.district.jobs.push(second);
+ assert.equal(districts.districtJobById(state,2),second);
+ second.remaining=1;
+ assert.equal(districts.districtJobById(state,2).remaining,1);
+ state.district.jobs=state.district.jobs.filter(job=>job!==first);
+ assert.equal(districts.districtJobById(state,1),undefined);
+ assert.equal(districts.districtJobById(state,2),second);
+});

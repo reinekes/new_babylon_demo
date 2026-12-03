@@ -66,7 +66,7 @@ import {initializeWater,advanceWater,waterBusy,recoverWater,resumeWaterAtHome} f
 import {initializeTextiles,advanceTextiles,gatherWool,weaveCloth,weavingBatch,makeClothing,craftResource,craftState,craftLoad,craftBatch} from './textiles.js';
 import {initializeClothing,advanceClothing,equipClothing,REPLACE_CLOTHING_AT} from './clothing.js';
 import {stockStores,storeStock,storeCapacity,syncInventory,putStock,putRecoveryStock,takeStock,foodAvailableAt,foodAvailability,warehouseSeedTarget,takeReserved} from './inventory.js';
-import {initializeDistricts,syncDistrictJobs,districtPickup,districtExportable,exportable,districtReceiptRoom,connectedStores,logisticsDeposit,logisticsRoom,createDistrictPass} from './district-logistics.js';
+import {initializeDistricts,syncDistrictJobs,districtPickup,districtExportable,exportable,districtReceiptRoom,connectedStores,logisticsDeposit,logisticsRoom,createDistrictPass,districtJobById} from './district-logistics.js';
 import {initializeBuildingInventory,collectReadyOutputs,isProductionStore,putProductionOutput,productionOutputFits,outputCapacity,outputRoom} from './building-inventory.js';
 import {SEED_COST,seedTarget} from './food-planning.js';
 import {advancePests,syncPestSites} from './pests.js';
@@ -314,7 +314,7 @@ function startTrip(s,c,targetKey,phase,ctx,via=null,considerCart=true){
   }
  }
  if(considerCart&&phase==='toDistrictSupply'&&!c.freightCart&&!freightCartCapacity(ctx.buildings.get(targetKey))){
-  const order=s.district.jobs.find(q=>q.id===c.districtJob);
+  const order=districtJobById(s,c.districtJob);
   if(order&&order.remaining>=MIN_CART_LOAD&&availableFreightCarts(s,ctx.buildings.get(order.target))){
    targetKey=order.target;phase='toCollectCart';
   }
@@ -822,7 +822,7 @@ function deposit(s,c,ctx){
   c.cargo={};return true;
  }
  if(c.shapingLoad){
-  const resource=c.shapingLoad.resource,job=s.district.jobs.find(q=>q.id===c.districtJob);
+  const resource=c.shapingLoad.resource,job=districtJobById(s,c.districtJob);
   const accepted=deliverShapingLoad(s,c,c.store);
   if(job)job.delivered+=accepted;
   if(accepted>0){s.delivered[resource]=(s.delivered[resource]||0)+accepted;s.deliveries++;recordCitizenDelivery(s,c,{[resource]:accepted});}
@@ -831,7 +831,7 @@ function deposit(s,c,ctx){
 
  let delivered=0;const actual={},stored={};
  for(const [resource,amount]of Object.entries(c.cargo)){
-  const destination=c.districtJob&&s.district.jobs.find(q=>q.id===c.districtJob),site=destination&&s.buildings.find(b=>buildingKey(b)===c.store),local=destination&&site&&(destination.targetKind==='votive'||destination.targetKind==='input'||!stockStores(s).includes(site));const accepted=MATERIALS.includes(resource)?local?destination.targetKind==='votive'?receiveVotive(s,destination,c,amount):logisticsDeposit(s,c.store,resource,amount,destination.targetKind):putStock(s,c.store,resource,amount):amount;
+  const destination=c.districtJob&&districtJobById(s,c.districtJob),site=destination&&s.buildings.find(b=>buildingKey(b)===c.store),local=destination&&site&&(destination.targetKind==='votive'||destination.targetKind==='input'||!stockStores(s).includes(site));const accepted=MATERIALS.includes(resource)?local?destination.targetKind==='votive'?receiveVotive(s,destination,c,amount):logisticsDeposit(s,c.store,resource,amount,destination.targetKind):putStock(s,c.store,resource,amount):amount;
   if(c.windCargo)recordWindDelivery(s,c,destination,accepted);
   if(local&&destination.targetKind==='input'&&(resource==='food'||resource==='milk'))recordVowDelivery(s,site,c,accepted);
   if(!local&&accepted>0&&MATERIALS.includes(resource))stored[resource]=accepted;
@@ -863,7 +863,7 @@ function deposit(s,c,ctx){
     if(!c.fishCargo)delete c.inspiredFishReturn;
    }
   }
-  if(!MATERIALS.includes(resource))s.resources[resource]=(s.resources[resource]||0)+accepted;if(!local)s.delivered[resource]=(s.delivered[resource]||0)+accepted;if(c.districtJob){const q=s.district.jobs.find(q=>q.id===c.districtJob);if(q){const before=q.delivered;q.delivered+=accepted;if(s.civicOrder?.case?.aid===q.id)recordCivicAidReaction(s,q,before);if(s.waterCrises)recordWaterCrisisDelivery(s,q);}}c.cargo[resource]-=accepted;if(c.cargo[resource]<1e-8)delete c.cargo[resource];if(c.tradeJob){const q=s.trade?.deliveries.find(q=>q.id===c.tradeJob);if(q){q.delivered=Math.min(q.amount,q.delivered+accepted);if(Math.abs(q.amount-q.delivered)<1e-7)q.delivered=q.amount;}}actual[resource]=accepted;delivered+=accepted;
+  if(!MATERIALS.includes(resource))s.resources[resource]=(s.resources[resource]||0)+accepted;if(!local)s.delivered[resource]=(s.delivered[resource]||0)+accepted;if(c.districtJob){const q=districtJobById(s,c.districtJob);if(q){const before=q.delivered;q.delivered+=accepted;if(s.civicOrder?.case?.aid===q.id)recordCivicAidReaction(s,q,before);if(s.waterCrises)recordWaterCrisisDelivery(s,q);}}c.cargo[resource]-=accepted;if(c.cargo[resource]<1e-8)delete c.cargo[resource];if(c.tradeJob){const q=s.trade?.deliveries.find(q=>q.id===c.tradeJob);if(q){q.delivered=Math.min(q.amount,q.delivered+accepted);if(Math.abs(q.amount-q.delivered)<1e-7)q.delivered=q.amount;}}actual[resource]=accepted;delivered+=accepted;
  }
  if(delivered>0){recordCreatorUse(s,ctx.buildings.get(c.store));queueGranaryReceipt(s,ctx.buildings.get(c.store),c,stored);recordCitizenDelivery(s,c,actual);s.deliveries++;s.lastDelivery={time:s.simTime,citizen:c.id,store:c.store,cargo:actual,...c.tradeJob?{source:'market'}:{}};}
  return !hasCargo(c);
@@ -894,7 +894,7 @@ function visitCommonMeal(s,c,ctx){
 function arrival(s,c,ctx){
  c.route=[];c.routeIndex=0;
  if(c.phase==='toCollectCart'){
-  const order=s.district.jobs.find(q=>q.id===c.districtJob);
+  const order=districtJobById(s,c.districtJob);
   if(order?.remaining>0&&shiftOpen(s,c,ctx)){
    if(order.remaining>=MIN_CART_LOAD)borrowFreightCart(s,c,ctx.buildings.get(order.target),ctx.ports.get(order.target));
    startTrip(s,c,order.source,'toDistrictSupply',ctx,null,false);
@@ -934,7 +934,7 @@ function arrival(s,c,ctx){
  }
  if(c.craftSite&&c.phase==='toWork'){const b=ctx.buildings.get(c.craftSite),k=c.craftMaterial||(c.craftCloth!==undefined?'cloth':'wool');const buffer=craftState(b),load=craftLoad(c);if(buffer){moveGiftFood(c,'giftCraft',b,'giftInput',load,load,buffer[k]);buffer[k]+=load;}else putStock(s,c.store,k,load,{overflow:true,gift:c.giftCraft});delete c.giftCraft;delete c.craftSite;delete c.craftWool;delete c.craftCloth;delete c.craftMaterial;delete c.craftAmount;invalidateAssignments(s);}
  if(c.phase==='toDistrictSupply'){
-  const q=s.district.jobs.find(q=>q.id===c.districtJob);
+  const q=districtJobById(s,c.districtJob);
   let amount=0;
   // A porter who has reached a food pickup can finish the trip after sunset.
   const mealFreight=urgentMealFreight(s,c);
@@ -1380,7 +1380,7 @@ function scheduleEveningVisit(s,ctx){
 }
 function urgentMealFreight(s,c){
  if(!c.districtJob||s.calendarDaysPerMonth!==1)return false;
- const job=s.district.jobs.find(q=>q.id===c.districtJob);
+ const job=districtJobById(s,c.districtJob);
  return job?.automatic&&(job.resource==='food'||job.resource==='milk')&&(s.resources.food<s.population*.8||c.walkPantryPickup&&job.targetKind==='input'&&job.target===supplyHome(c));
 }
 export function residentWalkingSpeed(s,c,buildings,road,position=c){
@@ -1461,7 +1461,7 @@ function advanceCitizen(s,c,dt,ctx,constructionWork,fishingTimerRate){
   if(c.phase!=='toCommonMeal'||!commonMealWindow(s.simTime)||!isMealDepot(ctx.buildings.get(c.commonMealTarget)))returnFromCommonMeal(s,c,ctx);
  }
  if(c.districtJob&&!hasCargo(c)&&['home','resting'].includes(c.phase)&&urgentMealFreight(s,c)){
-  const order=s.district.jobs.find(q=>q.id===c.districtJob);
+  const order=districtJobById(s,c.districtJob);
   if(order?.targetKind==='input'&&order.remaining>1e-7&&isResidence(ctx.buildings.get(order.target))){
    startTrip(s,c,order.source,'toDistrictSupply',ctx);
   }
@@ -1489,7 +1489,7 @@ function advanceCitizen(s,c,dt,ctx,constructionWork,fishingTimerRate){
  if(c.phase==='resting'){if((day||hourAt(s.simTime)>=19&&hourAt(s.simTime)<20)&&!c.saleJob&&hasMealStock(s,ctx)&&needsReserveTrip(s,ctx,c)&&!s.citizens.some(p=>p.pantryTrip&&(p.pantryTarget||p.home)===c.home)){c.store=closestStock(s,ctx,c.home,'food');if(c.store){c.pantryTrip=true;c.pantryFood=0;startTrip(s,c,c.store,'toPantrySupply',ctx);}}if(!c.pantryTrip){if(!day)return;if(hasCargo(c))startTrip(s,c,c.store,'toStore',ctx);else c.phase='home';}}
  if(c.phase==='unloading'){if(hasCargo(c)){if(!deposit(s,c,ctx)){if(!c.districtJob){const next=receivingStore(s,ctx,c.store||c.home,c.cargo);if(next&&next!==c.store){c.store=next;startTrip(s,c,next,'toStore',ctx);}}return;}if(c.tradeJob){c.tradeJob=null;c.tradeMarket=null;}if(c.districtJob){delete c.districtJob;c.store=closestStore(s,ctx,c.home);}invalidateAssignments(s);}startTrip(s,c,c.home,'toHome',ctx);}
  if(c.freightCart&&!hasCargo(c)&&!hasBuildCargo(c)&&!c.districtJob&&c.phase==='blocked'){startTrip(s,c,c.freightCart,'toReturnCart',ctx);if(c.phase==='blocked')return;}
- if(c.phase==='blocked'&&c.districtJob){const q=s.district.jobs.find(q=>q.id===c.districtJob);if(q)startTrip(s,c,hasCargo(c)?q.target:q.source,hasCargo(c)?'toDistrictStore':'toDistrictSupply',ctx);if(c.phase==='blocked')return;}
+ if(c.phase==='blocked'&&c.districtJob){const q=districtJobById(s,c.districtJob);if(q)startTrip(s,c,hasCargo(c)?q.target:q.source,hasCargo(c)?'toDistrictStore':'toDistrictSupply',ctx);if(c.phase==='blocked')return;}
  if(c.phase==='blocked'&&c.clothingTarget!==undefined){startTrip(s,c,c.clothingLoad?c.home:c.store,c.clothingLoad?'toClothesHome':'toClothesSupply',ctx);if(c.phase==='blocked')return;}
  if(c.phase==='blocked'&&c.craftSite){startTrip(s,c,craftLoad(c)>0?c.craftSite:c.store,craftLoad(c)>0?'toWork':'toCraftSupply',ctx);if(c.phase==='blocked')return;}
  if(c.phase==='blocked'&&c.seedField){startTrip(s,c,c.seedFood>0?c.seedField:c.store,c.seedFood>0?'toWork':'toStore',ctx);if(c.phase==='blocked')return;}
@@ -1543,7 +1543,7 @@ function advanceCitizen(s,c,dt,ctx,constructionWork,fishingTimerRate){
   if(!c.pantryTrip&&c.clothingTarget===undefined){
    if(c.districtJob||c.saleJob||c.tradeJob||c.site||c.work){
     if(!(watch?watchOpen:shiftDeparture(s,c,ctx)))return;
-    if(c.districtJob){const q=s.district.jobs.find(q=>q.id===c.districtJob);startTrip(s,c,q?.source,'toDistrictSupply',ctx);}
+    if(c.districtJob){const q=districtJobById(s,c.districtJob);startTrip(s,c,q?.source,'toDistrictSupply',ctx);}
     else if(c.saleJob)startTrip(s,c,c.store,'toSaleSupply',ctx);
     else if(c.tradeJob)startTrip(s,c,c.tradeMarket,'toMarket',ctx);
     else if(c.site)beginSiteTrip(s,c,ctx);
@@ -1843,7 +1843,7 @@ export function rerouteCitizens(s){
   else if(c.commonMealTarget)returnFromCommonMeal(s,c,ctx);
   else if(c.school)startTrip(s,c,c.school,'toSchool',ctx);
   else if(c.clinic)startTrip(s,c,c.clinic,'toHealer',ctx);
-  else if(c.districtJob){const q=s.district.jobs.find(q=>q.id===c.districtJob);if(q)startTrip(s,c,hasCargo(c)?q.target:q.source,hasCargo(c)?'toDistrictStore':'toDistrictSupply',ctx);}
+  else if(c.districtJob){const q=districtJobById(s,c.districtJob);if(q)startTrip(s,c,hasCargo(c)?q.target:q.source,hasCargo(c)?'toDistrictStore':'toDistrictSupply',ctx);}
   else if(c.pantryTrip)startTrip(s,c,c.pantryFood>0?(c.pantryTarget||c.home):c.store,c.pantryFood>0?'toPantryHome':'toPantrySupply',ctx);
   else if(c.clothingTarget!==undefined)startTrip(s,c,c.clothingLoad?c.home:c.store,c.clothingLoad?'toClothesHome':'toClothesSupply',ctx);
   else if(c.craftSite)startTrip(s,c,craftLoad(c)>0?c.craftSite:c.store,craftLoad(c)>0?'toWork':'toCraftSupply',ctx);
