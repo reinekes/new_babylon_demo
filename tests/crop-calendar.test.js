@@ -96,3 +96,10 @@ test('new Southern Sumer cities adopt the autumn cycle while existing saves requ
  const raw=encode(loaded);
  assert.equal(encode(decode(raw)),raw);
 });
+
+test('field presentation follows the actual cycle, including planted legacy plots',async()=>{
+ const {buildingDefinition,buildingPresentation}=await import('../building-presentation.js');
+ const s={cropCalendar:'autumn-v1'};
+ assert.match(buildingDefinition(s,'field').desc,/^Осенью/);
+ assert.match(buildingPresentation(s,{type:'field',crop:{springCycle:true}}).desc,/^Весной/);
+});

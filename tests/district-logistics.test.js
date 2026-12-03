@@ -16,3 +16,13 @@ test('across a real bridge a carrier loads origin then unloads destination, with
 test('recovering a deceased transfer carrier conserves cargo without counting it delivered',()=>{const s=setup();districts.setStoreMinimum(s,'10,9','food',0);districts.requestTransfer(s,'9,8','10,9','wood',6);let carrier;for(let i=0;i<600;i++){s.event=null;advanceTime(s,.1);carrier=s.citizens.find(c=>c.districtJob&&c.cargo.wood>0);if(carrier)break;}assert.ok(carrier);const q=s.district.jobs.find(q=>q.id===carrier.districtJob),n=carrier.cargo.wood,total=s.resources.wood;recoverCitizenCargo(s,carrier.id);assert.equal(s.resources.wood,total+n);assert.equal(q.cancelled,n);assert.equal(q.delivered,0);assert.ok(decode(encode(s)));});
 test('tiny losses do not create endless microscopic restocking jobs',()=>{const s=setup();putStock(s,'10,9','food',11.999);districts.syncDistrictJobs(s);assert.equal(s.district.jobs.filter(q=>q.target==='10,9').length,0);});
 test('distribution courtyard is physically built with reserved goods before accepting stock',async()=>{const {build}=await import('../engine.js');const s=createGame({start:'established'});assert.ok(build(s,'depot',10,9).ok);assert.equal(storeStock(s,'10,9','food'),0);let completed=false;for(let i=0;i<1200;i++){s.event=null;advanceTime(s,.1);const b=s.buildings.find(b=>b.type==='depot');if(!b.construction){completed=true;break;}}assert.ok(completed);assert.ok(decode(encode(s)));});
+
+test('district report explains a full destination while retaining the queued load',()=>{
+ const s=setup();
+ assert.ok(districts.requestTransfer(s,'9,8','10,9','wood',6).ok);
+ assert.equal(districts.districtReport(s).jobs.find(q=>q.resource==='wood').status,'waiting');
+ putStock(s,'10,9','wood',60);
+ const row=districts.districtReport(s).jobs.find(q=>q.resource==='wood');
+ assert.equal(row.reason,'В месте назначения нет места для этого груза');
+ assert.equal(row.remaining,6);
+});

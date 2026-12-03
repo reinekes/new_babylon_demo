@@ -59,7 +59,7 @@ export function foodForecast(s,{includeCrops=true}={}){
   if(includeCrops&&(s.season===calendar.sow||s.season===calendar.grow)){const wet=water.canal||s.rain>0||c.legacyYear===s.year&&water.natural,growth=s.season===calendar.sow?(wet?1:0):Math.min(1,(c.growth||0)+(wet?(45-s.seasonElapsed)/45:0));cropPotential+=84*outputMultiplier(b)*nextSaltYieldFactor(s,b,water)*(c.sown||0)*growth*(s.buffs?.fertility?1.6:1);}
  }
  const sites=s.pests?.sites||[],rate=sites.length?.036:0,pestRisk=Math.min(s.resources.food,access.accessible,rate*secondsToHarvest),demand=daily*meals+outstanding;
- return {...access,ready,reserve,target,homes,inTransit,workshop,seedAtFields,unthreshed,standing,cropPotential,secondsToHarvest,meals,demand,pestRisk,balance:ready-demand-pestRisk,protected:s.foodPlan?.protectSeeds!==false};
+ return {...access,ready,daysOfFood:daily>0?ready/daily:null,reserve,target,homes,inTransit,workshop,seedAtFields,unthreshed,standing,cropPotential,secondsToHarvest,meals,demand,pestRisk,balance:ready-demand-pestRisk,protected:s.foodPlan?.protectSeeds!==false};
 }
 export function validateFoodPlan(s){return !!s.foodPlan&&typeof s.foodPlan.protectSeeds==='boolean';}
 

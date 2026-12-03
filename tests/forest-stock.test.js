@@ -42,3 +42,37 @@ test('actual logging spends the last partial load, and the yard can close the sh
  assert.ok(saved);assert.equal(encode(saved),raw);
  assert.equal(forestStock(saved,key).resting,true);
 });
+
+test('season forecast caps wood at the shared current grove stock',async()=>{
+ const {seasonBalance}=await import('../season-balance.js');
+ const s=createGame({start:'established',mode:'mature',scenario:strictScenario()});
+ const site=s.world.deposits.find(d=>d.kind==='forest'&&d.x<12);
+ const yard={type:'logging',x:site.x,y:site.y,level:1};
+ s.buildings.push(yard);stampBuildingCompletion(s,yard);syncCitizens(s);
+ const key=forestFor(s,yard.x,yard.y);
+ takeWood(s,key,forestStock(s,key).stock-.5);
+ const before=encode(s);
+ assert.equal(seasonBalance(s).wood.income,.5);
+ assert.equal(encode(s),before);
+ takeWood(s,key,.5);
+ assert.equal(seasonBalance(s).wood.income,0);
+});
+
+test('four queued loads empty the yard and retain the delivered wood after reload',async()=>{
+ const {initializeBuildingInventory}=await import('../building-inventory.js');
+ const {requestTransfer}=await import('../district-logistics.js');
+ const {setCitizenRole}=await import('../management.js');
+ const s=createGame({start:'established',mode:'mature',scenario:strictScenario()});
+ const grove=s.world.deposits.find(d=>d.kind==='forest'&&d.x<12);
+ const yard={type:'logging',x:grove.x,y:grove.y,level:1};
+ s.buildings.push(yard);stampBuildingCompletion(s,yard);syncCitizens(s);
+ initializeBuildingInventory(s);
+ yard.workshopStock.output.wood=24;
+ for(const c of s.citizens.filter(c=>c.age>=16).slice(0,4))assert.ok(setCitizenRole(s,c.id,'carrier').ok);
+ for(let i=0;i<4;i++)assert.ok(requestTransfer(s,`${yard.x},${yard.y}`,'9,8','wood',6,{automatic:true}).ok);
+ const initial=s.resources.wood;
+ for(let i=0;i<600&&s.resources.wood<initial+24;i++){s.event=null;advanceTime(s,.1);}
+ assert.deepEqual(s.district.jobs.filter(q=>q.resource==='wood').map(q=>q.delivered),[6,6,6,6]);
+ assert.equal(yard.workshopStock.output.wood||0,0);
+ assert.equal(decode(encode(s))?.resources.wood,initial+24);
+});

@@ -98,3 +98,8 @@ test('a save with a completion counter rejects duplicate numbers on standing bui
  const older=JSON.stringify(legacy);
  assert.equal(encode(decode(older)),older);
 });
+
+test('only unfinished new buildings show the construction label',()=>{
+ assert.equal(buildingChronology({construction:{kind:'new'}}).label,'Строится');
+ assert.equal(buildingChronology({construction:{kind:'upgrade'}}).label,'Год неизвестен');
+});

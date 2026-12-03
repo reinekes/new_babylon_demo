@@ -15,7 +15,7 @@ import {pickupFishingOutput,pickupDryFishingEvidence} from './cat-fishing-ledger
 import {cityCommandReason as relicCommandReason} from './city-command-lock.js';
 import {isResidence,MATERIALS,BUILDINGS,buildingKey,isOperational} from './definitions.js';
 import {stockStores,storeCapacity,storeStock,foodAvailableAt,foodAvailability,takeStock,syncInventory,refundSources} from './inventory.js';
-import {networkFor,invalidateAssignments} from './workforce.js';
+import {networkFor,invalidateAssignments,isWorkday} from './workforce.js';
 import {isBuildingStore,isProductionStore,initializeBuildingInventory,collectReadyOutputs,buildingInputRoom,buildingInputStock,putBuildingInput,takeBuildingOutput,inputNeeds,homeStockCapacity} from './building-inventory.js';
 const eps=1e-7;
 const store=(s,key,pass)=>pass?pass.endpoints.get(key):s.buildings.find(b=>buildingKey(b)===key&&isOperational(b)&&(stockStores(s).includes(b)||isBuildingStore(b)));
@@ -408,7 +408,22 @@ export function districtPickup(s,c){
  q.remaining-=actual;if(q.remaining<eps)q.remaining=0;c.cargo={[q.resource]:actual};if(!fromStock&&!q.shapingBatch)markWindCargo(s,c,actual);if(!q.shapingBatch&&!fromStock&&source?.type===q.resource)markCreatorCargo(s,c,q.resource,actual);if(q.resource==='food'&&!fromStock){appendGrain(c,'grainCargo',takeGrain(source,'grainOutput',actual,beforeOutput),0);pickupFishingOutput(s,source,c,actual,beforeOutput);pickupFieldGrain(source,c,actual,beforeOutput);if(source?.fishOutput)appendFish(c,'fishCargo',takeFish(source,'fishOutput',actual,beforeOutput),0);}c.store=q.target;invalidateAssignments(s);return actual;
 }
 export function districtReport(s){
- initializeDistricts(s);const pass=createDistrictPass(s),jobs=s.district.jobs.map(q=>{const inTransit=transferCarried(s,q,pass),carriers=pass.owners.get(q.id)||[],done=q.remaining+inTransit<=eps;return {...q,inTransit,status:done?(q.delivered>eps?'done':'cancelled'):!connectedStores(s,q.source,q.target,pass)||carriers.some(c=>c.phase==='blocked')?'blocked':inTransit>eps?'carrying':carriers.length?'active':q.targetKind!=='votive'&&districtExportable(s,q,pass)<=eps?'blocked':'waiting'};});
+ initializeDistricts(s);
+ const pass=createDistrictPass(s);
+ const jobs=s.district.jobs.map(q=>{
+  const inTransit=transferCarried(s,q,pass),carriers=pass.owners.get(q.id)||[];
+  let status='waiting',reason='';
+  if(q.remaining+inTransit<=eps)status=q.delivered>eps?'done':'cancelled';
+  else if(!connectedStores(s,q.source,q.target,pass))reason='Между отправителем и получателем нет доступного пути';
+  else if(carriers.some(c=>c.phase==='blocked'))reason='Носильщик не может пройти по своему маршруту';
+  else if(q.targetKind!=='votive'&&districtReceiptRoom(s,q,store(s,q.target,pass),pass)<=eps)reason='В месте назначения нет места для этого груза';
+  else if(inTransit>eps)status='carrying';
+  else if(carriers.length)status='active';
+  else if(q.targetKind!=='votive'&&districtExportable(s,q,pass)<=eps)reason='У отправителя нет доступного груза';
+  if(reason)status='blocked';
+  else if(status==='waiting'&&!isWorkday(s.simTime))reason='Ожидает начала рабочего дня';
+  return {...q,inTransit,status,reason};
+ });
  return {jobs,carriers:[...pass.owners.values()].reduce((n,owners)=>n+owners.length,0),stores:pass.stores.map(b=>{const key=buildingKey(b),incoming=Object.fromEntries(MATERIALS.map(k=>[k,pass.incoming.get(entry(key,k))||0])),outgoing=Object.fromEntries(MATERIALS.map(k=>[k,pass.outgoing.get(entry(key,k))||0]));return {key,type:b.type,name:isResidence(b)?'Запасы на земле':BUILDINGS[b.type]?.name||'Склад',x:b.x,y:b.y,capacity:storeCapacity(b),stock:{...b.stock},minimum:Object.fromEntries(MATERIALS.map(k=>[k,storeMinimum(b,k)])),noExport:!!b.noExport,incoming,outgoing,reason:storeMinimum(b,'food')-b.stock.food>=Math.min(1,storeMinimum(b,'food'))&&storeMinimum(b,'food')>0?'Запас ниже минимума: нужен доступный склад-донор и носильщик':''};})};
 }
 export function validateDistricts(s){

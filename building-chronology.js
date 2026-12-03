@@ -23,7 +23,7 @@ export function stampBuildingCompletion(s,b){
 }
 export function buildingChronology(b){
  const d=b?.built,known=validDate(d)&&Number.isSafeInteger(d.order)&&d.order>=0;
- return {known,year:known?d.year:null,label:known?`Год ${d.year}`:'Год неизвестен',order:known?d.order:null};
+ return {known,year:known?d.year:null,label:known?`Год ${d.year}`:b?.construction?.kind==='new'?'Строится':'Год неизвестен',order:known?d.order:null};
 }
 export function compareBuildingsNewest(a,b){
  const first=buildingChronology(a),second=buildingChronology(b);

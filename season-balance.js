@@ -1,3 +1,5 @@
+import {forestFor,forestStock} from './forest-stock.js';
+import {extractionSources} from './extraction-courts.js';
 import {toolWorkMultiplier} from './axe-kit.js';
 import {foodYieldMultiplier,richCatchBonus} from './rich-catch.js';
 import {sickleBlunt} from './agriculture.js';
@@ -38,7 +40,7 @@ export function seasonBalance(s){
  const keys=RESOURCE_GROUPS.flatMap(g=>g.keys),r=Object.fromEntries(keys.map(k=>[k,{income:0,outgo:0,net:0}])),net=networkFor(s,{materializeRoads:false}),ports=new Map(net.ports.filter(p=>!p.building.siteKey).map(p=>[buildingKey(p.building),p])),buildings=new Map(s.buildings.map(b=>[buildingKey(b),b])),stocks=new Map(),capacities=new Map(),byComponent=new Map(),incomeByComponent=new Map(),townFuneral=s.funeral&&s.funeral.scope!=='family';
  const component=key=>net.components.get(ports.get(key)?.key),empty=()=>Object.fromEntries(MATERIALS.map(k=>[k,0]));
  for(const b of s.buildings)if(b.stock&&isOperational(b)){const id=component(buildingKey(b));if(id===undefined)continue;if(!stocks.has(id)){stocks.set(id,empty());capacities.set(id,empty());}for(const k of MATERIALS){stocks.get(id)[k]+=b.stock[k]||0;capacities.get(id)[k]+=storeCapacity(b);}}
- const production=new Map(),groups=new Map(),fishing=[];
+ const production=new Map(),groups=new Map(),fishing=[],woodLeft=new Map();
  for(const c of s.citizens){if(c.age<16||!c.work||c.guardPost||c.site||c.clinic||c.school||c.tradeJob||c.saleJob||c.districtJob||townFuneral||s.funeral?.actors.some(a=>a.id===c.id))continue;const b=buildings.get(c.work),id=component(c.work);if(!b||!isOperational(b)||id===undefined||!stocks.has(id)||component(c.home)!==id)continue;if(!groups.has(c.work))groups.set(c.work,[]);groups.get(c.work).push(c);}
  const flow=(id,k,n)=>{if(!byComponent.has(id))byComponent.set(id,empty());byComponent.get(id)[k]+=n;};
  const credit=(id,k,n)=>{n=Math.max(0,n);r[k].income+=n;if(MATERIALS.includes(k)){flow(id,k,n);if(!incomeByComponent.has(id))incomeByComponent.set(id,empty());incomeByComponent.get(id)[k]+=n;}};
@@ -73,6 +75,23 @@ export function seasonBalance(s){
    const future=Math.min(harvest,Math.max(0,trips-onFloor/batch)*cuttingBatch/2);
    credit(id,'food',onFloor+future);
    if(s.season===calendar.sow)debit(id,'food',Math.min(stocks.get(id).food,Math.max(0,4-(crop.seedUsed||0))));
+   continue;
+  }
+  if(b.type==='logging'&&strict){
+   let remaining=trips*def.output.wood*outputMultiplier(b);
+   for(const source of extractionSources(s,b)){
+    const key=forestFor(s,source.x,source.y);
+    if(!key)continue;
+    if(!woodLeft.has(key)){
+     const {stock,resting}=forestStock(s,key);
+     woodLeft.set(key,resting?0:stock);
+    }
+    const cut=Math.min(remaining,woodLeft.get(key));
+    credit(id,'wood',cut);
+    woodLeft.set(key,woodLeft.get(key)-cut);
+    remaining-=cut;
+    if(remaining<=1e-7)break;
+   }
    continue;
   }
   if(b.type==='sheepfold'){credit(id,'wool',Math.min(trips*2*outputMultiplier(b),(b.flock?.fleece||0)+fleeceGrowth(b)*seasonSeconds));continue;}
