@@ -6,7 +6,7 @@ import {markRoadTopologyChanged} from './road-revisions.js';
 
 // Only a committed frame belongs to the city. Handlers and saves always see
 // that frame, even when the next one is already running on another thread.
-export function createCitySimulation({enabled,advance,makeWorker=()=>new Worker(new URL('./game-worker/city-simulation-worker.js?v=worker-commands-20261204',import.meta.url),{type:'module'}),timeout=20000,startupTimeout=120000}){
+export function createCitySimulation({enabled,advance,makeWorker=()=>new Worker(new URL('./game-worker/city-simulation-worker.js?v=levee-placement-20261204',import.meta.url),{type:'module'}),timeout=20000,startupTimeout=120000}){
  let worker,mirror,owner,incoming=[],sentInputPaths=0,ticket,retry,waiting,watchdog;
  let ready=false,startupWatchdog,lastPlan;
  const conflictSections={};

@@ -287,3 +287,22 @@ test('a flood damages houses and streets, and repairs preserve homes and road le
  assert.equal(r.level,roadLevel);
  assert.equal(roadSpeed(restored,r.a,r.b),1);
 });
+
+test('levees can follow both banks where water tiles border land without a dry corner',async()=>{
+ const {riverLeveeCell,worldFromRiver}=await import('../world.js');
+ for(const axis of ['x','y']){
+  const s=createGame({start:'established',mode:'mature',scenario:strictScenario()});
+  s.world={...s.world,width:64,height:64,lakes:[],river:{axis,offset:25.5,slope:0,amplitude:0,frequency:0,phase:0}};
+  for(const along of [0,20,21,63]){
+   for(const across of [25,26]){
+    const {x,y}=worldFromRiver(across,along,s);
+    assert.ok(riverLeveeCell(x,y,s),`${axis} bank at ${x},${y}`);
+   }
+  }
+  const bank=worldFromRiver(25,20,s),land=worldFromRiver(24,20,s);
+  assert.equal(build(s,'levee',land.x,land.y).ok,false);
+  assert.ok(build(s,'levee',bank.x,bank.y).ok);
+  s.world.river.offset=25;
+  assert.equal(riverLeveeCell(bank.x,bank.y,s),false,'middle of the channel');
+ }
+});

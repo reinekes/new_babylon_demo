@@ -18,11 +18,10 @@ export const worldFromRiver=(across,along,s)=>riverAxis(s)==='x'?{x:along,y:acro
 export const riverPoint=(along,s,offset=0)=>worldFromRiver(river(along,s)+offset,along,s);
 export function signedRiverDistance(x,y,s){const p=riverLocal(x,y,s);return p.across-river(p.along,s);}
 export function river(y,s){const r=s?.world?.river;return r?r.offset+(y-8)*r.slope+Math.sin(y*r.frequency+r.phase)*r.amplitude:16-y*.27+Math.sin(y*.55)*.7;}
-// A river tile may anchor a bank wall if it touches a dry bank.
+// Construction and flood entry use the same tile-edge contact with the bank.
 export function riverLeveeCell(x,y,s){
  if(terrain(x,y,s)!=='water'||Math.abs(signedRiverDistance(x,y,s))>=1.1)return false;
- return [[-1,0],[1,0],[0,-1],[0,1]].some(([dx,dy])=>['fertile','sand'].includes(terrain(x+dx,y+dy,s)))&&
-  [-.5,.5].some(dx=>[-.5,.5].some(dy=>isDryPoint(s,x+dx,y+dy)));
+ return [[-1,0],[1,0],[0,-1],[0,1]].some(([dx,dy])=>['fertile','sand'].includes(terrain(x+dx,y+dy,s)));
 }
 export function terrain(x,y,s){if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=worldWidth(s)||y>=worldHeight(s))return 'void';if(s?.world?.lakes?.some(l=>l.cells.some(c=>c.x===x&&c.y===y)))return 'water';const d=Math.abs(signedRiverDistance(x,y,s));return d<1.1?'water':d<4.5?'fertile':'sand';}
 // A bridge follows the front boundary of its selected river tile.
