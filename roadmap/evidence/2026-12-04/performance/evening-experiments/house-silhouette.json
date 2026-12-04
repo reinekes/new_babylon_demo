@@ -1,0 +1,146 @@
+[
+  {
+    "distance": 25,
+    "angle": 0,
+    "lodParts": 0,
+    "union3x": 230385,
+    "materialOrEdgeDifference": 0,
+    "silhouetteDifference": 0,
+    "silhouetteMaxDistancePx": 0
+  },
+  {
+    "distance": 25,
+    "angle": 1.0471975511965976,
+    "lodParts": 0,
+    "union3x": 246910,
+    "materialOrEdgeDifference": 0,
+    "silhouetteDifference": 0,
+    "silhouetteMaxDistancePx": 0
+  },
+  {
+    "distance": 25,
+    "angle": 1.1971975511965975,
+    "lodParts": 0,
+    "union3x": 246321,
+    "materialOrEdgeDifference": 0,
+    "silhouetteDifference": 0,
+    "silhouetteMaxDistancePx": 0
+  },
+  {
+    "distance": 25,
+    "angle": 4.241150082346221,
+    "lodParts": 1,
+    "union3x": 206574,
+    "materialOrEdgeDifference": 0,
+    "silhouetteDifference": 0,
+    "silhouetteMaxDistancePx": 0
+  },
+  {
+    "distance": 55,
+    "angle": 0,
+    "lodParts": 2,
+    "union3x": 47335,
+    "materialOrEdgeDifference": 0.0031689025034329775,
+    "silhouetteDifference": 0.0017957114186120207,
+    "silhouetteMaxDistancePx": 0.6666666666666666
+  },
+  {
+    "distance": 55,
+    "angle": 1.0471975511965976,
+    "lodParts": 2,
+    "union3x": 52822,
+    "materialOrEdgeDifference": 0.0024800272613683693,
+    "silhouetteDifference": 0.0010790958312824203,
+    "silhouetteMaxDistancePx": 0.47140452079103173
+  },
+  {
+    "distance": 55,
+    "angle": 1.1971975511965975,
+    "lodParts": 2,
+    "union3x": 51943,
+    "materialOrEdgeDifference": 0.0022909727971045183,
+    "silhouetteDifference": 0.0010973567179408197,
+    "silhouetteMaxDistancePx": 0.6666666666666666
+  },
+  {
+    "distance": 55,
+    "angle": 4.241150082346221,
+    "lodParts": 2,
+    "union3x": 43330,
+    "materialOrEdgeDifference": 0.0010154627279021463,
+    "silhouetteDifference": 0.0010154627279021463,
+    "silhouetteMaxDistancePx": 0.47140452079103173
+  },
+  {
+    "distance": 80,
+    "angle": 0,
+    "lodParts": 6,
+    "union3x": 22382,
+    "materialOrEdgeDifference": 0.03770887320167992,
+    "silhouetteDifference": 0.006523098918774015,
+    "silhouetteMaxDistancePx": 0.47140452079103173
+  },
+  {
+    "distance": 80,
+    "angle": 1.0471975511965976,
+    "lodParts": 6,
+    "union3x": 25026,
+    "materialOrEdgeDifference": 0.022576520418764484,
+    "silhouetteDifference": 0.004595220970191001,
+    "silhouetteMaxDistancePx": 0.47140452079103173
+  },
+  {
+    "distance": 80,
+    "angle": 1.1971975511965975,
+    "lodParts": 6,
+    "union3x": 24604,
+    "materialOrEdgeDifference": 0.0230043895301577,
+    "silhouetteDifference": 0.004552105348723785,
+    "silhouetteMaxDistancePx": 0.47140452079103173
+  },
+  {
+    "distance": 80,
+    "angle": 4.241150082346221,
+    "lodParts": 6,
+    "union3x": 20404,
+    "materialOrEdgeDifference": 0.011811409527543618,
+    "silhouetteDifference": 0.005440109782395609,
+    "silhouetteMaxDistancePx": 0.47140452079103173
+  },
+  {
+    "distance": 120,
+    "angle": 0,
+    "lodParts": 6,
+    "union3x": 9967,
+    "materialOrEdgeDifference": 0.038627470653155416,
+    "silhouetteDifference": 0.008427811778870272,
+    "silhouetteMaxDistancePx": 0.47140452079103173
+  },
+  {
+    "distance": 120,
+    "angle": 1.0471975511965976,
+    "lodParts": 6,
+    "union3x": 11112,
+    "materialOrEdgeDifference": 0.024838012958963283,
+    "silhouetteDifference": 0.004769618430525558,
+    "silhouetteMaxDistancePx": 0.3333333333333333
+  },
+  {
+    "distance": 120,
+    "angle": 1.1971975511965975,
+    "lodParts": 6,
+    "union3x": 10937,
+    "materialOrEdgeDifference": 0.022766755051659506,
+    "silhouetteDifference": 0.0038401755508823262,
+    "silhouetteMaxDistancePx": 0.3333333333333333
+  },
+  {
+    "distance": 120,
+    "angle": 4.241150082346221,
+    "lodParts": 6,
+    "union3x": 9014,
+    "materialOrEdgeDifference": 0.012425116485467052,
+    "silhouetteDifference": 0.0059906811626359,
+    "silhouetteMaxDistancePx": 0.3333333333333333
+  }
+]

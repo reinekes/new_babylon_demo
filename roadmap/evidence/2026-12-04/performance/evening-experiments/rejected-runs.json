@@ -1,0 +1,19 @@
+[
+  {
+    "mode": "live-read-hud",
+    "firstMismatch": "Different city at frame 0 615eaeab != 1450d8f3"
+  },
+  {
+    "mode": "worker-delta-1",
+    "firstMismatch": "Different city at frame 13 9fcc56c4 != 254aa128"
+  },
+  {
+    "mode": "worker-full-1",
+    "firstMismatch": "Different city at frame 13 9fcc56c4 != 254aa128"
+  },
+  {
+    "mode": "worker-delta-debug",
+    "firstMismatch": "Full-state mismatch at frame 2: $.citizens.437.work",
+    "citizenId": 2456
+  }
+]

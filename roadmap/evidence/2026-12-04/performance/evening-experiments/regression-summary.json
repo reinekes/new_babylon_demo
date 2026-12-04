@@ -1,0 +1,23 @@
+{
+  "regression": {
+    "tests": 2415,
+    "pass": 2414,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_ms": 288318.359417,
+    "failedTests": [
+      "generated model index matches real assets and current reachability"
+    ]
+  },
+  "regression-final": {
+    "tests": 2415,
+    "pass": 2415,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_ms": 403683.451959
+  }
+}

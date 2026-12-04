@@ -1,0 +1,100 @@
+{
+  "fixture": {
+    "population": 1004,
+    "buildings": 520,
+    "speed": 4
+  },
+  "recordedReplay": {
+    "framesWithMatchingPosesTimesCargoAndPhases": 250,
+    "refreshes": 127,
+    "unchangedFullJSONAfterRead": true
+  },
+  "removedHistoryOrder": 95837,
+  "changesAtFrame97": {
+    "citizens": 13,
+    "routeWaypoints2762": [
+      4,
+      2
+    ]
+  },
+  "realAdvanceFromTape97": [
+    {
+      "frame": 97,
+      "porter2762": {
+        "afterSynchronizingHUD": [
+          "toHome",
+          "41,26"
+        ],
+        "afterReadingHUD": [
+          "toWork",
+          "41,27"
+        ]
+      },
+      "equalCargoByOwner": true,
+      "identicalFullJSON": false
+    },
+    {
+      "frame": 98,
+      "porter2762": {
+        "afterSynchronizingHUD": [
+          "toWork",
+          "41,26"
+        ],
+        "afterReadingHUD": [
+          "toWork",
+          "41,26"
+        ]
+      },
+      "equalCargoByOwner": true,
+      "identicalFullJSON": true
+    },
+    {
+      "frame": 99,
+      "porter2762": {
+        "afterSynchronizingHUD": [
+          "toWork",
+          "41,26"
+        ],
+        "afterReadingHUD": [
+          "toWork",
+          "41,26"
+        ]
+      },
+      "equalCargoByOwner": true,
+      "identicalFullJSON": true
+    },
+    {
+      "frame": 100,
+      "porter2762": {
+        "afterSynchronizingHUD": [
+          "toWork",
+          "41,26"
+        ],
+        "afterReadingHUD": [
+          "toWork",
+          "41,26"
+        ]
+      },
+      "equalCargoByOwner": true,
+      "identicalFullJSON": true
+    },
+    {
+      "frame": 101,
+      "porter2762": {
+        "afterSynchronizingHUD": [
+          "toWork",
+          "41,26"
+        ],
+        "afterReadingHUD": [
+          "toWork",
+          "41,26"
+        ]
+      },
+      "equalCargoByOwner": true,
+      "identicalFullJSON": true
+    }
+  ],
+  "limitations": [
+    "Separate engine branches advance four frames from the restored tape, not a full live Chrome acceptance test."
+  ]
+}

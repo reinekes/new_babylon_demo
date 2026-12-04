@@ -1,0 +1,30 @@
+[
+  {
+    "r": 25,
+    "hits": 100,
+    "matched": true,
+    "draws": 6,
+    "lodDraws": 0
+  },
+  {
+    "r": 55,
+    "hits": 100,
+    "matched": true,
+    "draws": 6,
+    "lodDraws": 6
+  },
+  {
+    "r": 80,
+    "hits": 100,
+    "matched": true,
+    "draws": 6,
+    "lodDraws": 6
+  },
+  {
+    "r": 120,
+    "hits": 92,
+    "matched": true,
+    "draws": 6,
+    "lodDraws": 6
+  }
+]

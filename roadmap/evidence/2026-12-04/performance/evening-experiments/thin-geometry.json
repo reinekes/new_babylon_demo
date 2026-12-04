@@ -1,0 +1,13 @@
+{
+  "fixture": "roadmap/evidence/2026-12-02/settlement/year202-pop1004.json",
+  "totalPopulation": 1004,
+  "buildingCount": 520,
+  "visibleWithAllAtOverviewDistance": 935,
+  "checkedMatrices": 1870,
+  "originalFigureMeshes": 1870,
+  "populatedBatches": 110,
+  "originalShadowRoots": 935,
+  "batchShadowMeshes": 71,
+  "maxWorldMatrixElementError": 0.000030517578125,
+  "method": "NullEngine; all visible citizens rendered by both distant-geometry paths with the same deterministic yaw. This is matrix parity, not a graphics measurement."
+}

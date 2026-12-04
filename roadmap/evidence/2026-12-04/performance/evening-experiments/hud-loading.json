@@ -1,0 +1,99 @@
+{
+  "expected": "1450d8f3",
+  "interval": 250.10000000000582,
+  "cases": {
+    "oldHud": {
+      "before": "e90e025e",
+      "ready": "e90e025e",
+      "first": "1450d8f3",
+      "changedAtLoad": 10,
+      "examples": [
+        {
+          "id": 2456,
+          "fields": [
+            "work",
+            "store",
+            "route",
+            "routeIndex"
+          ]
+        },
+        {
+          "id": 2460,
+          "fields": [
+            "work",
+            "store",
+            "route"
+          ]
+        },
+        {
+          "id": 2472,
+          "fields": [
+            "work",
+            "store",
+            "route"
+          ]
+        },
+        {
+          "id": 2498,
+          "fields": [
+            "work",
+            "store",
+            "route"
+          ]
+        }
+      ]
+    },
+    "readHUD": {
+      "before": "e90e025e",
+      "ready": "e90e025e",
+      "first": "615eaeab",
+      "changedAtLoad": 0,
+      "examples": []
+    },
+    "syncAfterLoad": {
+      "before": "e90e025e",
+      "ready": "e90e025e",
+      "first": "1450d8f3",
+      "changedAtLoad": 10,
+      "examples": [
+        {
+          "id": 2456,
+          "fields": [
+            "work",
+            "store",
+            "route",
+            "routeIndex"
+          ]
+        },
+        {
+          "id": 2460,
+          "fields": [
+            "work",
+            "store",
+            "route"
+          ]
+        },
+        {
+          "id": 2472,
+          "fields": [
+            "work",
+            "store",
+            "route"
+          ]
+        },
+        {
+          "id": 2498,
+          "fields": [
+            "work",
+            "store",
+            "route"
+          ]
+        }
+      ]
+    }
+  },
+  "identicalFullState": {
+    "old_hud_vs_syncAfterLoad": true,
+    "old_hud_vs_read": false
+  }
+}
