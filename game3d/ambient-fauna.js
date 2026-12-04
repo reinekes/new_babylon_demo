@@ -467,9 +467,10 @@ export async function createAmbientFauna(B,scene,meshes=[],options={}){
    if(a.farm){a.farm=farms.get(a.farm.id);const p=dairyPose(a.farm,clock);a.root.position.set(p.x*6,surfaceElevation(p.x,p.y,state),p.y*6);a.root.rotation.y=p.yaw;a.root.metadata.herdAnimal=true;animate(a,clock);continue;}const sky=a.species==='sky-birds'||a.species==='original-sky';
    if(sky){if(!advancing&&a.skyPlaced)continue;const p=skyFlightPose(travelClock*.045,a.index,{state});a.root.position.set(p.x,p.y,p.z);a.root.rotation.y=p.yaw;a.root.rotation.z=p.bank;a.skyPlaced=true;if(a.wings){a.wings[0].rotation.z=.55*Math.sin(clock*7+a.phase);a.wings[1].rotation.z=Math.PI-.55*Math.sin(clock*7+a.phase);}animate(a,clock);continue;}
    if(!a.anchor)seek(a,state);
-   if(stateChanged)animate(a,clock);if(!advancing)continue;
+   if(stateChanged)animate(a,clock);
+   if(!advancing||!a.anchor)continue;
    const x=a.root.position.x/6,y=a.root.position.z/6;
-   if(!a.anchor||!ambientDryPoint(state,x,y)){seek(a,state);continue;}
+   if(!ambientDryPoint(state,x,y)){seek(a,state);continue;}
    if(!a.enabled)continue;
    let moved;
    for(let step=1;step<=groundSteps;step++){

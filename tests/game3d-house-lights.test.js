@@ -7,6 +7,9 @@ import {GameRenderer3D} from '../game3d/renderer.js';
 import {lightingAt} from '../city-life.js';
 import {houseLightCount} from '../households.js';
 import {createHouseLights} from '../game3d/house-lights.js';
+import {createWatchHouseFire} from '../game3d/watch-house-fire.js';
+import {createFuneralRitual} from '../game3d/funeral-ritual.js';
+import {createFestivalCourt} from '../game3d/festival-court.js';
 import {surfaceElevation} from '../district3d/terrain.js';
 
 const sandbox={console,setTimeout,clearTimeout,performance,self:{}};
@@ -24,6 +27,95 @@ const keys=points=>active(points).map(l=>l.metadata?.houseKey).sort();
 
 test('real Babylon creates no household lights in daylight and still updates emissive windows',()=>{
  const f=setup();try{const before=JSON.stringify(f.state);f.r.updateLight(f.state);assert.equal(f.points().length,0);assert.deepEqual(f.windows,[0]);assert.equal(JSON.stringify(f.state),before);}finally{f.close();}
+});
+
+test('a dense city reuses its daytime PBR shader at dusk without lighting the day or displacing a ceremony',async()=>{
+ const f=setup();try{
+  f.state.citizens=Array.from({length:500},(_,id)=>({id,home:`${id%12},4`}));
+  const mesh=B.MeshBuilder.CreateBox('window-and-resident',{size:1},f.scene);
+  f.scene.activeCamera=new B.FreeCamera('city-overview',new B.Vector3(0,0,-10),f.scene);
+  const material=mesh.material=new B.PBRMaterial('sunset-test',f.scene);
+  async function renderedEffect(){
+   await material.forceCompilationAsync(mesh);
+   f.scene.incrementRenderId();
+   assert.ok(material.isReadyForSubMesh(mesh,mesh.subMeshes[0],false));
+   return mesh.subMeshes[0].effect;
+  }
+  const slots=()=>Array.from(mesh.lightSources).slice(0,4);
+  f.r.updateLight(f.state);
+  const day=slots();
+  const dayEffect=await renderedEffect();
+  assert.deepEqual(day.map(l=>l.getTypeID()),[1,3,0,0]);
+  for(const light of day.slice(2)){
+   const colors={};
+   const updateColor4=light._uniformBuffer.updateColor4.bind(light._uniformBuffer);
+   light._uniformBuffer.updateColor4=(name,color,...args)=>{colors[name]=[color.r,color.g,color.b];return updateColor4(name,color,...args);};
+   light._bindLight(2,f.scene,dayEffect,true);
+   assert.deepEqual(colors.vLightDiffuse,[0,0,0]);assert.deepEqual(colors.vLightSpecular,[0,0,0]);
+   assert.equal(light.getShadowGenerator(),null);
+  }
+  assert.equal(f.r.lamps.size,0);
+  const candle=new B.PointLight('festival-candle',B.Vector3.Zero(),f.scene);
+  f.r.updateLight(f.state);
+  assert.deepEqual(slots(),[f.r.sun,f.r.fill,candle]);
+  candle.dispose();f.r.updateLight(f.state);
+  assert.deepEqual(slots(),day);
+  f.state.simTime=37.5;f.r.updateLight(f.state);
+  const night=slots();
+  assert.deepEqual(night.map(l=>l.getTypeID()),day.map(l=>l.getTypeID()));
+  assert.equal(await renderedEffect(),dayEffect,'changing household light energy must reuse the prepared effect');
+  assert.ok(night.slice(2).every(l=>l.intensity>0&&f.r.lamps.get(l.metadata.houseKey)===l));
+  assert.equal(active(f.points()).length,6);
+  f.r.lightMode='day';f.r.updateLight(f.state);
+  assert.deepEqual(slots(),day);
+  f.r.houseLights.dispose();assert.equal(f.scene.lights.length,2);
+ }finally{f.close();}
+});
+
+test('watch fire, festival hearths and funeral torches keep their effective source order across large-city daylight and dusk',()=>{
+ function run(population){
+  const f=setup(),watch=createWatchHouseFire(B,f.scene),funeral=createFuneralRitual(B,f.scene,[]),feast=createFestivalCourt(B,f.scene);
+  try{
+   f.state.citizens=Array.from({length:population},(_,id)=>({id,home:`${id%12},4`}));
+   const street=B.MeshBuilder.CreateBox('street',{},f.scene),wick=B.MeshBuilder.CreateBox('watch-wick-test',{},f.scene);
+   const root=new B.TransformNode('watch-house',f.scene);wick.parent=root;
+   watch.add('watch',root,[wick]);
+   f.r.buildings.light=(n,t)=>watch.update(n,t,B.Vector3.Zero());
+   const moments=[];
+   function snapshot(){
+    f.r.updateLight(f.state);
+    // Choose the material's first four slots before checking the contributed light.
+    const sources=mesh=>Array.from(mesh.lightSources).slice(0,4).filter(l=>l.intensity>0).map(l=>[l.name,l.intensity,l.range]);
+    moments.push({street:sources(street),watch:sources(wick)});
+   }
+   snapshot();
+   funeral.update({participants:[{id:2,torch:true}]},f.state,1,new Map([[2,B.Vector3.Zero()]]));snapshot();
+   funeral.update(null,f.state,2);
+   feast.update({stage:'waiting',court:{x:1,y:1}},f.state,2);snapshot();
+   feast.update(null,f.state,3);snapshot();
+   f.r.lightMode='night';snapshot();
+   f.r.lightMode='day';snapshot();
+   return moments;
+  }finally{funeral.dispose();feast.dispose();watch.dispose();f.close();}
+ }
+ const baseline=run(499),dense=run(500);
+ assert.ok(baseline[1].street.some(([name])=>name==='funeral-fire-light-2'));
+ assert.ok(baseline[2].street.some(([name])=>name==='feast-hearth-light-1'));
+ assert.ok(baseline[4].watch.some(([name])=>name==='watch-fire-light-watch-0'));
+ assert.ok(!baseline[4].street.some(([name])=>name==='watch-fire-light-watch-0'));
+ assert.deepEqual(dense,baseline);
+});
+
+test('a scene with fewer than two household lights keeps its requested budget',()=>{
+ for(const limit of [0,1]){
+  const f=setup(),lights=createHouseLights(B,f.scene,{limit});
+  try{
+   f.state.citizens=Array.from({length:500},(_,id)=>({id,home:`${id%12},4`}));
+   lights.update(f.state,0,f.r.camera.target);assert.equal(f.points().length,0);
+   lights.update(f.state,1,f.r.camera.target);assert.equal(active(f.points()).length,limit);
+   lights.update(f.state,0,f.r.camera.target);assert.equal(active(f.points()).length,0);
+  }finally{lights.dispose();f.close();}
+ }
 });
 
 test('night picks six closest occupied completed homes with stable ties and one resident pass',()=>{

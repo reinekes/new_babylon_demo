@@ -89,16 +89,33 @@ function nearestOccupiedHomes(state,focus,limit,courts){
 }
 
 export function createHouseLights(B,scene,{limit=HOUSE_LIGHT_LIMIT,lamps=new Map()}={}){
- const pool=[],festival=createFestivalLamps(B,scene),domestic=createFestivalLamps(B,scene,true);let disposed=false;
+ const pool=[],daylightSlots=[],festival=createFestivalLamps(B,scene),domestic=createFestivalLamps(B,scene,true);let disposed=false;
  function disable(lamp){
   // Babylon Light.setEnabled calls _resyncMeshes even if its value is unchanged.
   // Guard transitions so daylight never adds a repeated full-scene pass.
   if(lamp.isEnabled())lamp.setEnabled(false);if(lamp.intensity!==0)lamp.intensity=0;
  }
+ // Dense scenes have already drawn thousands of parts by the first dusk.
+ // The sun and sky occupy the first two shader slots. Reuse the same four-
+ // light variant in daylight with zero energy in the remaining two slots.
+ function updateDaylightSlots(state,day){
+  const active=day&&limit>=2&&state.citizens?.length>=500&&
+   !scene.lights.some(light=>light instanceof B.PointLight&&!daylightSlots.includes(light)&&light.isEnabled());
+  if(active&&!daylightSlots.length){
+   for(let i=0;i<2;i++){
+    const light=new B.PointLight('daylight-shader-slot-'+i,new B.Vector3(0,-100,0),scene);
+    light.intensity=0;light.range=7;daylightSlots.push(light);
+   }
+  }
+  // Babylon appends newly enabled lights to existing meshes. Leave actual
+  // fire, oil lamps and ceremony lights their original order and full budget.
+  for(const light of daylightSlots)if(light.isEnabled()!==active)light.setEnabled(active);
+ }
  function update(state,night,focus){
   if(disposed)return;
   const celebrating=isNightLightsFestival(state);festival.update(state,celebrating);
-  lamps.clear();if(!(night>0)&&!celebrating){domestic.update(state,false);for(const lamp of pool)disable(lamp);return;}
+  lamps.clear();if(!(night>0)&&!celebrating){domestic.update(state,false);for(const lamp of pool)disable(lamp);updateDaylightSlots(state,true);return;}
+  updateDaylightSlots(state,false);
   const courts=[],homes=celebrating?festivalBuildings(state,focus,limit):nearestOccupiedHomes(state,focus,limit,courts),used=new Set(),assigned=new Map();
   domestic.update(state,night>.08&&courts.length>0,courts);
   // Keep each retained home on its existing light. Camera pans only move the
@@ -114,6 +131,6 @@ export function createHouseLights(B,scene,{limit=HOUSE_LIGHT_LIMIT,lamps=new Map
   }
   for(const lamp of pool)if(!used.has(lamp))disable(lamp);
  }
- function dispose(){if(disposed)return;disposed=true;for(const lamp of pool)lamp.dispose();pool.length=0;lamps.clear();festival.dispose();domestic.dispose();}
+ function dispose(){if(disposed)return;disposed=true;for(const lamp of pool)lamp.dispose();for(const light of daylightSlots)light.dispose();pool.length=daylightSlots.length=0;lamps.clear();festival.dispose();domestic.dispose();}
  return {update,dispose,lamps,festivalMeshes:festival.meshes,get festivalLampCount(){return festival.lampCount;},get festivalBuildingCount(){return festival.buildingCount;}};
 }

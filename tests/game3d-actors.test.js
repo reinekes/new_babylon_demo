@@ -584,3 +584,37 @@ test('overview keeps each resident selectable, parks their individual rig and re
   actors.update(state,.1,options);options.camera.position.z=32;actors.update(state,.1,options);assert.equal(actors.rootFor({citizenId:c.id}),detailed);assert.ok(detailed.isEnabled());assert.equal(JSON.stringify(state),initial);
  }finally{actors?.dispose();B.SceneLoader.LoadAssetContainerAsync=original;scene.dispose();engine.dispose();}
 });
+
+test('215 children can enter at overview distance while selection and approach restore their exact doorway pose',async()=>{
+ const engine=new B.NullEngine(),scene=new B.Scene(engine),original=B.SceneLoader.LoadAssetContainerAsync;
+ B.SceneLoader.LoadAssetContainerAsync=async()=>mockContainer(scene,'resident');let actors;
+ try{
+  const platform={half:2.95,run:.88,wetDirection:[-1,0],lift:.55};
+  actors=await createGameActors(B,scene,{}, {includeFauna:false,homePlatform:()=>platform,floorHeight:()=>.31});
+  const s=createGame({start:'established'}),base=s.citizens[0];
+  s.citizens=Array.from({length:500},(_,i)=>({...base,id:2000+i,age:i<215?9:0,phase:'home',cargo:{},buildCargo:{}}));
+  s.population=s.citizens.length;
+  const far={camera:{position:{x:50,y:15,z:-900},fov:.8},viewportHeight:720,weather:'sunny'};
+  s.simTime=27.49;actors.update(s,.05,far); // The children are still playing outside.
+  s.simTime=27.51;actors.update(s,.05,far);
+  const children=s.citizens.slice(0,215),roots=children.map(c=>actors.rootFor({citizenId:c.id}));
+  assert.equal(roots.filter(r=>r?.metadata.distantResident==='robe').length,215);
+  assert.ok(roots.every(r=>r.metadata.homeVisit.stage==='enter'&&r.isPickable));
+  const id=children[0].id,selection={citizenId:id};
+  s.simTime=28.4;actors.update(s,.05,far);const farRoot=actors.rootFor(selection);
+  assert.equal(farRoot.metadata.homeVisit.deck,platform.lift);
+  assert.equal(farRoot.position.y,platform.lift+farRoot.metadata.homeVisit.height);
+  const pose=farRoot.position.clone(),yaw=farRoot.rotation.y,before=JSON.stringify(s);
+  assert.ok(actors.shadowMeshes().includes(farRoot));
+  actors.update(s,.05,{...far,focusId:id,paused:true});
+  const detailed=actors.rootFor(selection);
+  assert.equal(detailed.metadata.distantResident,undefined);assert.equal(detailed.metadata.citizenId,id);
+  assert.equal(detailed.metadata.homeVisit.stage,'enter');
+  assert.ok(detailed.position.equals(pose));assert.equal(detailed.rotation.y,yaw);
+  assert.equal(JSON.stringify(s),before);
+  s.citizens=[children[0]];s.population=1;
+  actors.update(s,.05,far);
+  const near={...far,camera:{position:{x:pose.x,y:pose.y+2,z:pose.z-4},fov:.8}};
+  actors.update(s,.05,near);assert.equal(actors.rootFor(selection),detailed);assert.ok(detailed.position.equals(pose));
+ }finally{actors?.dispose();B.SceneLoader.LoadAssetContainerAsync=original;scene.dispose();engine.dispose();}
+});

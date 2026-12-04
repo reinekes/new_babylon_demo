@@ -22,6 +22,36 @@ test('paused loading of another world relocates ambient animals before pause fre
   const pose=()=>JSON.stringify(animals().map(r=>[r.position.asArray(),r.rotation.asArray()])),frozen=pose();for(let i=0;i<5;i++)view.update(second,.1,{paused:true,speed:4});assert.equal(pose(),frozen);assert.equal(JSON.stringify(second),before);
  }finally{view.dispose();scene.dispose();e.dispose();}
 });
+test('a roaming donkey searches a blocked site once per frame and returns as soon as space opens',async t=>{
+ const engine=new B.NullEngine(),scene=new B.Scene(engine);
+ const buildings=Array.from({length:18*18},(_,i)=>({type:'house',x:1+i%18,y:1+Math.floor(i/18)}));
+ const state={world:{width:20,height:20},buildings};
+ const view=await createAmbientFauna(B,scene,[],{includeSkyBirds:false,warn(){},loadAsset:async file=>{
+  if(file!=='pasture-donkey.glb')throw Error('Only loading donkeys');
+  return source(scene,file);
+ }});
+ try{
+  const donkeys=view.roots();
+  assert.equal(donkeys.length,2);
+  const changes=donkeys.map(root=>t.mock.method(root,'setEnabled'));
+  for(const paused of [false,true,false]){
+   for(const change of changes)change.mock.resetCalls();
+   view.update(state,.05,{paused,speed:4});
+   for(const change of changes)assert.deepEqual(change.mock.calls.map(call=>call.arguments[0]),[false]);
+  }
+  buildings.length=0;
+  view.update(state,.05,{speed:4});
+  for(const donkey of donkeys){
+   assert.ok(donkey.isEnabled());
+   assert.ok(ambientDryPoint(state,donkey.position.x/6,donkey.position.z/6));
+  }
+  const first=donkeys[0];
+  buildings.push({type:'house',x:Math.round(first.position.x/6),y:Math.round(first.position.z/6)});
+  assert.equal(ambientDryPoint(state,first.position.x/6,first.position.z/6),false);
+  view.update(state,.05,{speed:4});
+  assert.ok(first.isEnabled()&&ambientDryPoint(state,first.position.x/6,first.position.z/6));
+ }finally{view.dispose();scene.dispose();engine.dispose();}
+});
 test('paused load re-centres sky birds over a larger saved world without adding actors',async()=>{
  const engine=new B.NullEngine(),scene=new B.Scene(engine),first=createGame({start:'established'}),second=structuredClone(first);Object.assign(second.world,{width:64,height:64});const view=await createAmbientFauna(B,scene,[],{loadAsset:async file=>source(scene,file)});
  try{view.update(first,0,{paused:true});const birds=view.roots().filter(r=>r.metadata.ambientSpecies==='sky-birds'),positions=birds.map(r=>r.position.clone()),count=view.roots().length;view.update(second,0,{paused:true});assert.equal(view.roots().length,count);for(const [i,bird]of birds.entries()){assert.equal(bird.position.x-positions[i].x,72);assert.equal(bird.position.z-positions[i].z,96);}const frozen=birds.map(r=>r.position.asArray());view.update(second,.1,{paused:true});assert.deepEqual(birds.map(r=>r.position.asArray()),frozen);}finally{view.dispose();scene.dispose();engine.dispose();}

@@ -1012,14 +1012,19 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
    const important=!!(c.controlled||c.relic||c.miracleContact||c.funeralContact||c.eventContact||c.festivalContact||c.swimming||c.id===focusId);
    const pixels=residentScreenHeight(camera,{x:c.x*6,y:1,z:c.y*6},viewportHeight,1.7*anatomy.scale);
    const view=positions.get(c.id)||c;
-   const keepRig=important||c.freightCart||view.plough||c.mourningTorch||c.nightWatch||c.homeVisit||c.activity?.kind==='fishing';
+   const home=c.homeVisit,doorway=home&&(home.stage==='enter'||home.stage==='leave');
+   // A distant walker can follow the same doorway route with the shared figure.
+   // Household gestures, ladders and carried parcels still need articulated props.
+   const keepRig=important||c.freightCart||view.plough||c.mourningTorch||c.nightWatch||home&&(!doorway||home.climbing||c.carrying)||c.activity?.kind==='fishing';
    const ground=planes?surfaceElevation(view.x,view.y,state):0;
    const wasDistant=distantResidents.people.has(c.id);
    if(useDistantResident(pixels,wasDistant,keepRig,planes,view.x*6,ground+1,view.y*6,state.citizens.length>=500)){
     if(a&&!a.sleepingRig)storeSleepingRig(a);
-    const y=(bridges.length>0&&onBridge(bridges,c.x,c.y,state))?.22:floorHeight(view.x,view.y,planes?ground:surfaceElevation(view.x,view.y,state));
-    const yaw=view.yaw??(!wasDistant?a?.root.rotation.y:undefined);
-    distantResidents.update(c,residentVisual(c,state,buildingTypes),view.x*6,y,view.y*6,yaw,a?.nativeResident??residentSource.nativeResident);
+    const floor=home?.deck??((bridges.length>0&&onBridge(bridges,c.x,c.y,state))?.22:floorHeight(view.x,view.y,planes?ground:surfaceElevation(view.x,view.y,state)));
+    const yaw=home?.yaw??view.yaw??(!wasDistant?a?.root.rotation.y:undefined);
+    const root=distantResidents.update(c,residentVisual(c,state,buildingTypes),view.x*6,floor+(home?.height??0),view.y*6,yaw,a?.nativeResident??residentSource.nativeResident);
+    if(home)root.metadata.homeVisit=home;
+    else if(root.metadata.homeVisit)delete root.metadata.homeVisit;
     distantVisible.add(c.id);continue;
    }
    const previousDistant=distantResidents.remove(c.id);
@@ -1035,7 +1040,7 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
     geometryLOD.apply(a.lodParts,reduced);a.geometryReduced=reduced;geometrySwitches++;
    }
    appearance(a,c,state,buildingTypes);a.state=state;
-   const interval=important?0:residentPoseIntervalForPixels(pixels,slowFrame&&!keepRig);
+   const interval=important?0:residentPoseIntervalForPixels(pixels,slowFrame&&!keepRig&&!home);
    const reaction=rainReaction?.id===c.id?rainReaction.phase:null;
    a.rainChanged=a.rainReaction!==reaction;
    a.rainReaction=reaction;
