@@ -31,12 +31,12 @@ import {fireForecast} from './fire-forecast.js';
 import {lowWaterForecast} from './irrigation.js';
 import {needsCanalCleaning} from './canal-maintenance.js';
 import {activeLaborKind,harvestCallActive,harvestDemand,harvestCandidates,unloadDemand,UNLOAD_PORTERS} from './city-labor.js';
-import {residentCareerHTML,professionOptionsHTML,professionStaffingHTML} from './ui-professions.js';
+import {professionOptionsHTML,professionStaffingHTML} from './ui-professions.js';
 import {buildingDefinition} from './building-presentation.js';
 import {renderTestTools} from './ui-test-tools.js';
-import {PROFESSION_NAMES,PROFESSION_IDS,professionRole,professionForBuilding,professionMatchesTask,staffingCandidates} from './professions.js';
+import {PROFESSION_NAMES,PROFESSION_IDS,professionRole,professionForBuilding,professionMatchesTask,staffingCandidates,innateProfession,careerTemperament} from './professions.js';
 import {cityDiagnostics,filterCitizens,CITY_ROLE_NAMES} from './city-diagnostics.js';
-import {residentMood} from './wellbeing.js';
+import {residentMood,workRate} from './wellbeing.js';
 import {BUILDINGS,RESOURCE_NAMES,buildingKey,isResidence,COMMUNAL_MOOD_PENALTY} from './definitions.js';
 import {RESOURCE_GROUPS} from './season-balance.js';
 import {cityProduction} from './building-production-history.js';
@@ -70,7 +70,7 @@ function neighborhoodsHTML(s,model){
 function optionsHTML(options,value){return options.map(([id,text])=>`<option value="${escape(id)}"${value===id?' selected':''}>${escape(text)}</option>`).join('');}
 function personControls(s,c,desired){
  const profession=selectedProfession(c,desired,s),inspiration=PROFESSION_IDS.includes(profession)&&profession!=='auto'?profession:'builder',reason=inspirationReason(s,c.id,inspiration),adult=(c.age??20)>=16,chance=Math.round(inspirationSuccessChance(s,c,inspiration)*100);
- return `<div class="city-tools-person-controls"><label class="city-tools-field"><span>Профессия</span><select data-city-role="${c.id}" aria-label="Профессия: ${escape(displayName(s,c))}"${adult&&!c.selfCalling?'':' disabled'}>${optionsHTML(ROLES.map(id=>[id,PROFESSION_NAMES[id]]),c.pendingRole||c.role||'auto')}</select></label><div class="city-tools-inspiration"><label class="city-tools-field"><span>Вдохновение</span><select data-city-inspiration="${c.id}" aria-label="Вдохновение: ${escape(displayName(s,c))}">${professionOptionsHTML(inspiration,{ids:PROFESSION_IDS.filter(id=>id!=='auto'),lawmaker:!!s.civicOrder})}</select></label><button type="button" class="city-tools-inspire" data-city-inspire="${c.id}"${reason?' disabled':''} title="${escape(reason||`${chance}% успеха · ${inspirationPriceLabel(s,c)} за попытку`)}">${resourceIcon('faith')}Вдохновить · ${inspirationPriceLabel(s,c)}</button><small>Шанс ${chance}%${reason?` · ${escape(reason)}`:''}</small></div></div>${residentCareerHTML(s,c)}${c.pendingRole?`<small class="city-tools-pending">${escape(PROFESSION_NAMES[c.pendingRole]||c.pendingRole)} — после доставки груза</small>`:''}${!adult?'<small class="city-tools-pending">Работа с 16 лет. Вдохновение сохранится до взросления.</small>':''}`;
+ return `<div class="city-tools-person-controls"><label class="city-tools-field"><span>Профессия</span><select data-city-role="${c.id}" aria-label="Профессия: ${escape(displayName(s,c))}"${adult&&!c.selfCalling?'':' disabled'}>${optionsHTML(ROLES.map(id=>[id,id===c.role?citizenProfessionName(c):PROFESSION_NAMES[id]]),c.pendingRole||c.role||'auto')}</select></label><div class="city-tools-inspiration"><label class="city-tools-field"><span>Вдохновение</span><select data-city-inspiration="${c.id}" aria-label="Вдохновение: ${escape(displayName(s,c))}">${professionOptionsHTML(inspiration,{ids:PROFESSION_IDS.filter(id=>id!=='auto'),lawmaker:!!s.civicOrder})}</select></label><button type="button" class="city-tools-inspire" data-city-inspire="${c.id}"${reason?' disabled':''} title="${escape(reason||`${chance}% успеха · ${inspirationPriceLabel(s,c)} за попытку`)}">${resourceIcon('faith')}Вдохновить · ${inspirationPriceLabel(s,c)}</button><small>Шанс ${chance}%${reason?` · ${escape(reason)}`:''}</small></div></div>${c.pendingRole?`<small class="city-tools-pending">${escape(PROFESSION_NAMES[c.pendingRole]||c.pendingRole)} — после доставки груза</small>`:''}${!adult?'<small class="city-tools-pending">Работа с 16 лет. Вдохновение сохранится до взросления.</small>':''}`;
 }
 export function sortedCityCitizens(s,filter={}){
  const mode=filter.sort||'name',name=c=>displayName(s,c);
@@ -151,19 +151,44 @@ export function residentVitalsHTML(c,s,scope='register'){
   registerVital(`vital-${scope}-${c.id}-${key}`,label,value,value<threshold,reason,action,
    ['health','food','water','mood','faith'].includes(key)?homeLink(key):null)).join('')}</dl>`;
 }
-function residentInspector(s,c,desiredInspirations,expandedCitizens,workplace){
+function residentInspector(s,c,desiredInspirations,expandedCitizens,workplace,buildings){
  if(!c)return `<aside class="city-register-inspector">${empty('Выбери жителя в списке.')}</aside>`;
- const work=workKey(c),home=c.home;
- return `<aside class="city-register-inspector" aria-label="Карточка жителя"><header>${registerPortrait(c)}<div><span class="city-register-kicker">Карточка жителя</span><h3>${escape(displayName(s,c))}</h3><span class="city-register-identity">${escape(citizenProfessionName(c))} · ${Math.floor(c.age??20)} лет</span></div></header><div class="city-register-address"><div>${uiIcon('house')}<span>Дом</span>${home?focus(home,'Показать двор'):'<small>Нет дома</small>'}</div><div>${uiIcon('pottery')}<span>Работа</span>${work?focus(work,workplace(c)):'<small>Не назначена</small>'}</div></div><button type="button" class="city-register-map" data-city-citizen="${c.id}">Показать на карте</button><h4>Состояние</h4>${residentVitalsHTML(c,s)}<details class="city-tools-person-more" data-city-person-disclosure="${c.id}"${expandedCitizens.has(c.id)?' open':''}><summary>Настроить и подробнее</summary>${personControls(s,c,desiredInspirations.get(c.id))}${citizenEpithetHTML(s,c)}</details></aside>`;
+ const adult=(c.age??20)>=16,home=c.home;
+ const work=c.siteDuty&&c.site?c.site:c.work||c.guardPost||c.workplace;
+ const task=adult&&(c.siteDuty&&c.site?c.siteDuty:buildings.get(work)?.type);
+ const innate=s.careerRules?innateProfession(s,c):null;
+ const accepted=c.calling&&c.calling!=='auto';
+ const matches=task&&professionMatchesTask(c,task);
+ const taskRole=professionRole(professionForBuilding(task)||task);
+ const outsideRole=taskRole&&c.role&&c.role!=='auto'&&taskRole!==c.role;
+ const status=matches?(c.calling===innate?'happy':'matched'):task&&(accepted||outsideRole)?'mismatch':'';
+ const statusText=status==='matched'?'По профессии':status==='mismatch'?'Не по профессии':'';
+ const happy=c.sex==='f'?'счастливая':'счастливый';
+ return `<aside class="city-register-inspector" aria-label="Карточка жителя">
+  <header>${registerPortrait(c)}<div class="city-register-person">
+   <h3${status?` data-career-match="${status}"`:''}>${escape(displayName(s,c))}${status==='happy'?` <span>(${happy})</span>`:''}</h3>
+   <span class="city-register-identity">${Math.floor(c.age??20)} лет</span>
+   ${s.careerRules?`<div class="city-register-vocation">${uiIcon('stars')}<div><small>Склонность с рождения</small><strong>${PROFESSION_NAMES[innate]||'Не определена'}</strong>${careerTemperament(s,c)==='stubborn'?'<small>Неуступчивый характер</small>':''}</div></div>`:''}
+  </div></header>
+  <div class="city-register-address">
+   <div>${uiIcon('house')}<span>Дом</span>${home?focus(home,'Показать двор'):'<small>Нет дома</small>'}</div>
+   <div>${uiIcon('pottery')}<span>Работа</span>${work?focus(work,workplace(c,work)):'<small>Не назначена</small>'}</div>
+  </div>
+  ${task?`<div class="city-register-efficiency"${status?` data-career-match="${status}"`:''}><span title="Личный темп работы с учётом состояния и призвания">Эффективность <b>${Math.round(workRate(c,task,buildings.get(home),s)*100)}%</b></span>${statusText?`<small>${statusText}</small>`:''}</div>`:''}
+  ${personControls(s,c,desiredInspirations.get(c.id))}
+  <button type="button" class="city-register-map" data-city-citizen="${c.id}">Показать на карте</button>
+  <h4>Состояние</h4>${residentVitalsHTML(c,s)}
+  <details class="city-tools-person-more" data-city-person-disclosure="${c.id}"${expandedCitizens.has(c.id)?' open':''}><summary>Подробнее о работе</summary><p>100% — обычный темп. На личную эффективность влияют здоровье, сытость, настроение и совпадение работы с призванием.</p>${citizenEpithetHTML(s,c)}</details>
+ </aside>`;
 }
 function residentRegisterRows(s,filter){
  const buildings=new Map(s.buildings.map(b=>[buildingKey(b),b]));
- const workplace=c=>{const b=buildings.get(workKey(c));return b?buildingDefinition(s,b.type)?.name||b.type:workKey(c)||'—';};
+ const workplace=(c,key=workKey(c))=>{const b=buildings.get(key);return b?buildingDefinition(s,b.type)?.name||b.type:key||'—';};
  const people=sortedCityCitizens(s,filter).filter(c=>searchMatch(filter.query||'',[displayName(s,c),citizenProfessionName(c),c.home,workKey(c),workplace(c)]));
- return {people,workplace};
+ return {people,workplace,buildings};
 }
 function citizensHTML(s,filter,page,selectedId,desiredInspirations,expandedCitizens){
- const {people,workplace}=residentRegisterRows(s,filter);
+ const {people,workplace,buildings}=residentRegisterRows(s,filter);
  const roles=[...new Set(['auto','production','carrier','builder','healer','tailor','watercarrier',...(s.citizens||[]).map(c=>professionRole(c.calling)===c.role?c.calling:c.role||'auto')])];
  const {start,end,footer}=registerPage(people.length,page,'жителей'),rows=people.slice(start,end);
  const selected=rows.find(c=>c.id===selectedId)||rows.find(c=>expandedCitizens.has(c.id))||rows[0];
@@ -172,7 +197,7 @@ function citizensHTML(s,filter,page,selectedId,desiredInspirations,expandedCitiz
   const status=needsCare?'Нужно лечение':hungry?'Голод':(c.age??20)<16?'Ребёнок':'В порядке';
   return `<tr class="${c===selected?'is-selected':''}"><td><button type="button" data-city-inspect="${c.id}" aria-pressed="${c===selected}">${registerPortrait(c)}<span>${escape(displayName(s,c))}</span></button></td><td>${escape(citizenProfessionName(c))}</td><td class="city-register-work">${escape(workplace(c))}</td><td class="city-resident-status ${needsCare||hungry?'is-warning':''}">${status}</td></tr>`;
  }).join('');
- return `<div class="city-register"><div class="city-register-list"><div class="city-register-toolbar">${searchField('citizens',filter.query||'','Имя, профессия, дом…')}${select('role','Профессия',filter.role||'all',[['all','Все профессии'],...roles.map(r=>[r,CITY_ROLE_NAMES[r]||r])])}<details class="city-register-filters" data-city-extra-filters${filter.moreOpen?' open':''}><summary>Фильтры</summary><div>${select('age','Возраст',filter.age||'all',[['all','Все возрасты'],['adult','Взрослые · 16+'],['child','Дети · до 16']])}${select('trouble','Состояние',filter.trouble||'all',[['all','Все жители'],['hunger','Недоедание'],['health','Здоровье ниже 60%'],['family','Семье нужна помощь']])}${select('sort','Порядок',filter.sort||'name',[['name','По имени'],['profession','По профессии'],['age','Старшие сначала'],['health','Сначала нужна помощь'],['hunger','Сначала голодные']])}</div></details></div>${filter.home?`<div class="city-tools-note">Дом ${escape(filter.home)} <button type="button" class="city-tools-link" data-city-clear-home>Все дома</button></div>`:''}<div class="city-register-scroll" data-city-scroll="citizens">${table?`<table aria-label="Реестр жителей"><thead><tr><th scope="col">Имя</th><th scope="col">Профессия</th><th scope="col" class="city-register-work">Работа</th><th scope="col">Состояние</th></tr></thead><tbody>${table}</tbody></table>`:empty('По этим фильтрам жителей нет.')}</div>${footer}</div>${residentInspector(s,selected,desiredInspirations,expandedCitizens,workplace)}</div><details class="city-register-note"><summary>Условия рождения</summary>${birthFoodHTML(s)}</details>`;
+ return `<div class="city-register"><div class="city-register-list"><div class="city-register-toolbar">${searchField('citizens',filter.query||'','Имя, профессия, дом…')}${select('role','Профессия',filter.role||'all',[['all','Все профессии'],...roles.map(r=>[r,CITY_ROLE_NAMES[r]||r])])}<details class="city-register-filters" data-city-extra-filters${filter.moreOpen?' open':''}><summary>Фильтры</summary><div>${select('age','Возраст',filter.age||'all',[['all','Все возрасты'],['adult','Взрослые · 16+'],['child','Дети · до 16']])}${select('trouble','Состояние',filter.trouble||'all',[['all','Все жители'],['hunger','Недоедание'],['health','Здоровье ниже 60%'],['family','Семье нужна помощь']])}${select('sort','Порядок',filter.sort||'name',[['name','По имени'],['profession','По профессии'],['age','Старшие сначала'],['health','Сначала нужна помощь'],['hunger','Сначала голодные']])}</div></details></div>${filter.home?`<div class="city-tools-note">Дом ${escape(filter.home)} <button type="button" class="city-tools-link" data-city-clear-home>Все дома</button></div>`:''}<div class="city-register-scroll" data-city-scroll="citizens">${table?`<table aria-label="Реестр жителей"><thead><tr><th scope="col">Имя</th><th scope="col">Профессия</th><th scope="col" class="city-register-work">Работа</th><th scope="col">Состояние</th></tr></thead><tbody>${table}</tbody></table>`:empty('По этим фильтрам жителей нет.')}</div>${footer}</div>${residentInspector(s,selected,desiredInspirations,expandedCitizens,workplace,buildings)}</div><details class="city-register-note"><summary>Условия рождения</summary>${birthFoodHTML(s)}</details>`;
 }
 function staffingHTML(s,w){
  if(!w.staffing)return '';

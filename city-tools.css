@@ -155,7 +155,7 @@
 .city-painted-portrait {background:#44311f url('assets/ui/uruk-residents.webp') var(--portrait-x) var(--portrait-y)/400% 400% no-repeat}
 .city-register-inspector {padding:14px;background:#2a231a var(--uruk-stone);border-color:#7d6040;border-radius:4px;box-shadow:inset 0 0 0 3px #18140f42}
 .city-register-inspector header {align-items:center;gap:14px}
-.city-register-inspector header .resident-portrait {width:clamp(92px,11vw,165px);height:auto;aspect-ratio:1;border-radius:4px}
+.city-register-inspector header .resident-portrait {width:clamp(76px,38%,165px);height:auto;aspect-ratio:1;border-radius:4px}
 .city-register-inspector h3 {font:400 clamp(22px,2.6vw,36px)/1.12 var(--serif,Georgia,serif);color:#f5dbb3;margin:3px 0 7px}
 .city-register-kicker {text-transform:uppercase;letter-spacing:.12em;color:#d4af78;font-size:10px!important}
 .city-register-inspector .city-register-identity {font-size:14px}
@@ -472,3 +472,24 @@
  transform:rotate(45deg);
 }
 .store-stock-empty {font-size:12px;color:var(--muted)}
+
+.city-register-person {min-width:0}
+.city-register-inspector h3 span {font:inherit;font-size:.57em}
+.city-register-vocation {display:flex;align-items:center;gap:8px;margin-top:10px;color:#edc992}
+.city-register-vocation .ui-icon {flex:none;width:30px;height:30px;padding:5px;border:1px solid #94734f;border-radius:4px;background:#a77c3520}
+.city-register-vocation small,.city-register-vocation strong {display:block}
+.city-register-vocation small {color:var(--ct-muted);font-size:11px}
+.city-register-vocation strong {font:600 15px var(--serif,Georgia,serif);overflow-wrap:anywhere}
+.uruk-ui dialog .city-register-inspector [data-career-match="happy"] {color:#91ecdd!important;text-shadow:0 0 12px #63d8c481}
+.uruk-ui dialog .city-register-inspector [data-career-match="matched"] {color:#b4d893!important}
+.uruk-ui dialog .city-register-inspector [data-career-match="mismatch"] {color:#ffac9f!important}
+.city-register-efficiency {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px;font-size:12px}
+.city-register-efficiency b {margin-left:4px;font-size:15px;font-variant-numeric:tabular-nums}
+.city-register-inspector .city-tools-person-controls {
+ grid-template-columns:minmax(0,1fr);gap:10px;margin:12px 0;padding:12px;
+ border:1px solid #84674780;border-radius:4px;background:#97754910;
+}
+.city-register-inspector .city-tools-inspiration {gap:7px}
+.city-register-inspector .city-tools-person-controls select {width:100%;min-height:36px}
+.city-register-inspector .city-tools-inspire {min-height:36px}
+.city-register-inspector .city-tools-pending {margin:-5px 0 9px}

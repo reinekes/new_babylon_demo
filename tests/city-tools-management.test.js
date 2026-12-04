@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createGame} from '../engine.js';
+import {innateProfession} from '../professions.js';
 import {cityDiagnostics} from '../city-diagnostics.js';
 import {cityToolsHTML,renderCityTools} from '../ui-city-tools.js';
 import {setCitizenRole,inspireCitizen,assignWorkplace} from '../management.js';
@@ -69,4 +70,24 @@ test('meal diagnostics count actual milk at home, in reachable storage and in a 
  h=cityDiagnostics(s).homes.find(h=>h.key===c.home);assert.equal(h.accessibleFood,5);assert.equal(h.foodStatus,'delivery');
  s.district.jobs.push({id:99,target:c.home,targetKind:'input',resource:'milk',remaining:4});c.districtJob=99;c.cargo={milk:2};c.phase='blocked';
  h=cityDiagnostics(s).homes.find(h=>h.key===c.home);assert.equal(h.foodInTransit,1);assert.equal(h.foodStatus,'delivery');
+});
+
+test('resident inspector distinguishes actual work, accepted inspiration and the inspiration draft',()=>{
+ const s=town(),c=s.citizens[0],b=s.buildings.at(-1);
+ s.careerRules={};
+ c.id=Array.from({length:1000},(_,i)=>i+1000).find(id=>innateProfession(s,{id})==='potter');
+ assert.ok(c.id);
+ Object.assign(c,{age:25,role:'production',calling:'potter',work:'6,8',mood:75,hunger:0,health:100});
+ const card=()=>cityToolsHTML(s,{tab:'citizens',selectedId:c.id,desiredInspirations:new Map([[c.id,'builder']])}).split('<aside class="city-register-inspector"')[1].split('</aside>')[0];
+ assert.match(card(),/data-career-match="happy"/);
+ assert.match(card(),/\(счастливый\)/);
+ assert.match(card(),/Эффективность <b>138%<\/b>/);
+ assert.match(card(),/<header>[\s\S]*Склонность с рождения[\s\S]*Гончар[\s\S]*<\/header>/);
+ assert.ok(card().indexOf('data-city-inspire=')<card().indexOf('>Состояние<'));
+ b.type='brewery';
+ assert.match(card(),/data-career-match="mismatch"/);
+ c.calling='brewer';
+ assert.match(card(),/data-career-match="matched"/);
+ c.work=null;
+ assert.doesNotMatch(card(),/data-career-match|Эффективность/);
 });

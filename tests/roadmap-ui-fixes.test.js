@@ -14,8 +14,8 @@ function recognized(){
  assert.equal(s.godhood.stage,'recognized');return s;
 }
 function chanceText(s,id,profession){
- const dom=new JSDOM(cityToolsHTML(s,{tab:'citizens',desiredInspirations:new Map([[id,profession]]),expandedCitizens:new Set([id])}));
- const text=dom.window.document.querySelector(`[data-city-person-disclosure="${id}"] .city-tools-inspiration small`)?.textContent;dom.window.close();return text;
+ const dom=new JSDOM(cityToolsHTML(s,{tab:'citizens',selectedId:id,desiredInspirations:new Map([[id,profession]])}));
+ const text=dom.window.document.querySelector(`.city-register-inspector .city-tools-inspiration small`)?.textContent;dom.window.close();return text;
 }
 test('compact resident list shows the first witness builder guarantee and returns to ordinary chance after use',()=>{
  const s=recognized(),id=s.godhood.witnessId;

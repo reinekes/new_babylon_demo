@@ -25,7 +25,7 @@ test('compact residents sort independently of state order and keep controls in s
  const before=JSON.stringify(s),html=cityToolsHTML(s,{tab:'citizens',filter:{sort:'hunger'},selectedId:1,expandedCitizens:new Set([s.citizens[1].id])});
  assert.match(html,/data-city-filter="sort"/);assert.match(html,/data-city-person-disclosure="1" open/);
  assert.ok(html.indexOf('data-city-inspect="0"')<html.indexOf('data-city-inspect="1"'));
- assert.match(html,/Настроить и подробнее/);assert.equal(JSON.stringify(s),before);
+ assert.match(html,/Подробнее о работе/);assert.equal(JSON.stringify(s),before);
 });
 test('resident disclosure state and filters survive refresh without changing IDs or cargo',()=>{
  const s=town(),root={innerHTML:'',handlers:{},contains:()=>true,addEventListener(t,f){this.handlers[t]=f;}},c=s.citizens[0];c.cargo={clay:2};
