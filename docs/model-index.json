@@ -17,11 +17,11 @@
     },
     {
       "file": "game3d/actors.js",
-      "sha256": "14c54ed7b9e3d390a1804bef1f196ab1ae2f866bd6dbc025acc3d02203cc0a23"
+      "sha256": "0be38f767de2e336b85581c721a3ff1dbf32c79a2a212bf3911a8b8f44d33bd4"
     },
     {
       "file": "game3d/ambient-fauna.js",
-      "sha256": "3e54191713b9e14d9767f2430883d42a3335f94d5b0b27dbaac40cfeaff4f688"
+      "sha256": "d9e272d799c59c39c6fc1c3efc45d53a8549a1093e1e4a4a80ea25a79f42dfd3"
     },
     {
       "file": "game3d/asset-loading.js",
