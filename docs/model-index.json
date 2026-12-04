@@ -17,11 +17,11 @@
     },
     {
       "file": "game3d/actors.js",
-      "sha256": "0be38f767de2e336b85581c721a3ff1dbf32c79a2a212bf3911a8b8f44d33bd4"
+      "sha256": "f94052a2995bdea18e19f1f55c3f150bc421d06518b5c3469c4cc2b52ffec8a1"
     },
     {
       "file": "game3d/ambient-fauna.js",
-      "sha256": "d9e272d799c59c39c6fc1c3efc45d53a8549a1093e1e4a4a80ea25a79f42dfd3"
+      "sha256": "77925ade7b413e6005ac0cfd1b42c1f63e51edb0455bdb5cddc4d9a6cb070fb9"
     },
     {
       "file": "game3d/asset-loading.js",
@@ -33,7 +33,7 @@
     },
     {
       "file": "game3d/caravan.js",
-      "sha256": "9bdef0e0be4218755cb38a2c7850742a0594b36b66e3ee3c16098a0796a24f06"
+      "sha256": "b24bb04949f098018c9b71a88081a036fe00e2735bd52fb7e91eaae1553ab091"
     },
     {
       "file": "game3d/crop-studio.js",
@@ -53,19 +53,19 @@
     },
     {
       "file": "game3d/goats.js",
-      "sha256": "695411d7de2e1a3a6923c7a8359ef5e60706f294631f134a246a1fa19aa795aa"
+      "sha256": "0ea407492e852a0490e69fec1dacc91053a3c9fe62f1717bb430256d3aa40b08"
     },
     {
       "file": "game3d/imported-fauna.js",
-      "sha256": "3eb136166554f9d8af1fce4b9fee75c2298e31bd4ec3ced5352e98af2fef15f7"
+      "sha256": "6c71e921a3ae85aeaac36a74495114eef44994087ba233421884724d9c1fceba"
     },
     {
       "file": "game3d/jackals.js",
-      "sha256": "02a1a82f5a81926893f83213e0b5500af43622a3abfb9a6eafb3c77d30aa980b"
+      "sha256": "23ea41994bf6434f92c7d821e0d539816949dd38c8ef460a8acf953c7b09456c"
     },
     {
       "file": "game3d/landscape.js",
-      "sha256": "2c968e73e2a80a97a3f430b7e23e9f43b9d36fa802843277768a540a695c8f37"
+      "sha256": "875a2dd658363c2a13e3ac9ac6efaf0ff09adbb6f673de8dfe09db04e32fae19"
     },
     {
       "file": "game3d/miracle-garden.js",
@@ -76,8 +76,12 @@
       "sha256": "f060f319c2fcddfc2392052a97a45f8456489a293f476383bc4c8361855131e2"
     },
     {
+      "file": "game3d/palm-detail.js",
+      "sha256": "ef8d11c9a66ca0508e84a5473c204fc704033ddedb4e6f02484e7e9b023b4cda"
+    },
+    {
       "file": "game3d/plough-teams.js",
-      "sha256": "29b925d62449c21a6a2eef7af65b47445cfbc98300010fd4b30c946c9ab5a5e0"
+      "sha256": "09fa6dd8613cb32db5cd103c6f2de0f50c6463e796ec809926394b96f84e421f"
     },
     {
       "file": "game3d/river-craft.js",
@@ -93,11 +97,11 @@
     },
     {
       "file": "game3d/supplied-fauna.js",
-      "sha256": "d802576da7323bb0290dd8c9d0b12e99fabc869ef3e6aee7781d33367dcb5d2b"
+      "sha256": "31ecd824411e0e3710937e1b59b05baee3ba3c6f90d76eab50ee2c2bfee1b528"
     },
     {
       "file": "game3d/test-livestock.js",
-      "sha256": "6cbd6f1fbc0b3a4961200e1abee8cdad1c557f66ea32cfa1575cd232ae9727b1"
+      "sha256": "962fb7ff0769dafa76ef8a7d84a98242ef0e604ed5936e9144f65b68fb0344af"
     },
     {
       "file": "game3d/valley-vegetation.js",
@@ -202,7 +206,7 @@
         {
           "model": "alluvial-bull.glb",
           "file": "game3d/test-livestock.js",
-          "line": 16,
+          "line": 18,
           "kind": "literal"
         }
       ]
@@ -240,7 +244,7 @@
         {
           "model": "alluvial-pig.glb",
           "file": "game3d/test-livestock.js",
-          "line": 14,
+          "line": 16,
           "kind": "literal"
         }
       ]
@@ -272,7 +276,7 @@
         {
           "model": "alluvial-ram.glb",
           "file": "game3d/test-livestock.js",
-          "line": 17,
+          "line": 19,
           "kind": "literal"
         }
       ]
@@ -308,7 +312,7 @@
         {
           "model": "ambient-bull.glb",
           "file": "game3d/ambient-fauna.js",
-          "line": 26,
+          "line": 28,
           "kind": "literal"
         }
       ]
@@ -341,7 +345,7 @@
         {
           "model": "ambient-dog.glb",
           "file": "game3d/ambient-fauna.js",
-          "line": 23,
+          "line": 25,
           "kind": "literal"
         }
       ]
@@ -418,7 +422,7 @@
         {
           "model": "ambient-duck.glb",
           "file": "game3d/ambient-fauna.js",
-          "line": 24,
+          "line": 26,
           "kind": "literal"
         }
       ]
@@ -451,7 +455,7 @@
         {
           "model": "ambient-sheep-kenchoo.glb",
           "file": "game3d/ambient-fauna.js",
-          "line": 27,
+          "line": 29,
           "kind": "literal"
         }
       ]
@@ -483,7 +487,7 @@
         {
           "model": "ambient-yard-pig.glb",
           "file": "game3d/ambient-fauna.js",
-          "line": 78,
+          "line": 80,
           "kind": "literal"
         }
       ]
@@ -516,7 +520,7 @@
         {
           "model": "caravan-camel.glb",
           "file": "game3d/caravan.js",
-          "line": 7,
+          "line": 9,
           "kind": "literal"
         }
       ]
@@ -548,7 +552,7 @@
         {
           "model": "caravan-merchant.glb",
           "file": "game3d/caravan.js",
-          "line": 7,
+          "line": 9,
           "kind": "literal"
         }
       ]
@@ -581,7 +585,7 @@
         {
           "model": "cat-sitting.glb",
           "file": "game3d/imported-fauna.js",
-          "line": 5,
+          "line": 6,
           "kind": "literal"
         }
       ]
@@ -614,7 +618,7 @@
         {
           "model": "cat-walk.glb",
           "file": "game3d/imported-fauna.js",
-          "line": 5,
+          "line": 6,
           "kind": "literal"
         }
       ]
@@ -741,7 +745,7 @@
         {
           "model": "gazelle-downloaded.glb",
           "file": "game3d/imported-fauna.js",
-          "line": 5,
+          "line": 6,
           "kind": "literal"
         }
       ]
@@ -775,7 +779,7 @@
         {
           "model": "goat-authored-lod.glb",
           "file": "game3d/goats.js",
-          "line": 5,
+          "line": 7,
           "kind": "literal"
         }
       ]
@@ -843,7 +847,7 @@
         {
           "model": "goat-downloaded.glb",
           "file": "game3d/goats.js",
-          "line": 5,
+          "line": 7,
           "kind": "literal"
         }
       ]
@@ -913,7 +917,7 @@
         {
           "model": "historical-man.glb",
           "file": "game3d/actors.js",
-          "line": 146,
+          "line": 148,
           "kind": "literal"
         }
       ]
@@ -945,7 +949,7 @@
         {
           "model": "human-native-adolescent.glb",
           "file": "game3d/actors.js",
-          "line": 135,
+          "line": 137,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -977,7 +981,7 @@
         {
           "model": "human-native-child.glb",
           "file": "game3d/actors.js",
-          "line": 135,
+          "line": 137,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -1009,7 +1013,7 @@
         {
           "model": "human-native-female.glb",
           "file": "game3d/actors.js",
-          "line": 135,
+          "line": 137,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -1041,7 +1045,7 @@
         {
           "model": "human-native-male.glb",
           "file": "game3d/actors.js",
-          "line": 135,
+          "line": 137,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -1073,7 +1077,7 @@
         {
           "model": "imported-boar.glb",
           "file": "game3d/ambient-fauna.js",
-          "line": 21,
+          "line": 23,
           "kind": "literal"
         }
       ]
@@ -1105,7 +1109,7 @@
         {
           "model": "imported-fox.glb",
           "file": "game3d/ambient-fauna.js",
-          "line": 20,
+          "line": 22,
           "kind": "literal"
         }
       ]
@@ -1162,7 +1166,7 @@
         {
           "model": "imported-lioness.glb",
           "file": "game3d/ambient-fauna.js",
-          "line": 22,
+          "line": 24,
           "kind": "literal"
         }
       ]
@@ -1193,7 +1197,7 @@
         {
           "model": "imported-orange-bird.glb",
           "file": "game3d/ambient-fauna.js",
-          "line": 19,
+          "line": 21,
           "kind": "literal"
         }
       ]
@@ -1251,7 +1255,7 @@
         {
           "model": "jackal.glb",
           "file": "game3d/jackals.js",
-          "line": 5,
+          "line": 6,
           "kind": "literal"
         }
       ]
@@ -1765,19 +1769,25 @@
         {
           "model": "pasture-bull.glb",
           "file": "game3d/ambient-fauna.js",
-          "line": 225,
+          "line": 227,
           "kind": "literal"
         },
         {
           "model": "pasture-bull.glb",
           "file": "game3d/plough-teams.js",
-          "line": 26,
+          "line": 28,
+          "kind": "literal"
+        },
+        {
+          "model": "pasture-bull.glb",
+          "file": "game3d/plough-teams.js",
+          "line": 33,
           "kind": "literal"
         },
         {
           "model": "pasture-bull.glb",
           "file": "game3d/test-livestock.js",
-          "line": 16,
+          "line": 18,
           "kind": "literal"
         }
       ]
@@ -1809,25 +1819,31 @@
         {
           "model": "pasture-cow.glb",
           "file": "game3d/ambient-fauna.js",
-          "line": 225,
+          "line": 227,
           "kind": "literal"
         },
         {
           "model": "pasture-cow.glb",
           "file": "game3d/ambient-fauna.js",
-          "line": 257,
+          "line": 259,
+          "kind": "literal"
+        },
+        {
+          "model": "pasture-cow.glb",
+          "file": "game3d/ambient-fauna.js",
+          "line": 285,
           "kind": "literal"
         },
         {
           "model": "pasture-cow.glb",
           "file": "game3d/test-livestock.js",
-          "line": 16,
+          "line": 18,
           "kind": "literal"
         },
         {
           "model": "pasture-cow.glb",
           "file": "game3d/test-livestock.js",
-          "line": 175,
+          "line": 177,
           "kind": "literal"
         }
       ]
@@ -1912,13 +1928,13 @@
         {
           "model": "pasture-goat.glb",
           "file": "game3d/ambient-fauna.js",
-          "line": 298,
+          "line": 302,
           "kind": "literal"
         },
         {
           "model": "pasture-goat.glb",
           "file": "game3d/goats.js",
-          "line": 5,
+          "line": 7,
           "kind": "literal"
         }
       ]
@@ -1950,7 +1966,7 @@
         {
           "model": "pasture-pig.glb",
           "file": "game3d/test-livestock.js",
-          "line": 14,
+          "line": 16,
           "kind": "literal"
         }
       ]
@@ -1983,7 +1999,7 @@
         {
           "model": "pasture-ram.glb",
           "file": "game3d/test-livestock.js",
-          "line": 17,
+          "line": 19,
           "kind": "literal"
         }
       ]
@@ -2094,7 +2110,7 @@
         {
           "model": "resident.glb",
           "file": "game3d/actors.js",
-          "line": 94,
+          "line": 96,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -2282,7 +2298,7 @@
         {
           "model": "sheep.glb",
           "file": "game3d/actors.js",
-          "line": 97,
+          "line": 99,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -2313,7 +2329,7 @@
         {
           "model": "shore-mallard-female.glb",
           "file": "game3d/ambient-fauna.js",
-          "line": 32,
+          "line": 34,
           "kind": "literal"
         }
       ]
@@ -2344,7 +2360,7 @@
         {
           "model": "shore-mallard.glb",
           "file": "game3d/ambient-fauna.js",
-          "line": 31,
+          "line": 33,
           "kind": "literal"
         }
       ]
@@ -2377,7 +2393,7 @@
         {
           "model": "shore-seagull.glb",
           "file": "game3d/ambient-fauna.js",
-          "line": 30,
+          "line": 32,
           "kind": "literal"
         }
       ]
@@ -2440,7 +2456,7 @@
         {
           "model": "source-walk-adolescent.glb",
           "file": "game3d/actors.js",
-          "line": 135,
+          "line": 137,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -2472,7 +2488,7 @@
         {
           "model": "source-walk-child.glb",
           "file": "game3d/actors.js",
-          "line": 135,
+          "line": 137,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -2504,7 +2520,7 @@
         {
           "model": "source-walk-female.glb",
           "file": "game3d/actors.js",
-          "line": 135,
+          "line": 137,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -2536,13 +2552,13 @@
         {
           "model": "source-walk-male.glb",
           "file": "game3d/actors.js",
-          "line": 135,
+          "line": 137,
           "kind": "reviewed-dynamic-expansion"
         },
         {
           "model": "source-walk-male.glb",
           "file": "game3d/caravan.js",
-          "line": 9,
+          "line": 11,
           "kind": "literal"
         }
       ]
@@ -2574,7 +2590,7 @@
         {
           "model": "sumer-adolescent.glb",
           "file": "game3d/actors.js",
-          "line": 137,
+          "line": 139,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -2606,7 +2622,7 @@
         {
           "model": "sumer-child.glb",
           "file": "game3d/actors.js",
-          "line": 137,
+          "line": 139,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -2638,7 +2654,7 @@
         {
           "model": "sumer-people.glb",
           "file": "game3d/actors.js",
-          "line": 136,
+          "line": 138,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -2722,7 +2738,7 @@
         {
           "model": "supplied-common-quail.glb",
           "file": "game3d/supplied-fauna.js",
-          "line": 8,
+          "line": 9,
           "kind": "literal"
         }
       ]
@@ -2754,7 +2770,7 @@
         {
           "model": "supplied-frog-jump.glb",
           "file": "game3d/supplied-fauna.js",
-          "line": 9,
+          "line": 10,
           "kind": "literal"
         }
       ]
@@ -2851,7 +2867,7 @@
         {
           "model": "supplied-oriental-goby.glb",
           "file": "game3d/supplied-fauna.js",
-          "line": 17,
+          "line": 18,
           "kind": "literal"
         }
       ]
@@ -2880,7 +2896,7 @@
         {
           "model": "supplied-pelican-wasis.glb",
           "file": "game3d/supplied-fauna.js",
-          "line": 11,
+          "line": 12,
           "kind": "literal"
         }
       ]
@@ -2909,7 +2925,7 @@
         {
           "model": "supplied-realistic-rat.glb",
           "file": "game3d/supplied-fauna.js",
-          "line": 7,
+          "line": 8,
           "kind": "literal"
         }
       ]
@@ -2986,7 +3002,7 @@
         {
           "model": "supplied-yellowfin-goby.glb",
           "file": "game3d/supplied-fauna.js",
-          "line": 16,
+          "line": 17,
           "kind": "literal"
         }
       ]
@@ -3041,7 +3057,7 @@
         {
           "model": "test-goat-trellis.glb",
           "file": "game3d/test-livestock.js",
-          "line": 15,
+          "line": 17,
           "kind": "literal"
         }
       ]
@@ -3175,6 +3191,12 @@
           "model": "valley-date-palm.glb",
           "file": "game3d/crop-studio.js",
           "line": 24,
+          "kind": "literal"
+        },
+        {
+          "model": "valley-date-palm.glb",
+          "file": "game3d/palm-detail.js",
+          "line": 10,
           "kind": "literal"
         },
         {

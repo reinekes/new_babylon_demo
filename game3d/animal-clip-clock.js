@@ -33,6 +33,6 @@ export function stopAnimalClip(group){
 // The glTF loader starts the first animation even for an off-scene asset
 // container. Its copies own the visible animation. Stop the hidden template.
 export function stopAnimalTemplate(container){
- for(const group of container.animationGroups)if(group.isStarted)group.stop();
+ for(const group of container.animationGroups??[])if(group.isStarted)group.stop();
  return container;
 }
