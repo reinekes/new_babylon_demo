@@ -19,6 +19,7 @@ export async function measure(seconds,mode,{population,buildings,orbit}) {
   if(view.speed!==4||view.paused) throw Error('City did not start at 4×');
   const firstPosition=new Map(view.state.citizens.map(c=>[c.id,[c.x,c.y]]));
   const initialStatus=view.workerStatus();
+  if(mode==='main'&&initialStatus?.enabled)throw Error('Explicit main-thread benchmark started a Worker');
   if(mode==='worker'&&(!initialStatus?.enabled||!initialStatus.applied))throw Error('Worker did not run during warm-up: '+JSON.stringify(initialStatus));
   const gl=r.engine._gl, extension=gl.getExtension('WEBGL_debug_renderer_info');
   const gpu=gl.getParameter(extension?extension.UNMASKED_RENDERER_WEBGL:gl.RENDERER);
@@ -36,6 +37,17 @@ export async function measure(seconds,mode,{population,buildings,orbit}) {
   timeStage(r.actors,'update','actors');
   timeStage(r.buildings,'sync','buildings');
   timeStage(r.landscape,'update','landscape');
+  const movingSamples=[],scopeCounts=[];
+  const motion=r.actors.motionStats,beginMoving=motion?{...motion}:null;
+  if(motion){
+    const original=r.actors.interpolate;
+    r.actors.interpolate=function(...args){
+      const changed=original.apply(this,args);
+      if(changed){movingSamples.push(motion.lastVisible);scopeCounts.push(motion.eligible);}
+      return changed;
+    };
+    restore.push(()=>{r.actors.interpolate=original;});
+  }
   const startAngle=r.camera.alpha,orbitStarted=performance.now();
   let endAngle=startAngle,angleChanges=0;
   if(orbit){
@@ -84,6 +96,10 @@ export async function measure(seconds,mode,{population,buildings,orbit}) {
     framesWithAdvancedCity:simDeltas.filter(v=>v>0).length,citizensMoved:moved,workerAtStart:initialStatus,worker:status,
     stageMeanMs:Object.fromEntries(Object.entries(stages).map(([name,samples])=>[name,samples.reduce((sum,n)=>sum+n,0)/samples.length])),
     assetErrors:r.detailQueue.errors.map(error=>String(error?.stack||error))};
+  if(motion){
+    const summarize=v=>{if(!v.length)return null;const xs=[...v].sort((a,b)=>a-b);return {min:xs[0],median:xs[Math.floor(xs.length/2)],max:xs.at(-1)};};
+    results.motion={frames:motion.motionFrames-beginMoving.motionFrames,figureMoves:motion.visibleMoves-beginMoving.visibleMoves,visiblePerFrame:summarize(movingSamples),eligiblePerFrame:summarize(scopeCounts)};
+  }
   if(mode==='worker'&&(!status?.enabled||status.fallbacks||status.applied<=initialStatus.applied))throw Error('Worker did not complete the run: '+JSON.stringify(status));
   if(view.speed!==4||view.paused||document.hidden||r.detailQueue.errors.length||view.state.event||!moved||simulated<=0)throw Error('Invalid run: '+JSON.stringify({...results,intervals:undefined,simDeltas:undefined}));
   if(orbit&&(changedDraws<intervals.length*.95||Math.abs(r.camera.alpha-startAngle-2*Math.PI)>.02))throw Error('Camera did not complete the orbit: '+JSON.stringify(results.cameraMotion));

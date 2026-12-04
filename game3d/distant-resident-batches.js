@@ -45,7 +45,41 @@ export function createResidentBatches(B,source){
   const col=Math.floor(x/blockWidth),row=Math.floor(z/blockWidth),localX=x-col*blockWidth,localZ=z-row*blockWidth;
   const cos=Math.cos(person.yaw),sin=Math.sin(person.yaw);
   const clothing=batchFor('robe',robe,col,row),body=batchFor('skin',skin,col,row);
+  if(person.segment){
+   const slots=person.slots??=[{},{}];
+   slots[0].batch=clothing;slots[0].index=clothing.count;
+   slots[1].batch=body;slots[1].index=body.count;
+  }
   write(clothing,person.id,localX,y,localZ,cos,sin,scale);write(body,person.id,localX,y,localZ,cos,sin,scale);
+  if(person.segment){
+   const q=person.confirmed,r=.5*Math.max(scale.x,scale.z);
+   for(const batch of [clothing,body]){
+    const xx=q.x-batch.mesh.position.x,zz=q.z-batch.mesh.position.z;
+    batch.min.minimizeInPlaceFromFloats(xx-r,q.y,zz-r);batch.max.maximizeInPlaceFromFloats(xx+r,q.y+2*scale.y,zz+r);
+    // An early confirmation can add a short turn before the latest endpoint.
+    if(person.segment.lead){
+     const x=person.segment.x-batch.mesh.position.x,z=person.segment.z-batch.mesh.position.z,y=person.segment.y;
+     batch.min.minimizeInPlaceFromFloats(x-r,y,z-r);batch.max.maximizeInPlaceFromFloats(x+r,y+2*scale.y,z+r);
+    }
+    batch.motionBounds=true;
+   }
+  }
+ }
+ const changed=new Set();
+ function move(person){
+  const {x,y,z}=person.root.position;
+  for(const {batch,index} of person.slots){
+   const offset=index*16+12;
+   batch.matrices[offset]=x-batch.mesh.position.x;batch.matrices[offset+1]=y;batch.matrices[offset+2]=z-batch.mesh.position.z;
+   batch.first=Math.min(batch.first??index,index);batch.last=Math.max(batch.last??index,index);changed.add(batch);
+  }
+ }
+ function uploadMotion(){
+  for(const b of changed){
+   b.mesh.thinInstancePartialBufferUpdate('matrix',b.last-b.first+1,b.first);
+   b.first=b.last=undefined;
+  }
+  changed.clear();
  }
  function flush(){
   for(const b of batches.values()){
@@ -56,10 +90,10 @@ export function createResidentBatches(B,source){
    if(b.resize){m.thinInstanceSetBuffer('matrix',b.matrices,16,false);b.resize=false;}
    m.thinInstanceCount=b.count;b.ids.length=b.count;
    if(b.dirty)m.thinInstanceBufferUpdated('matrix');
-   if(b.dirty||b.previous!==b.count)m.getBoundingInfo().reConstruct(b.min,b.max,m.getWorldMatrix());
+   if(b.dirty||b.motionBounds||b.previous!==b.count)m.getBoundingInfo().reConstruct(b.min,b.max,m.getWorldMatrix());
    m.doNotSyncBoundingInfo=true;
-   b.previous=b.count;
+   b.previous=b.count;b.motionBounds=false;
   }
  }
- return {prepare,add,flush,shadowMeshes:()=>Array.from(batches.values()).filter(b=>b.part==='robe'&&b.count).map(b=>b.mesh),dispose(){for(const b of batches.values())b.mesh.dispose();batches.clear();}};
+ return {prepare,add,flush,move,uploadMotion,shadowMeshes:()=>Array.from(batches.values()).filter(b=>b.part==='robe'&&b.count).map(b=>b.mesh),dispose(){for(const b of batches.values())b.mesh.dispose();batches.clear();}};
 }

@@ -986,7 +986,7 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
  const animalPoses=createAnimalPoseSchedule();
  let courierCandidates=[],courierScanAt=-Infinity,lastCourierWarm=-Infinity;
  let frameDuration=1/60,slowFrame=false,residentGroup=0;
- function update(state,dt=1/60,{paused=false,speed=1,camera=null,viewportHeight=0,focusId=null,focusAnimalId=null,weather=null,rainReaction=null,blessingApproach=null}={}){
+ function update(state,dt=1/60,{paused=false,speed=1,camera=null,viewportHeight=0,interpolationTime,focusId=null,focusAnimalId=null,weather=null,rainReaction=null,blessingApproach=null}={}){
   if(disposed)return;dt=Math.max(0,Math.min(.1,Number.isFinite(dt)?dt:0));speed=Math.max(0,Number.isFinite(speed)?speed:1);paused=paused||dt===0||speed===0;
   const replacedState=presentedState!==state;presentedState=state;
   if(replacedState){courierScanAt=lastCourierWarm=-Infinity;courierCandidates=[];for(const a of people.values()){if(a.sleepingRig)a.sleepingRig.resetPose=true;else resetResidentPresentation(a);}}
@@ -1022,7 +1022,7 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
   // Rebuild each update: a building may keep its ID while changing its type.
   const buildingTypes=new Map();bridges.length=0;for(const b of state.buildings||[]){if(b.type==='bridge'&&b.construction?.kind!=='new')bridges.push(b);const key=b.id||`${b.x},${b.y}`;if(!buildingTypes.has(key))buildingTypes.set(key,b.type);}
   if(visible.some(usesHistoricalMan))requestHistoricalResident();
-  const distantVisible=new Set();distantResidents.beginFrame();
+  const distantVisible=new Set();distantResidents.beginFrame(state,interpolationTime,paused);
   const planes=camera?.getViewMatrix&&camera?.getProjectionMatrix?B.Frustum.GetPlanes(camera.getViewMatrix().multiply(camera.getProjectionMatrix())):null;
   let geometrySwitches=0;
   for(const c of visible){
@@ -1129,5 +1129,5 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
   wildlife.update(state,[...shore.filter(c=>c.kind!=='common-quail'&&!supplied?.supports(c)&&!['white-pelican','onager','egret','otter','glossy-ibis','marsh-harrier','pied-kingfisher','pygmy-cormorant','turtle'].includes(c.kind)&&(c.kind!=='pig'||!ambient?.hasYardPig)),...fauna.filter(c=>c.kind!=='fish'&&cityAnimalVisible(c,huntedMice)&&c.kind!=='mouse'&&c.kind!=='sheep'&&!(goats&&c.kind==='goat')&&!(jackals&&c.kind==='jackal')&&!imported?.supports(c.kind)),...jackals?[]:riteJackals],dt,faunaFrame);riteState=state;riteView=frame.funeral;funeralProps(state,riteView);festivalCourt.update(festivalView(state),state,poseTime);
  }
  function dispose(){if(disposed)return;disposed=true;distantResidents.dispose();scene.onAfterAnimationsObservable.remove(observer);for(const a of people.values())remove(a);for(const a of sheep.values())remove(a);if(bier)remove(bier);ritual.dispose();festivalCourt.dispose();carts.dispose();people.clear();sheep.clear();geometryLOD.dispose();residentTextile?.dispose();shadowShape.dispose();goats?.dispose();imported?.dispose();ambient?.dispose();jackals?.dispose();supplied?.dispose();wildlife.dispose();for(const c of containers)c?.dispose();for(const m of ownedMaterials)m.dispose();meshes.length=0;}
- return {update,resetPresentation,dispose,meshes,shadowMeshes:()=>meshes.filter(shadowFilter).concat(distantResidents.shadowMeshes()),faunaReady,residentDetailsReady:()=>historicalPromise||Promise.resolve(),rootFor(selection){return selection.citizenId!==undefined?(distantResidents.people.get(selection.citizenId)?.root||people.get(selection.citizenId)?.root):sheep.get(selection.animalId)?.root||ambient?.rootForSheep(selection.animalId)||goats?.rootFor(selection)||imported?.rootFor(selection)||jackals?.rootFor(selection)||supplied?.rootFor(selection)||wildlife.rootFor(selection);}};
+ return {update,interpolate:distantResidents.interpolate,motionStats:distantResidents.motionStats,resetPresentation,dispose,meshes,shadowMeshes:()=>meshes.filter(shadowFilter).concat(distantResidents.shadowMeshes()),faunaReady,residentDetailsReady:()=>historicalPromise||Promise.resolve(),rootFor(selection){return selection.citizenId!==undefined?(distantResidents.people.get(selection.citizenId)?.root||people.get(selection.citizenId)?.root):sheep.get(selection.animalId)?.root||ambient?.rootForSheep(selection.animalId)||goats?.rootFor(selection)||imported?.rootFor(selection)||jackals?.rootFor(selection)||supplied?.rootFor(selection)||wildlife.rootFor(selection);}};
 }

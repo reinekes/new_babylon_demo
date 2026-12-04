@@ -2319,7 +2319,7 @@ function frame(now){
  if(pending&&!canOrbit){citySimulation.whenReady(()=>requestAnimationFrame(frame));return;}
  if(canOrbit&&(pending||now-last<renderer.orbitUpdateInterval)){
   // Batch elapsed time into the next authoritative step while the player turns.
-  const drawn=renderer.drawOrbitFrame(now);
+  const drawn=renderer.drawOrbitFrame(now,citySimulation.enabled?citySimulation.generation:undefined);
   if(pending||drawn){requestAnimationFrame(frame);return;}
  }
  const fullFrameStart=performance.now();
@@ -2354,7 +2354,7 @@ function frame(now){
  if(!seasonJumping&&now-lastUI>350){update();lastUI=now;}
  renderer.selectedRoad=inspected?.roadMark&&!$('tile-detail').hidden?inspected.roadMark.id:null;
  renderer.inspected=inspected;renderer.focusCitizenId=inspectedPerson;cityAudio.tick(state,presentationPaused,cityAudioListener(renderer));
- renderer.draw(state,photo.active?null:selection,now,{paused:presentationPaused,rainReaction:rainPresentation.reaction,blessingApproach:presentationPaused?null:blessingPresentation.approach,speed:relicControlActive(state)?1:speed});if(renderer.ctx)drawRelic2D(renderer,state);
+ renderer.draw(state,photo.active?null:selection,now,{paused:presentationPaused,interpolationEpoch:citySimulation.enabled&&!presentationPaused&&canOrbit?citySimulation.generation:undefined,rainReaction:rainPresentation.reaction,blessingApproach:presentationPaused?null:blessingPresentation.approach,speed:relicControlActive(state)?1:speed});if(renderer.ctx)drawRelic2D(renderer,state);
  const windVisible=storyVisible&&!earthPresentation.active&&!catchPresentation.active&&!creatorPresentation.active&&!ceremonyActive(state);
  windPresentation.tick(state,dt,{allowOpening:canShowOpening(windPresentation)&&windVisible,visible:windVisible});
  const abundanceVisible=windVisible&&!windPresentation.active;

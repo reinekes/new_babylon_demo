@@ -178,6 +178,7 @@ export function createCitySimulation({enabled,advance,trackLifeArchive=false,mak
  return {
   get enabled(){return enabled;},
   get active(){return enabled||!!retry;},
+  get generation(){return generation;},
   get calculating(){return !!ticket&&!ticket.result;},
   get status(){return {enabled,ready,pending:!!ticket,applied,discarded,fallbacks,conflicts,replays,maxReplayMs,conflictSections:{...conflictSections},conflictPaths:[...conflictPaths],generation,lastError};},
   // Pause/load remove pending time as well. A command in a running city

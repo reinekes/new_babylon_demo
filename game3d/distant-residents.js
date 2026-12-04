@@ -1,3 +1,4 @@
+import {createConfirmedMotion} from './confirmed-resident-motion.js';
 import {createResidentBatches} from './distant-resident-batches.js';
 
 // A far resident still has an individual world transform and pickable ID. Each
@@ -57,7 +58,7 @@ export function createDistantResidents(B,scene){
   const mesh=source(part,color).createInstance('distant-'+part+'-'+id);
   mesh.metadata={citizenId:id,distantResident:part};mesh.isVisible=true;mesh.isPickable=true;return mesh;
  }
- const batches=createResidentBatches(B,source);
+ const batches=createResidentBatches(B,source),motion=createConfirmedMotion();let trackPositions=false;
  function anchor(id){
   const position=B.Vector3.Zero();let disposed=false;
   return {position,rotation:B.Vector3.Zero(),scaling:B.Vector3.One(),metadata:{citizenId:id,distantResident:'robe'},isPickable:true,
@@ -65,7 +66,13 @@ export function createDistantResidents(B,scene){
  }
  function remove(id){const p=people.get(id);if(p){p.root.dispose();people.delete(id);}return p;}
  return {
-  people,beginFrame:batches.prepare,endFrame:batches.flush,
+  people,motionStats:motion.stats,
+  beginFrame(state,now,paused){
+   trackPositions=!!state&&Number.isFinite(now)&&!paused;
+   batches.prepare();motion.begin(trackPositions?state:null,now);
+  },
+  endFrame:batches.flush,
+  interpolate:(now,planes)=>motion.present(now,planes,batches.move,batches.uploadMotion),
   update(c,look,x,height,z,yaw,native=false,batched=false){
    let p=people.get(c.id);
    if(look){
@@ -88,7 +95,9 @@ export function createDistantResidents(B,scene){
    p.x=x;p.z=z;
    // Babylon marks transforms dirty even when a setter receives its current value.
    if(root.rotation.y!==p.yaw)root.rotation.y=p.yaw;
-   if(root.position.x!==x||root.position.y!==height||root.position.z!==z)root.position.set(x,height,z);
+   if(batched&&trackPositions)motion.prepare(p,c,x,height,z);
+   else if(p.confirmed){p.confirmed=null;p.segment=null;}
+   if(!p.segment&&(root.position.x!==x||root.position.y!==height||root.position.z!==z))root.position.set(x,height,z);
    if(batched)batches.add(p);
    return root;
   },

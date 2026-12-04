@@ -261,14 +261,16 @@ export class GameRenderer3D{
   const {alpha,beta,radius,target}=this.camera;
   this.presentedOrbit={alpha,beta,radius,x:target.x,y:target.y,z:target.z};
  }
- drawOrbitFrame(now){
+ drawOrbitFrame(now,epoch){
   const previous=this.presentedOrbit,camera=this.camera;
   if(!this.layersReady||!previous||!this.state||this.photoMode||this.state.citizens.length<450)return;
   // Pan and zoom need new shadow coverage and LODs. A pure orbit uses the
   // same world-space light projection while viewing the actual scene anew.
   if(previous.radius!==camera.radius||previous.x!==camera.target.x||previous.y!==camera.target.y||previous.z!==camera.target.z)return;
-  if(previous.alpha===camera.alpha&&previous.beta===camera.beta)return;
+  const sameOrbit=previous.alpha===camera.alpha&&previous.beta===camera.beta;
   const start=performance.now();
+  const changed=epoch!==undefined&&epoch===this.interpolationEpoch&&this.actors.interpolate?.(now,this.scene.frustumPlanes);
+  if(sameOrbit&&!changed)return;
   this.refreshShadow=false;
   this.scene.render(true,true);
   const cost=performance.now()-start;
@@ -292,7 +294,9 @@ export class GameRenderer3D{
    if(shadowMap.refreshRate!==0)shadowMap.refreshRate=0;
    if(this.refreshShadow)shadowMap.resetRefreshCounter();
    const weather=weatherAt(state);
-   this.buildings.sync(state);this.landscape.update(state,state.simTime,selection);this.actors.update(state,dt,{paused,speed:options.speed??1,camera:this.camera,viewportHeight:this.engine.getRenderHeight(),weather:weather.type,rainReaction:options.rainReaction,blessingApproach:options.blessingApproach,focusAnimalId:this.inspected?.animalId,focusId:this.focusCitizenId??this.inspected?.citizenId});this.relicScene?.update(state);this.sacredEffects?.update(state,dt,{paused});this.updateLight(state,this.refreshShadow,weather);this.updateSelection();this.updateEffects(state,state.event?dt:paused?0:dt);this.miracleGarden?.update(0,{paused,celebration:miracleCelebrationView(state)});
+   const interpolationTime=options.interpolationEpoch!==undefined&&options.interpolationEpoch===this.interpolationEpoch?now:undefined;
+   this.interpolationEpoch=options.interpolationEpoch;
+   this.buildings.sync(state);this.landscape.update(state,state.simTime,selection);this.actors.update(state,dt,{paused,interpolationTime,speed:options.speed??1,camera:this.camera,viewportHeight:this.engine.getRenderHeight(),weather:weather.type,rainReaction:options.rainReaction,blessingApproach:options.blessingApproach,focusAnimalId:this.inspected?.animalId,focusId:this.focusCitizenId??this.inspected?.citizenId});this.relicScene?.update(state);this.sacredEffects?.update(state,dt,{paused});this.updateLight(state,this.refreshShadow,weather);this.updateSelection();this.updateEffects(state,state.event?dt:paused?0:dt);this.miracleGarden?.update(0,{paused,celebration:miracleCelebrationView(state)});
    if(this.refreshShadow)shadowMap.renderList=[...this.buildings.meshes,...(this.actors.shadowMeshes?.()||this.actors.meshes),...this.landscape.meshes.filter(m=>/palm/.test(m.name))].filter(m=>!m.isDisposed()&&m.isEnabled());
    this.scene.render();
    this.rememberOrbit();this.recordFrame(now,start,state,paused);
