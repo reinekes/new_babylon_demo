@@ -24,6 +24,13 @@ function cartWearAt(path,time){return path.cartWear?Math.max(0,path.cartWear-Mat
 // every cached trip in the city.
 const routeBand=wear=>Math.min(8,Math.floor((wear+1.5)/4));
 const trafficSnapshots=new WeakMap();
+// External replication can add an edge or alter a wear band in this array
+// without going through recordFootsteps on this thread.
+export function invalidateFootpathIndexes(s){
+ cache.delete(s);
+ trafficSnapshots.delete(s);
+}
+
 export function routingTraffic(s){
  const time=s.simTime||0,paths=s.footpaths;
  if(!paths?.length)return null;
@@ -286,10 +293,10 @@ export function residentFootpathPositions(s){
   if(!a||!b)return null;
   view??=terrainAccess(s);
   let edge=residentEdges.get(b);
-  if(edge?.start!==a||edge.view!==view){
+  if(edge?.start!==a||edge.view!==view||edge.ax!==a.x||edge.ay!==a.y||edge.bx!==b.x||edge.by!==b.y){
    const origin=routeStart(a,b),grid=origin&&Math.abs(origin.x-a.x)<EPSILON&&Math.abs(origin.y-a.y)<EPSILON;
    const id=grid&&footpathId(a,b);
-   edge={start:a,view,id,control:id?footpathControl(s,view,id,a,b):null};
+   edge={start:a,ax:a.x,ay:a.y,bx:b.x,by:b.y,view,id,control:id?footpathControl(s,view,id,a,b):null};
    residentEdges.set(b,edge);
   }
   if(!edge.control)return null;

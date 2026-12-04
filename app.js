@@ -132,7 +132,8 @@ import {resourceIcon} from './resource-icons.js';
 import {constructionProgress,orderedSites,floodRepairCost,boatRepairCost,boatTenderCost,joineryBoatCost,joineryUpgradeTypes,joineryUpgradeCost} from './construction.js';
 import {BUILDINGS,MIRACLES,SEASONS,build,canPlace,advanceTime,advanceFrame,advanceSeason,miracle,depthCastQuote,resolveEvent,eventReason,getCityEvent,eventAutoPause,setEventAutoPause,eventSecondsLeft,refugeeArrivalCount,populationMiracleQuote,encode,decode,terrain,count,storage,workers,goals,upgrade,upgradeCost,canUpgrade,buildingAt,yieldSummary,repairFloodDamage,repairHarborBoat,buildHarborTender} from './engine.js';
 import {createGameRenderer} from './game3d/renderer.js';
-import {workforceStats,visibleCitizens,isWorkday,networkFor} from './workforce.js';
+import {readWorkforce,workforceStats,visibleCitizens,isWorkday,networkFor,syncCitizens} from './workforce.js';
+import {createCitySimulation} from './city-simulation.js';
 import {RESOURCE_NAMES,MATERIALS,buildingKey,guardCapacity,isResidence,COMMUNAL_CAPACITY,COMMUNAL_MOOD_PENALTY,isCityFortification,isOperational,levelOf,outputMultiplier} from './definitions.js';
 import {WATCH_SHIFTS,watchShift,watchOnDuty} from './watch-house.js';
 import {DIVINE_NAMES,DOMAIN_NAMES,MOURNING_NAMES,earnedResultNames,RESULT_NAMES,usesResultNames} from './divinity.js';
@@ -150,10 +151,11 @@ const desiredRoles=new Map();
 const entityAt=(x,y)=>state.buildings.find(b=>b.x===x&&b.y===y)||(state.roads||[]).find(b=>b.x===x&&b.y===y);
 const entityName=b=>b.type==='road'?'Участок дороги':buildingPresentation(state,b).name;
 let state=useOneDayCalendar(createNewCity({centeredStart:true})),loaded=false,storageOK=true,corrupt=false,legacyRaw=null;
+const citySimulation=createCitySimulation({enabled:new URLSearchParams(location.search).get('simulation')==='worker',advance:advanceFrame});
 const saveLibrary=createSaveLibrary();
 const autosave=createAutosave({key,local:()=>localStorage,library:saveLibrary});
 window.addEventListener('storage',event=>autosave.observeStorage(event));
-try{const raw=await autosave.read();if(raw){const saved=decode(raw);if(saved){state=enableCareerRules(useOneDayCalendar(saved));loaded=true;if(JSON.parse(raw).version<22)legacyRaw=raw;}else corrupt=true;}}catch{storageOK=false;}
+try{const raw=await autosave.read();if(raw){const saved=decode(raw);if(saved){state=enableCareerRules(useOneDayCalendar(saved));if(citySimulation.enabled)syncCitizens(state);loaded=true;if(JSON.parse(raw).version<22)legacyRaw=raw;}else corrupt=true;}}catch{storageOK=false;}
 let savesUI=null,switchingCity=false,citySwitchRevision=0,cityWriteController=null,saveRevision=0;
 let autosaveStatus='';
 let encyclopediaUI=null,encyclopediaRequest=0;
@@ -164,7 +166,7 @@ let quotedArrivalHome,quotedAbundance,quotedFishingYard,quotedDepthTarget;
 const frameClock=createFrameClock();
 let paused=true,speed=1,last=performance.now(),selection=null,inspected=null,toastTimer,modalKind=null,lastUI=0,lastSave=0,newsSignature='';
 const ceremonySpeed=createCeremonySpeedControl();
-function resetFrameClock(){frameClock.reset();last=performance.now();}
+function resetFrameClock(){citySimulation.cancel();frameClock.reset();last=performance.now();}
 function setSpeed(value){if(value!==speed)resetFrameClock();speed=value;for(const button of document.querySelectorAll('[data-speed]')){const active=Number(button.dataset.speed)===speed;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));}}
 function syncCeremonySpeed(){const next=ceremonySpeed(state,speed);if(next!==speed)setSpeed(next);}
 const dialog=$('dialog');
@@ -313,8 +315,8 @@ const miracleStories=[
  abundancePresentation,sunlightPresentation,revelationPresentation,shapingPresentation,arrivalPresentation,
  blessingPresentation,peacePresentation,starPresentation,depthPresentation,landPresentation,inannaPresentation
 ];
-const photo=createPhotoMode({renderer,canvas:$('city'),getState:()=>state,onEnter:()=>{photoWasPaused=paused;paused=true;renderer.photoMode=true;},onExit:()=>{renderer.photoMode=false;paused=photoWasPaused;update();},onMessage:text=>toast(text)});
-const relicUI=createRelicControls({root:$('city').parentNode,getState:()=>state,renderer,getPaused:()=>paused,onMessage:text=>toast(text),onChange:text=>{toast(text);save();update();checkDialogs();},onPause:()=>{paused=!paused;save();update();},onStart:()=>{if(dialog.open)closeDialog();paused=false;setSpeed(1);selection=null;inspected=null;inspectedPerson=null;inspectedDeposit=null;roadMode=false;renderer.setRoadMode(false);resetRoadDraw();$('tile-detail').hidden=true;const c=state.citizens.find(c=>c.id===relicQuestView(state)?.actorId);if(c)renderer.focusOn(c.x,c.y);}});
+const photo=createPhotoMode({renderer,canvas:$('city'),getState:()=>state,onEnter:()=>{citySimulation.cancel();photoWasPaused=paused;paused=true;renderer.photoMode=true;},onExit:()=>{renderer.photoMode=false;paused=photoWasPaused;update();},onMessage:text=>toast(text)});
+const relicUI=createRelicControls({root:$('city').parentNode,getState:()=>state,renderer,getPaused:()=>paused,onMessage:text=>toast(text),onChange:text=>{toast(text);save();update();checkDialogs();},onPause:()=>{resetFrameClock();paused=!paused;save();update();},onStart:()=>{if(dialog.open)closeDialog();paused=false;setSpeed(1);selection=null;inspected=null;inspectedPerson=null;inspectedDeposit=null;roadMode=false;renderer.setRoadMode(false);resetRoadDraw();$('tile-detail').hidden=true;const c=state.citizens.find(c=>c.id===relicQuestView(state)?.actorId);if(c)renderer.focusOn(c.x,c.y);}});
 // Capture before all city handlers: only the quest, camera, sound and pause remain.
 document.addEventListener('click',event=>{if(!relicControlActive(state))return;const target=event.target;if(target.closest?.('.relic-hud,.game3d-options,.panel-controls,.event-pause-setting,.uruk-menu-settings > summary,[data-uruk-action="menu"],[data-uruk-close]')||['city','pause','toggle-sound','zoom-out','zoom-in','home','overview'].includes(target.id))return;event.preventDefault();event.stopImmediatePropagation();toast('Ты ведёшь избранного: городские команды закрыты до возвращения.');},true);
 
@@ -329,8 +331,9 @@ function markSaved(backend){
  storageOK=true;$('save-status').textContent='●  Сохранено';
  $('save-status').title=`Город, жители и грузы сохранены в этом браузере (${backend})`;
 }
-async function save(){
+async function save(checkpoint=false){
  if(switchingCity)return false;
+ if(!checkpoint)citySimulation.command();
  const revision=++saveRevision,backup=legacyRaw;
  autosaveStatus='Идёт автосохранение…';savesUI?.refreshAutosave();
  try{
@@ -1492,7 +1495,7 @@ function renderFestival(){
  dialog.classList.toggle('festival-live',f.active);
  $('festival-title').textContent=f.title||(first?'Первая кружка пива':'Ночь огней');
  setHTML($('festival-content'),`<p>${esc(f.label)}</p><p class="festival-progress" role="status">${esc(f.progress.text)}</p><div class="festival-cost">${['prestige','food','beer'].filter(k=>cost[k]>0).map(k=>`<span>${resourceIcon(k)}${rounded(cost[k])} ${label(k)}</span>`).join('')}</div><p>${first?'Первую настоящую партию отмечают один раз. Один напиток становится угощением; жители сами придут к пивоварне.': 'Жители принесут угощение к храму. После ужина сытые взрослые соберутся во дворе; настроение +8, личная вера +4 у пришедших. Семена и еда на один полный ужин остаются в запасе.'}</p>${f.active?`<p>${esc(venue)}: ${['food','beer'].filter(k=>cost[k]>0).map(k=>`${rounded(f.delivered[k]||0)} / ${cost[k]} ${label(k)}`).join(' · ')}<br>Гостей: ${f.participants}</p>`:''}${f.warning?`<p class="warning-note">${esc(f.warning)}</p>`:''}${f.active?'':`<button class="primary" id="festival-order" ${f.reason?'disabled':''}>Подготовить Ночь огней</button>`}${f.active?`<button class="primary" id="festival-progress-toggle">${paused?(f.stage==='celebrating'?'Продолжить пир':'Продолжить подготовку'):(f.stage==='celebrating'?'Приостановить пир':'Приостановить подготовку')}</button><button class="secondary" id="festival-watch">Смотреть на карте</button><button class="secondary" id="festival-cancel">Закончить / отменить</button><button class="secondary" id="festival-skip-season">Закончить и перейти к следующему сезону</button>`:''}<small class="festival-reason">${esc(f.active?'Припасы доставляются автоматически и при открытом окне. Во время самого пира календарь стоит; люди продолжают праздник. До начала пира отмена возвращает неиспользованные припасы.':f.reason||'Материалы зарезервируются в местных складах; носильщики принесут их по дорогам.')}</small><small class="festival-reason">Песня звучит во время самого пира, когда включён звук. <button class="city-tools-link" data-open-song-encyclopedia>Тексты и значения песен</button></small>`);
- if($('festival-order'))$('festival-order').onclick=()=>{const r=orderFestival(state);if(mutate(r,r.warning||'Жители готовят Ночь огней')){paused=false;save();renderFestival();}};if($('festival-progress-toggle'))$('festival-progress-toggle').onclick=()=>{paused=!paused;save();renderFestival();};if($('festival-watch'))$('festival-watch').onclick=()=>{const view=festivalView(state),p=view?.court||view;closeDialog();if(p)renderer.focusOn(p.x,p.y);};if($('festival-skip-season'))$('festival-skip-season').onclick=jumpSeason;if($('festival-cancel'))$('festival-cancel').onclick=()=>{if(mutate(cancelFestival(state),'Праздник завершён, неиспользованные припасы возвращены'))renderFestival();};$('festival-content').querySelector('[data-open-song-encyclopedia]').onclick=showEncyclopedia;
+ if($('festival-order'))$('festival-order').onclick=()=>{const r=orderFestival(state);if(mutate(r,r.warning||'Жители готовят Ночь огней')){paused=false;save();renderFestival();}};if($('festival-progress-toggle'))$('festival-progress-toggle').onclick=()=>{resetFrameClock();paused=!paused;save();renderFestival();};if($('festival-watch'))$('festival-watch').onclick=()=>{const view=festivalView(state),p=view?.court||view;closeDialog();if(p)renderer.focusOn(p.x,p.y);};if($('festival-skip-season'))$('festival-skip-season').onclick=jumpSeason;if($('festival-cancel'))$('festival-cancel').onclick=()=>{if(mutate(cancelFestival(state),'Праздник завершён, неиспользованные припасы возвращены'))renderFestival();};$('festival-content').querySelector('[data-open-song-encyclopedia]').onclick=showEncyclopedia;
 }
 async function showEncyclopedia(){
  if(relicControlActive(state)){toast('Сначала заверши путь избранного');return;}
@@ -1835,11 +1838,11 @@ function update(){
  $('test-resources').disabled=false;$('test-resources').title='Открыть вкладку тестирования: события, ресурсы, улучшения и похороны';
  document.body.classList.toggle('relic-control-active',relicControlActive(state));for(const el of document.querySelectorAll('.build-panel,#miracles,.time-controls [data-speed],#next-season,#day-cycle,#open-photo'))el.inert=relicControlActive(state);relicUI.refresh();
  const foodReport=renderFoodWarnings();
- const r=state.resources,stats=workforceStats(state),marketPorters=state.citizens.filter(c=>c.tradeJob||c.saleJob).length,quarterPorters=state.citizens.filter(c=>c.districtJob).length;
+ const r=state.resources,stats=citySimulation.enabled?readWorkforce(state):workforceStats(state),marketPorters=state.citizens.filter(c=>c.tradeJob||c.saleJob).length,quarterPorters=state.citizens.filter(c=>c.districtJob).length;
  const balance=seasonBalance(state);
  resourceBar.render(state,balance,storage(state),foodReport.forecast.reserve,foodReport);
  $('population').title=`Дети: ${state.citizens.filter(c=>c.age<16).length} · взрослые: ${state.citizens.filter(c=>c.age>=16&&c.age<55).length} · пожилые: ${state.citizens.filter(c=>c.age>=55).length}`;$('population').textContent=`${state.population} / ${state.capacity}`;$('happiness').textContent=`☀ ${Math.round(state.happiness)}%`;$('happiness').style.color=state.happiness<40?'#aa654a':'';
- const efficiency=workers(state);const ground=!state.buildings.some(b=>b.type==='granary'&&(!b.construction||b.construction.kind==='upgrade'));$('ground-storage-note').hidden=!ground;$('ground-storage-note').textContent=state.buildings.some(b=>b.starterHut)?'Запасы и припасы хранятся внутри домов':'Без амбара · запасы на земле у разгрузки';$('workers').textContent=`${stats.employed+stats.builders+(stats.carriers??0)+(stats.manualGatherers??0)+marketPorters+quarterPorters} / ${state.population}`;$('labor-meter').style.width=`${efficiency*100}%`;
+ const efficiency=workers(state,citySimulation.enabled?stats:undefined);const ground=!state.buildings.some(b=>b.type==='granary'&&(!b.construction||b.construction.kind==='upgrade'));$('ground-storage-note').hidden=!ground;$('ground-storage-note').textContent=state.buildings.some(b=>b.starterHut)?'Запасы и припасы хранятся внутри домов':'Без амбара · запасы на земле у разгрузки';$('workers').textContent=`${stats.employed+stats.builders+(stats.carriers??0)+(stats.manualGatherers??0)+marketPorters+quarterPorters} / ${state.population}`;$('labor-meter').style.width=`${efficiency*100}%`;
  $('labor-note').textContent=state.funeral&&state.funeral.scope!=='family'?'Траурная процессия. Назначения и все грузы сохранены; работа продолжится после возвращения.':stats.disconnected?`Нет пути к ${stats.disconnected} рабочим зданиям. Нужен мост или склад на этом берегу.`:`Строители: ${stats.builders} · носильщики: ${stats.carriers??0} · площадки: ${stats.sites} · рынок: ${marketPorters} · склады: ${quarterPorters}. Собирают: ${stats.working} · несут груз: ${stats.carrying}. Ресурсы поступают только после доставки.`;
  $('date').title='Месяц длится одни сутки. На скорости 1× год проходит за 20 минут. За год города жители взрослеют на 2 года, дети работают с 16 лет.';const calendar=calendarAt(state);$('date').textContent=`Год ${state.year} · ${SEASONS[state.season]} · ${calendar.monthName}`;$('season-icon').textContent=['❀','☀','❧','❄'][state.season];
  setHTML($('season-track'),monthTrackHTML(state));
@@ -2196,14 +2199,14 @@ async function archiveCurrentCity(){
 }
 async function replaceCity(next,{fresh=false}={}){
  if(switchingCity)throw Error('Дождись завершения загрузки города.');
- switchingCity=true;paused=true;saveRevision++;const revision=++citySwitchRevision;
+ citySimulation.cancel();switchingCity=true;paused=true;saveRevision++;const revision=++citySwitchRevision;
  try{
   await archiveCurrentCity();
   if(revision!==citySwitchRevision)throw Error('Загрузка отменена. Текущий город остался открытым.');
   const nextState=enableCareerRules(useOneDayCalendar(next));
   cityWriteController=new AbortController();
   const backend=await autosave.write(encode(nextState),legacyRaw,cityWriteController.signal);
-  cityWriteController=null;state=nextState;loaded=true;legacyRaw=null;resetCityPresentation();markSaved(backend);update();
+  cityWriteController=null;state=nextState;loaded=true;legacyRaw=null;resetCityPresentation();markSaved(backend);if(citySimulation.enabled)syncCitizens(state);update();
   if(fresh)intro();else{toast('Город загружен. Предыдущая история лежит в архиве. Нажми ▶, чтобы продолжить.');checkDialogs();}
  }finally{cityWriteController=null;switchingCity=false;}
 }
@@ -2248,7 +2251,7 @@ $('pause').onclick=()=>{if(state.lost&&!state.funeral)return;resetFrameClock();p
 for(const el of document.querySelectorAll('[data-speed]'))el.onclick=()=>setSpeed(Number(el.dataset.speed));setSpeed(speed);
 async function jumpSeason(){
  if(seasonJumping)return;const reason=seasonJumpReason(state);if(reason){toast(reason);return;}
- const before=encode(state);seasonJumping=true;document.body.classList.add('season-jumping');seasonVeil.hidden=false;seasonVeil.textContent='Смена сезона';$('city').parentNode.setAttribute('aria-busy','true');
+ citySimulation.cancel();const before=encode(state);seasonJumping=true;document.body.classList.add('season-jumping');seasonVeil.hidden=false;seasonVeil.textContent='Смена сезона';$('city').parentNode.setAttribute('aria-busy','true');
  try{
   if(modalKind==='festival')closeDialog();
   await new Promise(resolve=>requestAnimationFrame(resolve));seasonVeil.classList.add('visible');
@@ -2264,7 +2267,7 @@ $('next-season').setAttribute('aria-label','Следующий сезон');$('n
 $('day-cycle').onclick=()=>{const clock=lightingAt(state.simTime),target=isWorkday(state.simTime)?20.25:6,seconds=((target-clock.hour+24)%24)*DAY_SECONDS/24+.05;advanceTime(state,seconds);renderer.lightMode='auto';save();update();checkDialogs();};
 $('zoom-in').onclick=()=>renderer.zoomBy?renderer.zoomBy(.2):renderer.zoom=Math.min(3,renderer.zoom+.2);$('zoom-out').onclick=()=>renderer.zoomBy?renderer.zoomBy(-.2):renderer.zoom=Math.max(.3,renderer.zoom-.2);$('home').onclick=()=>renderer.home();$('overview').onclick=()=>renderer.overview();
 dialog.addEventListener('cancel',e=>{e.preventDefault();if(modalKind==='mode'&&dialog.dataset.replace==='true'){closeDialog();return;}if(modalKind?.endsWith('-ending')||['help','reset','pantheon','construction','residents','confirmation','water-project','household-initiative','trade','supply','citytools','festival','life','relicIntro','encyclopedia','saves','civic-order'].includes(modalKind)){closeDialog();checkDialogs();}});
-document.addEventListener('keydown',e=>{if(seasonJumping){e.preventDefault();return;}if(relicControlActive(state)){if(e.code==='Space'&&!['INPUT','SELECT','BUTTON'].includes(e.target.tagName)){e.preventDefault();paused=!paused;save();update();}return;}if(photo.active||dialog.open||['INPUT','TEXTAREA','SELECT','SUMMARY'].includes(e.target.tagName))return;if(e.code==='KeyR'&&selection){e.preventDefault();rotatePlacement(e.shiftKey?-1:1);return;}if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();paused=!paused;save();update();}if(e.key==='Escape'){if(testMapUpgrade){testMapUpgrade=false;document.body.classList.remove('test-map-upgrade');toast('Тестовое улучшение закончено');return;}if(roadMode){leaveRoadEditor();$('tile-detail').hidden=true;}if(selection)choose(selection);else{inspected=null;$('tile-detail').hidden=true;}}if(/^[1-9]$/.test(e.key))choose(Object.keys(BUILDINGS)[Number(e.key)-1]);});
+document.addEventListener('keydown',e=>{if(seasonJumping){e.preventDefault();return;}if(relicControlActive(state)){if(e.code==='Space'&&!['INPUT','SELECT','BUTTON'].includes(e.target.tagName)){e.preventDefault();resetFrameClock();paused=!paused;save();update();}return;}if(photo.active||dialog.open||['INPUT','TEXTAREA','SELECT','SUMMARY'].includes(e.target.tagName))return;if(e.code==='KeyR'&&selection){e.preventDefault();rotatePlacement(e.shiftKey?-1:1);return;}if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();resetFrameClock();paused=!paused;save();update();}if(e.key==='Escape'){if(testMapUpgrade){testMapUpgrade=false;document.body.classList.remove('test-map-upgrade');toast('Тестовое улучшение закончено');return;}if(roadMode){leaveRoadEditor();$('tile-detail').hidden=true;}if(selection)choose(selection);else{inspected=null;$('tile-detail').hidden=true;}}if(/^[1-9]$/.test(e.key))choose(Object.keys(BUILDINGS)[Number(e.key)-1]);});
 document.addEventListener('visibilitychange',()=>{resetFrameClock();if(document.hidden&&loaded)save();});
 let shownEvent=null,shownFeast=null,shownMiracle=null,lastBeerStatus=state.firstBeerFeast?.status;
 const ceremonyControls=document.createElement('div');ceremonyControls.className='ceremony-notice';ceremonyControls.hidden=true;
@@ -2302,8 +2305,15 @@ function frame(now){
  syncCeremonySpeed();
  const elapsedMs=Math.max(0,now-last),dt=Math.min(250,elapsedMs);last=now;
  const windowBlocks=dialog.open&&modalKind!=='festival'&&!ceremonyActive(state),presentationPaused=seasonJumping||document.hidden||photo.active||paused||windowBlocks||!!state.event&&state.godhood?.namelessEndingAt===undefined;
- if(presentationPaused||state.lost&&!state.funeral)frameClock.reset();
- if(!presentationPaused&&(!state.lost||state.funeral)){const oldTick=state.tick,oldEvent=getCityEvent(state),inannaMeeting=state.miracleCelebration?.kind==='inanna';advanceFrame(state,frameClock.next(elapsedMs/1000),relicControlActive(state)?1:speed);if(state.tick!==oldTick||inannaMeeting&&!state.miracleCelebration||oldEvent!==getCityEvent(state)||state.event||state.lost||state.won&&!state.continued){save();update();checkDialogs();}if(now-lastSave>3000){save();lastSave=now;}}
+ if(presentationPaused||state.lost&&!state.funeral){citySimulation.cancel();frameClock.reset();}
+ if(!presentationPaused&&(!state.lost||state.funeral)){
+  const oldTick=state.tick,oldEvent=getCityEvent(state),inannaMeeting=state.miracleCelebration?.kind==='inanna';
+  const checkpointDue=now-lastSave>3000,asyncSimulation=citySimulation.active;
+  if(asyncSimulation)citySimulation.step(state,frameClock.next(elapsedMs/1000),relicControlActive(state)?1:speed,checkpointDue?()=>save(true):undefined);
+  else advanceFrame(state,frameClock.next(elapsedMs/1000),relicControlActive(state)?1:speed);
+  if(state.tick!==oldTick||inannaMeeting&&!state.miracleCelebration||oldEvent!==getCityEvent(state)||state.event||state.lost||state.won&&!state.continued){save(true);update();checkDialogs();}
+  if(checkpointDue){if(!asyncSimulation)save(true);lastSave=now;}
+ }
  syncCeremonySpeed();ceremonyPresentation();
  const currentStory=miracleStories.find(scene=>scene.active);
  const openingAllowed=!presentationPaused&&!ceremonyActive(state);
@@ -2321,7 +2331,8 @@ function frame(now){
   visible:storyVisible&&!earthPresentation.active&&!catchPresentation.active&&!ceremonyActive(state)});
  if(!seasonJumping&&now-lastUI>350){update();lastUI=now;}
  renderer.selectedRoad=inspected?.roadMark&&!$('tile-detail').hidden?inspected.roadMark.id:null;
- renderer.inspected=inspected;renderer.focusCitizenId=inspectedPerson;cityAudio.tick(state,presentationPaused,cityAudioListener(renderer));renderer.draw(state,photo.active?null:selection,now,{paused:presentationPaused,rainReaction:rainPresentation.reaction,blessingApproach:presentationPaused?null:blessingPresentation.approach,speed:relicControlActive(state)?1:speed});if(renderer.ctx)drawRelic2D(renderer,state);
+ renderer.inspected=inspected;renderer.focusCitizenId=inspectedPerson;cityAudio.tick(state,presentationPaused,cityAudioListener(renderer));
+ renderer.draw(state,photo.active?null:selection,now,{paused:presentationPaused,rainReaction:rainPresentation.reaction,blessingApproach:presentationPaused?null:blessingPresentation.approach,speed:relicControlActive(state)?1:speed});if(renderer.ctx)drawRelic2D(renderer,state);
  const windVisible=storyVisible&&!earthPresentation.active&&!catchPresentation.active&&!creatorPresentation.active&&!ceremonyActive(state);
  windPresentation.tick(state,dt,{allowOpening:canShowOpening(windPresentation)&&windVisible,visible:windVisible});
  const abundanceVisible=windVisible&&!windPresentation.active;
@@ -2346,7 +2357,10 @@ function frame(now){
  depthPresentation.tick(state,dt,{allowOpening:canShowOpening(depthPresentation)&&depthVisible,visible:depthVisible,rippleVisible:!document.hidden&&!seasonJumping});
  landPresentation.tick(state,dt,{allowOpening:canShowOpening(landPresentation)&&!depthPresentation.active,visible:landVisible&&!depthPresentation.active});
  inannaPresentation.tick(state,dt,{allowOpening:canShowOpening(inannaPresentation)&&!depthPresentation.active&&!landPresentation.active,visible:inannaVisible&&!depthPresentation.active&&!landPresentation.active});
- requestAnimationFrame(frame);
+ if(citySimulation.active)citySimulation.whenReady(()=>requestAnimationFrame(frame));
+ else{
+  requestAnimationFrame(frame);
+ }
 }
 urukUI=createUrukInterface({getState:()=>state,getEventAutoPause:eventAutoPause,onEventAutoPause:changeEventAutoPause,onResize:()=>renderer.resize()});
 const resourceBar=createResourceBar($('resources'));

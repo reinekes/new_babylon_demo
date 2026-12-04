@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {advanceTime,build,createGame,decode,encode} from '../engine.js';
 import {districtPickup,requestTransfer,setStoreMinimum,syncDistrictJobs,validateDistricts} from '../district-logistics.js';
 import {putStock,stockStores,storeCapacity,storeStock,syncInventory,takeStock} from '../inventory.js';
-import {networkFor,syncCitizens} from '../workforce.js';
+import {captureWorkforceRuntime,restoreWorkforceRuntime,invalidateAssignments,networkFor,syncCitizens} from '../workforce.js';
 
 function twoOrders() {
  const s=createGame({start:'established'});
@@ -159,4 +159,27 @@ test('finishing an overflow delivery restores the idle porter’s usual store',(
  assert.equal(storeStock(s,destination,'wood')-before,load);
  assert.equal(c.store,near);
  assert.equal(s.citizens,roster);
+});
+
+
+test('a second simulation owner resumes individual porter decisions from a compact plan',()=>{
+ const {s,returning,owner}=twoOrders();
+ const snapshot=captureWorkforceRuntime(s);
+ assert.ok(snapshot.plan);
+ assert.deepEqual(captureWorkforceRuntime(s,snapshot.revision),{revision:snapshot.revision,released:[],evening:undefined});
+ const remote=structuredClone(s);
+ restoreWorkforceRuntime(remote,structuredClone(snapshot));
+ const localRoster=s.citizens,remoteRoster=remote.citizens;
+ advanceTime(s,.01);advanceTime(remote,.01);
+ assert.equal(s.citizens,localRoster);
+ assert.equal(remote.citizens,remoteRoster);
+ assert.equal(returning.districtJob,owner.districtJob);
+ assert.deepEqual(remote,s);
+ const next=captureWorkforceRuntime(s,snapshot.revision);
+ assert.equal(next.plan,undefined);
+ restoreWorkforceRuntime(remote,next);
+ invalidateAssignments(s);
+ restoreWorkforceRuntime(remote,captureWorkforceRuntime(s,next.revision));
+ syncCitizens(s);syncCitizens(remote);
+ assert.deepEqual(remote,s);
 });

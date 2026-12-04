@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createGame,advanceTime,build,encode,decode} from '../engine.js';
 import {layRoad,roadIsBuilt} from '../roads.js';
-import {footpathRibbonPoint,recordFootsteps,visibleFootpaths,streetCurveLookup,residentFootpathPositions} from '../footpaths.js';
+import {footpathRibbonPoint,invalidateFootpathIndexes,routingTraffic,recordFootsteps,visibleFootpaths,streetCurveLookup,residentFootpathPositions} from '../footpaths.js';
 import {navigationSegmentClear} from '../navigation.js';
 import {networkFor,visibleCitizens} from '../workforce.js';
 
@@ -127,4 +127,29 @@ test('a long street and its trodden route share a gradual sweep through grid jun
  }
  assert.ok(drifts.some(v=>Math.abs(v)>.06),'the sweep is visible at city scale');
  assert.ok(drifts.filter((d,i)=>i&&d*drifts[i-1]<0).length<=2,'no alternating excursion at every cell');
+});
+
+
+test('replicated edges and wear bands are visible to the next walker',()=>{
+ const s=createGame({start:'established'}),a=point(1.5,1.5),b=point(2.5,2.5),c=point(3.5,2.5);
+ recordFootsteps(s,a,b,4);
+ assert.ok(routingTraffic(s));
+ const remote={a:{...b},b:{...c},at:s.simTime,wear:12};
+ s.footpaths.push(remote);
+ invalidateFootpathIndexes(s);
+ assert.equal(routingTraffic(s).maxBand,3);
+ recordFootsteps(s,b,c,1);
+ assert.equal(s.footpaths.length,2);
+ assert.equal(remote.wear,13);
+});
+
+test('a replicated resident route can edit the coordinates of existing waypoint objects',()=>{
+ const s=createGame({start:'established'}),a=point(4.5,2.5),b=point(5.5,2.5);
+ const c={route:[a,b],routeIndex:1,x:4.9,y:2.5};
+ const view=residentFootpathPositions(s);
+ assert.ok(view(c));
+ Object.assign(a,{x:7.5,y:2.5});Object.assign(b,{x:7.5,y:3.5});
+ Object.assign(c,{x:7.5,y:2.8});
+ const freshResult=view({...c,route:[{...a},{...b}]});
+ assert.deepEqual(view(c),freshResult);
 });

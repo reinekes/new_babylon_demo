@@ -90,6 +90,65 @@ import {onBridge,isDryPoint} from './world.js';
 import {createWalkingNetwork,shortestWalkingPath,nearestWalkingNode,navigationSegmentClear,navigationDistance} from './navigation.js';
 
 const caches=new WeakMap();
+const planRevisions=new WeakMap();
+
+// A new owner of the city must resume the same assignment decision. Store
+// IDs and keys at the thread boundary, then bind them to the receiving city.
+export function captureWorkforceRuntime(s,lastRevision){
+ const cache=caches.get(s),revision=cache?.synced==null?0:planRevisions.get(s)||0;
+ const snapshot={revision,released:Array.from(cache?.releasedPorters||[],c=>c.id),evening:eveningVisitCheck.get(s)};
+ if(!revision||revision===lastRevision)return snapshot;
+ snapshot.plan={
+  // The geometry prefix uses a local topology revision. Restore its local equivalent.
+  signature:cache.synced.slice(cache.signature.length),
+  waiting:cache.waitingForPrivateHome?.map(c=>c.id)||[],
+  porters:cache.porters.map(c=>c.id),
+  jobs:cache.ordinaryJobs.map(buildingKey),
+  camps:[...cache.camps],
+  canals:cache.openCanals.map(buildingKey),
+  sites:cache.openConstruction.map(({b,duty,project,localCrew,supplyHomes,hasCarrier})=>({
+   key:buildingKey(b),duty,organizer:project?.organizerId,localCrew,
+   supplyHomes:supplyHomes?[...supplyHomes]:null,hasCarrier
+  })),
+  orders:cache.marketOrders.map(({sale,q})=>({sale,id:q.id}))
+ };
+ return snapshot;
+}
+
+export function restoreWorkforceRuntime(s,snapshot){
+ if(!snapshot)return;
+ if(snapshot.evening===undefined)eveningVisitCheck.delete(s);
+ else eveningVisitCheck.set(s,snapshot.evening);
+ let cache=caches.get(s);
+ if(!snapshot.revision){
+  if(cache){cache.synced=null;cache.releasedPorters=null;}
+  return;
+ }
+ const plan=snapshot.plan;
+ if(plan){
+  networkFor(s,{materializeRoads:false});
+  cache=caches.get(s);
+  const people=new Map(s.citizens.map(c=>[c.id,c]));
+  const sites=new Map(constructionEntities(s).map(b=>[buildingKey(b),b]));
+  cache.waitingForPrivateHome=plan.waiting.map(id=>people.get(id)).filter(Boolean);
+  cache.porters=plan.porters.map(id=>people.get(id)).filter(Boolean);
+  cache.ordinaryJobs=plan.jobs.map(key=>sites.get(key)).filter(Boolean);
+  cache.camps=new Set(plan.camps);
+  cache.openCanals=plan.canals.map(key=>sites.get(key)).filter(Boolean);
+  cache.openConstruction=plan.sites.filter(site=>sites.has(site.key)).map(site=>({
+   b:sites.get(site.key),duty:site.duty,project:site.organizer==null?null:{organizerId:site.organizer},
+   localCrew:site.localCrew,supplyHomes:site.supplyHomes?new Set(site.supplyHomes):null,hasCarrier:site.hasCarrier
+  }));
+  cache.marketOrders=plan.orders.map(({sale,id})=>({sale,q:(sale?s.trade?.sales:s.trade?.deliveries)?.find(q=>q.id===id)})).filter(({q})=>q);
+  cache.synced=cache.signature+plan.signature;
+  planRevisions.set(s,snapshot.revision);
+ }
+ if(!cache||cache.synced==null||planRevisions.get(s)!==snapshot.revision)throw Error('Missing workforce plan for simulation handoff');
+ if(snapshot.released.length){
+  const people=new Map(s.citizens.map(c=>[c.id,c]));
+  cache.releasedPorters=new Set(snapshot.released.map(id=>people.get(id)).filter(Boolean));
+ }else cache.releasedPorters=null;
+}
 const hasCargo=c=>Object.values(c.cargo).some(v=>v>0);
 const hasBuildCargo=c=>Object.values(c.buildCargo||{}).some(v=>v>0);
 export function invalidateAssignments(s){const cache=caches.get(s);if(cache)cache.synced=null;}
@@ -888,6 +947,7 @@ export function syncCitizens(s){
  cache.porters=citizens.filter(c=>canWork(c)&&(c.workplace?ctx.buildings.get(c.workplace)?.type==='depot':!c.guardPost&&['auto','carrier'].includes(c.role)));
  cache.ordinaryJobs=jobs.filter(b=>!['depot','musicHouse','granary'].includes(b.type)&&(b.type!=='field'||fieldActive(s,b)));
  s.citizens=citizens;reconcileCatFishing(s);advanceGathering(s);cache.synced=signature;
+ planRevisions.set(s,(planRevisions.get(s)||0)+1);
 }
 
 function workshopIncoming(s,key,k){return (s.district?.jobs||[]).filter(q=>q.target===key&&q.resource===k).reduce((n,q)=>n+q.remaining+s.citizens.filter(c=>c.districtJob===q.id).reduce((a,c)=>a+(c.cargo?.[k]||0),0),0);}
@@ -1966,10 +2026,40 @@ export function visibleCitizens(s){
  return people;
 }
 export function workforceStats(s){
- syncCitizens(s);const ctx=context(s),people=s.citizens;
+ syncCitizens(s);const ctx=context(s);
  const disconnected=s.buildings.filter(b=>isOperational(b)&&Object.keys(BUILDINGS[b.type].output).length).filter(b=>{
   const p=ctx.ports.get(buildingKey(b));return !p||!closestStore(s,ctx,buildingKey(b))||!s.buildings.some(h=>isResidence(h)&&ctx.ports.get(buildingKey(h))&&routeBetween(s,ctx.ports.get(buildingKey(h)).key,p.key,ctx));
  }).length;
+ return workforceCounts(s,disconnected);
+}
+
+// A HUD refresh observes the last committed roster. Reading component IDs
+// avoids assigning workers, reserving cargo, or searching a path per building.
+export function readWorkforce(s,network){
+ // A city whose geometry just changed can be displayed before its next step.
+ // Build that one view separately so a read cannot replace dispatcher caches.
+ network??=cachedStreetsFor(s)?caches.get(s).network:networkFor({...s},{materializeRoads:false});
+ const components=new Map();
+ for(const p of network.ports){
+  if(!p.building.siteKey&&network.components.has(p.key))components.set(buildingKey(p.building),network.components.get(p.key));
+ }
+ const stores=stockStores(s);
+ if(!stores.length){
+  const home=s.buildings.find(b=>isResidence(b)&&isComplete(b));
+  if(home)stores.push(home);
+ }
+ const reachable=buildings=>new Set(buildings.map(b=>components.get(buildingKey(b))).filter(component=>component!==undefined));
+ const homes=reachable(s.buildings.filter(isResidence)),warehouses=reachable(stores);
+ const disconnected=s.buildings.filter(b=>{
+  if(!isOperational(b)||!Object.keys(BUILDINGS[b.type].output).length)return false;
+  const component=components.get(buildingKey(b));
+  return !homes.has(component)||!warehouses.has(component);
+ }).length;
+ return workforceCounts(s,disconnected);
+}
+
+function workforceCounts(s,disconnected){
+ const people=s.citizens;
  return {total:people.length,employed:people.filter(c=>c.work).length,builders:people.filter(c=>c.site&&c.siteDuty==='builder').length,carriers:people.filter(c=>c.site&&c.siteDuty==='carrier').length,sites:constructionEntities(s).filter(b=>b.construction).length,working:people.filter(c=>['working','manualGathering'].includes(c.phase)).length,manualGatherers:people.filter(c=>c.manualGathering).length,carrying:people.filter(c=>c.clothingLoad>0||craftLoad(c)>0||c.seedFood>0||c.pantryFood>0||hasCargo(c)||Object.values(c.buildCargo||{}).some(n=>n>0)).length,atHome:people.filter(c=>['home','resting'].includes(c.phase)).length,disconnected,deliveries:s.deliveries};
 }
 

@@ -65,3 +65,16 @@ test('a lit window remains eligible at valley scale only while it is in the came
  scene.metadata.nightWindows=false;assert.deepEqual(read().data,[]);
  scene.metadata.nightWindows=true;lamp.isInFrustum=()=>false;assert.deepEqual(read().data,[]);
 });
+
+test('both parts of a distant resident outside the view skip per-mesh work and return on camera entry',()=>{
+ let matrices=0;
+ const robe=mesh({metadata:{distantResident:'robe'},scaling:{x:1,y:1,z:1},position:{x:20},
+   getAbsolutePosition(){return this.position},computeWorldMatrix(){matrices++},isInFrustum:()=>true});
+ const skin=mesh({metadata:{distantResident:'skin'},parent:robe,computeWorldMatrix(){matrices++},isInFrustum:()=>true});
+ const scene={meshes:[robe,skin],activeCamera:{layerMask:1},frustumPlanes:[{dotCoordinate:p=>10-p.x}]};
+ const candidates=createRenderableMeshCandidates(scene);
+ assert.equal(candidates().length,0);assert.equal(matrices,0);
+ robe.position.x=11;
+ assert.deepEqual(candidates().data,[robe,skin]);
+ assert.equal(matrices,2);
+});

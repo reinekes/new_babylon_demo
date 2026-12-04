@@ -52,6 +52,9 @@ function indexMealOrders(s,pass,protectedJobs){
 }
 /** A transient read-only index: no saved cache and no repeated resident scan per job. */
 const districtJobLookups=new WeakMap();
+// A replicated batch can reorder jobs in place without changing array length.
+export function invalidateDistrictJobLookup(s){districtJobLookups.delete(s.district?.jobs);}
+
 
 // The queue appends orders in place and replaces its array when pruning.
 export function districtJobById(state,id){

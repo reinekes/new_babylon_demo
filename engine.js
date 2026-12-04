@@ -132,7 +132,7 @@ export function createGame({start='beehives',mode,seed,generationVersion=2,scena
 }
 export const count=(s,type)=>s.buildings.filter(b=>b.type===type&&isComplete(b)).length;
 export const storage=storageOf;
-export function workers(s){const needed=s.buildings.filter(b=>isComplete(b)&&Object.keys(BUILDINGS[b.type].output).length).reduce((n,b)=>n+(b.type==='musicHouse'?1:2),0);return needed?Math.min(1,workforceStats(s).employed/needed):1;}
+export function workers(s,stats){const needed=s.buildings.filter(b=>isComplete(b)&&Object.keys(BUILDINGS[b.type].output).length).reduce((n,b)=>n+(b.type==='musicHouse'?1:2),0);return needed?Math.min(1,(stats??workforceStats(s)).employed/needed):1;}
 export function buildingAt(s,x,y){return s.buildings.find(b=>occupiesCell(b,x,y))||s.buildings.find(b=>{if(b.type!=='bridge')return false;const p=riverLocal(x,y,s),span=bridgeSpanAt(b,s);return p.along===span.y-.5&&terrain(x,y,s)==='water'&&p.across>=span.left&&p.across<=span.right;});}
 export function buildingPlacement(s,type,x,y,placementOnly=false,rotation=0,options={}){
  const choices=extractionPlacements(s,type,x,y);

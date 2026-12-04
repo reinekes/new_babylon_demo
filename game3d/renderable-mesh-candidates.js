@@ -36,11 +36,19 @@ export function createRenderableMeshCandidates(scene){
    // Shadow-only offscreen casters still use the independent explicit render list.
    if(!scene.skipFrustumClipping&&!mesh.actionManager&&!mesh.alwaysSelectAsActiveMesh&&!mesh.billboardMode&&planes.length&&mesh.isInFrustum){
     let owner=owners.get(mesh);
-    if(owner===undefined){owner=null;for(let n=mesh.parent;n;n=n.parent)if(n.simplifiedShadow!==undefined||n.metadata?.animalKind==='fish'){owner=n;break;}owners.set(mesh,owner);}
+    if(owner===undefined){
+     owner=mesh.metadata?.distantResident==='robe'?mesh:null;
+     if(!owner)for(let n=mesh.parent;n;n=n.parent)if(n.simplifiedShadow!==undefined||n.metadata?.animalKind==='fish'||n.metadata?.distantResident==='robe'){owner=n;break;}
+     owners.set(mesh,owner);
+    }
     if(owner?.getAbsolutePosition){
      let cached=visibleOwners.get(owner);
      if(cached?.frame!==frame){
-      const point=owner.getAbsolutePosition(),fish=owner.metadata?.animalKind==='fish',radius=fish?4:10;
+      const distant=owner.metadata?.distantResident==='robe',fish=owner.metadata?.animalKind==='fish';
+      // Only a root owned by createDistantResidents has a known, rigid two-part silhouette.
+      const point=distant&&!owner.parent?owner.position:owner.getAbsolutePosition();
+      const scale=owner.scaling;
+      const radius=distant?(owner.parent?Infinity:2*Math.max(Math.abs(scale.x),Math.abs(scale.y),Math.abs(scale.z))):fish?4:10;
       const depth=fish&&view?Math.abs(point.x*view[2]+point.y*view[6]+point.z*view[10]+view[14]):0;
       cached={frame,visible:planes.every(p=>p.dotCoordinate(point)>=-radius),depth};visibleOwners.set(owner,cached);
      }

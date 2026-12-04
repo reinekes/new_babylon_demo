@@ -38,4 +38,9 @@ test('lookup follows appended orders, live delivery counters and a pruned queue'
  state.district.jobs=state.district.jobs.filter(job=>job!==first);
  assert.equal(districts.districtJobById(state,1),undefined);
  assert.equal(districts.districtJobById(state,2),second);
+ const replacement={id:3,remaining:2};
+ state.district.jobs[0]=replacement;
+ districts.invalidateDistrictJobLookup(state);
+ assert.equal(districts.districtJobById(state,2),undefined);
+ assert.equal(districts.districtJobById(state,3),replacement);
 });

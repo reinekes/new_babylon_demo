@@ -5,6 +5,12 @@ import {mealCycle,mealRation,workRate,residentMood} from './wellbeing.js';
 import {displayName,syncCitizenEpithets} from './citizen-epithets.js';
 import {PROFESSION_NAMES,professionRole} from './professions.js';
 
+// The simulation worker owns its city between commands. This transient stamp
+// lets replication skip the archive when no simulation hook has written to it.
+const archiveRevisions=new WeakMap();
+export const lifeArchiveRevision=archive=>archiveRevisions.get(archive)||0;
+const touchArchive=archive=>archiveRevisions.set(archive,lifeArchiveRevision(archive)+1);
+
 export const LIFE_HISTORY_LIMIT=160;
 export const LIFE_CAUSE_NAMES={oldAge:'Старость',starvation:'Голод',violence:'Гибель в столкновении',unknown:'Причина неизвестна'};
 const integer=n=>Number.isSafeInteger(n)&&n>=0;
@@ -38,7 +44,7 @@ export function tellWaterStoryAtDinner(s,diners,archiveById){
   const listener=records.get(child.id);
   if(!listener||listener.waterStory)continue;
   const teller=child.parents?.map(id=>records.get(id)).find(p=>waterStoryKnownAt(help,p)<s.simTime&&(!p.waterStory||p.waterStory.day<day));
-  if(teller)listener.waterStory={tellerId:teller.id,tick:tick(s),time:s.simTime,day};
+  if(teller){touchArchive(s.lifeAnalytics);listener.waterStory={tellerId:teller.id,tick:tick(s),time:s.simTime,day};}
  }
 }
 
@@ -50,15 +56,15 @@ export function initializeLifeAnalytics(s){
  return s.lifeAnalytics;
 }
 export function syncLifeAnalytics(s){
- const a=initializeLifeAnalytics(s),byId=new Map(a.people.map(p=>[p.id,p]));
+ const a=initializeLifeAnalytics(s);touchArchive(a);const byId=new Map(a.people.map(p=>[p.id,p]));
  for(const c of s.citizens||[]){let p=byId.get(c.id);if(!p){p=identity(c,s);a.people.push(p);byId.set(c.id,p);}if(p.diedTick!==null)continue;Object.assign(p,{age:c.age??null,sex:c.sex??null,parents:[...(c.parents||[])],partner:c.partner??null,generation:c.generation||1,home:c.home||null,...epithetRecord(c)});}
  const living=new Set((s.citizens||[]).map(c=>c.id));for(const p of a.people)if(p.diedTick===null&&!living.has(p.id)){p.diedTick=tick(s);p.cause='unknown';}
  return a;
 }
-export function recordLifeBirth(s,c){const a=initializeLifeAnalytics(s);let p=a.people.find(p=>p.id===c.id);if(!p){p=identity(c,s);a.people.push(p);}if(p.diedTick===null)p.bornTick??=tick(s);return p;}
+export function recordLifeBirth(s,c){const a=initializeLifeAnalytics(s);touchArchive(a);let p=a.people.find(p=>p.id===c.id);if(!p){p=identity(c,s);a.people.push(p);}if(p.diedTick===null)p.bornTick??=tick(s);return p;}
 export function recordMedicalRecovery(s,healer,patient){
  if(!isStrictSumer(s)||healer.id===patient.id)return;
- const archive=initializeLifeAnalytics(s);
+ const archive=initializeLifeAnalytics(s);touchArchive(archive);
  const findOrAdd=c=>{
   let person=archive.people.find(p=>p.id===c.id);
   if(!person){person=identity(c,s);archive.people.push(person);}
@@ -100,7 +106,7 @@ export function prepareMemorialMove(s,c,destination){
  const record=familyMemorialsAt(s,origin).find(p=>isMemorialRelative(p,c)&&!s.citizens.some(other=>other.memorialMove?.id===p.id));
  if(!record)return false;
  const sourceId=ensureHouseEntityId(s,origin),targetId=ensureHouseEntityId(s,destination);
- record.memorial.homeId=sourceId;
+ touchArchive(s.lifeAnalytics);record.memorial.homeId=sourceId;
  c.memorialMove={id:record.id,source:c.home,sourceId,target,targetId};
  return true;
 }
@@ -114,7 +120,7 @@ export function finishMemorialMove(s,c){
   s.buildings.some(b=>isResidence(b)&&b.waterEntityId===move.sourceId&&buildingKey(b)===move.source);
  const targetMatches=move.targetId===undefined||destination?.waterEntityId===move.targetId;
  if(destination&&originMatches&&targetMatches&&isMemorialRelative(record,c)&&c.home===move.target&&record?.memorial?.home===move.source){
-  record.memorial.home=move.target;
+  touchArchive(s.lifeAnalytics);record.memorial.home=move.target;
   if(move.targetId!==undefined)record.memorial.homeId=move.targetId;
   record.memorial.built=destination.built?{...destination.built}:null;
  }
@@ -130,7 +136,7 @@ function validateMemorial(s,p){
 }
 
 export function recordLifeDeath(s,c,cause='unknown'){
- const a=initializeLifeAnalytics(s);let p=a.people.find(p=>p.id===c.id);if(!p){p=identity(c,s);a.people.push(p);}if(p.diedTick!==null)return p;
+ const a=initializeLifeAnalytics(s);touchArchive(a);let p=a.people.find(p=>p.id===c.id);if(!p){p=identity(c,s);a.people.push(p);}if(p.diedTick!==null)return p;
  // Call before deletion, while age, home and kinship are still available.
  if(c.age!==undefined)p.age=c.age;if(c.parents)p.parents=[...c.parents];if(c.partner!==undefined)p.partner=c.partner;
  const home=s.buildings.find(b=>isResidence(b)&&buildingKey(b)===c.home);
