@@ -1,0 +1,21 @@
+{
+  "population": 1004,
+  "speed": 4,
+  "worker": {
+    "enabled": false,
+    "pending": false,
+    "applied": 0,
+    "discarded": 1,
+    "fallbacks": 1,
+    "conflicts": 0,
+    "generation": 2,
+    "lastError": "Simulation worker timed out"
+  },
+  "transport": {
+    "created": 1,
+    "steps": 0,
+    "released": 0,
+    "queued": 0
+  },
+  "pageTimeMs": 94689.69999992847
+}

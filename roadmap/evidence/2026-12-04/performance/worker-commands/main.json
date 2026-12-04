@@ -1,0 +1,112 @@
+{
+  "mode": "main",
+  "fixture": "/roadmap/evidence/2026-12-02/settlement/year202-pop1004.json",
+  "checks": [
+    {
+      "name": "load original autosave",
+      "people": 1004,
+      "buildings": 520,
+      "carriers": 41
+    },
+    {
+      "name": "4× and pause during step",
+      "time": 144725.76
+    },
+    {
+      "name": "one inspiration, one debit, selected resident",
+      "id": 1764,
+      "faithCost": 2,
+      "before": {
+        "id": 1764,
+        "home": "31,19",
+        "parents": [
+          1477,
+          1476
+        ],
+        "role": "carrier",
+        "attempts": 1
+      },
+      "after": {
+        "id": 1764,
+        "home": "31,19",
+        "parents": [
+          1477,
+          1476
+        ],
+        "role": "production",
+        "attempts": 2
+      }
+    },
+    {
+      "name": "named snapshot, cancel deletion, confirm deletion"
+    },
+    {
+      "name": "load B after A runs at 4×",
+      "silver": 421,
+      "cargoOwners": 41,
+      "roster": {
+        "count": 1004,
+        "sha256": "db97acc3f97a6c283ab08d6f6a8022536d257f5e43b84d5df5fe6d9ada483da3"
+      },
+      "worker": {
+        "created": 0,
+        "steps": 0,
+        "released": 0,
+        "queued": 0
+      },
+      "runtime": {
+        "enabled": false,
+        "ready": false,
+        "pending": false,
+        "applied": 0,
+        "discarded": 0,
+        "fallbacks": 0,
+        "conflicts": 0,
+        "replays": 0,
+        "maxReplayMs": 0,
+        "conflictSections": {},
+        "conflictPaths": [],
+        "generation": 0,
+        "lastError": ""
+      }
+    },
+    {
+      "name": "return to A from B; both archived, identity and cargo restored",
+      "archives": 2,
+      "cargoOwners": 44,
+      "roster": {
+        "count": 1004,
+        "sha256": "90534cc5c151c948db7a7ff833bf4a7dad630161053ee46b7dad9c5f250fd23c"
+      }
+    },
+    {
+      "name": "reload browser, resume saved city at 4×",
+      "roster": {
+        "count": 1004,
+        "sha256": "90534cc5c151c948db7a7ff833bf4a7dad630161053ee46b7dad9c5f250fd23c"
+      }
+    }
+  ],
+  "status": {
+    "enabled": false,
+    "ready": false,
+    "pending": false,
+    "applied": 0,
+    "discarded": 0,
+    "fallbacks": 0,
+    "conflicts": 0,
+    "replays": 0,
+    "maxReplayMs": 0,
+    "conflictSections": {},
+    "conflictPaths": [],
+    "generation": 0,
+    "lastError": ""
+  },
+  "worker": {
+    "created": 0,
+    "steps": 0,
+    "released": 0,
+    "queued": 0
+  },
+  "errors": []
+}

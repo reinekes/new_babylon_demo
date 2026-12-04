@@ -1,0 +1,252 @@
+{
+  "mode": "worker",
+  "fixture": "/roadmap/evidence/2026-12-02/settlement/year202-pop1004.json",
+  "checks": [
+    {
+      "name": "load original autosave",
+      "people": 1004,
+      "buildings": 520,
+      "carriers": 41
+    },
+    {
+      "name": "4× and pause during step",
+      "time": 144724.08000000002
+    },
+    {
+      "name": "one inspiration, one debit, selected resident",
+      "id": 1764,
+      "faithCost": 2,
+      "before": {
+        "id": 1764,
+        "home": "31,19",
+        "parents": [
+          1477,
+          1476
+        ],
+        "role": "carrier",
+        "attempts": 1
+      },
+      "after": {
+        "id": 1764,
+        "home": "31,19",
+        "parents": [
+          1477,
+          1476
+        ],
+        "role": "production",
+        "attempts": 2
+      }
+    },
+    {
+      "name": "named snapshot, cancel deletion, confirm deletion"
+    },
+    {
+      "name": "load B while A step in flight, reject late A reply",
+      "silver": 421,
+      "cargoOwners": 41,
+      "worker": {
+        "created": 1,
+        "steps": 11,
+        "released": 3,
+        "queued": 0,
+        "firstCreatedAt": 740.7999999523163,
+        "readyAt": 2802.6999999284744,
+        "firstStepAt": 33171.09999990463
+      },
+      "runtime": {
+        "enabled": true,
+        "ready": true,
+        "pending": false,
+        "applied": 7,
+        "discarded": 4,
+        "fallbacks": 0,
+        "conflicts": 0,
+        "conflictSections": {},
+        "conflictPaths": [],
+        "generation": 8,
+        "lastError": ""
+      },
+      "startup": {
+        "first20s": {
+          "css": {
+            "requested": 28,
+            "finished": 28,
+            "encodedBytes": 260809,
+            "slowestMs": 23
+          },
+          "webp": {
+            "requested": 12,
+            "finished": 12,
+            "encodedBytes": 1556744,
+            "slowestMs": 87
+          },
+          "js": {
+            "requested": 497,
+            "finished": 497,
+            "encodedBytes": 8892375,
+            "slowestMs": 174
+          },
+          "woff2": {
+            "requested": 4,
+            "finished": 4,
+            "encodedBytes": 118968,
+            "slowestMs": 52
+          },
+          "jpg": {
+            "requested": 24,
+            "finished": 24,
+            "encodedBytes": 7614469,
+            "slowestMs": 71
+          },
+          "glb": {
+            "requested": 10,
+            "finished": 10,
+            "encodedBytes": 8193896,
+            "slowestMs": 124
+          },
+          "svg": {
+            "requested": 8,
+            "finished": 8,
+            "encodedBytes": 3387,
+            "slowestMs": 5
+          },
+          "hdr": {
+            "requested": 1,
+            "finished": 1,
+            "encodedBytes": 1475077,
+            "slowestMs": 20
+          }
+        },
+        "longTasks": [
+          [
+            386,
+            364
+          ],
+          [
+            812,
+            1987
+          ],
+          [
+            2986,
+            119
+          ],
+          [
+            3186,
+            4866
+          ],
+          [
+            8054,
+            401
+          ],
+          [
+            8539,
+            163
+          ],
+          [
+            8800,
+            69
+          ],
+          [
+            8998,
+            68
+          ],
+          [
+            9182,
+            254
+          ],
+          [
+            9463,
+            103
+          ],
+          [
+            9567,
+            136
+          ],
+          [
+            9738,
+            90
+          ],
+          [
+            9841,
+            191
+          ],
+          [
+            10033,
+            1982
+          ],
+          [
+            12032,
+            117
+          ],
+          [
+            12160,
+            71
+          ],
+          [
+            12234,
+            74
+          ],
+          [
+            12323,
+            65
+          ],
+          [
+            12415,
+            93
+          ],
+          [
+            12509,
+            77
+          ],
+          [
+            12586,
+            125
+          ],
+          [
+            12720,
+            60
+          ],
+          [
+            12792,
+            146
+          ],
+          [
+            12965,
+            20195
+          ]
+        ]
+      }
+    },
+    {
+      "name": "return to A from B; both archived, identity and cargo restored",
+      "archives": 2,
+      "cargoOwners": 44
+    },
+    {
+      "name": "reload browser, resume saved city at 4×"
+    }
+  ],
+  "status": {
+    "enabled": true,
+    "ready": true,
+    "pending": false,
+    "applied": 2,
+    "discarded": 1,
+    "fallbacks": 0,
+    "conflicts": 0,
+    "conflictSections": {},
+    "conflictPaths": [],
+    "generation": 2,
+    "lastError": ""
+  },
+  "worker": {
+    "created": 1,
+    "steps": 3,
+    "released": 0,
+    "queued": 0,
+    "firstCreatedAt": 1575.1000000238419,
+    "readyAt": 3774.600000023842,
+    "firstStepAt": 34450
+  },
+  "errors": []
+}

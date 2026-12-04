@@ -1,0 +1,20 @@
+--- a/game3d/shadow-casters.js
++++ b/game3d/shadow-casters.js
+@@ -13,8 +13,16 @@
+ // Keep animated rigs on Babylon's normal path. Frozen rigid meshes outside the
+ // light's clip volume cannot write into the map, with padding for normal bias.
+ export function shadowCasterInside(mesh,planes){
+- if(!mesh.isWorldMatrixFrozen||mesh.skeleton||mesh.sourceMesh?.skeleton
++ const sharedResident=mesh.metadata?.distantResident==='robe'&&!mesh.parent&&!!mesh.sourceMesh;
++ if((!mesh.isWorldMatrixFrozen&&!sharedResident)||mesh.skeleton||mesh.sourceMesh?.skeleton
+     ||mesh.morphTargetManager||mesh.sourceMesh?.morphTargetManager||mesh.hasThinInstances)return true;
++ if(sharedResident){
++  // The unparented rigid shape is baked around its feet. Its full silhouette
++  // fits inside two metres before scaling, at any yaw. Keep the usual bias margin.
++  const scale=mesh.scaling;
++  const radius=2*Math.max(Math.abs(scale.x),Math.abs(scale.y),Math.abs(scale.z))+1;
++  return planes.every(plane=>plane.dotCoordinate(mesh.position)>=-radius);
++ }
+  const box=mesh.getBoundingInfo?.()?.boundingBox;
+  if(!box)return true;
+  const {centerWorld:point,extendSizeWorld:size}=box;

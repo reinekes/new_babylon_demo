@@ -31,7 +31,6 @@ async function run(mode){
     for(const type of ['mousePressed','mouseReleased'])await send('Input.dispatchMouseEvent',{type,button:'left',clickCount:1,...point});
   }
   async function screenshot(name){
-    if(mode!=='worker')return;
     const {data}=await send('Page.captureScreenshot',{format:'webp',quality:80,fromSurface:true});
     await fs.writeFile(path.join(destination,name+'.webp'),Buffer.from(data,'base64'));
   }
@@ -136,12 +135,13 @@ async function run(mode){
     pass('named snapshot, cancel deletion, confirm deletion');
     const savedA=await evaluate(`workerQA.read(${JSON.stringify(a)})`),savedB=await evaluate(`workerQA.read(${JSON.stringify(b)})`);
     const expectedRosterA=await roster(a),expectedRosterB=await roster(b);
+    await fs.writeFile(path.join(destination,mode+'-roster-normalization.json'),JSON.stringify({normalizedField:'work',rawIdentityFields:12,cityA:expectedRosterA.changed,cityB:expectedRosterB.changed},null,2)+'\n');
     assert.notEqual(savedA.silver,savedB.silver);
 
     await runTime();await hold();await saves();await load(b);
     const loadedB=await snapshot();
     assert.equal(loadedB.paused,true);assert.equal(loadedB.speed,1);assert.equal(loadedB.inspectedPerson,null);
-    const rosterB=assertRoster(await roster(),expectedRosterB);
+    const rosterB=assertRoster((await roster()).rows,expectedRosterB.rows);
     assertStored(loadedB,savedB);assert.equal((await person(id)).attempts,p0.attempts);
     await release();await verifyStill(loadedB);
     const gateBeforeReload=await evaluate('workerQAGate.stats()');
@@ -159,11 +159,11 @@ async function run(mode){
     const restored=await snapshot();assertStored(restored,savedA);assert.deepEqual(await person(id),savedPerson);
     const archives=(await evaluate('workerQA.list()')).filter(e=>e.kind==='archive');
     assert.equal(archives.length,2);
-    const rosterA=assertRoster(await roster(),expectedRosterA);
+    const rosterA=assertRoster((await roster()).rows,expectedRosterA.rows);
     pass('return to A from B; both archived, identity and cargo restored',{archives:archives.length,cargoOwners:restored.cargo.length,roster:rosterA});
     await send('Page.navigate',{url});
     await waitFor('globalThis.workerQA?.state().loaded&&workerQA.state().people===1004');
-    const rosterAfterReload=assertRoster(await roster(),expectedRosterA);
+    const rosterAfterReload=assertRoster((await roster()).rows,expectedRosterA.rows);
     assertStored(await snapshot(),savedA);assert.deepEqual(await person(id),savedPerson);
     await runTime();
     if(mode==='worker')await waitFor('workerQA.status().applied>0',150);

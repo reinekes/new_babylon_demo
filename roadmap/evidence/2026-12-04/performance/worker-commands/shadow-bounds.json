@@ -1,0 +1,66 @@
+{
+  "benchmark": false,
+  "note": "Single fixed capture using real shared resident casters at game positions. 5 light/camera layouts. Only world-space geometry tests, no GPU.",
+  "rows": [
+    {
+      "offset": 0,
+      "radius": 55,
+      "zoom": 0,
+      "roots": 935,
+      "kept": 453,
+      "excluded": 482,
+      "offCameraCastersKept": 154,
+      "minClearance": 2.0021927776902544,
+      "unsafe": 0,
+      "maximumLocalRadius": 1.3860014170774289
+    },
+    {
+      "offset": 20,
+      "radius": 55,
+      "zoom": 0,
+      "roots": 935,
+      "kept": 527,
+      "excluded": 408,
+      "offCameraCastersKept": 242,
+      "minClearance": 2.337505031922433,
+      "unsafe": 0,
+      "maximumLocalRadius": 1.3860014170774289
+    },
+    {
+      "offset": 40,
+      "radius": 55,
+      "zoom": 0,
+      "roots": 935,
+      "kept": 431,
+      "excluded": 504,
+      "offCameraCastersKept": 116,
+      "minClearance": 2.5783645303785363,
+      "unsafe": 0,
+      "maximumLocalRadius": 1.3860014170774289
+    },
+    {
+      "offset": 0,
+      "radius": 30,
+      "zoom": 10,
+      "roots": 935,
+      "kept": 145,
+      "excluded": 790,
+      "offCameraCastersKept": 1,
+      "minClearance": 2.4423238942113414,
+      "unsafe": 0,
+      "maximumLocalRadius": 1.3860014170774289
+    },
+    {
+      "offset": 0,
+      "radius": 170,
+      "zoom": 0,
+      "roots": 935,
+      "kept": 931,
+      "excluded": 4,
+      "offCameraCastersKept": 570,
+      "minClearance": 16.51381531188541,
+      "unsafe": 0,
+      "maximumLocalRadius": 1.3860014170774289
+    }
+  ]
+}

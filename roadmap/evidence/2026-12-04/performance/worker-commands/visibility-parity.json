@@ -1,0 +1,159 @@
+{
+  "fixture": "/roadmap/evidence/2026-12-02/settlement/year202-pop1004.json",
+  "sources": {
+    "renderable-mesh-candidates-control": "5a7b0e7aeed58e3478a048f0aafe35e63bcaa922418940b43203e77bef9d805c",
+    "renderable-mesh-candidates-candidate": "2deb1a34fba9b997f0fa8d7429a133887e43066b281efb8021a39a8f9f2c63a8",
+    "shadow-casters-control": "e3525eefb57fd364ddde3dd29069862d5ef07119d9aa45034bc7cc300d722779",
+    "shadow-casters-candidate": "1d562e2f9fb620666999331181df1ad8b1f7a554a9c803b8b9c05185c285f9f7"
+  },
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+  "width": 1440,
+  "height": 623,
+  "shadowWidth": 2048,
+  "shadowHeight": 2048,
+  "gameTime": 144723,
+  "light": [
+    -0.6691306063594246,
+    -0.5945158603815076,
+    -0.4458868952861306
+  ],
+  "quality": "high",
+  "cameraRadius": 55,
+  "unfiltered": 6702,
+  "records": [
+    {
+      "candidate": false,
+      "pass": 1,
+      "pickIds": [
+        1764,
+        1827,
+        1828,
+        1841,
+        1849
+      ],
+      "active": 3366,
+      "casters": 3563,
+      "residentCasters": 904,
+      "colourHash": "2bbe0a138e75ababe1dfef4686a36a6888269bba16ff6ae83268612f65ee756d",
+      "shadowHash": "4d8a88ad03ffcdaac5e37b84bf64990b9fc362c57d27db120041c8552a9f49a7"
+    },
+    {
+      "candidate": true,
+      "pass": 1,
+      "pickIds": [
+        1764,
+        1827,
+        1828,
+        1841,
+        1849
+      ],
+      "active": 3366,
+      "casters": 3085,
+      "residentCasters": 426,
+      "colourHash": "2bbe0a138e75ababe1dfef4686a36a6888269bba16ff6ae83268612f65ee756d",
+      "shadowHash": "4d8a88ad03ffcdaac5e37b84bf64990b9fc362c57d27db120041c8552a9f49a7"
+    },
+    {
+      "candidate": false,
+      "pass": 1,
+      "pickIds": [
+        1764,
+        1827,
+        1828,
+        1841,
+        1849
+      ],
+      "active": 3366,
+      "casters": 3563,
+      "residentCasters": 904,
+      "colourHash": "2bbe0a138e75ababe1dfef4686a36a6888269bba16ff6ae83268612f65ee756d",
+      "shadowHash": "4d8a88ad03ffcdaac5e37b84bf64990b9fc362c57d27db120041c8552a9f49a7"
+    }
+  ],
+  "color": {
+    "baselineVsCandidate": 0,
+    "candidateVsBaselineRepeat": 0,
+    "controlDrift": 0,
+    "sampleDistinctAtLeast": 64,
+    "controlDriftBuckets": [
+      897120,
+      0,
+      0,
+      0,
+      0
+    ],
+    "largestDriftTiles": []
+  },
+  "shadow": {
+    "baselineVsCandidate": 0,
+    "candidateVsBaselineRepeat": 0,
+    "controlDrift": 0,
+    "sampleDistinctAtLeast": 64
+  },
+  "picks": {
+    "points": [
+      {
+        "x": 361.61090311669005,
+        "y": 277.7462057197523,
+        "id": 1764
+      },
+      {
+        "x": 436.3151020450053,
+        "y": 180.5673991144268,
+        "id": 1827
+      },
+      {
+        "x": 354.26763506883225,
+        "y": 132.7857089668284,
+        "id": 1828
+      },
+      {
+        "x": 893.3266199687909,
+        "y": 637.4410950548915,
+        "id": 1841
+      },
+      {
+        "x": 308.4903052994508,
+        "y": 423.11217079382976,
+        "id": 1849
+      }
+    ],
+    "results": [
+      [
+        1764,
+        1827,
+        1828,
+        1841,
+        1849
+      ],
+      [
+        1764,
+        1827,
+        1828,
+        1841,
+        1849
+      ],
+      [
+        1764,
+        1827,
+        1828,
+        1841,
+        1849
+      ]
+    ]
+  },
+  "checks": {
+    "assets": true,
+    "threeFreshShadowPasses": true,
+    "sameColor": true,
+    "sameShadow": true,
+    "sameSelection": true,
+    "stableCameraAndSun": true,
+    "imageCandidatesMatch": true,
+    "shadowFilterExercised": true,
+    "cityPaused": true
+  },
+  "blockedAssets": [],
+  "startedMs": 51489.10000002384,
+  "errors": []
+}

@@ -1,0 +1,1309 @@
+{
+  "setup": "empty page, fresh private Chrome, GPU and WebGL disabled, dedicated worker CDP Network",
+  "fixture": "/roadmap/evidence/2026-12-02/settlement/year202-pop1004.json",
+  "result": {
+    "readyMs": 181.79999995231628,
+    "stepMs": 1411.1000000238419,
+    "edits": 9232,
+    "population": 1004,
+    "buildings": 520
+  },
+  "workerModules": 158,
+  "failed": [
+    {
+      "url": "/favicon.ico",
+      "worker": false,
+      "status": 404,
+      "protocol": "http/1.1",
+      "ms": 6,
+      "bytes": 143
+    }
+  ],
+  "errors": [],
+  "rows": [
+    {
+      "url": "/roadmap/evidence/2026-12-02/settlement/year202-pop1004.json",
+      "worker": false,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 127,
+      "bytes": 7313767
+    },
+    {
+      "url": "/favicon.ico",
+      "worker": false,
+      "status": 404,
+      "protocol": "http/1.1",
+      "ms": 6,
+      "bytes": 143
+    },
+    {
+      "url": "/city-simulation-worker.js",
+      "worker": false
+    },
+    {
+      "url": "/engine.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 4,
+      "bytes": 88807
+    },
+    {
+      "url": "/city-state-delta.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 4,
+      "bytes": 5861
+    },
+    {
+      "url": "/life-analytics.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 5,
+      "bytes": 22304
+    },
+    {
+      "url": "/road-revisions.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 6,
+      "bytes": 490
+    },
+    {
+      "url": "/resident-reactions.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 8,
+      "bytes": 2176
+    },
+    {
+      "url": "/water-crisis.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 13,
+      "bytes": 4076
+    },
+    {
+      "url": "/grain-origin.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 12,
+      "bytes": 3095
+    },
+    {
+      "url": "/fish-drying.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 16,
+      "bytes": 6138
+    },
+    {
+      "url": "/river-stores.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 21,
+      "bytes": 7688
+    },
+    {
+      "url": "/civic-order.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 22,
+      "bytes": 15044
+    },
+    {
+      "url": "/campaign.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 25,
+      "bytes": 19865
+    },
+    {
+      "url": "/city-command-lock.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 24,
+      "bytes": 976
+    },
+    {
+      "url": "/inanna-discovery.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 25,
+      "bytes": 1889
+    },
+    {
+      "url": "/land-memory.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 29,
+      "bytes": 4192
+    },
+    {
+      "url": "/depth-supply.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 29,
+      "bytes": 2757
+    },
+    {
+      "url": "/star-forecast.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 30,
+      "bytes": 4307
+    },
+    {
+      "url": "/star-observations.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 32,
+      "bytes": 3692
+    },
+    {
+      "url": "/arrival-hospitality.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 33,
+      "bytes": 22172
+    },
+    {
+      "url": "/district-logistics.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 33,
+      "bytes": 39051
+    },
+    {
+      "url": "/management.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 36,
+      "bytes": 39400
+    },
+    {
+      "url": "/shaping-batch.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 37,
+      "bytes": 6249
+    },
+    {
+      "url": "/shaping-model.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 37,
+      "bytes": 3796
+    },
+    {
+      "url": "/shaping-projects.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 39,
+      "bytes": 3381
+    },
+    {
+      "url": "/revelation-advice.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 40,
+      "bytes": 8690
+    },
+    {
+      "url": "/revelation-evidence.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 40,
+      "bytes": 5559
+    },
+    {
+      "url": "/sunlight-gathering.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 41,
+      "bytes": 3770
+    },
+    {
+      "url": "/abundance-discovery.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 41,
+      "bytes": 2563
+    },
+    {
+      "url": "/abundance-origin.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 42,
+      "bytes": 2145
+    },
+    {
+      "url": "/abundance-gift.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 44,
+      "bytes": 2859
+    },
+    {
+      "url": "/wind-delivery.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 45,
+      "bytes": 2869
+    },
+    {
+      "url": "/creator-materials.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 46,
+      "bytes": 5978
+    },
+    {
+      "url": "/rich-catch.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 45,
+      "bytes": 3636
+    },
+    {
+      "url": "/fish-provenance.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 48,
+      "bytes": 4966
+    },
+    {
+      "url": "/field-grain.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 48,
+      "bytes": 5619
+    },
+    {
+      "url": "/peace-discovery.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 49,
+      "bytes": 4759
+    },
+    {
+      "url": "/blessing-discovery.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 51,
+      "bytes": 4565
+    },
+    {
+      "url": "/rain-discovery.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 51,
+      "bytes": 1158
+    },
+    {
+      "url": "/miracle-history.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 52,
+      "bytes": 4192
+    },
+    {
+      "url": "/monument-chapter.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 53,
+      "bytes": 1805
+    },
+    {
+      "url": "/household-games.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 60,
+      "bytes": 3689
+    },
+    {
+      "url": "/causal-facts.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 63,
+      "bytes": 23040
+    },
+    {
+      "url": "/household-initiative.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 65,
+      "bytes": 12420
+    },
+    {
+      "url": "/human-projects.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 66,
+      "bytes": 18587
+    },
+    {
+      "url": "/navigation.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 67,
+      "bytes": 11368
+    },
+    {
+      "url": "/supply-vow.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 67,
+      "bytes": 9508
+    },
+    {
+      "url": "/common-meal.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 68,
+      "bytes": 5061
+    },
+    {
+      "url": "/family-care.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 69,
+      "bytes": 3211
+    },
+    {
+      "url": "/pasture.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 71,
+      "bytes": 1571
+    },
+    {
+      "url": "/textiles.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 71,
+      "bytes": 5801
+    },
+    {
+      "url": "/votive-offerings.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 71,
+      "bytes": 7981
+    },
+    {
+      "url": "/external-guest.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 73,
+      "bytes": 17690
+    },
+    {
+      "url": "/reed-stock.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 72,
+      "bytes": 2889
+    },
+    {
+      "url": "/forest-stock.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 72,
+      "bytes": 2941
+    },
+    {
+      "url": "/mineral-stock.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 75,
+      "bytes": 2201
+    },
+    {
+      "url": "/fishery-stock.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 76,
+      "bytes": 2641
+    },
+    {
+      "url": "/crop-calendar.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 75,
+      "bytes": 743
+    },
+    {
+      "url": "/river-flood.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 77,
+      "bytes": 7434
+    },
+    {
+      "url": "/field-soil.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 78,
+      "bytes": 2127
+    },
+    {
+      "url": "/canal-maintenance.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 78,
+      "bytes": 1736
+    },
+    {
+      "url": "/city-labor.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 80,
+      "bytes": 4649
+    },
+    {
+      "url": "/miracle-discovery.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 82,
+      "bytes": 7258
+    },
+    {
+      "url": "/calendar.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 82,
+      "bytes": 4053
+    },
+    {
+      "url": "/cat-fishing-ledger.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 83,
+      "bytes": 10128
+    },
+    {
+      "url": "/building-presentation.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 85,
+      "bytes": 4502
+    },
+    {
+      "url": "/scenario-profiles.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 85,
+      "bytes": 950
+    },
+    {
+      "url": "/manual-gathering.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 86,
+      "bytes": 12192
+    },
+    {
+      "url": "/miracle-celebration.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 87,
+      "bytes": 13689
+    },
+    {
+      "url": "/ceremony-time.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 86,
+      "bytes": 1873
+    },
+    {
+      "url": "/city-events.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 89,
+      "bytes": 10656
+    },
+    {
+      "url": "/godhood.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 89,
+      "bytes": 30643
+    },
+    {
+      "url": "/relic-quest.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 91,
+      "bytes": 25384
+    },
+    {
+      "url": "/sacred-unlocks.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 90,
+      "bytes": 3509
+    },
+    {
+      "url": "/music.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 90,
+      "bytes": 2615
+    },
+    {
+      "url": "/citizen-epithets.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 91,
+      "bytes": 12340
+    },
+    {
+      "url": "/orchard-layout.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 92,
+      "bytes": 2951
+    },
+    {
+      "url": "/building-chronology.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 93,
+      "bytes": 2613
+    },
+    {
+      "url": "/scribes.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 94,
+      "bytes": 5225
+    },
+    {
+      "url": "/building-production-history.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 92,
+      "bytes": 8797
+    },
+    {
+      "url": "/dairy.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 94,
+      "bytes": 3884
+    },
+    {
+      "url": "/building-inventory.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 96,
+      "bytes": 12910
+    },
+    {
+      "url": "/ecology.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 97,
+      "bytes": 1884
+    },
+    {
+      "url": "/starter-settlement.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 97,
+      "bytes": 1856
+    },
+    {
+      "url": "/placement.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 97,
+      "bytes": 560
+    },
+    {
+      "url": "/extraction-courts.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 97,
+      "bytes": 2513
+    },
+    {
+      "url": "/extraction-stock.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 98,
+      "bytes": 1729
+    },
+    {
+      "url": "/footprints.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 98,
+      "bytes": 1042
+    },
+    {
+      "url": "/labor-life.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 100,
+      "bytes": 17499
+    },
+    {
+      "url": "/festival.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 101,
+      "bytes": 31969
+    },
+    {
+      "url": "/artisan.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 101,
+      "bytes": 8987
+    },
+    {
+      "url": "/river-trade.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 101,
+      "bytes": 2125
+    },
+    {
+      "url": "/masonry.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 101,
+      "bytes": 1164
+    },
+    {
+      "url": "/kilns.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 102,
+      "bytes": 6283
+    },
+    {
+      "url": "/bricks.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 104,
+      "bytes": 3078
+    },
+    {
+      "url": "/water.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 104,
+      "bytes": 25902
+    },
+    {
+      "url": "/inventory.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 104,
+      "bytes": 10233
+    },
+    {
+      "url": "/food-planning.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 105,
+      "bytes": 12527
+    },
+    {
+      "url": "/pests.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 107,
+      "bytes": 13330
+    },
+    {
+      "url": "/agriculture.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 108,
+      "bytes": 10984
+    },
+    {
+      "url": "/irrigation.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 108,
+      "bytes": 10071
+    },
+    {
+      "url": "/clothing.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 107,
+      "bytes": 2023
+    },
+    {
+      "url": "/education.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 107,
+      "bytes": 2485
+    },
+    {
+      "url": "/professions.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 110,
+      "bytes": 6738
+    },
+    {
+      "url": "/wellbeing.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 112,
+      "bytes": 16947
+    },
+    {
+      "url": "/households.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 112,
+      "bytes": 5622
+    },
+    {
+      "url": "/demography.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 112,
+      "bytes": 12922
+    },
+    {
+      "url": "/funerals.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 113,
+      "bytes": 6316
+    },
+    {
+      "url": "/desert-funeral.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 113,
+      "bytes": 44189
+    },
+    {
+      "url": "/trading.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 114,
+      "bytes": 30536
+    },
+    {
+      "url": "/roads.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 116,
+      "bytes": 11404
+    },
+    {
+      "url": "/footpaths.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 115,
+      "bytes": 16658
+    },
+    {
+      "url": "/freight-carts.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 116,
+      "bytes": 1797
+    },
+    {
+      "url": "/construction.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 116,
+      "bytes": 5535
+    },
+    {
+      "url": "/world.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 117,
+      "bytes": 22649
+    },
+    {
+      "url": "/definitions.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 117,
+      "bytes": 24436
+    },
+    {
+      "url": "/workforce.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 119,
+      "bytes": 149205
+    },
+    {
+      "url": "/divinity.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 121,
+      "bytes": 5564
+    },
+    {
+      "url": "/city-life.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 106,
+      "bytes": 8803
+    },
+    {
+      "url": "/watch-house.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 105,
+      "bytes": 1950
+    },
+    {
+      "url": "/axe-kit.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 92,
+      "bytes": 1922
+    },
+    {
+      "url": "/supply.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 61,
+      "bytes": 8160
+    },
+    {
+      "url": "/relic-navigation.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 32,
+      "bytes": 2692
+    },
+    {
+      "url": "/work-schedule.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 23,
+      "bytes": 2122
+    },
+    {
+      "url": "/harvest-handling.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 23,
+      "bytes": 1415
+    },
+    {
+      "url": "/fishing-water.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 23,
+      "bytes": 2219
+    },
+    {
+      "url": "/fauna.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 25,
+      "bytes": 21530
+    },
+    {
+      "url": "/festival-layout.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 25,
+      "bytes": 7197
+    },
+    {
+      "url": "/environment.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 24,
+      "bytes": 3149
+    },
+    {
+      "url": "/fire-forecast.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 25,
+      "bytes": 3849
+    },
+    {
+      "url": "/local-motion.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 18,
+      "bytes": 3403
+    },
+    {
+      "url": "/canal-flow.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 19,
+      "bytes": 1908
+    },
+    {
+      "url": "/street-obstacles.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 11,
+      "bytes": 4321
+    },
+    {
+      "url": "/service-court.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 6,
+      "bytes": 8100
+    },
+    {
+      "url": "/game3d/clinic-contacts.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 2,
+      "bytes": 1412
+    },
+    {
+      "url": "/sheepfold-layout.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 3,
+      "bytes": 1511
+    },
+    {
+      "url": "/resource-layout.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 3,
+      "bytes": 1040
+    },
+    {
+      "url": "/game3d/nature.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 3,
+      "bytes": 8891
+    },
+    {
+      "url": "/game3d/valley-vegetation.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 5,
+      "bytes": 13527
+    },
+    {
+      "url": "/game3d/lake-shore.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 4,
+      "bytes": 7598
+    },
+    {
+      "url": "/district3d/terrain.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 4,
+      "bytes": 27019
+    },
+    {
+      "url": "/game3d/artisan-contacts.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 6,
+      "bytes": 7137
+    },
+    {
+      "url": "/game3d/workstations.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 5,
+      "bytes": 12253
+    },
+    {
+      "url": "/district3d/river-profile.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 3,
+      "bytes": 1804
+    },
+    {
+      "url": "/game3d/marsh-distance-plants.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 4,
+      "bytes": 3191
+    },
+    {
+      "url": "/game3d/asset-loading.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 3,
+      "bytes": 2878
+    },
+    {
+      "url": "/game3d/nature-details.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 4,
+      "bytes": 12713
+    },
+    {
+      "url": "/district3d/road-ground.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 4,
+      "bytes": 6979
+    },
+    {
+      "url": "/game3d/alluvial-water.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 6,
+      "bytes": 7045
+    },
+    {
+      "url": "/game3d/mineral-excavation.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 6,
+      "bytes": 17017
+    },
+    {
+      "url": "/district3d/mineral-sites.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 6,
+      "bytes": 6049
+    },
+    {
+      "url": "/district3d/lake-bed-grid.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 5,
+      "bytes": 2846
+    },
+    {
+      "url": "/game3d/dairy-layout.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 5,
+      "bytes": 669
+    },
+    {
+      "url": "/game3d/music-courtyard.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 6,
+      "bytes": 4483
+    },
+    {
+      "url": "/game3d/reference-workshops.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 8,
+      "bytes": 19802
+    },
+    {
+      "url": "/game3d/model-versions.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 7,
+      "bytes": 4480
+    },
+    {
+      "url": "/game3d/atmosphere.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 3,
+      "bytes": 1656
+    },
+    {
+      "url": "/district3d/mineral-footing.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 4,
+      "bytes": 1478
+    },
+    {
+      "url": "/game3d/workshop-surfaces.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 3,
+      "bytes": 2030
+    },
+    {
+      "url": "/game3d/yard-craft-meshes.js",
+      "worker": true,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 2,
+      "bytes": 9675
+    }
+  ]
+}

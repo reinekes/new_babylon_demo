@@ -10,8 +10,9 @@ globalThis.workerQA = {
   },
   async list() {return saveLibrary.list()},
   roster: async id => {
-    const city=id ? JSON.parse((await saveLibrary.read(id)).raw) : state;
-    return globalThis.cityQARoster(city);
+    const {projectRoster,savedRoster}=await import('/scripts/city-worker-qa/browser.mjs');
+    if(!id)return {rows:projectRoster(state),changed:[]};
+    return savedRoster((await saveLibrary.read(id)).raw);
   },
   async read(id) {
     const record = await saveLibrary.read(id);
@@ -21,7 +22,7 @@ globalThis.workerQA = {
 
 // Delay only already-computed replies from a real game Worker, without changing its inputs.
 export function installProbe(){
-  globalThis.cityQARoster = s => s.citizens.map(c=>[c.id,c.name,c.age,c.sex,c.parents,c.partner,c.generation,c.home,c.work,c.workplace,c.role,c.calling,c.careerInspirationAttempts||0]);
+
   globalThis.cityQASnapshot = s => ({
     population:s.population,seed:s.world.seed,silver:s.trade.silver,time:s.simTime,faith:s.resources.faith,
     cargo:s.citizens.filter(c=>Object.values(c.cargo||{}).some(v=>v>0)).map(c=>[c.id,c.cargo]),
@@ -78,4 +79,27 @@ export function installProbe(){
     },
     stats:()=>({created,steps,released,queued:queued.length,firstCreatedAt,readyAt,firstStepAt})
   };
+}
+
+export function projectRoster(s){
+  return s.citizens.map(c=>[c.id,c.name,c.age,c.sex,c.parents,c.partner,c.generation,c.home,c.work,c.workplace,c.role,c.calling,c.careerInspirationAttempts||0]);
+}
+
+// A loaded city reconciles currently assigned work once, before the next frame.
+// Keep every durable identity/career field from the raw save and only compare
+// the derived 'work' key against the result of that normal load operation.
+export async function savedRoster(raw){
+  const [{decode},{enableCareerRules},{useOneDayCalendar},{syncCitizens}]=await Promise.all([
+    import('../../engine.js'),import('../../professions.js'),import('../../calendar.js'),import('../../workforce.js')
+  ]);
+  const saved=JSON.parse(raw),live=enableCareerRules(useOneDayCalendar(decode(raw)));
+  syncCitizens(live);
+  const loaded=new Map(live.citizens.map(c=>[c.id,c.work??null])),rows=projectRoster(saved),changed=[];
+  for(const row of rows){
+    if(!loaded.has(row[0]))throw Error('Missing resident '+row[0]);
+    const work=loaded.get(row[0]);
+    if((row[8]??null)!==work)changed.push({id:row[0],stored:row[8]??null,loaded:work});
+    row[8]=work;
+  }
+  return {rows,changed};
 }

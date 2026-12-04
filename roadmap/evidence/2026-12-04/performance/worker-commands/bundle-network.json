@@ -1,0 +1,46 @@
+{
+  "entry": "/game-worker/city-simulation-worker.js",
+  "setup": "empty page, fresh private Chrome, GPU and WebGL disabled, dedicated worker CDP Network",
+  "fixture": "/roadmap/evidence/2026-12-02/settlement/year202-pop1004.json",
+  "result": {
+    "readyMs": 45,
+    "stepMs": 1667.8999999761581,
+    "edits": 9232,
+    "population": 1004,
+    "buildings": 520
+  },
+  "workerModules": 0,
+  "failed": [
+    {
+      "url": "/favicon.ico",
+      "worker": false,
+      "status": 404,
+      "protocol": "http/1.1",
+      "ms": 4,
+      "bytes": 143
+    }
+  ],
+  "errors": [],
+  "rows": [
+    {
+      "url": "/favicon.ico",
+      "worker": false,
+      "status": 404,
+      "protocol": "http/1.1",
+      "ms": 4,
+      "bytes": 143
+    },
+    {
+      "url": "/roadmap/evidence/2026-12-02/settlement/year202-pop1004.json",
+      "worker": false,
+      "status": 200,
+      "protocol": "http/1.1",
+      "ms": 66,
+      "bytes": 7313767
+    },
+    {
+      "url": "/game-worker/city-simulation-worker.js",
+      "worker": false
+    }
+  ]
+}

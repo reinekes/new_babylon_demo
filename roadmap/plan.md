@@ -64,9 +64,11 @@ group: performance
 status: partial
 priority: P0
 depends: -
-sources: roadmap/reports/2026-12-04-evening-experiments.md; roadmap/reports/2026-12-04-evening-city.md; roadmap/reports/2026-12-04-city-playback.md; roadmap/reports/2026-12-04-porter-assignments.md; roadmap/reports/2026-12-03-harvest-performance.md; roadmap/reports/2026-12-03-bottleneck-audit.md; roadmap/reports/2026-12-03-house-shadows.md
+sources: roadmap/reports/2026-12-04-worker-commands.md; roadmap/reports/2026-12-04-evening-experiments.md; roadmap/reports/2026-12-04-evening-city.md; roadmap/reports/2026-12-04-city-playback.md; roadmap/reports/2026-12-04-porter-assignments.md; roadmap/reports/2026-12-03-harvest-performance.md; roadmap/reports/2026-12-03-bottleneck-audit.md; roadmap/reports/2026-12-03-house-shadows.md
 
 ### Что уже есть
+В Chrome проверены команды при незавершённом шаге Worker, сохранение, переход в другой город и возврат после перезагрузки. Финальная сцена дала 8,09 FPS в основном потоке, 8,73 и 7,31 FPS в Worker. [Проверки, интервалы кадров и скриншоты](reports/2026-12-04-worker-commands.md)
+
 В отклонённых опытах проверены группы дальних жителей, упрощение дворов и индекс свободных мест для фауны. Стенд с отдельным потоком прошёл 90 полных сверок и показал 6,30 и 6,81 FPS при передаче изменений, контроль дал 5,69 и 4,38 FPS. [Дополнительные прогоны, ограничения и исходные файлы](reports/2026-12-04-evening-experiments.md)
 
 На 4× прежняя игра дала 5,26 и 4,99 FPS за минуту, версия с правками вечерней сцены — 7,17 и 6,26 FPS. Сошлись все покадровые отпечатки жителей. [Замеры, снимки и стенд](reports/2026-12-04-evening-city.md)

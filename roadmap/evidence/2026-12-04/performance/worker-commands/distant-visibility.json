@@ -1,0 +1,69 @@
+{
+  "benchmark": false,
+  "note": "Single fixed game-data snapshot using actual shared resident meshes for all outdoor residents. Counts only. Active-rig exceptions are not modeled.",
+  "people": 935,
+  "maxModelBound": 1.6935834796258706,
+  "shadowRoots": 935,
+  "rows": [
+    {
+      "yaw": 1.0471975511965976,
+      "radius": 55,
+      "ids": 723,
+      "picked": [
+        1827,
+        1828,
+        1829,
+        1841,
+        1848
+      ],
+      "before": {
+        "matrix": 1870,
+        "frustum": 1870
+      },
+      "after": {
+        "matrix": 742,
+        "frustum": 742
+      }
+    },
+    {
+      "yaw": 3.141592653589793,
+      "radius": 55,
+      "ids": 1299,
+      "picked": [
+        1827,
+        1828,
+        1829,
+        1841,
+        1848
+      ],
+      "before": {
+        "matrix": 1870,
+        "frustum": 1870
+      },
+      "after": {
+        "matrix": 1338,
+        "frustum": 1338
+      }
+    },
+    {
+      "yaw": 3,
+      "radius": 170,
+      "ids": 1862,
+      "picked": [
+        1827,
+        1828,
+        1829,
+        1841,
+        1848
+      ],
+      "before": {
+        "matrix": 1870,
+        "frustum": 1870
+      },
+      "after": {
+        "matrix": 1862,
+        "frustum": 1862
+      }
+    }
+  ]
+}

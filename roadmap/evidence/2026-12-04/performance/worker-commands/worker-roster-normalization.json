@@ -1,0 +1,108 @@
+{
+  "normalizedField": "work",
+  "rawIdentityFields": 12,
+  "cityA": [
+    {
+      "id": 2456,
+      "stored": "38,38",
+      "loaded": null
+    },
+    {
+      "id": 2460,
+      "stored": "34,24",
+      "loaded": null
+    },
+    {
+      "id": 2472,
+      "stored": "35,39",
+      "loaded": null
+    },
+    {
+      "id": 2498,
+      "stored": null,
+      "loaded": "38,38"
+    },
+    {
+      "id": 2516,
+      "stored": null,
+      "loaded": "34,24"
+    },
+    {
+      "id": 2526,
+      "stored": null,
+      "loaded": "35,39"
+    },
+    {
+      "id": 2534,
+      "stored": null,
+      "loaded": "26,39"
+    },
+    {
+      "id": 2538,
+      "stored": "26,39",
+      "loaded": null
+    },
+    {
+      "id": 2556,
+      "stored": null,
+      "loaded": "27,44"
+    },
+    {
+      "id": 2561,
+      "stored": "27,44",
+      "loaded": null
+    }
+  ],
+  "cityB": [
+    {
+      "id": 2456,
+      "stored": null,
+      "loaded": "38,38"
+    },
+    {
+      "id": 2460,
+      "stored": null,
+      "loaded": "34,24"
+    },
+    {
+      "id": 2472,
+      "stored": null,
+      "loaded": "35,39"
+    },
+    {
+      "id": 2498,
+      "stored": "38,38",
+      "loaded": null
+    },
+    {
+      "id": 2516,
+      "stored": "34,24",
+      "loaded": null
+    },
+    {
+      "id": 2526,
+      "stored": "35,39",
+      "loaded": null
+    },
+    {
+      "id": 2534,
+      "stored": "26,39",
+      "loaded": null
+    },
+    {
+      "id": 2538,
+      "stored": null,
+      "loaded": "26,39"
+    },
+    {
+      "id": 2556,
+      "stored": "27,44",
+      "loaded": null
+    },
+    {
+      "id": 2561,
+      "stored": null,
+      "loaded": "27,44"
+    }
+  ]
+}
