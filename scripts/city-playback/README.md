@@ -24,3 +24,5 @@ mkdir -p /tmp/new-babylon-playback
 cp roadmap/evidence/2026-12-04/performance/city-playback/movement.json.gz /tmp/new-babylon-playback/tape.json.gz
 node scripts/city-playback/run.mjs /tmp/new-babylon-playback replay1 live1 live2 replay2
 ```
+
+Отдельный тест воспроизводит отклонение раннего стенда при прямой записи дельт. Команда `node scripts/city-playback/check-hud.mjs` сопоставляет два восстановления одной ленты. При вызове workforceStats с обычной частотой HUD экранная статистика меняет назначение жителя, и на следующем шаге расходится контрольная сумма. Итоговый стенд поддерживает собственную копию записанного состояния.

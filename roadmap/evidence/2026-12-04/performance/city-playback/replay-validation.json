@@ -1,0 +1,297 @@
+{
+  "frame": 98,
+  "expected": "1621156b",
+  "actual": "cba70f85",
+  "oracle": "1621156b",
+  "visual": [
+    {
+      "id": 2762,
+      "fields": [
+        "phase"
+      ],
+      "expected": [
+        "toWork"
+      ],
+      "actual": [
+        "toHome"
+      ]
+    }
+  ],
+  "differences": [
+    {
+      "path": "citizens.87.store",
+      "expected": "30,25",
+      "actual": "31,25"
+    },
+    {
+      "path": "citizens.175.work",
+      "expected": null,
+      "actual": "38,38"
+    },
+    {
+      "path": "citizens.175.store",
+      "expected": "34,39",
+      "actual": "39,40"
+    },
+    {
+      "path": "citizens.175.route.0.y",
+      "expected": 46.412499999999994,
+      "actual": 46.32499999999999
+    },
+    {
+      "path": "citizens.175.routeIndex",
+      "expected": 2,
+      "actual": 1
+    },
+    {
+      "path": "citizens.437.work",
+      "expected": null,
+      "actual": "34,24"
+    },
+    {
+      "path": "citizens.437.store",
+      "expected": "29,26",
+      "actual": "31,25"
+    },
+    {
+      "path": "citizens.437.route.0.y",
+      "expected": 22.47617607659754,
+      "actual": 22.261323923402443
+    },
+    {
+      "path": "citizens.437.routeIndex",
+      "expected": 2,
+      "actual": 1
+    },
+    {
+      "path": "citizens.450.work",
+      "expected": null,
+      "actual": "35,39"
+    },
+    {
+      "path": "citizens.450.store",
+      "expected": "25,32",
+      "actual": "34,39"
+    },
+    {
+      "path": "citizens.450.route.0.x",
+      "expected": 27.439887565028286,
+      "actual": 27.297612434971697
+    },
+    {
+      "path": "citizens.450.routeIndex",
+      "expected": 2,
+      "actual": 1
+    },
+    {
+      "path": "citizens.451.work",
+      "expected": null,
+      "actual": "26,39"
+    },
+    {
+      "path": "citizens.451.store",
+      "expected": "25,32",
+      "actual": "28,35"
+    },
+    {
+      "path": "citizens.451.route.0.x",
+      "expected": 24.47434996624622,
+      "actual": 24.263150033753764
+    },
+    {
+      "path": "citizens.451.routeIndex",
+      "expected": 2,
+      "actual": 1
+    },
+    {
+      "path": "citizens.452.work",
+      "expected": null,
+      "actual": "38,43"
+    },
+    {
+      "path": "citizens.452.route.0.y",
+      "expected": 32.46879115580603,
+      "actual": 32.26870884419395
+    },
+    {
+      "path": "citizens.452.routeIndex",
+      "expected": 2,
+      "actual": 1
+    },
+    {
+      "path": "citizens.477.work",
+      "expected": null,
+      "actual": "27,44"
+    },
+    {
+      "path": "citizens.477.route.0.x",
+      "expected": 29.499140770253923,
+      "actual": 29.23835922974606
+    },
+    {
+      "path": "citizens.477.routeIndex",
+      "expected": 2,
+      "actual": 1
+    },
+    {
+      "path": "citizens.478.work",
+      "expected": "38,38",
+      "actual": null
+    },
+    {
+      "path": "citizens.478.store",
+      "expected": "39,40",
+      "actual": "42,35"
+    },
+    {
+      "path": "citizens.478.route.0.x",
+      "expected": 40.66036690550825,
+      "actual": 40.60213309449177
+    },
+    {
+      "path": "citizens.478.routeIndex",
+      "expected": 2,
+      "actual": 1
+    },
+    {
+      "path": "citizens.490.work",
+      "expected": "34,24",
+      "actual": null
+    },
+    {
+      "path": "citizens.490.store",
+      "expected": "31,25",
+      "actual": "30,25"
+    },
+    {
+      "path": "citizens.490.route.0.y",
+      "expected": 26.450206448160735,
+      "actual": 26.287293551839248
+    },
+    {
+      "path": "citizens.490.routeIndex",
+      "expected": 2,
+      "actual": 1
+    },
+    {
+      "path": "citizens.494.work",
+      "expected": "35,39",
+      "actual": null
+    },
+    {
+      "path": "citizens.494.store",
+      "expected": "34,39",
+      "actual": "45,30"
+    },
+    {
+      "path": "citizens.494.route.0.y",
+      "expected": 27.50068738379686,
+      "actual": 27.70931261620312
+    },
+    {
+      "path": "citizens.494.routeIndex",
+      "expected": 2,
+      "actual": 1
+    },
+    {
+      "path": "citizens.497.work",
+      "expected": "26,39",
+      "actual": null
+    },
+    {
+      "path": "citizens.497.store",
+      "expected": "28,35",
+      "actual": "41,26"
+    },
+    {
+      "path": "citizens.497.route.0.y",
+      "expected": 38.34729261800728,
+      "actual": 38.44270738199274
+    },
+    {
+      "path": "citizens.497.routeIndex",
+      "expected": 2,
+      "actual": 1
+    },
+    {
+      "path": "citizens.509.work",
+      "expected": "38,43",
+      "actual": null
+    },
+    {
+      "path": "citizens.509.store",
+      "expected": "39,40",
+      "actual": "28,26"
+    },
+    {
+      "path": "citizens.509.route.0.x",
+      "expected": 25.73507352067557,
+      "actual": 25.527426479324447
+    },
+    {
+      "path": "citizens.509.routeIndex",
+      "expected": 2,
+      "actual": 1
+    },
+    {
+      "path": "citizens.512.work",
+      "expected": "27,44",
+      "actual": null
+    },
+    {
+      "path": "citizens.512.store",
+      "expected": "28,35",
+      "actual": "41,27"
+    },
+    {
+      "path": "citizens.512.route.0.x",
+      "expected": 43.50821088601655,
+      "actual": 43.75428911398347
+    },
+    {
+      "path": "citizens.512.routeIndex",
+      "expected": 2,
+      "actual": 1
+    },
+    {
+      "path": "citizens.739.store",
+      "expected": "41,27",
+      "actual": "41,26"
+    },
+    {
+      "path": "citizens.739.phase",
+      "expected": "toWork",
+      "actual": "toHome"
+    },
+    {
+      "path": "citizens.739.route.0.y",
+      "expected": 28.5,
+      "actual": 28.46506999989178
+    }
+  ],
+  "method": "Standalone discarded replay applied the recorded deltas directly to the live presentation state. At the first motion fingerprint mismatch the same tape was also applied to an independent JSON copy of the initial state. Differences are a sample of the first 50 leaf fields in stable traversal order.",
+  "fpsMeasured": false,
+  "isolatedHudTest": {
+    "control": {
+      "matchingFrames": 250,
+      "mismatch": null,
+      "phaseChanges": []
+    },
+    "hud": {
+      "matchingFrames": 98,
+      "mismatch": {
+        "frame": 98,
+        "expected": "1621156b",
+        "actual": "cba70f85"
+      },
+      "phaseChanges": [
+        {
+          "frame": 97,
+          "id": 2762,
+          "previous": "toWork",
+          "current": "toHome"
+        }
+      ]
+    }
+  }
+}
