@@ -30,7 +30,7 @@ export function residentIdentity(id){
 
 // Resolve actual visible neighbours only, keeping route coordinates, cargo and IDs intact.
 // A small spatial hash avoids an all-pairs pass in the large city.
-export function residentViewPositions(state,citizens){
+export function residentViewPositions(state,citizens,previousLane){
  const cells=new Map(),result=new Map(),gap=.10,workSlots=new Map(),obstacles=new Map(),bridges=[];
  const tileKey=(x,y)=>`${x},${y}`;
  for(const b of state.buildings||[]){
@@ -47,12 +47,23 @@ export function residentViewPositions(state,citizens){
  const fixed=c=>!c.walking&&['working','constructing','waiting','treatment'].includes(c.phase);
  // Allocate work aprons first so passing pedestrians cannot reshuffle colleagues.
  const order=[...citizens].sort((a,b)=>Number(fixed(b))-Number(fixed(a))||String(a.id).localeCompare(String(b.id)));
- const key=(x,y)=>`${Math.floor(x/gap)},${Math.floor(y/gap)}`;
+ function occupy(p){
+  const y=Math.floor(p.y/gap),x=Math.floor(p.x/gap);
+  let row=cells.get(y);
+  if(!row)cells.set(y,row=new Map());
+  let cell=row.get(x);
+  if(!cell)row.set(x,cell=[]);
+  cell.push(p);
+ }
  function clear(x,y){
   const col=Math.floor(x/gap),row=Math.floor(y/gap);
-  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-   const nearby=cells.get(`${col+dx},${row+dy}`);
-   if(nearby)for(const other of nearby)if(Math.hypot(other.x-x,other.y-y)<gap-.001)return false;
+  for(let dy=-1;dy<=1;dy++){
+   const line=cells.get(row+dy);
+   if(!line)continue;
+   for(let dx=-1;dx<=1;dx++){
+    const nearby=line.get(col+dx);
+    if(nearby)for(const other of nearby)if(Math.hypot(other.x-x,other.y-y)<gap-.001)return false;
+   }
   }
   return true;
  }
@@ -75,10 +86,21 @@ export function residentViewPositions(state,citizens){
    const clearApproach=clear(q.x,q.y)&&[0,.25,.5,.75,1].every(t=>{const x=c.x+(q.x-c.x)*t,y=c.y+(q.y-c.y)*t;return isDryPoint(state,x,y)&&!solids(x,y)?.some(o=>o.b!==contact.building&&!(contact.kind==='gathering-site'&&c.work===o.b.x+','+o.b.y)&&o.b!==target&&(o.b.x!==target.x||o.b.y!==target.y)&&Math.abs(x-o.b.x-(o.half-.5))<o.half-.04&&Math.abs(y-o.b.y-(o.half-.5))<o.half-.04);});
    if(clearApproach)p={x:q.x,y:q.y,contact};
   }
-  const bridge=bridges.length>0&&onBridge(bridges,c.x,c.y,state),phase=residentMotion(c.id).phase;
+  const bridge=bridges.length>0&&onBridge(bridges,c.x,c.y,state);
   const safe=q=>{if(bridge)return onBridge(bridges,q.x,q.y,state)&&Math.abs(q.y-c.y)<.025;
    if(!isDryPoint(state,q.x,q.y))return false;
    return !solids(q.x,q.y)?.some(({x,y,half})=>{const edge=half-.035;return Math.abs(q.x-x)<edge&&Math.abs(q.y-y)<edge&&!(Math.abs(c.x-x)<edge&&Math.abs(c.y-y)<edge);});};
+  // Between full samples a distant walker can keep the lateral offset on
+  // the same route segment. The actual feet still move this frame. Keep the
+  // ordinary solve for contacts, bridge crossings and occupied lanes.
+  const cached=!bridge&&!c.activity&&!c.homeVisit&&!c.clinicPlace&&previousLane?.(c);
+  if(cached){
+   const q={x:c.x+cached.dx,y:c.y+cached.dy};
+   if(clear(q.x,q.y)&&(!cached.dx&&!cached.dy||[.25,.5,.75,1].every(t=>safe({x:c.x+t*cached.dx,y:c.y+t*cached.dy})))){
+    result.set(c.id,q);occupy(q);continue;
+   }
+  }
+  const phase=residentMotion(c.id).phase;
   if(c.walking&&!c.followingFootpath&&!contact&&!bridge){
    const route=c.waterTrip?.route||c.route,next=route?.[c.waterTrip?.index??c.routeIndex],dx=(next?.x??c.x)-c.x,dy=(next?.y??c.y)-c.y,length=Math.hypot(dx,dy);
    if(length>1e-6){const lane=.065+.015*(phase/(Math.PI*2)),q={x:c.x+dy/length*lane,y:c.y-dx/length*lane};if([.25,.5,.75,1].every(t=>safe({x:c.x+(q.x-c.x)*t,y:c.y+(q.y-c.y)*t})))p=q;}
@@ -91,14 +113,14 @@ export function residentViewPositions(state,citizens){
    const slots=[1,-1,2,-2,3,-3];let placed=false;
    for(let row=0;row<3&&!placed;row++)for(const n of row===0?slots:[0,...slots]){
     const q={x:c.x+tangent.x*n*.115+away.x*row*.115,y:c.y+tangent.y*n*.115+away.y*row*.115};
-    if(Math.hypot(q.x-c.x,q.y-c.y)<=.43&&safe(q)&&clear(q.x,q.y)){p=q;placed=true;break;}
+    if(Math.hypot(q.x-c.x,q.y-c.y)<=.43&&clear(q.x,q.y)&&safe(q)){p=q;placed=true;break;}
    }
   }
   if(!fixed(c)&&!clear(p.x,p.y))for(let ring=1,done=false;ring<=4&&!done;ring++)for(let n=0;n<(ring+1)*6;n++){
    const radius=.10+(ring-1)*.06,angle=phase+n/((ring+1)*6)*Math.PI*2,q=bridge?{x:c.x+(n%2?1:-1)*radius,y:c.y}:{x:c.x+Math.cos(angle)*radius,y:c.y+Math.sin(angle)*radius};
-   if(safe(q)&&clear(q.x,q.y)){p=q;done=true;break;}
+   if(clear(q.x,q.y)&&safe(q)){p=q;done=true;break;}
   }
-  result.set(c.id,p);const cell=key(p.x,p.y);if(!cells.has(cell))cells.set(cell,[]);cells.get(cell).push(p);
+  result.set(c.id,p);occupy(p);
  }
  return result;
 }

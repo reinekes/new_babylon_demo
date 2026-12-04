@@ -5,6 +5,28 @@
 export function createRenderableMeshCandidates(scene){
  const candidates={data:[],length:0},owners=new WeakMap(),visibleOwners=new WeakMap();
  const frozenResults=new WeakMap(),lastTransform=[],lastFrustum=[];
+ // A small frozen building part fits inside its centre's 12-unit cell plus
+ // a six-unit border. Adjacent walls, props and gardens share a plane test.
+ // Boundary cells always fall back to Babylon's individual mesh test.
+ const cells=new Map();
+ function cellFor(sphere){
+  if(!sphere||!(sphere.radiusWorld<=6))return null;
+  const p=sphere.centerWorld,ix=Math.floor(p.x/12),iy=Math.floor(p.y/12),iz=Math.floor(p.z/12),key=ix+','+iy+','+iz;
+  let cell=cells.get(key);
+  if(!cell){cell={x:ix*12+6,y:iy*12+6,z:iz*12+6,revision:-1};cells.set(key,cell);}
+  return cell;
+ }
+ function cellVisibility(cell,planes){
+  if(cell.revision===cameraRevision)return cell.visible;
+  let visible=1;
+  for(const {normal,d} of planes){
+   const distance=normal.x*cell.x+normal.y*cell.y+normal.z*cell.z+d;
+   const extent=12*(Math.abs(normal.x)+Math.abs(normal.y)+Math.abs(normal.z))+.00001;
+   if(distance < -extent){visible=-1;break;}
+   if(distance<=extent)visible=0;
+  }
+  cell.revision=cameraRevision;cell.visible=visible;return visible;
+ }
  let frame=0,cameraRevision=0,lastCamera,lastProjection;
  function cameraChanged(camera,transform,planes,height){
   const projection=[height,camera?.mode,camera?.fovMode,camera?.fov,scene.skipFrustumClipping,Boolean(scene.frustumPlanes),Boolean(scene.metadata?.nightWindows)].join('|');
@@ -30,14 +52,14 @@ export function createRenderableMeshCandidates(scene){
    lastProjection=projection;
   }
  }
- function eligible(mesh,planes,eye,height,view,halfFovTangent,depthScale){
-   let matrixReady=false;
+ function eligible(mesh,planes,eye,height,view,halfFovTangent,depthScale,insideStaticCell=false){
+   let matrixReady=insideStaticCell;
    // Match Babylon's existing camera-frustum decision, before material readiness.
    // Shadow-only offscreen casters still use the independent explicit render list.
-   if(!scene.skipFrustumClipping&&!mesh.actionManager&&!mesh.alwaysSelectAsActiveMesh&&!mesh.billboardMode&&planes.length&&mesh.isInFrustum){
+   if(!insideStaticCell&&!scene.skipFrustumClipping&&!mesh.actionManager&&!mesh.alwaysSelectAsActiveMesh&&!mesh.billboardMode&&planes.length&&mesh.isInFrustum){
     let owner=owners.get(mesh);
     if(owner===undefined){
-     owner=mesh.metadata?.distantResident==='robe'?mesh:null;
+     owner=mesh.metadata?.distantResident==='robe'&&!mesh.metadata?.thinResidentIds?mesh:null;
      if(!owner)for(let n=mesh.parent;n;n=n.parent)if(n.simplifiedShadow!==undefined||n.metadata?.animalKind==='fish'||n.metadata?.distantResident==='robe'){owner=n;break;}
      owners.set(mesh,owner);
     }
@@ -85,12 +107,20 @@ export function createRenderableMeshCandidates(scene){
     &&!mesh.actionManager&&!mesh.alwaysSelectAsActiveMesh&&!mesh.billboardMode;
    if(frozen){
     const world=mesh.getWorldMatrix(),geometry=mesh.geometry||mesh.sourceMesh?.geometry,bounds=mesh.getBoundingInfo?.(),previous=frozenResults.get(mesh);
-    if(previous?.revision===cameraRevision&&previous.world===world&&previous.version===world.updateFlag&&previous.geometry===geometry&&previous.bounds===bounds){
+    const same=previous&&previous.world===world&&previous.version===world.updateFlag&&previous.geometry===geometry&&previous.bounds===bounds;
+    if(same&&previous.revision===cameraRevision){
      if(previous.visible)candidates.data[count++]=mesh;
      continue;
     }
-    const visible=eligible(mesh,planes,eye,height,view,halfFovTangent,depthScale);
-    frozenResults.set(mesh,{revision:cameraRevision,world,version:world.updateFlag,geometry,bounds,visible});
+    const record=previous||{};
+    if(!same){
+     record.world=world;record.version=world.updateFlag;record.geometry=geometry;record.bounds=bounds;
+     record.cell=mesh.metadata?.buildingKey&&!mesh.hasThinInstances?cellFor(bounds?.boundingSphere):null;
+     if(!previous)frozenResults.set(mesh,record);
+    }
+    const region=record.cell&&!scene.skipFrustumClipping&&planes[0]?.normal?cellVisibility(record.cell,planes):0;
+    const visible=region!==-1&&eligible(mesh,planes,eye,height,view,halfFovTangent,depthScale,region===1);
+    record.revision=cameraRevision;record.visible=visible;
     if(visible)candidates.data[count++]=mesh;
     continue;
    }

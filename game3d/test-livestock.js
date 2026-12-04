@@ -1,3 +1,5 @@
+import {attachAnimalGeometry} from './animal-geometry-lod.js';
+import {startAnimalClip,stopAnimalClip,stopAnimalTemplate} from './animal-clip-clock.js';
 import {ambientTravelRateFor} from '../fauna.js';
 import {groundHeading,groundStep} from './ground-turn.js';
 import {planPasture,segmentDistance} from './herd-pastures.js';
@@ -133,7 +135,7 @@ function penEntrance(state,building){
 export function createTestLivestock(B,scene,meshes,dry,clear,shared=new Map(),clearForSearch=()=>clear){
  const herds=Object.entries(MODELS).map(([kind,spec],index)=>({kind,spec,index,members:[],handled:new Map()}));
  const assets=new Map(),coats=new Map(),claimed=new Set(),settledSheep=new Map();
- let disposed=false,ready=false,clock=0,buildings,count,world,pens=[];
+ let disposed=false,ready=false,clock=0,buildings,count,world,pens=[],samplePose=null;
  const loadAnimals=async()=>{
   async function loadFile(file){
    try{
@@ -141,7 +143,7 @@ export function createTestLivestock(B,scene,meshes,dry,clear,shared=new Map(),cl
      await loadModel(B,scene,'assets/art-courtyard/models/',file,scene,undefined,'.glb');
     if(!source)return;
     if(disposed){if(!shared.has(file))source.dispose();}
-    else assets.set(file,source);
+    else assets.set(file,stopAnimalTemplate(source));
    }catch(error){console.warn('Livestock model unavailable:',file,error);}
   }
   await Promise.all(herds.map(async({spec})=>{
@@ -180,11 +182,12 @@ export function createTestLivestock(B,scene,meshes,dry,clear,shared=new Map(),cl
    }
   }
   for(const mesh of owned){mesh.isPickable=false;mesh.receiveShadows=true;meshes.push(mesh);}
+  attachAnimalGeometry(source,file,root,owned,height);
   const walk=copy.animationGroups.find(group=>/-Walk$/i.test(group.name))||copy.animationGroups.find(group=>/-Animation$/i.test(group.name));
   const idle=copy.animationGroups.find(group=>/Idle$/i.test(group.name));
   const baseStride=spec.strides[variant]??spec.fallback.stride;
   const stride=file===GOAT_MODELS.pasture.file?baseStride*scale:baseStride;
-  const member={root,owned,copy,walk,idle,stride,turnRadius:spec.height*.37,phase:index*.31,point:null,index,attempt:0,waitUntil:0};
+  const member={root,owned,copy,walk,idle,stride,height,turnRadius:spec.height*.37,phase:index*.31,point:null,index,attempt:0,waitUntil:0};
   const targets=walk?.targetedAnimations||[];
   member.restPositions=targets.filter(({target,animation})=>target.position&&animation.targetProperty==='position')
    .map(({target})=>({target,position:target.position.clone()}));
@@ -212,12 +215,12 @@ export function createTestLivestock(B,scene,meshes,dry,clear,shared=new Map(),cl
   root.metadata.clip=walking?'Walk':'Idle';root.metadata.gaitPhase=member.phase;
   const clipChanged=clip!==member.clip;
   if(clipChanged){
-   member.clip?.stop();
-   clip.start(true);
-   clip.pause();
+   stopAnimalClip(member.clip);
+   startAnimalClip(clip);
    member.clip=clip;
   }
   if(!dt&&last&&!clipChanged)return;
+  if(samplePose&&!samplePose(root,member.height)&&!clipChanged&&last)return;
   const phase=clip===member.walk?member.phase:clock*.26+member.phase;
   const fraction=phase%1;
   clip.goToFrame(clip.from+(fraction<0?fraction+1:fraction)*(clip.to-clip.from));
@@ -382,8 +385,9 @@ export function createTestLivestock(B,scene,meshes,dry,clear,shared=new Map(),cl
   }
  }
 
- function update(state,dt,paused,speed,otherHerd=[]){
+ function update(state,dt,paused,speed,otherHerd=[],sampleAnimal=null){
   if(!ready||disposed)return;
+  samplePose=sampleAnimal;
   const elapsed=paused?0:Math.min(.1,Math.max(0,dt))*speed;
   const travelTime=elapsed*ambientTravelRateFor(state);
   clock+=elapsed;
@@ -496,7 +500,7 @@ export function createTestLivestock(B,scene,meshes,dry,clear,shared=new Map(),cl
   disposed=true;
   for(const herd of herds)for(const member of herd.members){
    for(const mesh of member.owned){const index=meshes.indexOf(mesh);if(index>=0)meshes.splice(index,1);}
-   for(const group of member.copy.animationGroups)group.dispose();
+   for(const group of member.copy.animationGroups){stopAnimalClip(group);group.dispose();}
    member.root.dispose();
    for(const skeleton of member.copy.skeletons)skeleton.dispose();
   }

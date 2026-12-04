@@ -9,6 +9,15 @@ import {isWorkplaceOpen,residentDepartureHour,residentReturnHour,workplaceHours}
 
 const seconds=hour=>(hour-8+24)%24*DAY_SECONDS/24;
 
+test('drawing a child outside does not create roads in the saved city',()=>{
+ const state=createGame({start:'established',seed:137});
+ const child=state.citizens.find(c=>c.age===6);
+ child.phase='home';state.simTime=seconds(12);state.roads=[];
+ const before=structuredClone(state);
+ assert.ok(visibleCitizens(state).some(c=>c.id===child.id&&c.playing));
+ assert.deepEqual(state,before);
+});
+
 test('workplace hours vary by activity and residents start at different stable times',()=>{
  const hours=['fishing','field','pottery','market','musicHouse'].map(type=>workplaceHours(type));
  assert.equal(new Set(hours.map(v=>v.open)).size,hours.length);

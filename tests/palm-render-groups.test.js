@@ -17,3 +17,66 @@ test('nonuniform or mirrored scaling falls back to preserve normal and face orie
 test('each region binds its own GPU matrix attributes without changing source geometry',()=>{const t=setup();try{t.owner.sync(t.parts,2);for(const batch of t.meshes){const buffer=batch.getVertexBuffer('world0');assert.equal(buffer.getBuffer(),batch._thinInstanceDataStorage.matrixBuffer.getBuffer(),'region must bind its own instance matrix buffer');}for(const source of t.sources)assert.equal(source.getVertexBuffer('world0'),undefined);}finally{t.dispose();}});
 
 test('default global groups preserve five-style material grouping across distant palms',()=>{const t=setup({});try{t.owner.sync(t.parts,2);assert.equal(t.meshes.length,2);for(const batch of t.meshes){assert.equal(batch.thinInstanceCount,3);const source=t.sources.find(s=>s.uniqueId===batch.metadata.palmBatch.sourceId);assert.notEqual(batch.geometry,source.geometry);for(const kind of ['position','normal'])assert.deepEqual(Array.from(batch.getVerticesData(kind)),Array.from(source.getVerticesData(kind)));assert.deepEqual(Array.from(batch.getIndices()),Array.from(source.getIndices()));}}finally{t.dispose();}});
+
+test('actual valley palm keeps each matrix, material and harvestable location across distance and wind',async()=>{
+ Object.assign(sandbox,{TextDecoder,TextEncoder,URL,Blob});
+ vm.runInNewContext(readFileSync(new URL('../assets/vendor/babylonjs-loaders-9.31.0.min.js',import.meta.url),'utf8'),sandbox);
+ const {loadValleyPlantSources}=await import('../game3d/valley-vegetation.js');
+ const engine=new B.NullEngine({renderHeight:773,renderWidth:1440}),scene=new B.Scene(engine);
+ const loader=B.SceneLoader.LoadAssetContainerAsync,batches=[],owned=[],containers=[],parts=[];
+ const manager=createPalmRenderGroups(B,scene,batches);
+ try{
+  B.SceneLoader.LoadAssetContainerAsync=async()=>{
+   B.SceneLoader.OnPluginActivatedObservable.addOnce(plugin=>plugin.skipMaterials=true);
+   const raw=readFileSync(new URL('../assets/art-courtyard/models/valley-date-palm.glb',import.meta.url));
+   const gltf=JSON.parse(raw.subarray(20,20+raw.readUInt32LE(12)));
+   const container=await loader.call(B.SceneLoader,'',new Uint8Array(raw),scene,undefined,'.glb');
+   for(const mesh of container.meshes.filter(m=>m.getTotalVertices())){
+    const asset=gltf.meshes.find(m=>m.name===mesh.name);
+    mesh.material=new B.StandardMaterial(gltf.materials[asset.primitives[0].material].name,scene);
+    container.materials.push(mesh.material);
+   }
+   return container;
+  };
+  const sources=await loadValleyPlantSources(B,scene,['valley-date-palm.glb'],owned,containers,'palm');
+  assert.equal(sources.length,4);
+  for(const z of [0,150])for(const src of sources){
+   const part=src.createInstance('tree');part.setEnabled(true);part.position.z=z;part.isPickable=false;
+   part.computeWorldMatrix(true);part.freezeWorldMatrix();parts.push(part);
+  }
+  manager.sync(parts,4);
+  const camera=new B.FreeCamera('test',new B.Vector3(0,0,-12),scene);
+  camera.setTarget(new B.Vector3(0,0,50));
+  const inspect=()=>{
+   const ids=new Map();
+   for(const mesh of batches){
+    if(!mesh.isEnabled())continue;
+    const batch=mesh.metadata.palmBatch,world=mesh.thinInstanceGetWorldMatrices();
+    assert.equal(mesh.thinInstanceCount,batch.parts.length);
+    assert.equal(mesh.isPickable,false);
+    for(const [i,id] of batch.parts.entries()){
+     assert.ok(!ids.has(id));
+     const part=parts.find(p=>p.uniqueId===id);
+     assert.equal(mesh.material,part.material);
+     assert.equal(world[i].m[14],part.position.z);
+     ids.set(id,!!batch.distant);
+    }
+   }
+   assert.equal(ids.size,parts.length);
+   return parts.map(part=>ids.get(part.uniqueId));
+  };
+  manager.updateWind(0,false,camera);
+  assert.deepEqual(inspect(),[false,false,false,false,true,true,true,true]);
+  assert.equal(batches.filter(m=>m.metadata.palmBatch.distant).reduce((n,m)=>n+m.getTotalIndices()/3,0),2408);
+  manager.updateWind(2,true,camera);
+  assert.deepEqual(inspect(),[false,false,false,false,true,true,true,true]);
+  camera.position.z=147;camera.setTarget(new B.Vector3(0,0,200));
+  manager.updateWind(3,true,camera);
+  assert.deepEqual(inspect(),[true,true,true,true,false,false,false,false]);
+  manager.updateWind(3,false);
+  assert.deepEqual(inspect(),Array(8).fill(false));
+ }finally{
+  B.SceneLoader.LoadAssetContainerAsync=loader;manager.dispose();
+  for(const c of containers)c.dispose();scene.dispose();engine.dispose();
+ }
+});

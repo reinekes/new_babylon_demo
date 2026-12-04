@@ -86,9 +86,9 @@ export async function openChrome() {
     return {send,evaluate,waitFor,errors,close};
   } catch(e) {await close();throw e;}
 }
-export async function seedCity(browser,origin) {
+export async function seedCity(browser,origin,savePath=fixture) {
   await browser.send('Page.navigate',{url:origin+'/__prepare'});await browser.waitFor('document.title==="City QA setup"');
-  await browser.evaluate(`(async()=>{const raw=await(await fetch(${JSON.stringify(fixture)})).text();
+  await browser.evaluate(`(async()=>{const raw=await(await fetch(${JSON.stringify(savePath)})).text();
     const {createSaveLibrary}=await import('/save-library.js');await createSaveLibrary().writeAutosave(raw);
     localStorage.setItem('new-babylon-v1','@indexeddb');})()`);
 }

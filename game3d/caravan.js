@@ -1,3 +1,5 @@
+import {startAnimalClip,stopAnimalClip,stopAnimalTemplate} from './animal-clip-clock.js';
+import {attachAnimalGeometry} from './animal-geometry-lod.js';
 import {groundHeading} from './ground-turn.js';
 import {isStrictSumer} from '../scenario-profiles.js';
 import {loadModel} from './asset-loading.js';
@@ -33,7 +35,7 @@ export async function createTradeCaravan(B,scene,meshes,materials,goods,options=
  function request(kind){
   if(disposed||sources.has(kind)||failed.has(kind))return pending.get(kind)||null;
   if(pending.has(kind))return pending.get(kind);
-  const promise=Promise.resolve().then(()=>loadSource(kind)).then(asset=>{if(disposed)release(kind,asset);else sources.set(kind,asset);return asset;}).catch(error=>{failed.add(kind);(options.warn||console.warn)('Caravan model unavailable',error);return null;}).finally(()=>pending.delete(kind));
+  const promise=Promise.resolve().then(()=>loadSource(kind)).then(asset=>{if(disposed)release(kind,asset);else sources.set(kind,stopAnimalTemplate(asset));return asset;}).catch(error=>{failed.add(kind);(options.warn||console.warn)('Caravan model unavailable',error);return null;}).finally(()=>pending.delete(kind));
   pending.set(kind,promise);return promise;
  }
  await Promise.allSettled([request(merchantKind),request(animal)]);
@@ -44,6 +46,7 @@ export async function createTradeCaravan(B,scene,meshes,materials,goods,options=
  const clearCargo=()=>{for(const m of cargoMeshes)forget(m);cargoMeshes.length=0;};
  function actor(kind,index){const source=sources.get(kind==='merchant'?merchantKind:kind),nativeMerchant=kind==='merchant'&&merchantKind==='sumerMerchant',stride=nativeMerchant?[...(source.transformNodes||[]),...(source.meshes||[])].map(n=>n.metadata?.gltf?.extras?.native_resident?.strideMetres).find(Number.isFinite)||1.577233669095413:kind==='donkey'?donkeySource.model.stride:kind==='camel'?2:1.04;const copy=source.instantiateModelsToScene(n=>`caravan-${index}-${n}`,false,{doNotInstantiate:true}),root=new B.TransformNode(`caravan-${kind}-${index}`,scene);for(const n of copy.rootNodes)n.parent=root;const groups=new Map();for(const g of copy.animationGroups){g.stop();groups.set(g.name.replace(`caravan-${index}-`,'').replace('Walk_Loop','Walk').replace('Idle_Loop','Idle'),g);}for(const skeleton of copy.skeletons||[])skeleton.useTextureToStoreBoneMatrices=true;const owned=root.getChildMeshes();for(const m of owned)register(m);const a={kind,stride,root,groups,skeletons:copy.skeletons,owned,phase:index*.31,clock:index*1.1,clip:null,last:null};actors.push(a);
   if(kind==='donkey'&&donkeySource.model===DONKEY_MODELS.pasture){
+   attachAnimalGeometry(source,donkeySource.model.file,root,owned,1.4);
    a.pack=createDonkeyPack(B,scene,root,index,{wool,linen,rope},mesh=>owned.push(register(mesh)));
   }else if(kind==='camel'||kind==='donkey'){
    const scale=kind==='donkey'?.56:1,lower=kind==='donkey'?-.08:0;
@@ -51,7 +54,7 @@ export async function createTradeCaravan(B,scene,meshes,materials,goods,options=
    for(const side of [-1,1]){const bag=B.MeshBuilder.CreateSphere(`camel-${index}-cloth-pannier`,{diameter:1,segments:12},scene);bag.parent=root;bag.position.set(side*.56*scale,1.59*scale+lower,-.27*scale);bag.scaling.set(.48*scale,.65*scale,.81*scale);bag.material=linen;owned.push(register(bag));for(const z of [-.58,.06]){const tie=B.MeshBuilder.CreateTube(`camel-${index}-tied-pannier`,{path:[new B.Vector3(side*.67,1.36,z),new B.Vector3(side*.77,1.77,z),new B.Vector3(0,2.02,z),new B.Vector3(-side*.77,1.77,z)],radius:.017,tessellation:5},scene);tie.scaling.setAll(scale);tie.position.y=lower;tie.material=rope;tie.parent=root;owned.push(register(tie));}}
   }return a;
  }
- function clear(){clearCargo();for(const a of actors){for(const m of a.owned){const i=meshes.indexOf(m);if(i>=0)meshes.splice(i,1);}for(const g of a.groups.values())g.dispose();a.root.dispose();for(const sk of a.skeletons||[])sk.dispose();}actors.length=0;cargoSignature='';}
+ function clear(){clearCargo();for(const a of actors){for(const m of a.owned){const i=meshes.indexOf(m);if(i>=0)meshes.splice(i,1);}for(const g of a.groups.values()){stopAnimalClip(g);g.dispose();}a.root.dispose();for(const sk of a.skeletons||[])sk.dispose();}actors.length=0;cargoSignature='';}
  function goodsUpdate(c){
   const sig=caravanCargoSignature(c.stock);if(sig===cargoSignature)return;
   cargoSignature=sig;clearCargo();
@@ -71,7 +74,7 @@ export async function createTradeCaravan(B,scene,meshes,materials,goods,options=
    m.metadata={goods:{...p},caravanCargo:true};cargoMeshes.push(register(m));
   }
  }
- function pose(a,clip,phase,dt=0){if(!a.groups.has(clip))clip='Idle';const g=a.groups.get(clip);if(!g)return;if(a.clip!==clip){a.transition=a.clip?[...new Set([...a.groups.values()].flatMap(g=>g.targetedAnimations.map(t=>t.target)).filter(n=>n?.position&&n?.scaling))].map(n=>({n,p:n.position.clone(),q:n.rotationQuaternion?.clone(),s:n.scaling.clone()})):null;a.blend=0;for(const old of a.groups.values())old.stop();g.start(true,1,g.from,g.to,false);g.pause();a.clip=clip;}g.goToFrame(g.from+(phase%1)*(g.to-g.from));if(a.transition){a.blend=Math.min(1,a.blend+dt/.25);const t=a.blend*a.blend*(3-2*a.blend);for(const v of a.transition){v.n.position.copyFrom(B.Vector3.Lerp(v.p,v.n.position,t));v.n.scaling.copyFrom(B.Vector3.Lerp(v.s,v.n.scaling,t));if(v.q&&v.n.rotationQuaternion)B.Quaternion.SlerpToRef(v.q,v.n.rotationQuaternion,t,v.n.rotationQuaternion);}if(a.blend===1)a.transition=null;}}
+ function pose(a,clip,phase,dt=0){if(!a.groups.has(clip))clip='Idle';const g=a.groups.get(clip);if(!g)return;if(a.clip!==clip){a.transition=a.clip?[...new Set([...a.groups.values()].flatMap(g=>g.targetedAnimations.map(t=>t.target)).filter(n=>n?.position&&n?.scaling))].map(n=>({n,p:n.position.clone(),q:n.rotationQuaternion?.clone(),s:n.scaling.clone()})):null;a.blend=0;for(const old of a.groups.values())stopAnimalClip(old);startAnimalClip(g);a.clip=clip;}g.goToFrame(g.from+(phase%1)*(g.to-g.from));if(a.transition){a.blend=Math.min(1,a.blend+dt/.25);const t=a.blend*a.blend*(3-2*a.blend);for(const v of a.transition){v.n.position.copyFrom(B.Vector3.Lerp(v.p,v.n.position,t));v.n.scaling.copyFrom(B.Vector3.Lerp(v.s,v.n.scaling,t));if(v.q&&v.n.rotationQuaternion)B.Quaternion.SlerpToRef(v.q,v.n.rotationQuaternion,t,v.n.rotationQuaternion);}if(a.blend===1)a.transition=null;}}
  function update(state,c,time=state.simTime||0){if(disposed)return;animal=isStrictSumer(state)?'donkey':'camel';merchantKind=animal==='donkey'?'sumerMerchant':'merchant';const formation=caravanFormation(c,state),newKey=formation.length?animal+':'+(c.id||'current-land-caravan'):null;if(key!==newKey){clear();key=newKey;lastTime=null;}if(newKey){request(merchantKind);request(animal);if(!actors.length&&sources.has(merchantKind)&&sources.has(animal))for(const [i,p]of formation.entries())actor(p.kind,i);}
   if(!actors.length){lastTime=time;return;}goodsUpdate(c);const dt=lastTime===null?0:Math.max(0,time-lastTime),reset=lastTime!==null&&(time<lastTime||dt>5);lastTime=time;const stopped=['trading','unloading'].includes(c.phase);
   for(const [i,a]of actors.entries()){const p=formation[i],d=a.last?Math.hypot(p.x-a.last.x,p.y-a.last.y)*TILE:0;const moved=d>.000001&&!reset;const fresh=!a.last;

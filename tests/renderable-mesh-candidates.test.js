@@ -78,3 +78,24 @@ test('both parts of a distant resident outside the view skip per-mesh work and r
  assert.deepEqual(candidates().data,[robe,skin]);
  assert.equal(matrices,2);
 });
+
+test('frozen building cells follow the rotating frustum, use exact border tests and invalidate on relocation',()=>{
+ let offset=0,individual=0;
+ const plane={normal:{x:1,y:0,z:0},get d(){return offset}};
+ const transform=[1],world={updateFlag:1},geometry={};
+ const part=x=>{
+  const bounds={boundingSphere:{centerWorld:{x,y:1,z:0},radiusWorld:2}};
+  return mesh({metadata:{buildingKey:'0,0'},isWorldMatrixFrozen:true,geometry,
+   getWorldMatrix:()=>world,getBoundingInfo:()=>bounds,
+   isInFrustum(){individual++;return bounds.boundingSphere.centerWorld.x+offset>=-2;}});
+ };
+ const outside=part(-50),edge=part(-1),inside=part(50);
+ const scene={meshes:[outside,edge,inside],activeCamera:{layerMask:1},frustumPlanes:[plane],getTransformMatrix:()=>({m:transform})};
+ const read=createRenderableMeshCandidates(scene);
+ assert.deepEqual(read().data,[edge,inside]);assert.equal(individual,1);
+ offset=100;assert.deepEqual(read().data,[outside,edge,inside]);assert.equal(individual,1);
+ offset=-100;assert.deepEqual(read().data,[]);
+ edge.getBoundingInfo().boundingSphere.centerWorld.x=120;world.updateFlag++;
+ assert.deepEqual(read().data,[edge]);
+ scene.skipFrustumClipping=true;assert.deepEqual(read().data,[outside,edge,inside]);
+});

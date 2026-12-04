@@ -96,13 +96,22 @@ export function pestActors(s){
  const celebrated=miracleCelebrationView(s)?.cat;if(celebrated){const index=result.findIndex(a=>a.id===celebrated.id);if(index>=0)result[index]=celebrated;else result.push(celebrated);}return result;
 }
 /** Brief deterministic visual affection; no resident movement, cargo, jobs or protection change. */
-export function catPettingPairs(s,citizens=s.citizens||[]){
+export function catPettingPairs(s,citizens=s.citizens||[],actors=pestActors(s)){
  const time=s.simTime||0,result=[],used=new Set();
- for(const cat of pestActors(s)){
+ let eligible;
+ for(const cat of actors){
   if(cat.kind!=='cat'||cat.behavior==='hunting'||cat.behavior==='resting')continue;
   const catNumber=Number(String(cat.id).split(':')[1])||0;if((time+catNumber*3.7)%14>3)continue;
-  const eligible=citizens.filter(c=>!used.has(c.id)&&!c.walking&&!c.carrying&&!Object.values(c.cargo||{}).some(n=>n>0)&&!Object.values(c.buildCargo||{}).some(n=>n>0)&&!s.funeral?.actors?.some(a=>a.id===c.id)&&((c.age>=3&&c.age<16&&['home','playing'].includes(c.phase))||(c.guardPost&&c.work===c.guardPost&&c.phase==='working'))&&Math.hypot(c.x-cat.x,c.y-cat.y)<.35).sort((a,b)=>Math.hypot(a.x-cat.x,a.y-cat.y)-Math.hypot(b.x-cat.x,b.y-cat.y)||a.id-b.id);
-  if(eligible[0]){used.add(eligible[0].id);result.push({catId:cat.id,citizenId:eligible[0].id,x:cat.x,y:cat.y});}
+  eligible??=citizens.filter(c=>!c.walking&&!c.carrying&&
+   (c.age>=3&&c.age<16&&(c.phase==='home'||c.phase==='playing')||c.guardPost&&c.work===c.guardPost&&c.phase==='working')&&
+   !Object.values(c.cargo||{}).some(n=>n>0)&&!Object.values(c.buildCargo||{}).some(n=>n>0)&&!s.funeral?.actors?.some(a=>a.id===c.id));
+  let best=null,nearest=.35;
+  for(const c of eligible){
+   if(used.has(c.id))continue;
+   const distance=Math.hypot(c.x-cat.x,c.y-cat.y);
+   if(distance<nearest||best&&distance===nearest&&c.id<best.id){best=c;nearest=distance;}
+  }
+  if(best){used.add(best.id);result.push({catId:cat.id,citizenId:best.id,x:cat.x,y:cat.y});}
  }
  return result;
 }

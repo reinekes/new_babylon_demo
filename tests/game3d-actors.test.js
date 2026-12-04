@@ -585,6 +585,35 @@ test('overview keeps each resident selectable, parks their individual rig and re
  }finally{actors?.dispose();B.SceneLoader.LoadAssetContainerAsync=original;scene.dispose();engine.dispose();}
 });
 
+test('a large city spreads distant resident appearance across frames while feet, picking and inspection stay current',async()=>{
+ const engine=new B.NullEngine(),scene=new B.Scene(engine),original=B.SceneLoader.LoadAssetContainerAsync;
+ B.SceneLoader.LoadAssetContainerAsync=async()=>mockContainer(scene,'resident');let actors;
+ try{
+  actors=await createGameActors(B,scene,{}, {includeFauna:false});
+  const state=createGame({start:'established'}),base=state.citizens[0];
+  state.citizens=Array.from({length:500},(_,i)=>({...base,id:3000+i,age:i<4?30:0,phase:i<4?'blocked':'home',
+   x:7+i%4,y:10,work:null,workplace:null,role:'auto',calling:'auto',siteDuty:null,route:[],cargo:{},buildCargo:{}}));
+  state.population=500;
+  const far={camera:{position:{x:50,y:15,z:-900},fov:.8},viewportHeight:720,speed:4};
+  const visible=state.citizens.slice(0,4),root=c=>actors.rootFor({citizenId:c.id});
+  actors.update(state,.05,far);
+  for(const c of visible){assert.equal(root(c).metadata.distantResident,'robe');c.siteDuty='builder';}
+  for(let n=1;n<=4;n++){
+   for(const c of visible)c.x+=.015;
+   actors.update(state,.05,far);
+   assert.equal(visible.filter(c=>root(c).metadata.workClothing==='builder').length,n);
+   for(const c of visible){
+    assert.equal(root(c).position.x,c.x*6);
+    assert.equal(root(c).metadata.citizenId,c.id);assert.ok(root(c).isPickable);
+   }
+  }
+  const c=visible[0];c.siteDuty='carrier';
+  actors.update(state,.05,{...far,focusId:c.id});
+  assert.equal(root(c).metadata.distantResident,undefined);
+  assert.equal(root(c).metadata.workClothing,'carrier');
+ }finally{actors?.dispose();B.SceneLoader.LoadAssetContainerAsync=original;scene.dispose();engine.dispose();}
+});
+
 test('215 children can enter at overview distance while selection and approach restore their exact doorway pose',async()=>{
  const engine=new B.NullEngine(),scene=new B.Scene(engine),original=B.SceneLoader.LoadAssetContainerAsync;
  B.SceneLoader.LoadAssetContainerAsync=async()=>mockContainer(scene,'resident');let actors;
@@ -605,11 +634,17 @@ test('215 children can enter at overview distance while selection and approach r
   assert.equal(farRoot.metadata.homeVisit.deck,platform.lift);
   assert.equal(farRoot.position.y,platform.lift+farRoot.metadata.homeVisit.height);
   const pose=farRoot.position.clone(),yaw=farRoot.rotation.y,before=JSON.stringify(s);
-  assert.ok(actors.shadowMeshes().includes(farRoot));
+  const childShadows=()=>actors.shadowMeshes().filter(mesh=>mesh.metadata?.distantResident==='robe');
+  const casters=childShadows(),ids=casters.flatMap(mesh=>mesh.metadata.thinResidentIds);
+  assert.deepEqual(ids.slice().sort((a,b)=>a-b),children.map(c=>c.id));
+  const caster=casters.find(mesh=>mesh.metadata.thinResidentIds.includes(id)),slot=caster.metadata.thinResidentIds.indexOf(id);
+  const local=caster.thinInstanceGetWorldMatrices()[slot].getTranslation();
+  assert.ok(B.Vector3.Distance(B.Vector3.TransformCoordinates(local,caster.getWorldMatrix()),pose)<.0001);
   actors.update(s,.05,{...far,focusId:id,paused:true});
   const detailed=actors.rootFor(selection);
   assert.equal(detailed.metadata.distantResident,undefined);assert.equal(detailed.metadata.citizenId,id);
   assert.equal(detailed.metadata.homeVisit.stage,'enter');
+  assert.ok(childShadows().every(mesh=>!mesh.metadata.thinResidentIds.includes(id)));
   assert.ok(detailed.position.equals(pose));assert.equal(detailed.rotation.y,yaw);
   assert.equal(JSON.stringify(s),before);
   s.citizens=[children[0]];s.population=1;

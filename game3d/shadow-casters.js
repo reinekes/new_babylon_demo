@@ -26,15 +26,17 @@ export function shadowCasterInside(mesh,planes){
 }
 
 // At a fixed full-city camera, present the same map and projection together
-// on the intervening frame. Camera, world and light-mode changes render now.
+// on the intervening frame. The light projection depends on target and radius.
 export function createOverviewShadowCadence(){
- let previous=null,hold=false;
- return (state,mode,camera,enabled,paused,elapsed,maxElapsed=.075)=>{
+ let previous=null,hold=false,sinceRefresh=0;
+ return (state,mode,camera,enabled,paused,elapsed,maxElapsed=.075,refreshInterval=0)=>{
   if(!enabled){previous=null;hold=false;return true;}
-  const {alpha,beta,radius,target}=camera,signature=[mode,alpha,beta,radius,target.x,target.y,target.z,state.buildings.length,state.season];
+  const {radius,target}=camera,signature=[mode,radius,target.x,target.y,target.z,state.buildings.length,state.season];
   const stable=elapsed<=maxElapsed&&previous?.state===state&&signature.every((value,i)=>value===previous.signature[i]);
   previous={state,signature};
-  hold=!!stable&&!paused&&!hold;
+  sinceRefresh+=elapsed;
+  hold=!!stable&&!paused&&(refreshInterval>0?sinceRefresh<refreshInterval:!hold);
+  if(!hold)sinceRefresh=0;
   return !hold;
  };
 }

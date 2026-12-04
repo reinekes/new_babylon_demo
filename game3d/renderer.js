@@ -33,7 +33,10 @@ export const GAME3D_RELEASE='city-render-lod-bundle-20261109-1';
 // Keep atmospheric visibility comparable when viewing an enlarged valley.
 export const valleyFogDensity=radius=>.0018*Math.min(1,240/Math.max(1,radius));
 export function worldCell(point,state){if(!Number.isFinite(point?.x)||!Number.isFinite(point?.z))return null;const x=Math.floor(point.x/6+.5),y=Math.floor(point.z/6+.5);return x>=0&&y>=0&&x<worldWidth(state)&&y<worldHeight(state)?{x,y}:null;}
-export function pickedEntity(mesh){for(let n=mesh;n;n=n.parent)if(n.metadata&&(n.metadata.tile||n.metadata.citizenId!==undefined||n.metadata.animalId))return n.metadata;return null;}
+export function pickedEntity(mesh,thinIndex){
+ const ids=mesh?.metadata?.thinResidentIds;
+ if(ids){if(thinIndex===undefined)return mesh.metadata;return ids[thinIndex]===undefined?null:{citizenId:ids[thinIndex]};}
+ for(let n=mesh;n;n=n.parent)if(n.metadata&&(n.metadata.tile||n.metadata.citizenId!==undefined||n.metadata.animalId))return n.metadata;return null;}
 export function previewFor(state,type,cell,rotation=0){if(!type||!cell)return null;const placement=buildingPlacement(state,type,cell.x,cell.y,false,rotation);return {...placement,allowed:!placement.reason};}
 export async function createGameRenderer(canvas,onSelect,options={}){
  const injected=Object.hasOwn(options,'BABYLON');let B=injected?options.BABYLON:globalThis.BABYLON;
@@ -119,7 +122,7 @@ export class GameRenderer3D{
     const deposit=pickResourceDeposit(this.state,ray,hit?.hit?{maxDistance:Number.isFinite(hit.distance)?hit.distance:0}:undefined);
     if(deposit)return deposit;
    }
-   const meta=hit?.hit?pickedEntity(hit.pickedMesh):null;
+   const meta=hit?.hit?pickedEntity(hit.pickedMesh,hit.thinInstanceIndex):null;
    if(meta?.tile)return {...meta.tile};
    if(meta?.animalId)return {...worldCell(hit.pickedPoint,this.state),animalId:meta.animalId,animalKind:meta.animalKind};
    const citizen=meta?.citizenId!==undefined?this.state.citizens.find(c=>c.id===meta.citizenId):
@@ -151,7 +154,7 @@ export class GameRenderer3D{
   for(const {citizen,point} of candidates){
    // Confirm the visible figure at its projected position, including occlusion.
    const hit=hitAt(rayAt(point.x,point.y));
-   if(hit?.hit&&pickedEntity(hit.pickedMesh)?.citizenId===citizen.id)return citizen;
+   if(hit?.hit&&pickedEntity(hit.pickedMesh,hit.thinInstanceIndex)?.citizenId===citizen.id)return citizen;
   }
   return null;
  }
@@ -244,22 +247,55 @@ export class GameRenderer3D{
    this.routeSignature=signature;this.routeGround=ground;this.routeCurveRevision=curve?.revision;
   }
  }
+ measureWorldFrame(milliseconds){
+  this.worldFrameCost=(this.worldFrameCost??milliseconds)*.85+milliseconds*.15;
+ }
+ get orbitUpdateInterval(){
+  // Leave enough of a 33 ms frame budget for orbit-only draws. Bound the
+  // interval so doors, jobs and footsteps continue to change during a drag.
+  const cameraCost=this.orbitCost??16,worldCost=this.worldFrameCost??65;
+  const available=Math.max(.15,1-cameraCost/(1000/32));
+  return Math.min(165,Math.max(108,(worldCost-cameraCost)/available));
+ }
+ rememberOrbit(){
+  const {alpha,beta,radius,target}=this.camera;
+  this.presentedOrbit={alpha,beta,radius,x:target.x,y:target.y,z:target.z};
+ }
+ drawOrbitFrame(now){
+  const previous=this.presentedOrbit,camera=this.camera;
+  if(!this.layersReady||!previous||!this.state||this.photoMode||this.state.citizens.length<450)return;
+  // Pan and zoom need new shadow coverage and LODs. A pure orbit uses the
+  // same world-space light projection while viewing the actual scene anew.
+  if(previous.radius!==camera.radius||previous.x!==camera.target.x||previous.y!==camera.target.y||previous.z!==camera.target.z)return;
+  if(previous.alpha===camera.alpha&&previous.beta===camera.beta)return;
+  const start=performance.now();
+  this.refreshShadow=false;
+  this.scene.render(true,true);
+  const cost=performance.now()-start;
+  this.orbitCost=(this.orbitCost??cost)*.85+cost*.15;
+  this.rememberOrbit();
+  this.recordFrame(now,start,this.state,false);
+  return true;
+ }
+ recordFrame(now,start,state,paused){
+  this.samples.push(performance.now()-start);this.frameCount++;if(!this.windowStart)this.windowStart=now;if(now-this.windowStart>=2000){this.samples.sort((a,b)=>a-b);this.metrics.textContent=`${Math.round(this.frameCount*1000/(now-this.windowStart))} FPS · CPU p95 ${(this.samples[Math.floor(this.samples.length*.95)]||0).toFixed(1)} мс`;this.metrics.dataset.simTime=state.simTime.toFixed(2);this.metrics.dataset.citizens=state.citizens.length;this.metrics.dataset.buildings=state.buildings.length;this.metrics.dataset.paused=String(paused);this.samples=[];this.frameCount=0;this.windowStart=now;}
+ }
  draw(state,selection,now,options={}){
   if(!this.layersReady)return;
   const start=performance.now();
   return withTerrainElevationIndex(state,()=>{
    const changedState=state!==this.state,dt=this.lastTime===null?0:Math.max(0,Math.min(.25,(now-this.lastTime)/1000)),simDelta=this.lastSim===null?0:state.simTime-this.lastSim;this.lastTime=now;this.lastSim=state.simTime;this.state=state;this.selection=selection;if(changedState)this.resize();if(changedState&&foundingCameraTarget(state))this.home();
    const paused=options.paused??simDelta<=0,shadowMap=this.shadow.getShadowMap();
-   const largeCityView=state.citizens.length>=500&&this.camera.radius>=45;
+   const largeCityView=state.citizens.length>=450&&this.camera.radius>=45;
    const overviewCadence=(this.mapOverview||largeCityView)&&!this.photoMode&&this.scene.shadowsEnabled&&state.citizens.length>=300&&!state.funeral&&!state.festival&&!state.miracleCelebration;
-   this.refreshShadow=this.renderOverviewShadow?.(state,this.lightMode,this.camera,overviewCadence,paused,dt,largeCityView ? .25 : undefined)??true;
-   const refreshRate=overviewCadence&&!paused?2:1;if(shadowMap.refreshRate!==refreshRate)shadowMap.refreshRate=refreshRate;
-   if(this.refreshShadow&&refreshRate>1)shadowMap.resetRefreshCounter();
+   this.refreshShadow=this.renderOverviewShadow?.(state,this.lightMode,this.camera,overviewCadence,paused,dt,largeCityView ? .25 : undefined,largeCityView ? .15 : 0)??true;
+   if(shadowMap.refreshRate!==0)shadowMap.refreshRate=0;
+   if(this.refreshShadow)shadowMap.resetRefreshCounter();
    const weather=weatherAt(state);
-   this.buildings.sync(state);this.landscape.update(state,state.simTime,selection);this.actors.update(state,dt,{paused,speed:options.speed??1,camera:this.camera,viewportHeight:this.engine.getRenderHeight(),weather:weather.type,rainReaction:options.rainReaction,blessingApproach:options.blessingApproach,focusId:this.focusCitizenId??this.inspected?.citizenId});this.relicScene?.update(state);this.sacredEffects?.update(state,dt,{paused});this.updateLight(state,this.refreshShadow,weather);this.updateSelection();this.updateEffects(state,state.event?dt:paused?0:dt);this.miracleGarden?.update(0,{paused,celebration:miracleCelebrationView(state)});
+   this.buildings.sync(state);this.landscape.update(state,state.simTime,selection);this.actors.update(state,dt,{paused,speed:options.speed??1,camera:this.camera,viewportHeight:this.engine.getRenderHeight(),weather:weather.type,rainReaction:options.rainReaction,blessingApproach:options.blessingApproach,focusAnimalId:this.inspected?.animalId,focusId:this.focusCitizenId??this.inspected?.citizenId});this.relicScene?.update(state);this.sacredEffects?.update(state,dt,{paused});this.updateLight(state,this.refreshShadow,weather);this.updateSelection();this.updateEffects(state,state.event?dt:paused?0:dt);this.miracleGarden?.update(0,{paused,celebration:miracleCelebrationView(state)});
    if(this.refreshShadow)shadowMap.renderList=[...this.buildings.meshes,...(this.actors.shadowMeshes?.()||this.actors.meshes),...this.landscape.meshes.filter(m=>/palm/.test(m.name))].filter(m=>!m.isDisposed()&&m.isEnabled());
    this.scene.render();
-   this.samples.push(performance.now()-start);this.frameCount++;if(!this.windowStart)this.windowStart=now;if(now-this.windowStart>=2000){this.samples.sort((a,b)=>a-b);this.metrics.textContent=`${Math.round(this.frameCount*1000/(now-this.windowStart))} FPS · CPU p95 ${(this.samples[Math.floor(this.samples.length*.95)]||0).toFixed(1)} мс`;this.metrics.dataset.simTime=state.simTime.toFixed(2);this.metrics.dataset.citizens=state.citizens.length;this.metrics.dataset.buildings=state.buildings.length;this.metrics.dataset.paused=String(paused);this.samples=[];this.frameCount=0;this.windowStart=now;}
+   this.rememberOrbit();this.recordFrame(now,start,state,paused);
   });
  }
  dispose(){this.disposed=true;this.detailQueue?.dispose();this.detailNote?.remove();this.unbindMap?.();this.observer?.disconnect();for(const [name,fn]of this.inputHandlers||[])this.canvas.removeEventListener(name,fn);this.controls?.remove();this.metrics?.remove();this.reachNote?.remove();this.reach?.dispose();this.buildings?.dispose();this.actors?.dispose();this.landscape?.dispose();this.miracleGarden?.dispose();this.relicScene?.dispose();this.sacredEffects?.dispose();this.houseLights?.dispose();this.skyHorizon?.dispose();this.scene?.dispose();this.engine?.dispose();}

@@ -1,3 +1,5 @@
+import {attachAnimalGeometry} from './animal-geometry-lod.js';
+import {startAnimalClip,stopAnimalClip,stopAnimalTemplate} from './animal-clip-clock.js';
 import {ambientTravelRateFor} from '../fauna.js';
 import {groundHeading,groundStep} from './ground-turn.js';
 import {createTestLivestock} from './test-livestock.js';
@@ -11,7 +13,7 @@ import {skyFlightPose,SKY_BIRD_MODEL} from './sky-flight.js';
 import {worldWidth,worldHeight,riverPoint,riverLocal,riverLength,signedRiverDistance,onBridge} from '../world.js';
 import {loopMotion} from '../local-motion.js';
 import {footprintSize} from '../footprints.js';
-import {shoreDistance,surfaceElevation} from '../district3d/terrain.js';
+import {nearbyTerrainPlots,shoreDistance,surfaceElevation} from '../district3d/terrain.js';
 import {createMallardRig,mallardRoute,mallardPose,poseMallardRig} from './mallard-motion.js?v=natural-motion-20261123';
 import {WATER_HEIGHT,waterDepth} from './water.js';
 import {createPloughTeams} from './plough-teams.js';
@@ -40,7 +42,7 @@ function obstructs(b,x,y){
  return x>b.x-r&&x<b.x+n-1+r&&y>b.y-r&&y<b.y+n-1+r;
 }
 export function ambientDryPoint(state,x,y,margin=.18){
- return dryGround(state,x,y,margin)&&!(state.buildings||[]).some(b=>obstructs(b,x,y));
+ return dryGround(state,x,y,margin)&&!nearbyTerrainPlots(x,y,state).some(b=>obstructs(b,x,y));
 }
 function clearSegment(state,a,b,dry){
  const n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/.06));
@@ -230,10 +232,10 @@ export async function createAmbientFauna(B,scene,meshes=[],options={}){
   donkeySource=await acquireDonkey(scene,load);
   return {species,asset:donkeySource.asset};
  }));
- for(const r of results)if(r.status==='fulfilled')assets.set(r.value.species,r.value.asset);else warn('Ambient animal unavailable; remaining fauna continues.',r.reason);
+ for(const r of results)if(r.status==='fulfilled')assets.set(r.value.species,stopAnimalTemplate(r.value.asset));else warn('Ambient animal unavailable; remaining fauna continues.',r.reason);
  const draught=assets.get('draught-bull'),oxSource=draught||assets.get('bull');
  const ploughs=oxSource?createPloughTeams(B,scene,oxSource,meshes,!!draught):null;
- let disposed=false,clock=0,travelClock=0,lastState=null;
+ let disposed=false,clock=0,travelClock=0,lastState=null,samplePose=null;
  const foldSheep=new Map();
  const foldSheepAvailable=assets.get('sheep-kenchoo')?.animationGroups.some(g=>g.name==='Walk')&&assets.get('sheep-kenchoo')?.animationGroups.some(g=>g.name==='Idle');
  function register(a){a.owned=a.root.getChildMeshes().filter(mesh=>mesh!==a.wake);for(const m of a.owned){m.isPickable=false;if(!m.isAnInstance)m.receiveShadows=true;meshes.push(m);}actors.push(a);return a;}
@@ -280,6 +282,8 @@ export async function createAmbientFauna(B,scene,meshes=[],options={}){
    model.scaling.setAll(.93+(index%5)*.036);
   }
   const actor=register({root,model,groups,rig,wake,ripple,beak,skeletons:copy.skeletons,farm,foldId,species,index,phase:index*.73,anchor:null,target:null,enabled:false,walkPhase:index*.31,clip:null,clipClock:0,restUntil:0,routeAttempt:0});
+  const file=dairyCow?'pasture-cow.glb':species==='donkey'?donkeySource.model.file:AMBIENT_MODELS[farm?'bull':species]?.file;
+  attachAnimalGeometry(source,file,root,actor.owned,farm||species==='donkey'?1.4:1);
   if(foldId)for(const mesh of actor.owned)mesh.isPickable=true;
   return actor;
  }
@@ -371,14 +375,17 @@ export async function createAmbientFauna(B,scene,meshes=[],options={}){
  }
  function animate(a,t,walking=false){
   const name=a.groups.has('Walk')?(walking?'Walk':'Idle'):a.groups.keys().next().value,g=a.groups.get(name);if(!g)return;
-  if(a.clip!==name){for(const other of a.groups.values())other.stop();g.start(true);g.pause();a.clip=name;a.clipClock=t;}
+  const changed=a.clip!==name;
+  if(changed){for(const other of a.groups.values())stopAnimalClip(other);startAnimalClip(g);a.clip=name;a.clipClock=t;}
   const duration=Math.max(.1,(g.to-g.from)/(g.targetedAnimations[0]?.animation.framePerSecond||30));
-  const phase=name==='Walk'?a.walkPhase:((t-a.clipClock+a.phase)%duration)/duration;g.goToFrame(g.from+phase*(g.to-g.from));
+  const phase=name==='Walk'?a.walkPhase:((t-a.clipClock+a.phase)%duration)/duration;
+  if(!samplePose||samplePose(a.root,a.farm?1.4:1)||changed)g.goToFrame(g.from+phase*(g.to-g.from));
   Object.assign(a.root.metadata,{clip:name,gaitPhase:a.walkPhase});
  }
- function removeActor(a){if(a.foldId)foldSheep.delete(a.foldId);a.ripple?.dispose();farmMaterials.get(a.root)?.dispose();farmMaterials.delete(a.root);for(const m of a.owned){const i=meshes.indexOf(m);if(i>=0)meshes.splice(i,1);}for(const g of a.groups.values())g.dispose();a.root.dispose();for(const sk of a.skeletons||[])sk.dispose();const i=actors.indexOf(a);if(i>=0)actors.splice(i,1);}
- function update(state,dt=1/60,{paused=false,speed=1,ploughPoses,sheep=[]}={}){
+ function removeActor(a){if(a.foldId)foldSheep.delete(a.foldId);a.ripple?.dispose();farmMaterials.get(a.root)?.dispose();farmMaterials.delete(a.root);for(const m of a.owned){const i=meshes.indexOf(m);if(i>=0)meshes.splice(i,1);}for(const g of a.groups.values()){stopAnimalClip(g);g.dispose();}a.root.dispose();for(const sk of a.skeletons||[])sk.dispose();const i=actors.indexOf(a);if(i>=0)actors.splice(i,1);}
+ function update(state,dt=1/60,{paused=false,speed=1,sampleAnimal=null,ploughPoses,sheep=[]}={}){
   if(disposed)return;
+  samplePose=sampleAnimal;
   ploughs?.update(state,ploughPoses);
   const stateChanged=state!==lastState;if(stateChanged){lastState=state;for(const a of actors){if(['sky-birds','original-sky'].includes(a.species)){a.skyPlaced=false;continue;}if(!a.farm){a.anchor=null;a.target=null;a.enabled=false;a.restUntil=clock+(a.species==='boar'?.45+a.index*.83:0);a.routeAttempt=0;}}}
   const fold=new Map();
@@ -404,7 +411,7 @@ export async function createAmbientFauna(B,scene,meshes=[],options={}){
    for(const a of actors)if(a.rig){
     a.root.metadata.shoreFocus=route?.focus;
     a.ripple?.reset();
-    if(a.clip){for(const g of a.groups.values()){g.reset();g.stop();}a.clip=null;}
+    if(a.clip){for(const g of a.groups.values()){g.reset();stopAnimalClip(g);}a.clip=null;}
    }
   }
   if(yardPigs.length){
@@ -450,8 +457,8 @@ export async function createAmbientFauna(B,scene,meshes=[],options={}){
      const clip=a.groups.get(clipName);
      if(clip){
       if(a.clip!==clipName){
-       a.groups.get(a.clip)?.stop();
-       clip.start(true);clip.pause();a.clip=clipName;
+       stopAnimalClip(a.groups.get(a.clip));
+       startAnimalClip(clip);a.clip=clipName;
       }
       clip.goToFrame(clip.from+a.walkPhase*(clip.to-clip.from));
       a.root.metadata.clip=clipName;
@@ -485,5 +492,5 @@ export async function createAmbientFauna(B,scene,meshes=[],options={}){
   return foldSheepAvailable&&animal.kind==='sheep'&&!animal.young&&Number(animal.id.split('-').at(-1))%2===1;
  }
  const hasMilkingCow=key=>actors.some(a=>a.farm?.id==='dairy-'+key+'-0'&&!a.farm.calf&&a.root.isEnabled());
- return {update,dispose,supportsFoldSheep,hasMilkingCow,updateHerds:(state,dt,paused,speed)=>testLivestock?.update(state,dt,paused,speed,yardAnchors),herdClaims:id=>testLivestock?.claims(id),herdSheepPose:animal=>testLivestock?.sheepPose(animal)??animal,rootForSheep:id=>foldSheep.get(id)?.root,get hasYardPig(){return yardPigs.length>0||!!testLivestock?.hasPigs();},hasPloughTeams:!!ploughs,roots:()=>actors.map(a=>a.root)};
+ return {update,dispose,supportsFoldSheep,hasMilkingCow,updateHerds:(state,dt,paused,speed,sampleAnimal)=>testLivestock?.update(state,dt,paused,speed,yardAnchors,sampleAnimal),herdClaims:id=>testLivestock?.claims(id),herdSheepPose:animal=>testLivestock?.sheepPose(animal)??animal,rootForSheep:id=>foldSheep.get(id)?.root,get hasYardPig(){return yardPigs.length>0||!!testLivestock?.hasPigs();},hasPloughTeams:!!ploughs,roots:()=>actors.map(a=>a.root)};
 }

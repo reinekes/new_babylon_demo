@@ -1,9 +1,11 @@
+import {createPalmDetailSplit} from './palm-detail.js';
+
 // Existing palm parts remain the fallback; all matrices are disposable display data.
 const ROLL=.008;
 export function createPalmRenderGroups(B,scene,meshes,{regionSize=Infinity}={}){
  const batches=[],originals=new Map(),poses=new Map();let signature='',disposed=false,lastWind=false,lastTime=NaN;
  const quaternion=new B.Quaternion();
- function clear(){for(const [mesh,enabled]of originals)if(!mesh.isDisposed())mesh.setEnabled(enabled);for(const batch of batches){const i=meshes.indexOf(batch.mesh);if(i>=0)meshes.splice(i,1);batch.mesh.dispose(false,false);}batches.length=0;originals.clear();poses.clear();}
+ function clear(){for(const [mesh,enabled]of originals)if(!mesh.isDisposed())mesh.setEnabled(enabled);for(const batch of batches){batch.detail?.dispose();const i=meshes.indexOf(batch.mesh);if(i>=0)meshes.splice(i,1);batch.mesh.dispose(false,false);}batches.length=0;originals.clear();poses.clear();}
  function sync(instances,sourceCount,enabled=true){
   if(disposed)return;
   const next=JSON.stringify([enabled,sourceCount,instances.map(m=>[m.uniqueId,m.sourceMesh?.geometry?.uniqueId,m.position.x,m.position.y,m.position.z,m.scaling.x,m.scaling.y,m.scaling.z,m.rotation.x,m.rotation.y,m.parent?.uniqueId,m.rotationQuaternion?.asArray?.(),m.billboardMode,m.isVisible,m.visibility,m.material?.uniqueId,m.material?.needAlphaBlending?.(),m.layerMask,m.renderingGroupId,m.overrideMaterialSideOrientation,m.receiveShadows,m.alphaIndex])]);
@@ -28,13 +30,19 @@ export function createPalmRenderGroups(B,scene,meshes,{regionSize=Infinity}={}){
    // the origin. Inflate the calm union once, retaining safe wind/shadow bounds.
    const local=source.getBoundingInfo().boundingBox,radius=Math.hypot(...['x','y','z'].map(a=>Math.max(Math.abs(local.minimum[a]),Math.abs(local.maximum[a])))),scale=Math.max(...parts.flatMap(({pose})=>[Math.abs(pose.scale.x),Math.abs(pose.scale.y),Math.abs(pose.scale.z)])),margin=radius*scale*ROLL+.0001,box=mesh.getBoundingInfo().boundingBox,pad=new B.Vector3(margin,margin,margin);
    mesh.setBoundingInfo(new B.BoundingInfo(box.minimum.subtract(pad),box.maximum.add(pad)));mesh.doNotSyncBoundingInfo=true;mesh.freezeWorldMatrix();mesh.metadata={palmBatch:{parts:parts.map(({part})=>part.uniqueId),sourceId:source.uniqueId,cell}};
-   batches.push({mesh,parts,matrices});meshes.push(mesh);for(const {part}of parts)part.setEnabled(false);
+   const detail=createPalmDetailSplit(B,scene,meshes,source,mesh,parts,matrices);
+   batches.push({mesh,parts,matrices,detail});meshes.push(mesh);for(const {part}of parts)part.setEnabled(false);
   }catch{mesh?.dispose(false,false);}}
  }
- function updateWind(time,wind){
-  if(disposed||wind===lastWind&&(!wind||time===lastTime))return;lastWind=wind;lastTime=time;
-  for(const pose of poses.values()){B.Quaternion.RotationYawPitchRollToRef(pose.yaw,pose.pitch,wind?Math.sin(time*1.7+pose.phase)*ROLL:0,quaternion);B.Matrix.ComposeToRef(pose.scale,quaternion,pose.position,pose.matrix);}
-  for(const {mesh,parts,matrices}of batches){for(const [i,{pose}]of parts.entries())mesh.thinInstanceSetMatrixAt(i,pose.matrix,false);mesh.thinInstanceBufferUpdated('matrix');}
+ function updateWind(time,wind,camera=null){
+  if(disposed)return;
+  const changed=wind!==lastWind||wind&&time!==lastTime;
+  lastWind=wind;lastTime=time;
+  if(changed)for(const pose of poses.values()){B.Quaternion.RotationYawPitchRollToRef(pose.yaw,pose.pitch,wind?Math.sin(time*1.7+pose.phase)*ROLL:0,quaternion);B.Matrix.ComposeToRef(pose.scale,quaternion,pose.position,pose.matrix);}
+  for(const {mesh,parts,detail}of batches){
+   if(detail){detail.update(camera,changed);continue;}
+   if(changed){for(const [i,{pose}]of parts.entries())mesh.thinInstanceSetMatrixAt(i,pose.matrix,false);mesh.thinInstanceBufferUpdated('matrix');}
+  }
  }
  function dispose(){if(disposed)return;disposed=true;clear();}
  return {sync,updateWind,dispose};

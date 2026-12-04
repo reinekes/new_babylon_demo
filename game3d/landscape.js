@@ -449,7 +449,7 @@ export async function createGameLandscape(B,scene,initialState,materials,options
   ferryView?.update(currentState,ferry,time);
  }
  const drops=[];for(let i=0;i<90;i++){const m=box('weather-rain',0,0,0,.018,.8,.018,rainMaterial, drops);m.receiveShadows=false;m.setEnabled(false);}
- function updatePalmWind(time,wind){palmRenderGroups.updateWind(time,wind);
+ function updatePalmWind(time,wind){palmRenderGroups.updateWind(time,wind,currentState?.citizens?.length>=450?scene.activeCamera:null);
   for(let i=0;i<palmInstances.length;i++){const m=palmInstances[i];if(!m.isEnabled()||!wind&&m.rotation.z===0)continue;m.unfreezeWorldMatrix();m.rotation.z=wind?Math.sin(time*1.7+Math.floor(i/palmSources.length))*.008:0;m.computeWorldMatrix(true);if(!wind)m.freezeWorldMatrix();}
  }
  let weatherSignature='',landscapePlanRoads=[];

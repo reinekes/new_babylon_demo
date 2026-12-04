@@ -10,7 +10,7 @@ test('overview shadow reuse alternates only on stable live views',()=>{
  assert.equal(render('night',true,true),true);assert.equal(render('night',false),true);
  assert.equal(render('night'),true);state.buildings.push({});assert.equal(render('night'),true);
 });
-test('large city shadow reuse is bounded and refreshes immediately after camera motion',()=>{
+test('large city shadows reuse a world projection on pure orbit and immediately refresh on zoom or pan',()=>{
  const refresh=createOverviewShadowCadence(),state={buildings:[],season:0};
  const camera={alpha:1,beta:1,radius:55,target:{x:1,y:0,z:2}};
  const render=(elapsed=.25)=>refresh(state,'auto',camera,true,false,elapsed,.25);
@@ -18,6 +18,9 @@ test('large city shadow reuse is bounded and refreshes immediately after camera 
  assert.equal(render(),false);
  camera.alpha+=.1;
  assert.equal(render(),true);
+ camera.beta+=.1;assert.equal(render(),false);
+ camera.radius+=3;assert.equal(render(),true);
+ camera.target.z++;assert.equal(render(),true);
  assert.equal(render(.251),true);
  assert.equal(render(),false);
 });
@@ -45,4 +48,15 @@ test('rigid frozen casters are excluded only when their whole bound misses a sha
  assert.equal(shadowCasterInside({...mesh,sourceMesh:{morphTargetManager:{}}},planes),true);
  planes[0].dotCoordinate=()=>-2.8;
  assert.equal(shadowCasterInside(mesh,planes),true);
+});
+
+test('the large city keeps its light projection during an orbit and refreshes the map on time',()=>{
+ const update=createOverviewShadowCadence(),state={buildings:[],season:0};
+ const camera={alpha:0,beta:1,radius:55,target:{x:1,y:0,z:2}};
+ const frame=()=>update(state,'auto',camera,true,false,.05,.25,.15);
+ assert.equal(frame(),true);
+ camera.alpha+=.1;assert.equal(frame(),false);
+ camera.beta+=.1;assert.equal(frame(),false);
+ assert.equal(frame(),true);
+ camera.target.x++;assert.equal(frame(),true);
 });

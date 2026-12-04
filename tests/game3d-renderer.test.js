@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {worldCell,pickedEntity,roadNear,previewFor,createGameRenderer} from '../game3d/renderer.js';
+import {worldCell,pickedEntity,roadNear,previewFor,createGameRenderer,GameRenderer3D} from '../game3d/renderer.js';
 import {createGame} from '../engine.js';
 import {createRoadGround} from '../district3d/road-ground.js';
 import {alluvialTerrainGeometry} from '../district3d/terrain.js';
@@ -69,4 +69,21 @@ test('road picking uses the street visible around a stone, including subcell poi
  town.roads=[neighbour,road];
  assert.ok(Math.hypot(middle.x-10,middle.y-10)>.5);
  assert.equal(roadNear(town,{x:Math.round(middle.x),y:Math.round(middle.y),roadPoint:middle}),road);
+});
+
+test('an intermediate orbit redraw uses the current world only for a new view',()=>{
+ const r=Object.create(GameRenderer3D.prototype),draws=[];
+ Object.assign(r,{camera:{alpha:0,beta:1,radius:55,target:{x:4,y:0,z:8}},layersReady:true,
+  state:{citizens:Array(500)},scene:{render(...args){draws.push(args);}},recordFrame(){}});
+ r.rememberOrbit();
+ assert.equal(r.drawOrbitFrame(0),undefined);
+ r.camera.alpha+=.1;
+ assert.equal(r.drawOrbitFrame(20),true);
+ assert.deepEqual(draws,[[true,true]]);
+ assert.equal(r.drawOrbitFrame(35),undefined);
+ r.camera.target.z++;
+ assert.equal(r.drawOrbitFrame(50),undefined);
+ r.rememberOrbit();r.camera.radius--;r.camera.beta+=.1;
+ assert.equal(r.drawOrbitFrame(65),undefined);
+ assert.equal(draws.length,1);
 });

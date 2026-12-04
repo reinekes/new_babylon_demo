@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import {serveGame,openChrome,seedCity} from './host.mjs';
+import {serveGame,openChrome,seedCity,fixture} from './host.mjs';
 import {measure} from './measure.mjs';
 
 const [directory,mode,label]=process.argv.slice(2);
@@ -13,11 +13,15 @@ const server=await serveGame({overlay:process.env.NB_GAME_MODULES,appendToApp});
 try {
   const browser=await openChrome();
   try {
-    await seedCity(browser,server.origin);
+    const savePath=process.env.NB_CITY_FIXTURE||fixture;
+    const saved=JSON.parse(await fs.readFile(path.join(process.cwd(),savePath),'utf8'));
+    const city=saved.state||saved;
+    const options={population:city.citizens.length,buildings:city.buildings.length,orbit:process.env.NB_CAMERA==='orbit'};
+    await seedCity(browser,server.origin,savePath);
     const query=mode==='worker'?'simulation=worker':'';
     await browser.send('Page.navigate',{url:server.origin+'/?'+query});
     await browser.waitFor('Boolean(globalThis.cityPerf)');
-    const r=await browser.evaluate('('+measure.toString()+')('+Number(process.env.NB_SECONDS||60)+','+JSON.stringify(mode)+')');
+    const r=await browser.evaluate('('+measure.toString()+')('+Number(process.env.NB_SECONDS||60)+','+JSON.stringify(mode)+','+JSON.stringify(options)+')');
     if(browser.errors.length) throw Error(browser.errors.join('\n'));
     if(process.env.NB_EXPECT_GPU&&!r.gpu.includes(process.env.NB_EXPECT_GPU))throw Error('Incorrect GPU: '+r.gpu);
     r.label=label;

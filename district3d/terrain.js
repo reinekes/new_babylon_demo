@@ -86,10 +86,14 @@ export function withTerrainElevationIndex(s,draw){
  activeRelief=indexReliefPlots(s);
  try{return draw();}finally{activeRelief=previous;}
 }
+export function nearbyTerrainPlots(x,y,s){
+ if(activeRelief===null||activeRelief.state.buildings!==s?.buildings)return s?.buildings||emptyPlots;
+ return activeRelief.cells.get(Math.floor(y/reliefCellSize))?.get(Math.floor(x/reliefCellSize))||emptyPlots;
+}
 function occupiedReliefWeight(x,y,s){
  // Lake-bed samplers omit lakes on a shallow state copy but share the plots.
  const indexed=activeRelief!==null&&activeRelief.state.buildings===s?.buildings;
- const plots=indexed?activeRelief.cells.get(Math.floor(y/reliefCellSize))?.get(Math.floor(x/reliefCellSize))||emptyPlots:s?.buildings||emptyPlots;
+ const plots=nearbyTerrainPlots(x,y,s);
  let weight=1;
  for(const b of plots){
   const size=indexed?b.size:footprintSize(b),qx=Math.max(b.x-.5-x,x-(b.x+size-.5),0),qy=Math.max(b.y-.5-y,y-(b.y+size-.5),0);

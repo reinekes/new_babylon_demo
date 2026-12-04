@@ -151,7 +151,7 @@ const desiredRoles=new Map();
 const entityAt=(x,y)=>state.buildings.find(b=>b.x===x&&b.y===y)||(state.roads||[]).find(b=>b.x===x&&b.y===y);
 const entityName=b=>b.type==='road'?'Участок дороги':buildingPresentation(state,b).name;
 let state=useOneDayCalendar(createNewCity({centeredStart:true})),loaded=false,storageOK=true,corrupt=false,legacyRaw=null;
-const citySimulation=createCitySimulation({enabled:new URLSearchParams(location.search).get('simulation')==='worker',advance:advanceFrame});
+const citySimulation=createCitySimulation({trackLifeArchive:true,enabled:new URLSearchParams(location.search).get('simulation')==='worker',advance:advanceFrame});
 const saveLibrary=createSaveLibrary();
 const autosave=createAutosave({key,local:()=>localStorage,library:saveLibrary});
 window.addEventListener('storage',event=>autosave.observeStorage(event));
@@ -2301,6 +2301,17 @@ function ceremonyPresentation(){
  if(ceremonyNotice.textContent!==action)ceremonyNotice.textContent=action;
 }
 function frame(now){
+ // Keep camera input responsive while a worker owns the next simulation interval.
+ // The next full frame accounts for the complete elapsed time, exactly once.
+ const pending=citySimulation.calculating;
+ const canOrbit=renderer.drawOrbitFrame&&!document.hidden&&!paused&&!switchingCity&&!seasonJumping&&!photo.active&&!dialog.open&&!state.event&&!ceremonyActive(state);
+ if(pending&&!canOrbit){citySimulation.whenReady(()=>requestAnimationFrame(frame));return;}
+ if(canOrbit&&(pending||now-last<renderer.orbitUpdateInterval)){
+  // Batch elapsed time into the next authoritative step while the player turns.
+  const drawn=renderer.drawOrbitFrame(now);
+  if(pending||drawn){requestAnimationFrame(frame);return;}
+ }
+ const fullFrameStart=performance.now();
  if(shownSupplyRoute&&($('tile-detail').hidden||inspectedPerson!==null||!inspected||inspected.x!==shownSupplyRoute.route.home.x||inspected.y!==shownSupplyRoute.route.home.y))clearSupplyRoute();
  syncCeremonySpeed();
  const elapsedMs=Math.max(0,now-last),dt=Math.min(250,elapsedMs);last=now;
@@ -2357,7 +2368,8 @@ function frame(now){
  depthPresentation.tick(state,dt,{allowOpening:canShowOpening(depthPresentation)&&depthVisible,visible:depthVisible,rippleVisible:!document.hidden&&!seasonJumping});
  landPresentation.tick(state,dt,{allowOpening:canShowOpening(landPresentation)&&!depthPresentation.active,visible:landVisible&&!depthPresentation.active});
  inannaPresentation.tick(state,dt,{allowOpening:canShowOpening(inannaPresentation)&&!depthPresentation.active&&!landPresentation.active,visible:inannaVisible&&!depthPresentation.active&&!landPresentation.active});
- if(citySimulation.active)citySimulation.whenReady(()=>requestAnimationFrame(frame));
+ renderer.measureWorldFrame?.(performance.now()-fullFrameStart);
+ if(citySimulation.active&&(!renderer.drawOrbitFrame||document.hidden))citySimulation.whenReady(()=>requestAnimationFrame(frame));
  else{
   requestAnimationFrame(frame);
  }

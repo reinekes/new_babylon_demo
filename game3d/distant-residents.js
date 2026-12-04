@@ -1,3 +1,5 @@
+import {createResidentBatches} from './distant-resident-batches.js';
+
 // A far resident still has an individual world transform and pickable ID. Each
 // robe or skin colour uses one shared mesh, so the whole group draws as instances.
 export function useDistantResident(pixels,alreadyDistant,important,planes=null,x=0,y=0,z=0,crowd=false){
@@ -55,32 +57,43 @@ export function createDistantResidents(B,scene){
   const mesh=source(part,color).createInstance('distant-'+part+'-'+id);
   mesh.metadata={citizenId:id,distantResident:part};mesh.isVisible=true;mesh.isPickable=true;return mesh;
  }
+ const batches=createResidentBatches(B,source);
+ function anchor(id){
+  const position=B.Vector3.Zero();let disposed=false;
+  return {position,rotation:B.Vector3.Zero(),scaling:B.Vector3.One(),metadata:{citizenId:id,distantResident:'robe'},isPickable:true,
+   getAbsolutePosition:()=>position,isEnabled:()=>!disposed,isDisposed:()=>disposed,dispose(){disposed=true;}};
+ }
  function remove(id){const p=people.get(id);if(p){p.root.dispose();people.delete(id);}return p;}
  return {
-  people,
-  update(c,look,x,height,z,yaw,native=false){
-   const robe=look.profession?.color||residentRobeColor(c,look),skin=skinTones[look.identity.skin];let p=people.get(c.id);
-   if(!p||p.robe!==robe||p.skin!==skin){
-    const previous=remove(c.id);const root=instance('robe',robe,c.id);instance('skin',skin,c.id).parent=root;
-    root.rotation.y=previous?.yaw||0;p={root,skin,robe,yaw:root.rotation.y};people.set(c.id,p);
+  people,beginFrame:batches.prepare,endFrame:batches.flush,
+  update(c,look,x,height,z,yaw,native=false,batched=false){
+   let p=people.get(c.id);
+   if(look){
+    const robe=look.profession?.color||residentRobeColor(c,look),skin=skinTones[look.identity.skin];
+    if(!p||p.robe!==robe||p.skin!==skin||p.batched!==batched){
+     const previous=remove(c.id);const root=batched?anchor(c.id):instance('robe',robe,c.id);
+     if(!batched)instance('skin',skin,c.id).parent=root;
+     root.rotation.y=previous?.yaw||0;p={id:c.id,root,skin,robe,batched,yaw:root.rotation.y};people.set(c.id,p);
+    }
+    // Potters and brickmakers share a dye but wear different garments.
+    const meta=p.root.metadata;
+    meta.workClothing=look.profession?.id||null;
+    meta.clothShape=look.profession?.shape||null;
+    meta.clothColor=look.profession?.color||null;
+    scaleResident(p.root.scaling,look,native);
    }
    const root=p.root;
-   // Potters and brickmakers share a dye but wear different garments.
-   // Inspection must follow the actual job even when the mesh colour is unchanged.
-   root.metadata.workClothing=look.profession?.id||null;
-   root.metadata.clothShape=look.profession?.shape||null;
-   root.metadata.clothColor=look.profession?.color||null;
    if(Number.isFinite(yaw))p.yaw=yaw;
    else if(p.x!==undefined&&Math.hypot(x-p.x,z-p.z)>.0001)p.yaw=Math.atan2(x-p.x,z-p.z);
    p.x=x;p.z=z;
    // Babylon marks transforms dirty even when a setter receives its current value.
    if(root.rotation.y!==p.yaw)root.rotation.y=p.yaw;
    if(root.position.x!==x||root.position.y!==height||root.position.z!==z)root.position.set(x,height,z);
-   scaleResident(root.scaling,look,native);
+   if(batched)batches.add(p);
    return root;
   },
   remove,
-  shadowMeshes(){return Array.from(people.values(),p=>p.root);},
-  dispose(){for(const id of people.keys())remove(id);for(const mesh of sources.values())mesh.dispose(false,true);for(const mesh of bases.values())mesh.dispose();sources.clear();bases.clear();}
+  shadowMeshes(){return [...Array.from(people.values()).filter(p=>!p.batched).map(p=>p.root),...batches.shadowMeshes()];},
+  dispose(){batches.dispose();for(const id of people.keys())remove(id);for(const mesh of sources.values())mesh.dispose(false,true);for(const mesh of bases.values())mesh.dispose();sources.clear();bases.clear();}
  };
 }

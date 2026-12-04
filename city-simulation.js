@@ -3,12 +3,17 @@ import {captureWorkforceRuntime,restoreWorkforceRuntime} from './workforce.js';
 import {invalidateDistrictJobLookup} from './district-logistics.js';
 import {invalidateFootpathIndexes} from './footpaths.js';
 import {markRoadTopologyChanged} from './road-revisions.js';
+import {lifeArchiveRevision} from './life-analytics.js';
 
 // Only a committed frame belongs to the city. Handlers and saves always see
 // that frame, even when the next one is already running on another thread.
-export function createCitySimulation({enabled,advance,makeWorker=()=>new Worker(new URL('./game-worker/city-simulation-worker.js?v=levee-access-20261204',import.meta.url),{type:'module'}),timeout=20000,startupTimeout=120000}){
+export function createCitySimulation({enabled,advance,trackLifeArchive=false,makeWorker=()=>new Worker(new URL('./game-worker/city-simulation-worker.js?v=camera-orbit-20261204',import.meta.url),{type:'module'}),timeout=20000,startupTimeout=120000}){
  let worker,mirror,owner,incoming=[],sentInputPaths=0,ticket,retry,waiting,watchdog;
  let ready=false,startupWatchdog,lastPlan;
+ // Game archive writers advance a revision. Other callers may freely edit
+ // nested JSON while a step is in flight, so their mirror scans every field.
+ let checkpoints=0;
+ const archiveRevision=trackLifeArchive?archive=>lifeArchiveRevision(archive)+checkpoints:undefined;
  const conflictSections={};
  let conflictPaths=[];
  let replays=0,maxReplayMs=0;
@@ -76,10 +81,13 @@ export function createCitySimulation({enabled,advance,makeWorker=()=>new Worker(
    if(!fresh||owner!==state){
     resetReplica();
     owner=state;
-    mirror=createRecorder(state);
+    mirror=createRecorder(state,{archiveRevision});
     message.state=state;
     message.workforce=captureWorkforceRuntime(state);
    }else if(checkpoint){
+    // A caller-supplied checkpoint may also write ordinary archived JSON.
+    // Reconcile those writes even if it did not call a game archive hook.
+    checkpoints++;
     const edits=mirror.capture(state);
     if(edits.length){
      message.checkpoint={edits,paths:mirror.paths.slice(sentInputPaths)};
@@ -170,6 +178,7 @@ export function createCitySimulation({enabled,advance,makeWorker=()=>new Worker(
  return {
   get enabled(){return enabled;},
   get active(){return enabled||!!retry;},
+  get calculating(){return !!ticket&&!ticket.result;},
   get status(){return {enabled,ready,pending:!!ticket,applied,discarded,fallbacks,conflicts,replays,maxReplayMs,conflictSections:{...conflictSections},conflictPaths:[...conflictPaths],generation,lastError};},
   // Pause/load remove pending time as well. A command in a running city
   // instead retries that interval from the city *after* the command.

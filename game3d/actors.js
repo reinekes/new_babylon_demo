@@ -35,8 +35,10 @@ import {residentPose} from '../actor-art.js';
 import {onBridge} from '../world.js';
 import {surfaceElevation} from '../district3d/terrain.js';
 import {actorWorkActivity} from '../labor-life.js';
-import {catPettingPairs} from '../pests.js';
+import {catPettingPairs,pestActors} from '../pests.js';
 import {createWildlife} from './wildlife.js';
+import {cameraAnimalGeometry} from './animal-geometry-lod.js';
+import {createAnimalPoseSchedule} from './animal-pose-schedule.js';
 import {createGameGoats} from './goats.js';
 import {createSuppliedFauna} from './supplied-fauna.js?v=natural-motion-20261123';
 import {createImportedFauna} from './imported-fauna.js';
@@ -50,11 +52,11 @@ import {ploughTeams,PLOUGH_HANDLE_HEIGHT} from '../plough-team.js';
 export {residentMotion,residentViewPositions,residentWalkPhase,residentIdentity} from './resident-motion.js';
 
 // These helpers read state only. The renderer never advances workers or writes saves.
-export function actorViewFrame(state){
+export function actorViewFrame(state,pestView){
  const residents=visibleCitizens(state).map(c=>c.eventContact?{...c,x:c.eventContact.x,y:c.eventContact.y}:c.waterTrip?waterCarrierAtBank(state,c):c),visible=new Map(residents.map(c=>[c.id,c]));
  // Pair once, using the actual rendered child-play positions and walking flags.
  // A hand must be able to reach the cat; the general neighbourhood test is wider.
- const pettingPairs=catPettingPairs(state,residents).filter(p=>{const c=visible.get(p.citizenId),scale=c.age<16?.55+Math.max(0,Math.min(c.age,15))*.022:1;return Math.hypot(c.x-p.x,c.y-p.y)<=.16*scale;});
+ const pettingPairs=catPettingPairs(state,residents,pestView).filter(p=>{const c=visible.get(p.citizenId),scale=c.age<16?.55+Math.max(0,Math.min(c.age,15))*.022:1;return Math.hypot(c.x-p.x,c.y-p.y)<=.16*scale;});
  const workplaces=workplaceIndex(state),workPass={stations:workstationContext(state),seedBudget:{}};let kilnTenders;
  // visibleCitizens produced detached presentation records, including visitors.
  // Fill those records in place so every walking resident is copied only once.
@@ -981,9 +983,10 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
   // Actor ownership/disposal remains with remove(a), including never-woken rigs.
   a.sleepingRig=null;
  }
+ const animalPoses=createAnimalPoseSchedule();
  let courierCandidates=[],courierScanAt=-Infinity,lastCourierWarm=-Infinity;
- let frameDuration=1/60,slowFrame=false;
- function update(state,dt=1/60,{paused=false,speed=1,camera=null,viewportHeight=0,focusId=null,weather=null,rainReaction=null,blessingApproach=null}={}){
+ let frameDuration=1/60,slowFrame=false,residentGroup=0;
+ function update(state,dt=1/60,{paused=false,speed=1,camera=null,viewportHeight=0,focusId=null,focusAnimalId=null,weather=null,rainReaction=null,blessingApproach=null}={}){
   if(disposed)return;dt=Math.max(0,Math.min(.1,Number.isFinite(dt)?dt:0));speed=Math.max(0,Number.isFinite(speed)?speed:1);paused=paused||dt===0||speed===0;
   const replacedState=presentedState!==state;presentedState=state;
   if(replacedState){courierScanAt=lastCourierWarm=-Infinity;courierCandidates=[];for(const a of people.values()){if(a.sleepingRig)a.sleepingRig.resetPose=true;else resetResidentPresentation(a);}}
@@ -995,7 +998,23 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
    frameDuration+=(dt-frameDuration)*.15;slowFrame=frameDuration>(slowFrame ? .055 : .075);
   }
   carts.syncParking(state);
-  const frame=actorViewFrame(state),visible=homeVisits(state,showBlessingApproach(showRainObserver(frame.citizens,state,rainReaction),state,blessingApproach),weather),positions=residentViewPositions(state,visible),pettingCats=new Set(frame.pettingPairs.map(p=>p.catId)),seen=new Set();
+  residentGroup=(residentGroup+1)%4;
+  const crowd=state.citizens.length>=450,eye=camera?.globalPosition||camera?.position;
+  const schedule=crowd&&!paused&&!replacedState&&eye&&camera.fov>0&&viewportHeight>0;
+  const detailDistance=schedule?1.7*viewportHeight/(2*Math.tan(camera.fov/2)*28):Infinity;
+  function betweenSamples(c){
+   if(!schedule||c.id===focusId||!Number.isInteger(c.id)||c.id%4===residentGroup||c.controlled||c.relic||c.eventContact||c.festivalContact||c.funeralContact||c.miracleContact||c.swimming||c.freightCart||c.nightWatch||c.mourningTorch)return false;
+   const x=c.x*6-eye.x,y=1-eye.y,z=c.y*6-eye.z;
+   return x*x+y*y+z*z>detailDistance*detailDistance;
+  }
+  function previousLane(c){
+   if(!betweenSamples(c))return null;
+   const lane=distantResidents.people.get(c.id)?.lane;
+   const next=(c.waterTrip?.route||c.route)?.[c.waterTrip?.index??c.routeIndex];
+   return lane&&lane.phase===c.phase&&lane.walking===c.walking&&lane.path===c.followingFootpath&&lane.nextX===next?.x&&lane.nextY===next?.y&&Math.abs(c.x-lane.x)<.4&&Math.abs(c.y-lane.y)<.4?lane:null;
+  }
+  const pestView=pestActors(state);
+  const frame=actorViewFrame(state,pestView),visible=homeVisits(state,showBlessingApproach(showRainObserver(frame.citizens,state,rainReaction),state,blessingApproach),weather),positions=residentViewPositions(state,visible,schedule?previousLane:null),pettingCats=new Set(frame.pettingPairs.map(p=>p.catId)),seen=new Set();
   for(const c of visible)if(c.homeVisit)positions.set(c.id,{x:c.x,y:c.y,homeVisit:c.homeVisit});
   const teams=ambient?.hasPloughTeams?ploughTeams(state,visible):[];
   for(const team of teams)positions.set(team.driverId,{...team.driver,plough:team});
@@ -1003,7 +1022,7 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
   // Rebuild each update: a building may keep its ID while changing its type.
   const buildingTypes=new Map();bridges.length=0;for(const b of state.buildings||[]){if(b.type==='bridge'&&b.construction?.kind!=='new')bridges.push(b);const key=b.id||`${b.x},${b.y}`;if(!buildingTypes.has(key))buildingTypes.set(key,b.type);}
   if(visible.some(usesHistoricalMan))requestHistoricalResident();
-  const distantVisible=new Set();
+  const distantVisible=new Set();distantResidents.beginFrame();
   const planes=camera?.getViewMatrix&&camera?.getProjectionMatrix?B.Frustum.GetPlanes(camera.getViewMatrix().multiply(camera.getProjectionMatrix())):null;
   let geometrySwitches=0;
   for(const c of visible){
@@ -1016,13 +1035,24 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
    // A distant walker can follow the same doorway route with the shared figure.
    // Household gestures, ladders and carried parcels still need articulated props.
    const keepRig=important||c.freightCart||view.plough||c.mourningTorch||c.nightWatch||home&&(!doorway||home.climbing||c.carrying)||c.activity?.kind==='fishing';
-   const ground=planes?surfaceElevation(view.x,view.y,state):0;
    const wasDistant=distantResidents.people.has(c.id);
-   if(useDistantResident(pixels,wasDistant,keepRig,planes,view.x*6,ground+1,view.y*6,state.citizens.length>=500)){
+   const small=useDistantResident(pixels,wasDistant,keepRig,null,0,0,0,crowd);
+   const ground=!small&&!keepRig&&planes?surfaceElevation(view.x,view.y,state):null;
+   if(small||ground!==null&&useDistantResident(pixels,wasDistant,false,planes,view.x*6,ground+1,view.y*6,crowd)){
     if(a&&!a.sleepingRig)storeSleepingRig(a);
-    const floor=home?.deck??((bridges.length>0&&onBridge(bridges,c.x,c.y,state))?.22:floorHeight(view.x,view.y,planes?ground:surfaceElevation(view.x,view.y,state)));
+    const floor=home?.deck??((bridges.length>0&&onBridge(bridges,c.x,c.y,state))?.22:floorHeight(view.x,view.y,ground??surfaceElevation(view.x,view.y,state)));
     const yaw=home?.yaw??view.yaw??(!wasDistant?a?.root.rotation.y:undefined);
-    const root=distantResidents.update(c,residentVisual(c,state,buildingTypes),view.x*6,floor+(home?.height??0),view.y*6,yaw,a?.nativeResident??residentSource.nativeResident);
+    const look=wasDistant&&distantResidents.people.get(c.id).batched===crowd&&betweenSamples(c)?null:residentVisual(c,state,buildingTypes);
+    const root=distantResidents.update(c,look,view.x*6,floor+(home?.height??0),view.y*6,yaw,a?.nativeResident??residentSource.nativeResident,crowd);
+    if(crowd){
+     const person=distantResidents.people.get(c.id);
+     if(c.activity||home||c.freightHandoff||view.plough)person.lane=null;
+     else{
+      const lane=person.lane??={},next=(c.waterTrip?.route||c.route)?.[c.waterTrip?.index??c.routeIndex];
+      lane.dx=view.x-c.x;lane.dy=view.y-c.y;lane.x=c.x;lane.y=c.y;
+      lane.phase=c.phase;lane.walking=c.walking;lane.path=c.followingFootpath;lane.nextX=next?.x;lane.nextY=next?.y;
+     }
+    }
     if(home)root.metadata.homeVisit=home;
     else if(root.metadata.homeVisit)delete root.metadata.homeVisit;
     distantVisible.add(c.id);continue;
@@ -1054,6 +1084,7 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
    else if(!manualIdle&&a.manualIdle&&a.clip==='Idle_Loop'){attachClock(a);g.play(true);}
    a.manualIdle=manualIdle;if(a.fishingLine)a.fishingLine.setEnabled(a.tool.isEnabled()&&a.c?.activity?.task!=='take-rod'&&a.c?.activity?.stage!=='approach');
   }
+  distantResidents.endFrame();
   for(const id of distantResidents.people.keys())if(!distantVisible.has(id))distantResidents.remove(id);
   // Keep a small reserve in large cities and yield entirely on slow frames.
   // Visible residents still receive their real rig in the frame they emerge.
@@ -1071,8 +1102,11 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
    const a=instantiate(source,`citizen-${c.id}`,{citizenId:c.id,child:c.age<16});a.anatomy=variant;a.footOffset=a.model.position.y;appearance(a,c,state,buildingTypes);storeSleepingRig(a);people.set(c.id,a);
   }}
   const living=new Set((state.citizens||[]).map(c=>c.id));for(const c of visible)if(c.visitor)living.add(c.id);for(const [id,a]of people)if(!living.has(id)){remove(a);people.delete(id);}else if(!seen.has(id)&&!a.sleepingRig)storeSleepingRig(a);
-  ambient?.updateHerds(state,dt,paused,speed);
-  const fauna=animalsFor(state).filter(c=>!ambient?.herdClaims(c.id)).map(c=>c.kind==='sheep'&&ambient?ambient.herdSheepPose(c):c).map(c=>c.kind==='cat'&&pettingCats.has(c.id)?{...c,behavior:'petting',walking:false}:c),animals=fauna.filter(c=>c.kind==='sheep'&&!ambient?.supportsFoldSheep(c)),seenSheep=new Set();for(const c of animals){
+  cameraAnimalGeometry(scene,state,camera,viewportHeight,focusAnimalId);
+  const sampleAnimal=animalPoses.begin(state,camera,viewportHeight,planes,focusAnimalId);
+  const faunaFrame={paused,speed,sampleAnimal,replacedState};
+  ambient?.updateHerds(state,dt,paused,speed,sampleAnimal);
+  const fauna=animalsFor(state,pestView).filter(c=>!ambient?.herdClaims(c.id)).map(c=>c.kind==='sheep'&&ambient?ambient.herdSheepPose(c):c).map(c=>c.kind==='cat'&&pettingCats.has(c.id)?{...c,behavior:'petting',walking:false}:c),animals=fauna.filter(c=>c.kind==='sheep'&&!ambient?.supportsFoldSheep(c)),seenSheep=new Set();for(const c of animals){
    seenSheep.add(c.id);let a=sheep.get(c.id);const index=Number(c.id.split('-').at(-1));
    if(!a){a=instantiate(sheepSource,c.id,{animalId:c.id,animalKind:'sheep'});coatSheep(a,index);a.sheepClipPhase=index*.31%1;sheep.set(c.id,a);}
    if(Number.isFinite(c.yaw)){a.yaw=c.yaw;if(!a.clip)a.root.rotation.y=c.yaw;}
@@ -1081,9 +1115,9 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
   }
   for(const [id,a]of sheep)if(!seenSheep.has(id)){remove(a);sheep.delete(id);}
   detachManualChannels();
-  if(goats)goats.update(state,fauna.filter(c=>c.kind==='goat'),dt,{paused,speed});
-  imported?.update(state,fauna.filter(c=>imported.supports(c.kind)),dt,{paused,speed});ambient?.update(state,dt,{paused,speed,ploughPoses:teams,sheep:fauna.filter(c=>c.kind==='sheep')});
-  const riteJackals=frame.funeral?.jackals||[];jackals?.update(state,[...fauna.filter(c=>c.kind==='jackal'),...riteJackals],dt,{paused,speed});
+  if(goats)goats.update(state,fauna.filter(c=>c.kind==='goat'),dt,faunaFrame);
+  imported?.update(state,fauna.filter(c=>imported.supports(c.kind)),dt,faunaFrame);ambient?.update(state,dt,{...faunaFrame,ploughPoses:teams,sheep:fauna.filter(c=>c.kind==='sheep')});
+  const riteJackals=frame.funeral?.jackals||[];jackals?.update(state,[...fauna.filter(c=>c.kind==='jackal'),...riteJackals],dt,faunaFrame);
   const protectedSites=new Set((state.pests?.cats||[]).map(cat=>cat.site));
   const huntedMice=new Set((state.pests?.sites||[]).filter(q=>q.mice>0&&protectedSites.has(q.key)&&!(q.flash&&q.clock-q.flash.time<2))
    .map(q=>`mouse:${q.key}:${q.mice-1}`));
@@ -1092,7 +1126,7 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
    const rodents=fauna.filter(c=>huntedMice.has(c.id)||c.kind==='pestCatch'&&c.by==='cat'&&c.progress<.26);
    supplied.update(state,[...shore,...rodents],fauna.filter(c=>c.kind==='fish'));
   }
-  wildlife.update(state,[...shore.filter(c=>c.kind!=='common-quail'&&!supplied?.supports(c)&&!['white-pelican','onager','egret','otter','glossy-ibis','marsh-harrier','pied-kingfisher','pygmy-cormorant','turtle'].includes(c.kind)&&(c.kind!=='pig'||!ambient?.hasYardPig)),...fauna.filter(c=>c.kind!=='fish'&&cityAnimalVisible(c,huntedMice)&&c.kind!=='mouse'&&c.kind!=='sheep'&&!(goats&&c.kind==='goat')&&!(jackals&&c.kind==='jackal')&&!imported?.supports(c.kind)),...jackals?[]:riteJackals],dt,{paused,speed});riteState=state;riteView=frame.funeral;funeralProps(state,riteView);festivalCourt.update(festivalView(state),state,poseTime);
+  wildlife.update(state,[...shore.filter(c=>c.kind!=='common-quail'&&!supplied?.supports(c)&&!['white-pelican','onager','egret','otter','glossy-ibis','marsh-harrier','pied-kingfisher','pygmy-cormorant','turtle'].includes(c.kind)&&(c.kind!=='pig'||!ambient?.hasYardPig)),...fauna.filter(c=>c.kind!=='fish'&&cityAnimalVisible(c,huntedMice)&&c.kind!=='mouse'&&c.kind!=='sheep'&&!(goats&&c.kind==='goat')&&!(jackals&&c.kind==='jackal')&&!imported?.supports(c.kind)),...jackals?[]:riteJackals],dt,faunaFrame);riteState=state;riteView=frame.funeral;funeralProps(state,riteView);festivalCourt.update(festivalView(state),state,poseTime);
  }
  function dispose(){if(disposed)return;disposed=true;distantResidents.dispose();scene.onAfterAnimationsObservable.remove(observer);for(const a of people.values())remove(a);for(const a of sheep.values())remove(a);if(bier)remove(bier);ritual.dispose();festivalCourt.dispose();carts.dispose();people.clear();sheep.clear();geometryLOD.dispose();residentTextile?.dispose();shadowShape.dispose();goats?.dispose();imported?.dispose();ambient?.dispose();jackals?.dispose();supplied?.dispose();wildlife.dispose();for(const c of containers)c?.dispose();for(const m of ownedMaterials)m.dispose();meshes.length=0;}
  return {update,resetPresentation,dispose,meshes,shadowMeshes:()=>meshes.filter(shadowFilter).concat(distantResidents.shadowMeshes()),faunaReady,residentDetailsReady:()=>historicalPromise||Promise.resolve(),rootFor(selection){return selection.citizenId!==undefined?(distantResidents.people.get(selection.citizenId)?.root||people.get(selection.citizenId)?.root):sheep.get(selection.animalId)?.root||ambient?.rootForSheep(selection.animalId)||goats?.rootFor(selection)||imported?.rootFor(selection)||jackals?.rootFor(selection)||supplied?.rootFor(selection)||wildlife.rootFor(selection);}};

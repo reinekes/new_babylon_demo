@@ -270,7 +270,7 @@ export function createWildlife(B,scene,meshes=[]){
   return {root,body,head,tail,tailJoints,legs,wings,ears,d,lastX:c.x,lastY:c.y,gait:0,move:0,yaw:null,idPhase:[...String(c.id)].reduce((n,ch)=>n+ch.charCodeAt(0),0)*.37};
  }
  function remove(a){for(const m of a.root.getChildMeshes()){const i=meshes.indexOf(m);if(i>=0)meshes.splice(i,1);}a.root.dispose();}
- function update(state,animals,dt=1/60,{paused=false,speed=1}={}){
+ function update(state,animals,dt=1/60,{paused=false,speed=1,sampleAnimal=null,replacedState=false}={}){
   if(disposed)return;dt=Math.max(0,Math.min(.1,dt));paused=paused||!dt||!speed;if(!paused)time+=dt*speed;
   seen.clear();for(const c of animals){if(c.kind==='sheep')continue;seen.add(c.id);let a=actors.get(c.id);if(a&&a.root.metadata.animalKind!==c.kind){remove(a);actors.delete(c.id);a=null;}let fresh=false;if(!a){a=build(c);a.root.metadata??={animalKind:c.kind};if(c.decorative){delete a.root.metadata.animalId;for(const mesh of a.root.getChildMeshes())mesh.isPickable=false;}actors.set(c.id,a);fresh=true;}
    const {d}=a,dx=c.x-a.lastX,dz=c.y-a.lastY,distance=Math.hypot(dx,dz)*6;
@@ -281,7 +281,7 @@ export function createWildlife(B,scene,meshes=[]){
    a.lastX=c.x;a.lastY=c.y;
    const newDetail=d.onager&&!a.detail;
    const nearOnager=d.onager&&updateOnagerDetail(a,c);
-   if(paused&&!fresh&&!(newDetail&&nearOnager))continue;
+   if(paused&&!fresh&&!replacedState&&!(newDetail&&nearOnager))continue;
    const delta=fresh?1:1-Math.exp(-dt*9);blend=delta;
    if(distance>.00001&&distance<3){a.yaw=Math.atan2(dx,dz);a.gait+=distance/d.stride*Math.PI*2;}
    a.root.metadata.gait=a.gait;
@@ -294,6 +294,9 @@ export function createWildlife(B,scene,meshes=[]){
     }
    }
    a.move=ease(a.move,distance>.00001&&distance<3?1:0);
+   if(Number.isFinite(c.yaw)&&(d.pelican||d.regional||d.frog||d.otter||d.egret||d.fish))a.root.rotation.y=c.yaw;
+   const due=!sampleAnimal||sampleAnimal(a.root,d.onager?1.5:d.bird?.45:1);
+   if(!due&&!fresh&&!nearOnager&&!c.dead&&c.behavior!=='dead'&&c.kind!=='pestCatch')continue;
    const t=time+a.idPhase;
    if(d.onager){
     if(fresh&&Number.isFinite(c.yaw))a.root.rotation.y=c.yaw;

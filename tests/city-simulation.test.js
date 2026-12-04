@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createCitySimulation} from '../city-simulation.js';
+import {recordLifeBirth} from '../life-analytics.js';
 
 function setup(options={},ready=true){
  const messages=[],worker={postMessage:message=>messages.push(structuredClone(message)),terminate(){}};
@@ -48,6 +49,34 @@ test('an asynchronous edit to a delivered, uncommitted frame survives',()=>{
  assert.deepEqual(city,{simTime:11,stock:25});
  assert.equal(sim.status.conflicts,1);
  assert.equal(sim.status.applied,0);
+});
+
+test('ordinary clients retain direct nested archive edits made during an outstanding step',()=>{
+ const {sim,city,deliver}=setup();
+ city.lifeAnalytics={people:[{id:7,history:{birth:1}}]};
+ sim.step(city,.25,4);
+ city.lifeAnalytics.people[0].history.birth=2;
+ deliver(0);
+ sim.step(city,0,4);
+ assert.equal(sim.status.conflicts,1);
+ assert.equal(city.lifeAnalytics.people[0].history.birth,2);
+ assert.equal(city.simTime,11);
+});
+
+test('tracked game archives see a real late birth and transfer direct edits from the checkpoint',()=>{
+ const {sim,city,messages,deliver}=setup({trackLifeArchive:true});
+ city.lifeAnalytics={people:[],history:[]};
+ sim.step(city,.25,4);
+ recordLifeBirth(city,{id:7,age:0});
+ deliver(0);
+ sim.step(city,.1,4);
+ assert.equal(sim.status.conflicts,1);
+ assert.equal(messages[1].state.lifeAnalytics.people[0].bornTick,0);
+ deliver(1);
+ sim.step(city,.1,4,()=>{city.lifeAnalytics.people[0].name='Новое имя';});
+ assert.equal(messages[2].generation,messages[1].generation);
+ assert.deepEqual(messages[2].checkpoint,{paths:[['lifeAnalytics','people','0','name']],edits:[0,'Новое имя']});
+ sim.cancel();
 });
 
 test('load and pause invalidate old replies, including a retry after a command',()=>{

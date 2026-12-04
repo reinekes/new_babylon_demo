@@ -1,3 +1,5 @@
+import {attachAnimalGeometry} from './animal-geometry-lod.js';
+import {startAnimalClip,stopAnimalClip} from './animal-clip-clock.js';
 import {surfaceElevation} from '../district3d/terrain.js';
 import {workshopSurfaces} from './workshop-surfaces.js';
 import {ploughTeams,PLOUGH_OX_SCALE,PLOUGH_OX_OFFSET,PLOUGH_YOKE_HEIGHT,PLOUGH_HANDLE_FORWARD,PLOUGH_HANDLE_HEIGHT,PLOUGH_HANDLE_SPREAD} from '../plough-team.js';
@@ -27,7 +29,8 @@ export function createPloughTeams(B,scene,source,meshes,pasture=false){
    }else for(const node of model.rootNodes)node.parent=pivot;
    const walk=model.animationGroups.find(g=>g.name===prefix+'Walk');
    for(const g of model.animationGroups)g.stop();
-   if(walk){walk.start(true);walk.pause();}
+   if(walk){startAnimalClip(walk);}
+   if(pasture)attachAnimalGeometry(source,'pasture-bull.glb',pivot,pivot.getChildMeshes(),1.34);
    return {pivot,model,walk};
   });
   const rod=(name,start,end,r,material=timber)=>{
@@ -65,7 +68,7 @@ export function createPloughTeams(B,scene,source,meshes,pasture=false){
  function remove(team){
   for(const m of team.owned){const i=meshes.indexOf(m);if(i>=0)meshes.splice(i,1);}
   for(const {model} of team.oxen){
-   for(const group of model.animationGroups)group.dispose();
+   for(const group of model.animationGroups){stopAnimalClip(group);group.dispose();}
    for(const skeleton of model.skeletons)skeleton.dispose();
   }
   team.root.dispose();

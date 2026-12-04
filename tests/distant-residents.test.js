@@ -45,3 +45,59 @@ test('held manual poses reuse prepared skin; new clip, forced, dirty and mesh-sp
  reuseSampledResidentPose(skin,rig);skin.prepare();rig.poseSample=false;skin.prepare();assert.equal(calls,1);
  skin.prepare(true);rig.clip='Walk_Loop';skin.prepare();skin._isDirty=true;skin.prepare();skin._isDirty=false;skin.needInitialSkinMatrix=true;skin.prepare();skin.needInitialSkinMatrix=false;rig.sampledChannels=null;skin.prepare();assert.equal(calls,6);
 });
+
+test('city batches retain transforms, pick identities, occlusion and independent shadows across blocks',()=>{
+ const engine=new B.NullEngine(),scene=new B.Scene(engine),view=createDistantResidents(B,scene);
+ const look={scale:1,motion:{width:1,height:1},identity:{cloth:2,skin:1},wear:'new'},a={id:81},b={id:82},c={id:83};
+ const show=(c,x,scaled=look,yaw=.65)=>view.update(c,scaled,x,.4,3,yaw,false,true);
+ const hit=x=>scene.pickWithRay(new B.Ray(new B.Vector3(x,1.2,-4),new B.Vector3(0,0,1)),m=>m.isEnabled()&&m.isPickable&&!!pickedEntity(m));
+ const at=x=>{const h=hit(x);return h.hit?pickedEntity(h.pickedMesh,h.thinInstanceIndex):null;};
+ try{
+  scene.activeCamera=new B.FreeCamera('cam',new B.Vector3(4,1,-5),scene);
+  view.beginFrame();const ar=show(a,4);show(c,5.5);show(b,123,{...look,scale:.7});view.endFrame();scene.render();
+  assert.equal(ar.getAbsolutePosition().x,4);assert.equal(ar.rotation.y,.65);
+  assert.deepEqual([at(4),at(5.5),at(123)].map(p=>p?.citizenId),[81,83,82]);
+  assert.equal(at(0),null);
+  const shadows=view.shadowMeshes();assert.equal(shadows.length,2);
+  assert.notEqual(shadows[0].geometry,shadows[1].geometry,'slot matrices cannot overwrite the other block');
+  assert.equal(shadows.reduce((n,m)=>n+m.thinInstanceCount,0),3);
+  assert.ok(shadows.every(m=>m.metadata.distantResident==='robe'));
+  view.beginFrame();show(c,7);show(a,112);show(b,131);view.endFrame();scene.render();
+  assert.deepEqual([at(4),at(5.5),at(123)],[null,null,null]);
+  assert.deepEqual([at(7),at(112),at(131)].map(p=>p?.citizenId),[83,81,82]);
+  const occluder=B.MeshBuilder.CreateBox('building',{size:2},scene);occluder.position.set(112,1,1);occluder.metadata={tile:{x:1,y:2}};occluder.computeWorldMatrix(true);
+  assert.deepEqual(at(112),occluder.metadata);
+  view.remove(a.id);view.remove(b.id);view.beginFrame();show(c,7);view.endFrame();scene.render();
+  assert.ok(ar.isDisposed());assert.equal(at(131),null);assert.equal(at(7).citizenId,83);assert.equal(view.shadowMeshes().length,1);occluder.dispose();
+ }finally{view.dispose();assert.equal(scene.meshes.length,0);scene.dispose();engine.dispose();}
+});
+
+test('rotating camera may see a member at the edge of a block while origin is outside and shadows keep offscreen population', async()=>{
+ const {createRenderableMeshCandidates}=await import('../game3d/renderable-mesh-candidates.js');
+ const engine=new B.NullEngine(),scene=new B.Scene(engine),view=createDistantResidents(B,scene);
+ const camera=scene.activeCamera=new B.FreeCamera('cam',new B.Vector3(85,1,-7),scene);
+ const look={scale:1,motion:{width:1,height:1},identity:{cloth:2,skin:1},wear:'new'};
+ scene.getActiveMeshCandidates=createRenderableMeshCandidates(scene);
+ try{
+  view.beginFrame();const one=view.update({id:9},look,6,0,3,.8,false,true);
+  view.update({id:11},look,85,0,3,.45,false,true);
+  view.update({id:12},look,200,0,3,.1,false,true);view.endFrame();
+  let writes=0;for(const m of scene.meshes)if(m.hasThinInstances){
+   const update=m.thinInstanceBufferUpdated.bind(m);
+   m.thinInstanceBufferUpdated=(...args)=>{writes++;return update(...args);};
+  }
+  for(const x of [6,85,200,85,6]){
+   camera.position.x=x;camera.setTarget(new B.Vector3(x,1,3));scene.render();
+   const active=scene.getActiveMeshes();
+   const robes=active.data.slice(0,active.length).filter(m=>m.metadata?.distantResident==='robe');
+   const expected=x===6?9:x===85?11:12;
+   assert.ok(robes.some(batch=>batch.metadata.thinResidentIds.includes(expected)), 'resident visible at '+x);
+   const hit=scene.pickWithRay(new B.Ray(new B.Vector3(x,1,-4),new B.Vector3(0,0,1)),m=>m.isEnabled()&&m.isPickable&&!!pickedEntity(m));
+   assert.deepEqual(pickedEntity(hit.pickedMesh,hit.thinInstanceIndex),{citizenId:expected});
+   assert.deepEqual(view.shadowMeshes().flatMap(m=>m.metadata.thinResidentIds).sort((a,b)=>a-b),[9,11,12]);
+  }
+  assert.equal(writes,0,'five camera frames reuse GPU matrix buffers');
+  view.beginFrame();assert.equal(view.update({id:9},null,8,0,3,null,false,true),one);view.endFrame();
+  assert.equal(one.metadata.citizenId,9);assert.equal(view.shadowMeshes().length,1);assert.ok(writes>0);
+ }finally{view.dispose();scene.dispose();engine.dispose();}
+});

@@ -1,3 +1,4 @@
+import {startAnimalClip,stopAnimalClip,stopAnimalTemplate} from './animal-clip-clock.js';
 import {motionTimeFor} from '../calendar.js';
 import {loadModel} from './asset-loading.js';
 import {WATER_HEIGHT} from './water.js';
@@ -32,7 +33,7 @@ export async function createSuppliedFauna(B,scene,meshes,{loadAsset}={}){
     asset.dispose();
     throw new Error('Missing '+model.clip);
    }
-   sources.set(kind,asset);
+   sources.set(kind,stopAnimalTemplate(asset));
   } catch(error) {
    console.warn('Shore model unavailable:',model.file,error);
   }
@@ -93,8 +94,7 @@ export async function createSuppliedFauna(B,scene,meshes,{loadAsset}={}){
   const animation=model.clip&&copy.animationGroups.find(group=>group.name.endsWith(model.clip));
   for(const group of copy.animationGroups)group.stop();
   if(animation){
-   animation.start(false,1,animation.from,animation.to,false);
-   animation.pause();
+   startAnimalClip(animation,false);
   }
   return {root,copy,owned,materials,wake,animation,frame:null,lastX:pose.x,lastY:pose.y,yaw:0,phaseShift:fish?Number(pose.id.split(':').at(-1))*2.39996:0};
  }
@@ -161,6 +161,7 @@ export async function createSuppliedFauna(B,scene,meshes,{loadAsset}={}){
     const index=meshes.indexOf(mesh);
     if(index!==-1)meshes.splice(index,1);
    }
+   stopAnimalClip(actor.animation);
    actor.copy.dispose();
    actor.wake?.dispose();
    for(const material of actor.materials.values())material.dispose(false,false);

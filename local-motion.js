@@ -41,7 +41,7 @@ export function childPlay(s,c){
  if(c.age<3||c.age>=16||c.phase!=='home'||!canDepartForWork(undefined,c.id,s.simTime,s)||s.funeral?.actors.some(a=>a.id===c.id))return null;
  let cache=plans.get(s);
  if(cache?.buildings!==s.buildings||cache?.count!==s.buildings.length){
-  cache={buildings:s.buildings,count:s.buildings.length,homes:new Map(),ports:new Map(networkFor(s).ports.map(p=>[`${p.building.x},${p.building.y}`,p]))};
+  cache={buildings:s.buildings,count:s.buildings.length,homes:new Map(),ports:new Map(networkFor(s,{materializeRoads:false}).ports.map(p=>[`${p.building.x},${p.building.y}`,p]))};
   plans.set(s,cache);
  }
  if(!cache.homes.has(c.home)){

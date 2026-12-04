@@ -326,7 +326,7 @@ export function flockLeader(s,b){
  return flockMotion(plan,0,hour-1.1*24/DAY_SECONDS);
 }
 
-export function animalsFor(s){
+export function animalsFor(s,pestView){
  const time=s.simTime||0,result=[],kills=s.gathering?.kills||[],jobs=s.gathering?.jobs||[];
  for(const actor of naturalAnimalsFor(s,{displayGroups:true})){
   const kill=kills.find(k=>k.id===actor.id&&(k.hauler!==undefined||time<k.respawnAt));
@@ -356,5 +356,5 @@ export function animalsFor(s){
    result.push({id:`sheep-${b.x}-${b.y}-${i}`,kind:'sheep',young:i>=flockAdults(b),...motion,step:phase*5,behavior,yaw:motion.walking?motion.yaw:plan.yaws[i]+Math.sin(phase*.24)*.24,headTurn:Math.sin(phase*.8)*.5});
   }
  }
- return [...result,...pestActors(s)];
+ return [...result,...(pestView??pestActors(s))];
 }

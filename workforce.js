@@ -46,7 +46,7 @@ import {returnDryFishingEvidence,recordFishingCatch,moveFishingCargoToOutput,acc
 import {beginManualGathering,workManualGathering,manualGatheringStillAssigned,releaseManualGathering} from './manual-gathering.js';
 import {ceremonyActive} from './ceremony-time.js';
 import {advanceGodhood,godhoodCitizenView,canLeadConstruction,isAwakening,applyBuilderInstruction} from './godhood.js';
-import {advanceRelicQuest,relicCitizenView,recoverRelicCitizen} from './relic-quest.js';
+import {advanceRelicQuest,relicCitizenView,relicParticipants,recoverRelicCitizen} from './relic-quest.js';
 import {recordCitizenDelivery,recordCitizenHarvest,recordProfessionEpithet} from './citizen-epithets.js';
 import {recordBuildingProduction} from './building-production-history.js';
 import {workMusic} from './music.js';
@@ -1994,11 +1994,38 @@ function guardView(s,c){
  const guarding=shift?watchOnDuty(s,c,shift):c.phase==='working'&&!s.funeral?.actors.some(a=>a.id===c.id);
  return {guarding,nightWatch:guarding&&shift==='night'};
 }
+const walkingPhases=new Set(['craftPetition','toCollectCart','toReturnCart','toEveningGame','toManualGathering','toCommonMeal','toWork','toWorkshop','toStore','returnWork','toHome','toSupply','toSite','toMarket','toSaleSupply','toSaleMarket','toPantrySupply','toPantryHome','toRest','toHealer','toSchool','toDistrictSupply','toDistrictStore','toCraftSupply','toClothesSupply','toClothesHome']);
+const ordinaryRobes=['#f0dfb5','#b76c4e','#527f82','#d2b66e','#a195ac','#e6e4cf'];
 export function visibleCitizens(s){
  const footpathPosition=residentFootpathPositions(s),motionTime=motionTimeFor(s);
- const people=(s.citizens||[]).filter(c=>!['home','resting','studying'].includes(c.phase)||c.phase==='studying'&&!!c.school||c.phase==='home'&&c.age>=3&&c.age<16&&canDepartForWork(undefined,c.id,s.simTime,s)).map(c=>({...c,lifeStage:lifeStage(c),kind:'person',walking:(c.floodShelter||c.fireShelter)&&c.routeIndex<c.route.length||waterBusy(c)||['craftPetition','toCollectCart','toReturnCart','toEveningGame','toManualGathering','toCommonMeal','toWork','toWorkshop','toStore','returnWork','toHome','toSupply','toSite','toMarket','toSaleSupply','toSaleMarket','toPantrySupply','toPantryHome','toRest','toHealer','toSchool','toDistrictSupply','toDistrictStore','toCraftSupply','toClothesSupply','toClothesHome'].includes(c.phase),carrying:c.memorialMove?true:c.waterTrip?.load>0?true:c.clothingLoad>0?true:craftLoad(c)>0?true:c.seedFood>0?true:c.pantryTrip?c.pantryFood>0:hasCargo(c)||Object.values(c.buildCargo||{}).some(n=>n>0),cargo:c.waterTrip?.load>0?{water:c.waterTrip.load}:c.clothingLoad>0?{clothing:c.clothingLoad}:craftLoad(c)>0?c.craftMaterial?{[c.craftMaterial]:c.craftAmount}:c.craftCloth>0?{cloth:c.craftCloth}:{wool:c.craftWool}:c.seedFood>0?{food:c.seedFood}:c.pantryTrip?{food:c.pantryFood||0}:hasCargo(c)?c.cargo:c.buildCargo,robe:c.role==='tailor'?'#ad826b':c.role==='healer'?(medicalLevel(c)?'#e6eee1':'#80aaa3'):['#f0dfb5','#b76c4e','#527f82','#d2b66e','#a195ac','#e6e4cf'][c.id%6],step:motionTime*(4+(c.id%4)*.2),...guardView(s,c),...childPlay(s,c),...festivalCitizenView(s,c),...relicCitizenView(s,c),...godhoodCitizenView(s,c),...treatmentViewPosition(s,c),...(c.fishingLanding&&c.phase==='toWorkshop'?{walking:false,carrying:false}:{})}));
-
- const walkingPlots=s.gathering?.jobs.filter(j=>j.source&&j.stage==='approach');
+ const relics=relicParticipants(s),people=[];
+ for(const c of s.citizens||[]){
+  if(c.phase==='resting'||c.phase==='studying'&&!c.school)continue;
+  if(c.phase==='home'&&!(c.age>=3&&c.age<16&&canDepartForWork(undefined,c.id,s.simTime,s)))continue;
+  const person={...c};
+  person.lifeStage=lifeStage(c);
+  person.kind='person';
+  person.walking=(c.floodShelter||c.fireShelter)&&c.routeIndex<c.route.length||waterBusy(c)||walkingPhases.has(c.phase);
+  const craft=craftLoad(c),specialLoad=c.waterTrip?.load>0||c.clothingLoad>0||craft>0||c.seedFood>0||c.pantryTrip;
+  const isLoaded=!specialLoad&&hasCargo(c);
+  person.carrying=!!c.memorialMove||c.waterTrip?.load>0||c.clothingLoad>0||craft>0||c.seedFood>0||
+   (c.pantryTrip?c.pantryFood>0:isLoaded||Object.values(c.buildCargo||{}).some(n=>n>0));
+  person.cargo=c.waterTrip?.load>0?{water:c.waterTrip.load}:c.clothingLoad>0?{clothing:c.clothingLoad}:
+   craft>0?c.craftMaterial?{[c.craftMaterial]:c.craftAmount}:c.craftCloth>0?{cloth:c.craftCloth}:{wool:c.craftWool}:
+   c.seedFood>0?{food:c.seedFood}:c.pantryTrip?{food:c.pantryFood||0}:isLoaded?c.cargo:c.buildCargo;
+  person.robe=c.role==='tailor'?'#ad826b':c.role==='healer'?(medicalLevel(c)?'#e6eee1':'#80aaa3'):ordinaryRobes[c.id%6];
+  person.step=motionTime*(4+c.id%4*.2);
+  if(c.guardPost)Object.assign(person,guardView(s,c));
+  if(c.phase==='home')Object.assign(person,childPlay(s,c));
+  if(s.festival)Object.assign(person,festivalCitizenView(s,c));
+  const relic=relics.get(c.id);
+  if(relic)Object.assign(person,relicCitizenView(s,c,relic));
+  if(c.phase==='awakening')Object.assign(person,godhoodCitizenView(s,c));
+  if(c.phase==='treatment')Object.assign(person,treatmentViewPosition(s,c));
+  if(c.fishingLanding&&c.phase==='toWorkshop'){person.walking=false;person.carrying=false;}
+  people.push(person);
+ }
+ const walkingPlots=new Set(s.gathering?.jobs.filter(j=>j.source&&j.stage==='approach').map(j=>j.citizen));
  if(s.civicOrder?.law?.copyRemaining&&isWorkday(s.simTime)){
   const author=s.citizens.find(c=>c.id===s.civicOrder.law.author);
   if(author&&canCopyLaw(s,author))people.push({...author,kind:'person',lifeStage:lifeStage(author),phase:'copyingLaw',walking:false,carrying:false});
@@ -2006,7 +2033,7 @@ export function visibleCitizens(s){
  for(const person of people){
   if(person.walking&&scheduledArrivals.has(person.phase)&&person.route?.length&&person.routeIndex>=person.route.length)person.walking=false;
   if(person.walking)Object.assign(person,footpathPosition(person));
-  else if(walkingPlots?.length&&walkingPlots.some(j=>j.citizen===person.id))person.walking=true;
+  else if(walkingPlots.has(person.id))person.walking=true;
  }
  const cast=s.peaceDiscovery?.lastCast;
  if(cast&&s.simTime-cast.at<60){

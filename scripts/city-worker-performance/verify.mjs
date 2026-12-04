@@ -35,7 +35,7 @@ function firstDifference(a,b,path=''){
 async function verify(){
   const raw=await readFile(new URL('../..'+fixture,import.meta.url),'utf8');
   let reference=load(raw),view=load(raw),thread;
-  const simulation=createCitySimulation({enabled:true,advance:advanceFrame,makeWorker(){
+  const simulation=createCitySimulation({enabled:true,advance:advanceFrame,trackLifeArchive:true,makeWorker(){
     thread=new Worker(new URL(import.meta.url));
     const adapter={postMessage:data=>thread.postMessage(data),terminate:()=>thread.terminate()};
     thread.on('message',data=>adapter.onmessage({data}));thread.on('error',err=>adapter.onerror(err));

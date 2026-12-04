@@ -161,8 +161,19 @@ export function advanceRelicQuest(s,dt){
   }}
  }else if(q.phase==='carrying'&&q.temple&&c.routeIndex>=c.route.length){const p=templePort(s,q.temple);if(p&&distance(c,p)<.15){q.phase='celebrating';q.elapsed=0;recruitGuests(s,q,c);}else q.temple=null;}
 }
-export function relicCitizenView(s,c){
- const entry=entries(s).find(({q})=>q&&(isActive(q)&&q.actorId===c.id||q.celebrants.some(a=>a.id===c.id)));if(!entry)return {};const {q,id}=entry,actor=isActive(q)&&q.actorId===c.id,walking=c.routeIndex<c.route.length;
+export function relicParticipants(s){
+ const participants=new Map();
+ for(const entry of entries(s)){
+  const q=entry.q;
+  if(!q)continue;
+  if(isActive(q)&&!participants.has(q.actorId))participants.set(q.actorId,entry);
+  for(const a of q.celebrants)if(!participants.has(a.id))participants.set(a.id,entry);
+ }
+ return participants;
+}
+export function relicCitizenView(s,c,entry=entries(s).find(({q})=>q&&(isActive(q)&&q.actorId===c.id||q.celebrants.some(a=>a.id===c.id)))){
+ if(!entry)return {};
+ const {q,id}=entry,actor=isActive(q)&&q.actorId===c.id,walking=c.routeIndex<c.route.length;
  return {walking,swimming:actor&&relicSwimming(s,q,c),carrying:actor&&q.artifact.location==='carried',cargo:{},relic:actor&&q.artifact.location==='carried',relicId:actor?id:null,controlled:actor,celebrating:!walking&&(q.phase==='rejoicing'||q.phase==='celebrating'),activity:!walking&&actor&&q.phase==='searching'?{kind:'relicSearch',stage:'searching'}:null};
 }
 function view(s,entry){const {q,id,config}=entry;if(!q)return null;const c=s.citizens?.find(c=>c.id===q.actorId);return {id,title:config.title,divineName:config.divineName,miracleId:config.miracleId,phase:q.phase,active:isActive(q),cost:RELIC_FAITH_COST,actorId:q.actorId,searchPoint:searchPoint(q),artifact:{...q.artifact,underwater:q.artifact.location==='lake'},site:structuredClone(q.site),celebrants:q.celebrants.map(a=>a.id),walking:!!c&&c.routeIndex<c.route.length,swimming:!!c&&relicSwimming(s,q,c),canSearch:q.phase==='controlled'&&!!c&&distance(c,searchPoint(q))<=.36&&c.routeIndex>=c.route.length,canCancel:['controlled','searching'].includes(q.phase),temples:s.buildings.filter(readyTemple).map(b=>({key:buildingKey(b),type:b.type,x:b.x,y:b.y})),elapsed:q.elapsed,completedAt:q.completedAt};}
