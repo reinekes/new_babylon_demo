@@ -1,0 +1,28 @@
+{
+  "source": "roadmap/evidence/2026-12-02/settlement/year165-pop505.json",
+  "sourceSha256": "0ee0d04a0e4170a946b39dbc5fd6b518ff15c1a6a0aadecd765c921b849714d2",
+  "derivedSha256": "96c0eed8c23b4f62ff24610696372edc0bfd9c3650cb04f9402d21c63b7a32cd",
+  "sourcePopulation": 505,
+  "sourceBuildings": 274,
+  "population": 500,
+  "buildings": 260,
+  "worldSeed": 1524547168,
+  "camera": {
+    "x": 30,
+    "y": 31.4,
+    "radius": 55
+  },
+  "sameCargoOwners": 15,
+  "unchangedDistrictJobs": 150,
+  "sameTradeAndGathering": true,
+  "decode": true,
+  "encodeAndDecode": true,
+  "fourTimesSimulation": {
+    "frames": 16,
+    "realDeltaPerFrame": 0.15,
+    "advancedGameSeconds": 5.76,
+    "endPopulation": 500,
+    "endBuildings": 260,
+    "encodeAndDecode": true
+  }
+}

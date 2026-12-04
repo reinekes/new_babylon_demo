@@ -1,0 +1,44 @@
+{
+  "source": "assets/art-courtyard/models/valley-date-palm.glb",
+  "sourceVersion": "7c190134e191",
+  "materials": [
+    {
+      "name": "Tree_0Mat",
+      "originalTriangles": 936,
+      "distantTriangles": 233,
+      "meshoptErrorWorldUnits": 0.024315932765603065
+    },
+    {
+      "name": "Tree_1Mat",
+      "originalTriangles": 5600,
+      "distantTriangles": 1324,
+      "meshoptErrorWorldUnits": 0.01551726832985878
+    },
+    {
+      "name": "Tree_2Mat",
+      "originalTriangles": 2880,
+      "distantTriangles": 720,
+      "meshoptErrorWorldUnits": 0.01801404356956482
+    },
+    {
+      "name": "Tree_3Mat",
+      "originalTriangles": 525,
+      "distantTriangles": 131,
+      "meshoptErrorWorldUnits": 0.020211566239595413
+    }
+  ],
+  "sourceTriangles": 9941,
+  "distantTriangles": 2408,
+  "unchanged": "vertex positions, normals, texture coordinates, materials, fruit mesh, gameplay and worker data",
+  "check": "node --test tests/palm-render-groups.test.js tests/valley-vegetation.test.js",
+  "testsPassed": 18,
+  "realSourceCases": [
+    "Near and far tree with distinct instance sets",
+    "Wind with both detail levels",
+    "Camera moved to opposite tree: all four near materials return",
+    "Camera detail disabled: both trees return to original geometry",
+    "Instance identity and world position retained across all cases"
+  ],
+  "rebuild": "node scripts/art-courtyard/build-palm-lod.mjs PATH_TO_MESHOPTIMIZER_1_2_0/meshopt_simplifier.js",
+  "measurement": "Geometry and NullEngine identity checks. No FPS measured here."
+}

@@ -1,0 +1,153 @@
+{
+  "baseline": "a3220331",
+  "runtime": "Node.js v22.22.3",
+  "measurement": "Elapsed milliseconds for synchronous JavaScript on the main thread. Each row has 35 samples, alternating baseline and candidate order, across seven simulated points at 4x. Browser and GPU are excluded.",
+  "parity": "For each point assert.deepStrictEqual and identical SHA-256 of JSON.stringify for visibleCitizens and actorViewFrame. Check state hash before and after the readers, after normal network initialization.",
+  "uninitializedRoads": {
+    "population": 500,
+    "beforeRead": 461,
+    "baselineAppendsRoads": true,
+    "candidateVisibleCitizensChangesState": false,
+    "candidateActorViewFrameChangesState": false
+  },
+  "runs": [
+    {
+      "population": 1004,
+      "samples": [
+        {
+          "time": 144723,
+          "people": 935,
+          "view": "2831d2f72fd5817e441efa4b208d14e473e91cb2c3bdfbf8827390cc2641e7cb",
+          "frame": "7fd5af13f60ec7bf1cc43e6578ca96833d8e0c426279b7b2962c96abcbdfe725"
+        },
+        {
+          "time": 144723.95999999996,
+          "people": 934,
+          "view": "eb9a549f38d2dc1704158f76b3eec8a3698e982e08c43403c34f485bced85c74",
+          "frame": "38ea7c60fa9cd85c19de1367fd38a5c8621d57f71fb9e2de1ac9161bd67879ba"
+        },
+        {
+          "time": 144724.91999999993,
+          "people": 934,
+          "view": "04f34a573b717ebeb3ae1d51d0530773270d4920065ee5ece7872b4ca431d0c0",
+          "frame": "3359491c47c14e1499377e7237b971841df8087af03301b03cdfd5525d743edf"
+        },
+        {
+          "time": 144725.8799999999,
+          "people": 934,
+          "view": "1e19808b40a4c78e360bedfbd4014d9ead06e9bae3a5041a442b09f9a184b6a4",
+          "frame": "6b512670bbeaba57b737882af38b780c84f9e4aa71fc98331d47646574e5de5f"
+        },
+        {
+          "time": 144726.83999999985,
+          "people": 932,
+          "view": "8d4327696fe1f38a8331a2073140dc2df9139885e59a227262a2f9913d18fff8",
+          "frame": "7c1407bb66784676d349df8b76cdb3e820536e420b9b894238af7943e588db6c"
+        },
+        {
+          "time": 144727.7999999998,
+          "people": 935,
+          "view": "8bd93b0d05c4b94acd92c45343946f26ca5ec620e8c05c89a1cb2ae81cbb722a",
+          "frame": "ee81abd58330f2188b42001de7120e1f86761fcbda427dda22f8b9760ba31d9a"
+        },
+        {
+          "time": 144728.75999999978,
+          "people": 935,
+          "view": "d887d7854bc7c38771c3910729716334c4e86ab1461bd52c42a1eecb7286863c",
+          "frame": "6ef7855d2d7cb7aeed53886439209ed11ff8e4675717f7d44505b2ee48edb5e3"
+        }
+      ],
+      "summary": {
+        "oldView": {
+          "n": 35,
+          "median": 3.7082500000005894,
+          "p95": 4.320125000000189
+        },
+        "newView": {
+          "n": 35,
+          "median": 3.530999999999949,
+          "p95": 3.8841670000001614
+        },
+        "oldFrame": {
+          "n": 35,
+          "median": 6.100209000000177,
+          "p95": 6.755667000000358
+        },
+        "newFrame": {
+          "n": 35,
+          "median": 5.580082999999831,
+          "p95": 6.490958000000319
+        }
+      }
+    },
+    {
+      "population": 500,
+      "samples": [
+        {
+          "time": 118620,
+          "people": 418,
+          "view": "d6914b2e195ac32646ccb25984da9cae1752bd7a6e8f4c14179aaaa4021dd0d8",
+          "frame": "0c711c57302f1add14aaff45db02d9c7d17389ea3fb4195d86feee0219d36e2b"
+        },
+        {
+          "time": 118620.96000000002,
+          "people": 444,
+          "view": "1869d7325be011e43106bbd10cd0e09456f00166158cd430fe89ebc3ed3b7b18",
+          "frame": "4d1df95f5307587a0fc6df4c595a1902ea3aa5d0704cc04e6712ba4323047e68"
+        },
+        {
+          "time": 118621.92000000004,
+          "people": 460,
+          "view": "5f791caa2f5e13d02629df6ddc4a7871b8af2a8c950497ea5414ee892f266bfa",
+          "frame": "ec68895a2f3cdaf2005c433a89d02733eab562134dd7f024d32b13d77cd7988b"
+        },
+        {
+          "time": 118622.88000000006,
+          "people": 461,
+          "view": "bc07548b97b2441050c98c2422e49f55dff212a249986f7f3a2c5e37a982f309",
+          "frame": "1b93079e42ae15d617208f8cf1d4b2a4b6365b858fdb6ad2d98865da49030085"
+        },
+        {
+          "time": 118623.84000000008,
+          "people": 461,
+          "view": "7d36ec3b52fa1ad1af91cf68f3d50c551027c9424db3827529b81e2f6aeac9de",
+          "frame": "9722b32071264678954e152c7ed9ee83fe46dfdbeab6eef8caedd6c3097c980b"
+        },
+        {
+          "time": 118624.8000000001,
+          "people": 461,
+          "view": "d862236f07f54d4542d2162e8f657adb05b78e1125aa5aa80fe9c12238ed04d3",
+          "frame": "e889c708d08d4f6adecb6d87f44da201dd3d80ee8ddef77e34234e864e1a5879"
+        },
+        {
+          "time": 118625.76000000013,
+          "people": 460,
+          "view": "0ab5f8dfec0c03ff0541e4c9e785bdfa5b0ee23dc94d6708c3bda366c64fcc73",
+          "frame": "98330411e0b0293f29025eed1a3e38cbe97ee433a6432c801bbc68e0df2fe433"
+        }
+      ],
+      "summary": {
+        "oldView": {
+          "n": 35,
+          "median": 1.6985830000012356,
+          "p95": 2.2178329999997004
+        },
+        "newView": {
+          "n": 35,
+          "median": 1.6349579999987327,
+          "p95": 2.1484999999993306
+        },
+        "oldFrame": {
+          "n": 35,
+          "median": 2.835165999998935,
+          "p95": 3.79700000000048
+        },
+        "newFrame": {
+          "n": 35,
+          "median": 2.603624999999738,
+          "p95": 3.3763749999998254
+        }
+      }
+    }
+  ]
+}

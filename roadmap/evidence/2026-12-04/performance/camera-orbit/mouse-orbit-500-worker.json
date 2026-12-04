@@ -1,0 +1,103 @@
+{
+  "fixture": "/roadmap/evidence/2026-12-04/performance/camera-orbit/year165-pop500.json",
+  "mode": "worker",
+  "startingPopulation": 500,
+  "startingBuildings": 260,
+  "speed": 4,
+  "playing": {
+    "dx": 90,
+    "dy": 14,
+    "before": {
+      "alpha": 1.0471975511965976,
+      "beta": 0.96,
+      "radius": 55
+    },
+    "after": {
+      "alpha": 0.5071975511965977,
+      "beta": 0.8759999999999999,
+      "radius": 55
+    }
+  },
+  "pausedTurns": [
+    {
+      "dx": 200,
+      "dy": 30,
+      "before": {
+        "alpha": 0.5071975511965977,
+        "beta": 0.8759999999999999,
+        "radius": 55
+      },
+      "after": {
+        "alpha": -0.6928024488034022,
+        "beta": 0.6959999999999997,
+        "radius": 55
+      }
+    },
+    {
+      "dx": -325,
+      "dy": -38,
+      "before": {
+        "alpha": -0.6928024488034022,
+        "beta": 0.6959999999999997,
+        "radius": 55
+      },
+      "after": {
+        "alpha": 1.2571975511965978,
+        "beta": 0.9239999999999999,
+        "radius": 55
+      }
+    },
+    {
+      "dx": 235,
+      "dy": 15,
+      "before": {
+        "alpha": 1.2571975511965978,
+        "beta": 0.9239999999999999,
+        "radius": 55
+      },
+      "after": {
+        "alpha": -0.15280244880340232,
+        "beta": 0.8339999999999999,
+        "radius": 55
+      }
+    }
+  ],
+  "before": {
+    "simTime": 118622.55984,
+    "paused": true,
+    "liveSha256": "e7905e2165d2e23f51a7cac7e493694ca9632c67dc8e3214f31b5110aa4a2ca1",
+    "autosaveSha256": "e7905e2165d2e23f51a7cac7e493694ca9632c67dc8e3214f31b5110aa4a2ca1"
+  },
+  "after": {
+    "simTime": 118622.55984,
+    "paused": true,
+    "liveSha256": "e7905e2165d2e23f51a7cac7e493694ca9632c67dc8e3214f31b5110aa4a2ca1",
+    "autosaveSha256": "e7905e2165d2e23f51a7cac7e493694ca9632c67dc8e3214f31b5110aa4a2ca1"
+  },
+  "target": {
+    "x": 721.0462218184371,
+    "y": 399.9052212924188,
+    "id": 1557
+  },
+  "result": {
+    "id": 1557,
+    "cardId": "1557",
+    "paused": true,
+    "time": 118622.55984,
+    "worker": {
+      "enabled": true,
+      "ready": true,
+      "pending": false,
+      "applied": 12,
+      "discarded": 1,
+      "fallbacks": 0,
+      "conflicts": 0,
+      "replays": 0,
+      "maxReplayMs": 0,
+      "conflictSections": {},
+      "conflictPaths": [],
+      "generation": 2,
+      "lastError": ""
+    }
+  }
+}

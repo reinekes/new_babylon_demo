@@ -1,0 +1,96 @@
+{
+  "engine": "Babylon.js 9.31.0 NullEngine with original GLBs and sampled walk pose",
+  "measurement": "Original mesh picking compared with nine rays per species, including distance and returned mesh. Near, far, selected use native Babylon LOD. All rendered variants retain the exact skeleton and material objects.",
+  "samples": [
+    {
+      "kind": "goat",
+      "full": 125046,
+      "far": 26592,
+      "near": 125046,
+      "selected": 125046,
+      "parts": 4,
+      "raysPerView": 9,
+      "hitsPerView": 9,
+      "identicalPickingViews": [
+        "distant",
+        "near",
+        "selected"
+      ]
+    },
+    {
+      "kind": "bull",
+      "full": 43536,
+      "far": 17742,
+      "near": 43536,
+      "selected": 43536,
+      "parts": 1,
+      "raysPerView": 9,
+      "hitsPerView": 9,
+      "identicalPickingViews": [
+        "distant",
+        "near",
+        "selected"
+      ]
+    },
+    {
+      "kind": "cow",
+      "full": 51552,
+      "far": 18414,
+      "near": 51552,
+      "selected": 51552,
+      "parts": 2,
+      "raysPerView": 9,
+      "hitsPerView": 9,
+      "identicalPickingViews": [
+        "distant",
+        "near",
+        "selected"
+      ]
+    },
+    {
+      "kind": "pig",
+      "full": 78378,
+      "far": 11250,
+      "near": 78378,
+      "selected": 78378,
+      "parts": 4,
+      "raysPerView": 9,
+      "hitsPerView": 8,
+      "identicalPickingViews": [
+        "distant",
+        "near",
+        "selected"
+      ]
+    },
+    {
+      "kind": "ram",
+      "full": 49080,
+      "far": 4407,
+      "near": 49080,
+      "selected": 49080,
+      "parts": 2,
+      "raysPerView": 9,
+      "hitsPerView": 9,
+      "identicalPickingViews": [
+        "distant",
+        "near",
+        "selected"
+      ]
+    },
+    {
+      "kind": "donkey",
+      "full": 73020,
+      "far": 6729,
+      "near": 73020,
+      "selected": 73020,
+      "parts": 3,
+      "raysPerView": 9,
+      "hitsPerView": 9,
+      "identicalPickingViews": [
+        "distant",
+        "near",
+        "selected"
+      ]
+    }
+  ]
+}

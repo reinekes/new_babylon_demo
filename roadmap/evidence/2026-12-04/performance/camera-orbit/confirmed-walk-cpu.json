@@ -1,0 +1,30 @@
+{
+  "fixture": "roadmap/evidence/2026-12-02/settlement/year202-pop1004.json",
+  "routeCount": 623,
+  "n": 30,
+  "note": "CPU microbenchmark. Fixed save routes, simulated successive substeps of .004 cell, no WebGL/ground slopes, material or GPU uploads. Quantiles min/median/p95/max. Each obstacleIndex construction uses two building passes for fortifications and bounds.",
+  "prepareMs": [
+    3.047,
+    3.797,
+    6.461,
+    8.952
+  ],
+  "presentMs": [
+    0.021,
+    0.062,
+    0.129,
+    0.178
+  ],
+  "eligible": [
+    610,
+    614,
+    614,
+    614
+  ],
+  "obstacleBuilds": [
+    1,
+    1,
+    1,
+    1
+  ]
+}

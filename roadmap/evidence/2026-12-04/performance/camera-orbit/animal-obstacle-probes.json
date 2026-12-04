@@ -1,0 +1,30 @@
+{
+  "fixture": "year202-pop1004.json",
+  "method": "Same 64 short segments near first house, 60 frames. Every timed frame compared all segment results with the reference. Indices include terrain geometry validation once per frame.",
+  "population": 1004,
+  "buildings": 520,
+  "segmentsPerFrame": 64,
+  "frames": 60,
+  "results": [
+    {
+      "indexed": true,
+      "passed": 840,
+      "ms": 23.066416999999973
+    },
+    {
+      "indexed": false,
+      "passed": 840,
+      "ms": 210.34699999999998
+    },
+    {
+      "indexed": false,
+      "passed": 840,
+      "ms": 133.16562500000003
+    },
+    {
+      "indexed": true,
+      "passed": 840,
+      "ms": 21.832207999999923
+    }
+  ]
+}

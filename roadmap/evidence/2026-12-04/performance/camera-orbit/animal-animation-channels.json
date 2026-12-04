@@ -1,0 +1,93 @@
+{
+  "engine": "Babylon.js 9.31.0 NullEngine, actual GLB files",
+  "fixture": "year202-pop1004.json",
+  "parameters": {
+    "cityAtStart": [
+      1004,
+      520
+    ],
+    "steps": 32,
+    "speed": 4,
+    "deltaSecondsPerStep": 0.05,
+    "cameraMovesAt": 14,
+    "pauseFrames": [
+      16,
+      17
+    ]
+  },
+  "animals": [
+    "goat",
+    "gazelle",
+    "bird",
+    "jackal",
+    "fish",
+    "cat",
+    "mouse",
+    "pestCatch"
+  ],
+  "samples": [
+    {
+      "frame": "frame-0",
+      "before": 9051,
+      "manualClipsDetached": 1076,
+      "hiddenTemplatesStopped": 0,
+      "sampleableActorChannels": 7975,
+      "transforms": 5515,
+      "identicalNodeTransformsSHA256": "c6a8b831018b83c2b170f09646629fdca5f77c16a6b9b063a9fcdc3ab6626534"
+    },
+    {
+      "frame": "frame-5",
+      "before": 9720,
+      "manualClipsDetached": 1076,
+      "hiddenTemplatesStopped": 0,
+      "sampleableActorChannels": 8644,
+      "transforms": 6542,
+      "identicalNodeTransformsSHA256": "a4ed56111936aeb4d91ca03bdc635824bb8a2f4e91270ec5fc9f7e16db2c84e7"
+    },
+    {
+      "frame": "frame-14",
+      "before": 9660,
+      "manualClipsDetached": 1076,
+      "hiddenTemplatesStopped": 0,
+      "sampleableActorChannels": 8584,
+      "transforms": 6542,
+      "identicalNodeTransformsSHA256": "ead443f8e2957ae9b8d6c23ac2dbffbc66b0a09eab307248e889a4d68bd0f113"
+    },
+    {
+      "frame": "frame-16",
+      "before": 9635,
+      "manualClipsDetached": 1076,
+      "hiddenTemplatesStopped": 0,
+      "sampleableActorChannels": 8559,
+      "transforms": 6542,
+      "identicalNodeTransformsSHA256": "0317ba076195da089050544a5e4470211521bf70527afbcb458baf78e568ad56"
+    },
+    {
+      "frame": "frame-17",
+      "before": 9635,
+      "manualClipsDetached": 1076,
+      "hiddenTemplatesStopped": 0,
+      "sampleableActorChannels": 8559,
+      "transforms": 6542,
+      "identicalNodeTransformsSHA256": "0317ba076195da089050544a5e4470211521bf70527afbcb458baf78e568ad56"
+    },
+    {
+      "frame": "frame-31",
+      "before": 9766,
+      "manualClipsDetached": 1076,
+      "hiddenTemplatesStopped": 0,
+      "sampleableActorChannels": 8690,
+      "transforms": 6700,
+      "identicalNodeTransformsSHA256": "e876ba0881f6b5105e180851ee25648be26d0890171f2ff32158377463fa3382"
+    },
+    {
+      "frame": "disposed",
+      "before": 0,
+      "manualClipsDetached": 0,
+      "hiddenTemplatesStopped": 0,
+      "sampleableActorChannels": 0,
+      "transforms": 0,
+      "identicalNodeTransformsSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

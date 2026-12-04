@@ -1,0 +1,976 @@
+[
+  {
+    "label": "baseline-1004",
+    "residents": 1004,
+    "buildings": 520,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 2.13,
+    "p50": 355.6,
+    "p95": 981.5,
+    "longest": 2337.8,
+    "seconds": 60.12,
+    "speed": 2.129,
+    "frames": 128,
+    "advances": 128,
+    "residentsMoved": 720,
+    "orbit": {
+      "degrees": 360,
+      "changedFrames": 128
+    },
+    "cpu": {
+      "actors": 99.17131782779398,
+      "buildings": 11.015503879665404,
+      "landscape": 30.255038752112277,
+      "draw": 270.82170542358426,
+      "scene": 123.22093023163404
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": null
+  },
+  {
+    "label": "baseline-500",
+    "residents": 500,
+    "buildings": 260,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 3.35,
+    "p50": 197.2,
+    "p95": 803.7,
+    "longest": 2114.2,
+    "seconds": 60.06,
+    "speed": 3.083,
+    "frames": 201,
+    "advances": 201,
+    "residentsMoved": 336,
+    "orbit": {
+      "degrees": 360,
+      "changedFrames": 202
+    },
+    "cpu": {
+      "actors": 49.6123762337288,
+      "buildings": 14.317821783594566,
+      "landscape": 32.501485148278796,
+      "draw": 181.08118811456285,
+      "scene": 80.7272277220641
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": null
+  },
+  {
+    "label": "baseline-500-repeat",
+    "residents": 500,
+    "buildings": 260,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 13.77,
+    "p50": 64.9,
+    "p95": 153,
+    "longest": 489.5,
+    "seconds": 60.06,
+    "speed": 4.007,
+    "frames": 827,
+    "advances": 827,
+    "residentsMoved": 376,
+    "orbit": {
+      "degrees": 360,
+      "changedFrames": 826
+    },
+    "cpu": {
+      "actors": 16.645410628134503,
+      "buildings": 2.4091787417441752,
+      "landscape": 6.464855073442782,
+      "draw": 55.170169081808865,
+      "scene": 28.532125603173665
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": null
+  },
+  {
+    "label": "cadence-500",
+    "residents": 500,
+    "buildings": 260,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 4.71,
+    "p50": 150.8,
+    "p95": 451,
+    "longest": 1575.5,
+    "seconds": 60.11,
+    "speed": 4.115,
+    "frames": 283,
+    "advances": 283,
+    "residentsMoved": 375,
+    "orbit": {
+      "degrees": 360,
+      "changedFrames": 283
+    },
+    "cpu": {
+      "actors": 34.034507045443625,
+      "buildings": 11.20176056279263,
+      "landscape": 24.764084507462005,
+      "draw": 138.19225352624773,
+      "scene": 65.2109154928738
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": null
+  },
+  {
+    "label": "cadence-1004",
+    "residents": 1004,
+    "buildings": 520,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 3.96,
+    "p50": 174.1,
+    "p95": 751.3,
+    "longest": 3376,
+    "seconds": 60.41,
+    "speed": 3.59,
+    "frames": 239,
+    "advances": 239,
+    "residentsMoved": 706,
+    "orbit": {
+      "degrees": 360,
+      "changedFrames": 240
+    },
+    "cpu": {
+      "actors": 45.55916667083899,
+      "buildings": 5.622499995927016,
+      "landscape": 15.01249999900659,
+      "draw": 143.39666666438183,
+      "scene": 73.44541666954755
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": null
+  },
+  {
+    "label": "independent-500",
+    "residents": 500,
+    "buildings": 260,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 13.96,
+    "p50": 60.3,
+    "p95": 167,
+    "longest": 987.5,
+    "seconds": 60.01,
+    "speed": 4.182,
+    "frames": 838,
+    "advances": 655,
+    "residentsMoved": 373,
+    "orbit": {
+      "degrees": 360,
+      "changedFrames": 839
+    },
+    "cpu": {
+      "actors": 18.98442748138923,
+      "buildings": 3.682442748455601,
+      "landscape": 8.685343510685986,
+      "draw": 66.70671755757951,
+      "scene": 33.15482717702727
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": null
+  },
+  {
+    "label": "paced-500",
+    "residents": 500,
+    "buildings": 260,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 39.95,
+    "p50": 16,
+    "p95": 60.2,
+    "longest": 444.8,
+    "seconds": 60.06,
+    "speed": 3.998,
+    "frames": 2399,
+    "advances": 497,
+    "residentsMoved": 376,
+    "orbit": {
+      "degrees": 360,
+      "changedFrames": 2399
+    },
+    "cpu": {
+      "actors": 12.112072434943446,
+      "buildings": 3.1156941640305087,
+      "landscape": 10.676458752131317,
+      "draw": 48.62173037989518,
+      "scene": 15.049875000417233
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": null
+  },
+  {
+    "label": "paced-1004",
+    "residents": 1004,
+    "buildings": 520,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 24.53,
+    "p50": 22.7,
+    "p95": 92.4,
+    "longest": 699.8,
+    "seconds": 60.01,
+    "speed": 4.228,
+    "frames": 1472,
+    "advances": 481,
+    "residentsMoved": 715,
+    "orbit": {
+      "degrees": 360,
+      "changedFrames": 1473
+    },
+    "cpu": {
+      "actors": 21.46174636303511,
+      "buildings": 2.591268191962133,
+      "landscape": 6.571309771458473,
+      "draw": 62.64656964582614,
+      "scene": 23.483978273750402
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": null
+  },
+  {
+    "label": "complete-500-a",
+    "residents": 500,
+    "buildings": 260,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 39.95,
+    "p50": 16.2,
+    "p95": 58.6,
+    "longest": 457.3,
+    "seconds": 60.02,
+    "speed": 3.996,
+    "frames": 2398,
+    "advances": 489,
+    "residentsMoved": 376,
+    "orbit": {
+      "degrees": 360,
+      "changedFrames": 2399,
+      "changedDraws": 2398,
+      "maxDegreesPerDraw": 1.8780000000000154
+    },
+    "cpu": {
+      "actors": 12.180981596798498,
+      "buildings": 3.0466257684801255,
+      "landscape": 9.947443762683674,
+      "draw": 48.90490797546012,
+      "scene": 16.44918716356326
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": null
+  },
+  {
+    "label": "complete-1004-a",
+    "residents": 1004,
+    "buildings": 520,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 26.14,
+    "p50": 22.3,
+    "p95": 92,
+    "longest": 773.6,
+    "seconds": 60.07,
+    "speed": 4.225,
+    "frames": 1570,
+    "advances": 444,
+    "residentsMoved": 719,
+    "orbit": {
+      "degrees": 360,
+      "changedFrames": 1570,
+      "changedDraws": 1569,
+      "maxDegreesPerDraw": 4.625999999999977
+    },
+    "cpu": {
+      "actors": 22.177927925243033,
+      "buildings": 2.5621621659747116,
+      "landscape": 6.325225223023613,
+      "draw": 63.03716215947727,
+      "scene": 23.007192871131995
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": null
+  },
+  {
+    "label": "complete-500-main",
+    "residents": 500,
+    "buildings": 260,
+    "mode": "main",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 35.59,
+    "p50": 16,
+    "p95": 73.3,
+    "longest": 527.5,
+    "seconds": 60.05,
+    "speed": 4.001,
+    "frames": 2137,
+    "advances": 487,
+    "residentsMoved": 376,
+    "orbit": {
+      "degrees": 360,
+      "changedFrames": 2137,
+      "changedDraws": 2136,
+      "maxDegreesPerDraw": 2.326200000286092
+    },
+    "cpu": {
+      "actors": 11.240451743715353,
+      "buildings": 2.9065708438473807,
+      "landscape": 9.247843943582179,
+      "draw": 45.361396307083616,
+      "scene": 15.279560337175935
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": null
+  },
+  {
+    "label": "thin-1004",
+    "residents": 1004,
+    "buildings": 520,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 29.09,
+    "p50": 19.9,
+    "p95": 84.6,
+    "longest": 682.3,
+    "seconds": 60.01,
+    "speed": 4.225,
+    "frames": 1746,
+    "advances": 470,
+    "residentsMoved": 716,
+    "orbit": {
+      "degrees": 359.9963999998569,
+      "changedFrames": 1747,
+      "changedDraws": 1746,
+      "maxDegreesPerDraw": 2.835600000143031
+    },
+    "cpu": {
+      "actors": 21.017659576902997,
+      "buildings": 2.5755319105817915,
+      "landscape": 5.544893619862009,
+      "draw": 56.85276595683808,
+      "scene": 20.2827132223126
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": null
+  },
+  {
+    "label": "thin-archive-1004",
+    "residents": 1004,
+    "buildings": 520,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 31.3,
+    "p50": 19.6,
+    "p95": 77,
+    "longest": 672.2,
+    "seconds": 60.04,
+    "speed": 4.219,
+    "frames": 1879,
+    "advances": 470,
+    "residentsMoved": 717,
+    "orbit": {
+      "degrees": 360,
+      "changedFrames": 1880,
+      "changedDraws": 1879,
+      "maxDegreesPerDraw": 2.771399999856971
+    },
+    "cpu": {
+      "actors": 21.159361701316023,
+      "buildings": 2.909148936068758,
+      "landscape": 5.571276596251955,
+      "draw": 57.29042553546581,
+      "scene": 20.00148936116949
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": null
+  },
+  {
+    "label": "single-archive-1004",
+    "residents": 1004,
+    "buildings": 520,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 29.9,
+    "p50": 21.2,
+    "p95": 85.2,
+    "longest": 679.6,
+    "seconds": 60.0,
+    "speed": 4.22,
+    "frames": 1794,
+    "advances": 388,
+    "residentsMoved": 718,
+    "orbit": {
+      "degrees": 360,
+      "changedFrames": 1795,
+      "changedDraws": 1794,
+      "maxDegreesPerDraw": 2.9268000004291856
+    },
+    "cpu": {
+      "actors": 21.65927835131429,
+      "buildings": 2.7249999995698633,
+      "landscape": 6.400000001659098,
+      "draw": 64.95567010665677,
+      "scene": 22.58674094730101
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": null
+  },
+  {
+    "label": "final-1004-a",
+    "residents": 1004,
+    "buildings": 520,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 32.3,
+    "p50": 19.5,
+    "p95": 78.1,
+    "longest": 687.5,
+    "seconds": 60.03,
+    "speed": 4.22,
+    "frames": 1939,
+    "advances": 431,
+    "residentsMoved": 717,
+    "orbit": {
+      "degrees": 360,
+      "changedFrames": 1939,
+      "changedDraws": 1938,
+      "maxDegreesPerDraw": 2.8242000002860914
+    },
+    "cpu": {
+      "actors": 21.400928073028954,
+      "buildings": 3.052668212461361,
+      "landscape": 5.80487239167198,
+      "draw": 59.10116009452227,
+      "scene": 20.09154639323962
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": null
+  },
+  {
+    "label": "final-500-main",
+    "residents": 500,
+    "buildings": 260,
+    "mode": "main",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 36.94,
+    "p50": 15.7,
+    "p95": 70.9,
+    "longest": 525.5,
+    "seconds": 60.01,
+    "speed": 4.0,
+    "frames": 2217,
+    "advances": 480,
+    "residentsMoved": 377,
+    "orbit": {
+      "degrees": 360,
+      "changedFrames": 2218,
+      "changedDraws": 2217,
+      "maxDegreesPerDraw": 2.2854000005721837
+    },
+    "cpu": {
+      "actors": 11.360416664679844,
+      "buildings": 2.8458333315948647,
+      "landscape": 9.407083333532016,
+      "draw": 44.43354166448116,
+      "scene": 14.348963030777718
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": null
+  },
+  {
+    "label": "final-500-a",
+    "residents": 500,
+    "buildings": 260,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 43.78,
+    "p50": 15.8,
+    "p95": 53.7,
+    "longest": 385.2,
+    "seconds": 60.05,
+    "speed": 3.996,
+    "frames": 2629,
+    "advances": 489,
+    "residentsMoved": 377,
+    "orbit": {
+      "degrees": 360,
+      "changedFrames": 2629,
+      "changedDraws": 2628,
+      "maxDegreesPerDraw": 2.063999999999963
+    },
+    "cpu": {
+      "actors": 11.953374232495001,
+      "buildings": 3.0777096116957243,
+      "landscape": 10.09672801674997,
+      "draw": 46.50000000024378,
+      "scene": 14.246501902527683
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": null
+  },
+  {
+    "label": "baseline-1004-repeat",
+    "residents": 1004,
+    "buildings": 520,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 9.86,
+    "p50": 94.2,
+    "p95": 133.6,
+    "longest": 909.5,
+    "seconds": 60.05,
+    "speed": 4.223,
+    "frames": 592,
+    "advances": 592,
+    "residentsMoved": 715,
+    "orbit": {
+      "degrees": 360,
+      "changedFrames": 591,
+      "changedDraws": 590,
+      "maxDegreesPerDraw": 3.9954000005721793
+    },
+    "cpu": {
+      "actors": 29.965935919779348,
+      "buildings": 2.6195615495839366,
+      "landscape": 4.4504215866076,
+      "draw": 73.68887015217271,
+      "scene": 35.01129848016253
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": null
+  },
+  {
+    "label": "final-1004-b",
+    "residents": 1004,
+    "buildings": 520,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 31.89,
+    "p50": 19.5,
+    "p95": 78.3,
+    "longest": 676.6,
+    "seconds": 60.04,
+    "speed": 4.221,
+    "frames": 1915,
+    "advances": 433,
+    "residentsMoved": 719,
+    "orbit": {
+      "degrees": 360,
+      "changedFrames": 1915,
+      "changedDraws": 1914,
+      "maxDegreesPerDraw": 3.344399999856941
+    },
+    "cpu": {
+      "actors": 21.779445725555508,
+      "buildings": 2.69769052847979,
+      "landscape": 6.008775986645018,
+      "draw": 59.33556582085255,
+      "scene": 20.2127348640642
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": null
+  },
+  {
+    "label": "final-1004-main",
+    "residents": 1004,
+    "buildings": 520,
+    "mode": "main",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 23.25,
+    "p50": 19.1,
+    "p95": 133.1,
+    "longest": 803.7,
+    "seconds": 60.01,
+    "speed": 4.251,
+    "frames": 1395,
+    "advances": 349,
+    "residentsMoved": 715,
+    "orbit": {
+      "degrees": 360,
+      "changedFrames": 1396,
+      "changedDraws": 1395,
+      "maxDegreesPerDraw": 4.1363999998569625
+    },
+    "cpu": {
+      "actors": 20.78051575685299,
+      "buildings": 2.4366762197461718,
+      "landscape": 6.5779369587884595,
+      "draw": 60.72206303519984,
+      "scene": 20.52191976908285
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": null
+  },
+  {
+    "label": "stationary-500",
+    "residents": 500,
+    "buildings": 260,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 25.01,
+    "p50": 34.3,
+    "p95": 62.5,
+    "longest": 560.2,
+    "seconds": 60.02,
+    "speed": 4.001,
+    "frames": 1501,
+    "advances": 1501,
+    "residentsMoved": 375,
+    "orbit": null,
+    "cpu": {
+      "actors": 10.772103863295797,
+      "buildings": 1.798135819590679,
+      "landscape": 4.4453395456670926,
+      "draw": 33.192343542642504,
+      "scene": 15.724633824015743
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": null
+  },
+  {
+    "label": "animated-stationary-500",
+    "residents": 500,
+    "buildings": 260,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 44.94,
+    "p50": 15.4,
+    "p95": 53.4,
+    "longest": 531.8,
+    "seconds": 60.01,
+    "speed": 3.999,
+    "frames": 2697,
+    "advances": 492,
+    "residentsMoved": 376,
+    "orbit": null,
+    "cpu": {
+      "actors": 12.978658532950936,
+      "buildings": 3.0969512191245228,
+      "landscape": 9.953861790217035,
+      "draw": 45.20121950952987,
+      "scene": 12.306819866064126
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": {
+      "frames": 2206,
+      "figureMoves": 161307,
+      "visiblePerFrame": {
+        "min": 30,
+        "median": 68,
+        "max": 125
+      },
+      "eligiblePerFrame": {
+        "min": 60,
+        "median": 139,
+        "max": 229
+      }
+    }
+  },
+  {
+    "label": "animated-stationary-1004",
+    "residents": 1004,
+    "buildings": 520,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 34.08,
+    "p50": 16.4,
+    "p95": 76.6,
+    "longest": 889.9,
+    "seconds": 60.04,
+    "speed": 4.261,
+    "frames": 2046,
+    "advances": 471,
+    "residentsMoved": 716,
+    "orbit": null,
+    "cpu": {
+      "actors": 24.39469214811953,
+      "buildings": 2.657749467088412,
+      "landscape": 5.657112526033082,
+      "draw": 57.54373673446113,
+      "scene": 17.22520762178219
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": {
+      "frames": 1576,
+      "figureMoves": 258653,
+      "visiblePerFrame": {
+        "min": 128,
+        "median": 163,
+        "max": 209
+      },
+      "eligiblePerFrame": {
+        "min": 259,
+        "median": 350,
+        "max": 441
+      }
+    }
+  },
+  {
+    "label": "production-orbit-500",
+    "residents": 500,
+    "buildings": 260,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 43.1,
+    "p50": 15.8,
+    "p95": 55,
+    "longest": 440.7,
+    "seconds": 60.03,
+    "speed": 4.002,
+    "frames": 2587,
+    "advances": 488,
+    "residentsMoved": 377,
+    "orbit": {
+      "degrees": 360,
+      "changedFrames": 2588,
+      "changedDraws": 2587,
+      "maxDegreesPerDraw": 1.7898000004291597
+    },
+    "cpu": {
+      "actors": 13.458401639441975,
+      "buildings": 3.1145491824775444,
+      "landscape": 9.949180324790907,
+      "draw": 47.81229508289548,
+      "scene": 14.288987635875227
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": {
+      "frames": 2089,
+      "figureMoves": 190698,
+      "visiblePerFrame": {
+        "min": 20,
+        "median": 99,
+        "max": 146
+      },
+      "eligiblePerFrame": {
+        "min": 58,
+        "median": 137,
+        "max": 233
+      }
+    }
+  },
+  {
+    "label": "production-orbit-1004",
+    "residents": 1004,
+    "buildings": 520,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 31.22,
+    "p50": 19.8,
+    "p95": 82.2,
+    "longest": 692.5,
+    "seconds": 60.03,
+    "speed": 4.26,
+    "frames": 1874,
+    "advances": 412,
+    "residentsMoved": 717,
+    "orbit": {
+      "degrees": 360,
+      "changedFrames": 1875,
+      "changedDraws": 1874,
+      "maxDegreesPerDraw": 3.173399999856967
+    },
+    "cpu": {
+      "actors": 24.16165048665213,
+      "buildings": 2.6667475769820723,
+      "landscape": 6.3885922264126895,
+      "draw": 62.61019417614613,
+      "scene": 20.177760001564025
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": {
+      "frames": 1444,
+      "figureMoves": 289498,
+      "visiblePerFrame": {
+        "min": 119,
+        "median": 194,
+        "max": 319
+      },
+      "eligiblePerFrame": {
+        "min": 259,
+        "median": 348,
+        "max": 446
+      }
+    }
+  },
+  {
+    "label": "production-stationary-1004",
+    "residents": 1004,
+    "buildings": 520,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 34.14,
+    "p50": 16.3,
+    "p95": 77.5,
+    "longest": 882.6,
+    "seconds": 60.02,
+    "speed": 4.258,
+    "frames": 2049,
+    "advances": 475,
+    "residentsMoved": 717,
+    "orbit": null,
+    "cpu": {
+      "actors": 24.35115789338162,
+      "buildings": 2.6429473641044217,
+      "landscape": 5.50652632136094,
+      "draw": 57.28105262881831,
+      "scene": 17.17063414527149
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": {
+      "frames": 1575,
+      "figureMoves": 257455,
+      "visiblePerFrame": {
+        "min": 128,
+        "median": 162,
+        "max": 211
+      },
+      "eligiblePerFrame": {
+        "min": 258,
+        "median": 349,
+        "max": 448
+      }
+    }
+  },
+  {
+    "label": "production-stationary-500",
+    "residents": 500,
+    "buildings": 260,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 45.02,
+    "p50": 15.3,
+    "p95": 54.2,
+    "longest": 495.7,
+    "seconds": 60.02,
+    "speed": 4.001,
+    "frames": 2702,
+    "advances": 493,
+    "residentsMoved": 376,
+    "orbit": null,
+    "cpu": {
+      "actors": 13.111359028738846,
+      "buildings": 3.037931033370461,
+      "landscape": 9.763488841830595,
+      "draw": 45.03935090765266,
+      "scene": 12.143137252908524
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": {
+      "frames": 2210,
+      "figureMoves": 159717,
+      "visiblePerFrame": {
+        "min": 26,
+        "median": 69,
+        "max": 115
+      },
+      "eligiblePerFrame": {
+        "min": 63,
+        "median": 139,
+        "max": 220
+      }
+    }
+  },
+  {
+    "label": "repeat-orbit-1004",
+    "residents": 1004,
+    "buildings": 520,
+    "mode": "worker",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "quality": "high",
+    "fps": 31.2,
+    "p50": 20,
+    "p95": 82.6,
+    "longest": 672.9,
+    "seconds": 60.0,
+    "speed": 4.255,
+    "frames": 1872,
+    "advances": 414,
+    "residentsMoved": 716,
+    "orbit": {
+      "degrees": 360,
+      "changedFrames": 1873,
+      "changedDraws": 1872,
+      "maxDegreesPerDraw": 2.9184000005722
+    },
+    "cpu": {
+      "actors": 24.393719803019998,
+      "buildings": 2.6632850204688916,
+      "landscape": 6.012801937434984,
+      "draw": 62.36690821423047,
+      "scene": 20.307528030853252
+    },
+    "fallbacks": 0,
+    "conflicts": 0,
+    "motion": {
+      "frames": 1440,
+      "figureMoves": 288264,
+      "visiblePerFrame": {
+        "min": 111,
+        "median": 196,
+        "max": 326
+      },
+      "eligiblePerFrame": {
+        "min": 258,
+        "median": 347,
+        "max": 442
+      }
+    }
+  }
+]
