@@ -1,0 +1,484 @@
+[
+  {
+    "stage": "baseline",
+    "errors": [],
+    "simTime": 144747.60000000024,
+    "population": 1004,
+    "buildings": 521,
+    "child": 2677,
+    "age": 15.5,
+    "home": {
+      "radius": 55,
+      "id": 2677,
+      "age": 15.5,
+      "rig": "detailed",
+      "inFrame": true,
+      "screen": [
+        610.4034521885541,
+        342.9944789426692
+      ],
+      "position": [
+        189,
+        0.035,
+        189
+      ],
+      "yaw": -1.6501401085828835,
+      "home": "31,31",
+      "stage": "enter",
+      "routeYaw": -1.6501401085828835,
+      "routeHeight": 0.035,
+      "routeYawError": 0,
+      "floorY": null,
+      "shadowCount": 1,
+      "caster": "citizen-2677-shadow-lod",
+      "picking": {
+        "x": 609,
+        "y": 343,
+        "citizenId": 2677
+      },
+      "entryCount": 215,
+      "sharedEntries": 0,
+      "entriesOnscreen": 75
+    },
+    "map": {
+      "radius": 739.10423044749,
+      "id": 2677,
+      "age": 15.5,
+      "rig": "detailed",
+      "inFrame": true,
+      "screen": [
+        720.0000103710876,
+        310.9445470512592
+      ],
+      "position": [
+        189,
+        0.035,
+        189
+      ],
+      "yaw": -1.6501401085828835,
+      "home": "31,31",
+      "stage": "enter",
+      "routeYaw": -1.6501401085828835,
+      "routeHeight": 0.035,
+      "routeYawError": 0,
+      "floorY": null,
+      "shadowCount": 1,
+      "caster": "citizen-2677-shadow-lod",
+      "picking": {
+        "x": 720,
+        "y": 311,
+        "citizenId": 2677
+      },
+      "entryCount": 215,
+      "sharedEntries": 0,
+      "entriesOnscreen": 215
+    },
+    "far": {
+      "radius": 55,
+      "id": 2677,
+      "age": 15.5,
+      "rig": "detailed",
+      "inFrame": true,
+      "screen": [
+        720.0000601850294,
+        309.29695276165995
+      ],
+      "position": [
+        189,
+        0.035,
+        189
+      ],
+      "yaw": -1.6501401085828835,
+      "home": "31,31",
+      "stage": "enter",
+      "routeYaw": -1.6501401085828835,
+      "routeHeight": 0.035,
+      "routeYawError": 0,
+      "floorY": null,
+      "shadowCount": 1,
+      "caster": "citizen-2677-shadow-lod",
+      "picking": {
+        "x": 720,
+        "y": 306,
+        "citizenId": 2677
+      },
+      "entryCount": 215,
+      "sharedEntries": 0,
+      "entriesOnscreen": 93
+    },
+    "selected": {
+      "radius": 55,
+      "id": 2677,
+      "age": 15.5,
+      "rig": "detailed",
+      "inFrame": true,
+      "screen": [
+        720.0000601850294,
+        309.29695276165995
+      ],
+      "position": [
+        189,
+        0.035,
+        189
+      ],
+      "yaw": -1.6501401085828835,
+      "home": "31,31",
+      "stage": "enter",
+      "routeYaw": -1.6501401085828835,
+      "routeHeight": 0.035,
+      "routeYawError": 0,
+      "floorY": null,
+      "shadowCount": 9,
+      "caster": "citizen-2677-__root__",
+      "picking": {
+        "x": 720,
+        "y": 306,
+        "citizenId": 2677
+      },
+      "entryCount": 215,
+      "sharedEntries": 0,
+      "entriesOnscreen": 93
+    },
+    "deselected": {
+      "radius": 55,
+      "id": 2677,
+      "age": 15.5,
+      "rig": "detailed",
+      "inFrame": true,
+      "screen": [
+        720.0000601850294,
+        309.29695276165995
+      ],
+      "position": [
+        189,
+        0.035,
+        189
+      ],
+      "yaw": -1.6501401085828835,
+      "home": "31,31",
+      "stage": "enter",
+      "routeYaw": -1.6501401085828835,
+      "routeHeight": 0.035,
+      "routeYawError": 0,
+      "floorY": null,
+      "shadowCount": 1,
+      "caster": "citizen-2677-shadow-lod",
+      "picking": {
+        "x": 720,
+        "y": 306,
+        "citizenId": 2677
+      },
+      "entryCount": 215,
+      "sharedEntries": 0,
+      "entriesOnscreen": 93
+    },
+    "close": {
+      "radius": 8,
+      "id": 2677,
+      "age": 15.5,
+      "rig": "detailed",
+      "inFrame": true,
+      "screen": [
+        719.9990256226188,
+        296.16535328153583
+      ],
+      "position": [
+        189,
+        0.035,
+        189
+      ],
+      "yaw": -1.6501401085828835,
+      "home": "31,31",
+      "stage": "enter",
+      "routeYaw": -1.6501401085828835,
+      "routeHeight": 0.035,
+      "routeYawError": 0,
+      "floorY": null,
+      "shadowCount": 9,
+      "caster": "citizen-2677-__root__",
+      "picking": {
+        "x": 722,
+        "y": 272,
+        "citizenId": 2677
+      },
+      "entryCount": 215,
+      "sharedEntries": 0,
+      "entriesOnscreen": 7
+    },
+    "closePicked": {
+      "radius": 8,
+      "id": 2677,
+      "age": 15.5,
+      "rig": "detailed",
+      "inFrame": true,
+      "screen": [
+        719.9990256226188,
+        296.16535328153583
+      ],
+      "position": [
+        189,
+        0.035,
+        189
+      ],
+      "yaw": -1.6501401085828835,
+      "home": "31,31",
+      "stage": "enter",
+      "routeYaw": -1.6501401085828835,
+      "routeHeight": 0.035,
+      "routeYawError": 0,
+      "floorY": null,
+      "shadowCount": 9,
+      "caster": "citizen-2677-__root__",
+      "picking": null,
+      "entryCount": 215,
+      "sharedEntries": 0,
+      "entriesOnscreen": 7
+    },
+    "attempted": [
+      1.0471975511965976
+    ],
+    "assetErrors": 0,
+    "webgl": 2
+  },
+  {
+    "stage": "candidate",
+    "errors": [],
+    "simTime": 144747.60000000024,
+    "population": 1004,
+    "buildings": 521,
+    "child": 2677,
+    "age": 15.5,
+    "home": {
+      "radius": 55,
+      "id": 2677,
+      "age": 15.5,
+      "rig": "shared",
+      "inFrame": true,
+      "screen": [
+        610.4034521885541,
+        342.9944789426692
+      ],
+      "position": [
+        189,
+        0.035,
+        189
+      ],
+      "yaw": -1.6501401085828835,
+      "home": "31,31",
+      "stage": "enter",
+      "routeYaw": -1.6501401085828835,
+      "routeHeight": 0.035,
+      "routeYawError": 0,
+      "floorY": null,
+      "shadowCount": 1,
+      "caster": "distant-robe-2677",
+      "picking": {
+        "x": 610,
+        "y": 343,
+        "citizenId": 2677
+      },
+      "entryCount": 215,
+      "sharedEntries": 215,
+      "entriesOnscreen": 75
+    },
+    "map": {
+      "radius": 739.10423044749,
+      "id": 2677,
+      "age": 15.5,
+      "rig": "shared",
+      "inFrame": true,
+      "screen": [
+        720.0000103710876,
+        310.9445470512592
+      ],
+      "position": [
+        189,
+        0.035,
+        189
+      ],
+      "yaw": -1.6501401085828835,
+      "home": "31,31",
+      "stage": "enter",
+      "routeYaw": -1.6501401085828835,
+      "routeHeight": 0.035,
+      "routeYawError": 0,
+      "floorY": null,
+      "shadowCount": 1,
+      "caster": "distant-robe-2677",
+      "picking": {
+        "x": 720,
+        "y": 311,
+        "citizenId": 2677
+      },
+      "entryCount": 215,
+      "sharedEntries": 215,
+      "entriesOnscreen": 215
+    },
+    "far": {
+      "radius": 55,
+      "id": 2677,
+      "age": 15.5,
+      "rig": "shared",
+      "inFrame": true,
+      "screen": [
+        720.0000601850294,
+        309.29695276165995
+      ],
+      "position": [
+        189,
+        0.035,
+        189
+      ],
+      "yaw": -1.6501401085828835,
+      "home": "31,31",
+      "stage": "enter",
+      "routeYaw": -1.6501401085828835,
+      "routeHeight": 0.035,
+      "routeYawError": 0,
+      "floorY": null,
+      "shadowCount": 1,
+      "caster": "distant-robe-2677",
+      "picking": {
+        "x": 720,
+        "y": 306,
+        "citizenId": 2677
+      },
+      "entryCount": 215,
+      "sharedEntries": 215,
+      "entriesOnscreen": 93
+    },
+    "selected": {
+      "radius": 55,
+      "id": 2677,
+      "age": 15.5,
+      "rig": "detailed",
+      "inFrame": true,
+      "screen": [
+        720.0000601850294,
+        309.29695276165995
+      ],
+      "position": [
+        189,
+        0.035,
+        189
+      ],
+      "yaw": -1.6501401085828835,
+      "home": "31,31",
+      "stage": "enter",
+      "routeYaw": -1.6501401085828835,
+      "routeHeight": 0.035,
+      "routeYawError": 0,
+      "floorY": null,
+      "shadowCount": 20,
+      "caster": "citizen-2677-__root__",
+      "picking": {
+        "x": 720,
+        "y": 306,
+        "citizenId": 2677
+      },
+      "entryCount": 215,
+      "sharedEntries": 214,
+      "entriesOnscreen": 93
+    },
+    "deselected": {
+      "radius": 55,
+      "id": 2677,
+      "age": 15.5,
+      "rig": "shared",
+      "inFrame": true,
+      "screen": [
+        720.0000601850294,
+        309.29695276165995
+      ],
+      "position": [
+        189,
+        0.035,
+        189
+      ],
+      "yaw": -1.6501401085828835,
+      "home": "31,31",
+      "stage": "enter",
+      "routeYaw": -1.6501401085828835,
+      "routeHeight": 0.035,
+      "routeYawError": 0,
+      "floorY": null,
+      "shadowCount": 1,
+      "caster": "distant-robe-2677",
+      "picking": {
+        "x": 720,
+        "y": 306,
+        "citizenId": 2677
+      },
+      "entryCount": 215,
+      "sharedEntries": 215,
+      "entriesOnscreen": 93
+    },
+    "close": {
+      "radius": 8,
+      "id": 2677,
+      "age": 15.5,
+      "rig": "detailed",
+      "inFrame": true,
+      "screen": [
+        719.9990256226188,
+        296.16535328153583
+      ],
+      "position": [
+        189,
+        0.035,
+        189
+      ],
+      "yaw": -1.6501401085828835,
+      "home": "31,31",
+      "stage": "enter",
+      "routeYaw": -1.6501401085828835,
+      "routeHeight": 0.035,
+      "routeYawError": 0,
+      "floorY": null,
+      "shadowCount": 20,
+      "caster": "citizen-2677-__root__",
+      "picking": {
+        "x": 722,
+        "y": 272,
+        "citizenId": 2677
+      },
+      "entryCount": 215,
+      "sharedEntries": 206,
+      "entriesOnscreen": 7
+    },
+    "closePicked": {
+      "radius": 8,
+      "id": 2677,
+      "age": 15.5,
+      "rig": "detailed",
+      "inFrame": true,
+      "screen": [
+        719.9990256226188,
+        296.16535328153583
+      ],
+      "position": [
+        189,
+        0.035,
+        189
+      ],
+      "yaw": -1.6501401085828835,
+      "home": "31,31",
+      "stage": "enter",
+      "routeYaw": -1.6501401085828835,
+      "routeHeight": 0.035,
+      "routeYawError": 0,
+      "floorY": null,
+      "shadowCount": 20,
+      "caster": "citizen-2677-__root__",
+      "picking": null,
+      "entryCount": 215,
+      "sharedEntries": 206,
+      "entriesOnscreen": 7
+    },
+    "attempted": [
+      1.0471975511965976
+    ],
+    "assetErrors": 0,
+    "webgl": 2
+  }
+]

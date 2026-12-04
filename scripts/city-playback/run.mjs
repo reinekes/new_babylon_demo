@@ -10,6 +10,14 @@ import {fileURLToPath} from 'node:url';
 import {startCityTrace, stopCityTrace} from '../city-playback-trace.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
+const overrides = process.env.NB_GAME_MODULES;
+async function gameFile(name) {
+  if (overrides && (name.endsWith('.js') || name === 'index.html')) {
+    const candidate = path.join(overrides, name);
+    if ((await fs.stat(candidate).catch(() => null))?.isFile()) return candidate;
+  }
+  return path.join(root, name);
+}
 const [outArg,...labels] = process.argv.slice(2);
 if (!outArg || !labels.length) throw Error('node scripts/city-playback/run.mjs DIRECTORY record live1 replay1 replay2 live2');
 const out = path.resolve(outArg);
@@ -20,7 +28,7 @@ const sample = JSON.parse(await fs.readFile(path.join(root,'roadmap/evidence/202
 const intervals = Array.from({length:warm+frames},(_,i)=>sample.intervals[(i-warm+sample.intervals.length)%sample.intervals.length]);
 const tape = path.join(out,'tape.json.gz');
 const mime = {'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.html':'text/html','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2'};
-const source = await fs.readFile(path.join(root,'app.js'),'utf8');
+const source = await fs.readFile(await gameFile('app.js'),'utf8');
 function replaceOnce(s,a,b) {
   if (s.split(a).length !== 2) throw Error('Unexpected game source: '+a);
   return s.replace(a,b);
@@ -48,11 +56,12 @@ const server = http.createServer(async(req,res)=>{
     const file = name === '/__tape' ? tape : path.resolve(root,'.'+(name==='/'?'/index.html':name));
     const relative = path.relative(root,file);
     if (file !== tape && (relative === '..' || relative.startsWith('..'+path.sep) || path.isAbsolute(relative))) throw Error('Invalid path');
-    const info = await fs.stat(file);
+    const servedFile = file === tape ? tape : await gameFile(relative);
+    const info = await fs.stat(servedFile);
     if (name === '/__tape') {res.setHeader('content-encoding','gzip');res.setHeader('content-type','application/json');}
     else res.setHeader('content-type',mime[path.extname(file)] || 'application/octet-stream');
     res.setHeader('content-length',info.size);
-    createReadStream(file).on('error',()=>res.destroy()).pipe(res);
+    createReadStream(servedFile).on('error',()=>res.destroy()).pipe(res);
   } catch {res.writeHead(404);res.end();}
 });
 server.listen(0,'127.0.0.1');await once(server,'listening');

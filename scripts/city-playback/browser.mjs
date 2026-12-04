@@ -25,7 +25,13 @@ export function createPlaybackProbe({state, renderer, advance, start, pause}) {
     mode = options.mode; trace = options.trace; warm = options.warm;
     const intervals = options.intervals;
     tape = mode === 'record' ? {intervals, frames: [], warm} : await (await fetch('/__tape')).json();
-    if (tape.intervals.length !== intervals.length || warm !== tape.warm) throw Error('Recording length mismatch');
+    if (tape.intervals.length < intervals.length || warm !== tape.warm ||
+      intervals.some((dt, i) => dt !== tape.intervals[i])) throw Error('Recording intervals mismatch');
+    if (mode !== 'record') {
+      if (tape.frames.length < intervals.length) throw Error('Recording has too few frames');
+      tape.frames.length = intervals.length;
+      tape.intervals.length = intervals.length;
+    }
     recorder = mode === 'record' ? createRecorder(state) : null;
     if (mode !== 'record') authority = JSON.parse(JSON.stringify(state));
     initialPositions = new Map(state.citizens.map(c => [c.id, [c.x, c.y]]));
