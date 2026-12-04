@@ -13,8 +13,8 @@ import {networkFor} from './workforce.js';
 const refuse=reason=>({ok:false,reason});
 const homeKey=/^\d+,\d+$/;
 
-function components(s,options){
- const network=networkFor(s,options);
+function components(s){
+ const network=networkFor(s,{materializeRoads:false});
  return new Map(network.ports.filter(p=>!p.building.siteKey).map(p=>[buildingKey(p.building),network.components.get(p.key)]));
 }
 
@@ -65,7 +65,7 @@ export function householdMoveSiteReason(s,house,family,districtAt){
  if(s.citizens.some(c=>c.home===key))return 'В доме пока есть жильцы';
  if(capacityOf(house)-reservedArrivalBeds(s,key)<family.length)return 'В доме пока недостаточно свободных мест для семьи';
  if(!districtAt){
-  const districts=components(s,{materializeRoads:false});
+  const districts=components(s);
   districtAt=home=>districts.get(home);
  }
  const district=districtAt(key);
@@ -104,7 +104,7 @@ export function householdInitiative(s,source){
  if(!unreserved.length)return refuse('У семьи уже есть проект малого двора');
  const available=unreserved.filter(family=>family.every(member=>!member.floodShelter&&!member.fireShelter));
  if(!available.length)return refuse('Семья ещё не вернулась из укрытия');
- const current=components({...s,roads:[...s.roads]}),district=current.get(sourceKey);
+ const current=components(s),district=current.get(sourceKey);
  const connectedFamilies=available.filter(group=>district!==undefined&&group.every(c=>current.get(c.home)===district));
  if(!connectedFamilies.length)return refuse('Между домами семьи нет сухого пути');
  const canMoveInto=(b,family)=>{
@@ -128,7 +128,7 @@ export function householdInitiative(s,source){
    const blocked=canBuild(s,'house',x,y,true,0,{householdInitiative:true});
    if(blocked)continue;
    const site={type:'house',x,y,level:1,starterHut:true};
-   const preview=components({...s,buildings:[...s.buildings,site],roads:[...s.roads]}),group=preview.get(key);
+   const preview=components({...s,buildings:[...s.buildings,site]}),group=preview.get(key);
    if(group===undefined||family.some(c=>preview.get(c.home)!==group))continue;
    const stores=allStores.filter(b=>preview.get(buildingKey(b))===group);
    if(!stores.length)continue;
