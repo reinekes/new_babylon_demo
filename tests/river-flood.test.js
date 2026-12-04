@@ -306,3 +306,15 @@ test('levees can follow both banks where water tiles border land without a dry c
   assert.equal(riverLeveeCell(bank.x,bank.y,s),false,'middle of the channel');
  }
 });
+
+test('builders deliver materials and finish a levee whose tile has no walkable corner',()=>{
+ const s=createGame({start:'established',mode:'mature',scenario:strictScenario()});
+ assert.ok(build(s,'levee',13,8).ok);
+ const levee=s.buildings.find(b=>b.type==='levee');
+ assert.ok(networkFor(s).ports.some(p=>p.building===levee),'approach from dry bank');
+ for(let i=0;i<1200&&levee.construction;i++){
+  s.event=null;
+  advanceTime(s,.25);
+ }
+ assert.equal(levee.construction,undefined,'materials delivered and work complete');
+});

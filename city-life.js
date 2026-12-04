@@ -1,6 +1,6 @@
 import {fortificationAccess} from './navigation.js';
 import {insideFootprint,footprintSize} from './footprints.js';
-import {worldWidth, worldHeight, bridgeSpanAt, worldFromRiver, isDryPoint} from './world.js';
+import {worldWidth, worldHeight, bridgeSpanAt, worldFromRiver, isDryPoint, riverLeveeCell, riverLocal, signedRiverDistance} from './world.js';
 
 export const DAY_SECONDS = 60;
 export const seed = (x, y = 0) => {
@@ -61,6 +61,15 @@ export function generateStreets(buildings,s) {
   for (const b of ordered) {
     const n=footprintSize(b),corners=b.corner?[b.corner]:[[b.x+n,b.y+n],[b.x,b.y+n],[b.x+n,b.y],[b.x,b.y]];
     if(b.type==='cityGate')corners.unshift(...gateApproaches(b));
+    if(b.type==='levee'&&riverLeveeCell(b.x,b.y,s)){
+      // The bank can lie beyond all four corners of the water tile.
+      const {along,across}=riverLocal(b.x,b.y,s);
+      const bankEdge=across+(signedRiverDistance(b.x,b.y,s)<0?-1:2);
+      for(const row of [along+1,along]){
+        const {x,y}=worldFromRiver(bankEdge,row,s);
+        corners.push([x,y]);
+      }
+    }
     const port = corners.map(([x,y]) => land.get(keyOf(x,y))).find(Boolean);
     if (!port) continue;
     ports.push({...port, building:b});
