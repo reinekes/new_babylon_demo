@@ -1,0 +1,46 @@
+{
+  "url": "https://reinekes.github.io/new_babylon_demo/",
+  "fixture": "roadmap/evidence/2026-12-04/performance/camera-orbit/year165-pop500.json",
+  "seed": {
+    "sha256": "96c0eed8c23b4f62ff24610696372edc0bfd9c3650cb04f9402d21c63b7a32cd",
+    "simTime": 118620,
+    "citizens": 500,
+    "buildings": 260
+  },
+  "gpu": {
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "width": 1440,
+    "height": 623
+  },
+  "initial": {
+    "simTime": "118620.00",
+    "citizens": "500",
+    "buildings": "260",
+    "paused": "true"
+  },
+  "speed": 4,
+  "playing": {
+    "simTime": "118624.08",
+    "citizens": "500",
+    "buildings": "260",
+    "paused": "false"
+  },
+  "paused": {
+    "simTime": "118624.52",
+    "citizens": "500",
+    "buildings": "260",
+    "paused": "true"
+  },
+  "worker": {
+    "ready": true,
+    "instances": 1,
+    "steps": 28,
+    "edits": 56385,
+    "terminated": 0,
+    "errors": [],
+    "url": "https://reinekes.github.io/new_babylon_demo/game-worker/city-simulation-worker.js?v=camera-orbit-20261204"
+  },
+  "httpErrors": [],
+  "uncaughtExceptions": []
+}
