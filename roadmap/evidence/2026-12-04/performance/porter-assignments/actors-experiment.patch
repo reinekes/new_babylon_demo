@@ -1,0 +1,160 @@
+--- a/game3d/actors.js
++++ b/game3d/actors.js
+@@ -32,7 +32,7 @@
+ import {residentAnatomy} from './resident-anatomy.js';
+ import {residentAppearance} from '../resident-appearance.js';
+ import {residentPose} from '../actor-art.js';
+-import {onBridge} from '../world.js';
++import {residentBridgeTest} from './resident-motion.js';
+ import {surfaceElevation} from '../district3d/terrain.js';
+ import {actorWorkActivity} from '../labor-life.js';
+ import {catPettingPairs} from '../pests.js';
+@@ -93,6 +93,16 @@
+   inspired:!!((c.calling&&c.calling!=='auto')||(c.futureRole&&c.futureRole!=='auto')||state.buffs?.inspiration&&['clay','reed'].includes(look.work)),
+   motion:residentMotion(c.id),identity:residentIdentity(c.id),mood:c.mood??50,role:c.role||look.work||'resident'};
+ }
++// Only these values feed the shared distant geometry. Keep live job and wear
++// changes visible without hashing an unchanged person's identity every frame.
++function distantLook(c,state,buildingTypes,previous){
++ const profession=professionClothing(c,buildingTypes,state),work=buildingTypes.get(c.work);
++ const wear=c.clothing??100,tier=wear>50?'new':wear>25?'worn':'ragged';
++ if(previous&&previous.age===c.age&&previous.role===c.role&&previous.baseRobe===c.robe&&
++  previous.wear===tier&&previous.profession===profession&&previous.work===work)return previous;
++ const look=residentVisual(c,state,buildingTypes,profession);
++ look.age=c.age;look.baseRobe=c.robe;return look;
++}
+ export function actorAnimation(c,distance=0){
+  if(c.kind==='sheep')return {clip:distance>.00001?'Walk':['grazing','drinking'].includes(c.behavior)?'Graze':'Idle',pose:c.behavior||'idle'};
+  if(c.peaceRelief&&!c.walking&&!c.carrying&&!c.swimming&&!c.funeralContact&&!c.miracleContact)return {clip:'Idle_Loop',pose:'peaceRelief'};
+@@ -122,7 +132,8 @@
+ /** Licensed articulated GLB actors following the real city. No decorative routes. */
+ export async function createGameActors(B,scene,materials,{includeFauna=true,includeFuneralFauna=includeFauna,deferFauna=false,warmHiddenResidents=false,homeCatalogue=()=>true,homePlatform=()=>null,floorHeight=(x,y,ground)=>ground}={}){
+  const meshes=[],people=new Map(),sheep=new Map(),ownedMaterials=[],sheepCoats=new Map();
+- const distantResidents=createDistantResidents(B,scene),bridges=[];
++ const distantResidents=createDistantResidents(B,scene);
++ let onBridgeAt=()=>false;
+  let disposed=false,poseTime=0,poseClock=0,bier=null,riteState=null,riteView=null,presentedState=null;
+  const reducedMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false;
+  const ritual=createFuneralRitual(B,scene,meshes),festivalCourt=createFestivalCourt(B,scene,meshes);
+@@ -626,7 +637,7 @@
+   if(c.controlled||c.miracleContact){a.viewOffsetX=0;a.viewOffsetY=0;}
+   const shownX=c.x+a.viewOffsetX,shownY=c.y+a.viewOffsetY,swim=residentSwimmingPresentation(c,a.time,{reducedMotion});
+   dx=a.lastX===null?0:shownX-a.lastX;dz=a.lastY===null?0:shownY-a.lastY;distance=Math.hypot(dx,dz)*6;
+-  a.root.position.set(shownX*6,swim?swim.height:(bridges.length>0&&onBridge(bridges,c.x,c.y,state))?.22:floorHeight(shownX,shownY,surfaceElevation(shownX,shownY,state)),shownY*6);a.root.metadata.swimming=!!swim;
++  a.root.position.set(shownX*6,swim?swim.height:(onBridgeAt(c.x,c.y))?.22:floorHeight(shownX,shownY,surfaceElevation(shownX,shownY,state)),shownY*6);a.root.metadata.swimming=!!swim;
+   if(c.homeVisit){
+    const home=c.homeVisit;
+    a.root.position.y=(home.deck??a.root.position.y)+home.height;
+@@ -995,13 +1006,14 @@
+    frameDuration+=(dt-frameDuration)*.15;slowFrame=frameDuration>(slowFrame ? .055 : .075);
+   }
+   carts.syncParking(state);
+-  const frame=actorViewFrame(state),visible=homeVisits(state,showBlessingApproach(showRainObserver(frame.citizens,state,rainReaction),state,blessingApproach),weather),positions=residentViewPositions(state,visible),pettingCats=new Set(frame.pettingPairs.map(p=>p.catId)),seen=new Set();
++  onBridgeAt=residentBridgeTest(state);
++  const frame=actorViewFrame(state),visible=homeVisits(state,showBlessingApproach(showRainObserver(frame.citizens,state,rainReaction),state,blessingApproach),weather),positions=residentViewPositions(state,visible,onBridgeAt),pettingCats=new Set(frame.pettingPairs.map(p=>p.catId)),seen=new Set();
+   for(const c of visible)if(c.homeVisit)positions.set(c.id,{x:c.x,y:c.y,homeVisit:c.homeVisit});
+   const teams=ambient?.hasPloughTeams?ploughTeams(state,visible):[];
+   for(const team of teams)positions.set(team.driverId,{...team.driver,plough:team});
+   // Match residentAppearance's first array.find, including falsy-ID fallback.
+   // Rebuild each update: a building may keep its ID while changing its type.
+-  const buildingTypes=new Map();bridges.length=0;for(const b of state.buildings||[]){if(b.type==='bridge'&&b.construction?.kind!=='new')bridges.push(b);const key=b.id||`${b.x},${b.y}`;if(!buildingTypes.has(key))buildingTypes.set(key,b.type);}
++  const buildingTypes=new Map();for(const b of state.buildings||[]){const key=b.id||`${b.x},${b.y}`;if(!buildingTypes.has(key))buildingTypes.set(key,b.type);}
+   if(visible.some(usesHistoricalMan))requestHistoricalResident();
+   const distantVisible=new Set();
+   const planes=camera?.getViewMatrix&&camera?.getProjectionMatrix?B.Frustum.GetPlanes(camera.getViewMatrix().multiply(camera.getProjectionMatrix())):null;
+@@ -1017,9 +1029,11 @@
+    const wasDistant=distantResidents.people.has(c.id);
+    if(useDistantResident(pixels,wasDistant,keepRig,planes,view.x*6,ground+1,view.y*6,state.citizens.length>=500)){
+     if(a&&!a.sleepingRig)storeSleepingRig(a);
+-    const y=(bridges.length>0&&onBridge(bridges,c.x,c.y,state))?.22:floorHeight(view.x,view.y,planes?ground:surfaceElevation(view.x,view.y,state));
++    const y=(onBridgeAt(c.x,c.y))?.22:floorHeight(view.x,view.y,planes?ground:surfaceElevation(view.x,view.y,state));
+     const yaw=view.yaw??(!wasDistant?a?.root.rotation.y:undefined);
+-    distantResidents.update(c,residentVisual(c,state,buildingTypes),view.x*6,y,view.y*6,yaw,a?.nativeResident??residentSource.nativeResident);
++    const look=distantLook(c,state,buildingTypes,distantResidents.people.get(c.id)?.look);
++    distantResidents.update(c,look,view.x*6,y,view.y*6,yaw,a?.nativeResident??residentSource.nativeResident);
++    distantResidents.people.get(c.id).look=look;
+     distantVisible.add(c.id);continue;
+    }
+    const previousDistant=distantResidents.remove(c.id);
+--- a/game3d/resident-motion.js
++++ b/game3d/resident-motion.js
+@@ -3,7 +3,7 @@
+ import {serviceWorkContact,canalWorkContact} from '../service-court.js';
+ import {footprintSize} from '../footprints.js';
+ import {workstationFor} from './workstations.js';
+-import {isDryPoint,onBridge} from '../world.js';
++import {isDryPoint,bridgeSpanAt,riverAxis} from '../world.js';
+
+ // Stable identity variation belongs to the view; it never enters a save or a route.
+ export function residentMotion(id){
+@@ -30,11 +30,22 @@
+
+ // Resolve actual visible neighbours only, keeping route coordinates, cargo and IDs intact.
+ // A small spatial hash avoids an all-pairs pass in the large city.
+-export function residentViewPositions(state,citizens){
+- const cells=new Map(),result=new Map(),gap=.10,workSlots=new Map(),obstacles=new Map(),bridges=[];
++export function residentBridgeTest(state){
++ const spans=[];
++ for(const b of state.buildings||[])if(b.type==='bridge'&&b.construction?.kind!=='new')spans.push(bridgeSpanAt(b,state));
++ const horizontal=riverAxis(state)==='x';
++ return (x,y)=>{
++  const along=horizontal?x:y,across=horizontal?y:x;
++  for(const p of spans)if(Math.abs(along-p.y)<.16&&across>=p.left&&across<=p.right)return true;
++  return false;
++ };
++}
++
++export function residentViewPositions(state,citizens,onBridgeAt=residentBridgeTest(state)){
++ const cells=new Map(),result=new Map(),gap=.10,workSlots=new Map(),obstacles=new Map();
+  const tileKey=(x,y)=>`${x},${y}`;
+  for(const b of state.buildings||[]){
+-  if(b.type==='bridge'){if(b.construction?.kind!=='new')bridges.push(b);continue;}
++  if(b.type==='bridge')continue;
+   if(['road','field','canal'].includes(b.type))continue;
+   const size=footprintSize(b),bounds={b,x:b.x+(size-1)/2,y:b.y+(size-1)/2,half:size/2};
+   for(let y=Math.round(b.y);y<=Math.round(b.y+size-1);y++)for(let x=Math.round(b.x);x<=Math.round(b.x+size-1);x++){
+@@ -47,12 +58,20 @@
+  const fixed=c=>!c.walking&&['working','constructing','waiting','treatment'].includes(c.phase);
+  // Allocate work aprons first so passing pedestrians cannot reshuffle colleagues.
+  const order=[...citizens].sort((a,b)=>Number(fixed(b))-Number(fixed(a))||String(a.id).localeCompare(String(b.id)));
+- const key=(x,y)=>`${Math.floor(x/gap)},${Math.floor(y/gap)}`;
++ function occupy(point){
++  const row=Math.floor(point.y/gap),col=Math.floor(point.x/gap);
++  let columns=cells.get(row);if(!columns)cells.set(row,columns=new Map());
++  let bucket=columns.get(col);if(!bucket)columns.set(col,bucket=[]);
++  bucket.push(point);
++ }
+  function clear(x,y){
+   const col=Math.floor(x/gap),row=Math.floor(y/gap);
+-  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+-   const nearby=cells.get(`${col+dx},${row+dy}`);
+-   if(nearby)for(const other of nearby)if(Math.hypot(other.x-x,other.y-y)<gap-.001)return false;
++  for(let dy=-1;dy<=1;dy++){
++   const columns=cells.get(row+dy);if(!columns)continue;
++   for(let dx=-1;dx<=1;dx++){
++    const nearby=columns.get(col+dx);
++    if(nearby)for(const other of nearby)if(Math.hypot(other.x-x,other.y-y)<gap-.001)return false;
++   }
+   }
+   return true;
+  }
+@@ -75,8 +94,8 @@
+    const clearApproach=clear(q.x,q.y)&&[0,.25,.5,.75,1].every(t=>{const x=c.x+(q.x-c.x)*t,y=c.y+(q.y-c.y)*t;return isDryPoint(state,x,y)&&!solids(x,y)?.some(o=>o.b!==contact.building&&!(contact.kind==='gathering-site'&&c.work===o.b.x+','+o.b.y)&&o.b!==target&&(o.b.x!==target.x||o.b.y!==target.y)&&Math.abs(x-o.b.x-(o.half-.5))<o.half-.04&&Math.abs(y-o.b.y-(o.half-.5))<o.half-.04);});
+    if(clearApproach)p={x:q.x,y:q.y,contact};
+   }
+-  const bridge=bridges.length>0&&onBridge(bridges,c.x,c.y,state),phase=residentMotion(c.id).phase;
+-  const safe=q=>{if(bridge)return onBridge(bridges,q.x,q.y,state)&&Math.abs(q.y-c.y)<.025;
++  const bridge=onBridgeAt(c.x,c.y),phase=residentMotion(c.id).phase;
++  const safe=q=>{if(bridge)return onBridgeAt(q.x,q.y)&&Math.abs(q.y-c.y)<.025;
+    if(!isDryPoint(state,q.x,q.y))return false;
+    return !solids(q.x,q.y)?.some(({x,y,half})=>{const edge=half-.035;return Math.abs(q.x-x)<edge&&Math.abs(q.y-y)<edge&&!(Math.abs(c.x-x)<edge&&Math.abs(c.y-y)<edge);});};
+   if(c.walking&&!c.followingFootpath&&!contact&&!bridge){
+@@ -98,7 +117,7 @@
+    const radius=.10+(ring-1)*.06,angle=phase+n/((ring+1)*6)*Math.PI*2,q=bridge?{x:c.x+(n%2?1:-1)*radius,y:c.y}:{x:c.x+Math.cos(angle)*radius,y:c.y+Math.sin(angle)*radius};
+    if(safe(q)&&clear(q.x,q.y)){p=q;done=true;break;}
+   }
+-  result.set(c.id,p);const cell=key(p.x,p.y);if(!cells.has(cell))cells.set(cell,[]);cells.get(cell).push(p);
++  result.set(c.id,p);occupy(p);
+  }
+  return result;
+ }

@@ -1,0 +1,243 @@
+{
+  "fixture": "roadmap/evidence/2026-12-02/settlement/year202-pop1004.json",
+  "procedure": "Load same original export; in building order call householdInitiative for residences until first accepted offer. Hash all decisions, including refusal reasons, family IDs, destination and allowed warehouses. Check city export before and after each run.",
+  "runs": [
+    {
+      "i": 0,
+      "variant": "81d68c28",
+      "households": 52,
+      "result": [
+        43,
+        31,
+        {
+          "members": [
+            2814,
+            2845
+          ],
+          "x": 46,
+          "y": 31,
+          "stores": [
+            "30,30",
+            "42,34",
+            "41,26",
+            "25,32",
+            "31,35",
+            "27,26",
+            "39,40",
+            "28,35",
+            "45,30",
+            "40,31",
+            "41,35",
+            "26,33",
+            "28,26",
+            "41,27",
+            "31,26",
+            "31,25",
+            "30,26",
+            "29,26",
+            "30,25",
+            "42,35",
+            "34,39",
+            "30,29",
+            "33,28",
+            "32,34"
+          ]
+        }
+      ],
+      "ms": 3106.35675,
+      "hash": "20baa45a1500049b5295ad10b3df246b7a0a621ab2b2c14fc60d3c858bfc0a73",
+      "unchanged": true
+    },
+    {
+      "i": 1,
+      "variant": "candidate",
+      "households": 52,
+      "result": [
+        43,
+        31,
+        {
+          "members": [
+            2814,
+            2845
+          ],
+          "x": 46,
+          "y": 31,
+          "stores": [
+            "30,30",
+            "42,34",
+            "41,26",
+            "25,32",
+            "31,35",
+            "27,26",
+            "39,40",
+            "28,35",
+            "45,30",
+            "40,31",
+            "41,35",
+            "26,33",
+            "28,26",
+            "41,27",
+            "31,26",
+            "31,25",
+            "30,26",
+            "29,26",
+            "30,25",
+            "42,35",
+            "34,39",
+            "30,29",
+            "33,28",
+            "32,34"
+          ]
+        }
+      ],
+      "ms": 298.9730410000002,
+      "hash": "20baa45a1500049b5295ad10b3df246b7a0a621ab2b2c14fc60d3c858bfc0a73",
+      "unchanged": true
+    },
+    {
+      "i": 2,
+      "variant": "candidate",
+      "households": 52,
+      "result": [
+        43,
+        31,
+        {
+          "members": [
+            2814,
+            2845
+          ],
+          "x": 46,
+          "y": 31,
+          "stores": [
+            "30,30",
+            "42,34",
+            "41,26",
+            "25,32",
+            "31,35",
+            "27,26",
+            "39,40",
+            "28,35",
+            "45,30",
+            "40,31",
+            "41,35",
+            "26,33",
+            "28,26",
+            "41,27",
+            "31,26",
+            "31,25",
+            "30,26",
+            "29,26",
+            "30,25",
+            "42,35",
+            "34,39",
+            "30,29",
+            "33,28",
+            "32,34"
+          ]
+        }
+      ],
+      "ms": 270.3874999999989,
+      "hash": "20baa45a1500049b5295ad10b3df246b7a0a621ab2b2c14fc60d3c858bfc0a73",
+      "unchanged": true
+    },
+    {
+      "i": 3,
+      "variant": "81d68c28",
+      "households": 52,
+      "result": [
+        43,
+        31,
+        {
+          "members": [
+            2814,
+            2845
+          ],
+          "x": 46,
+          "y": 31,
+          "stores": [
+            "30,30",
+            "42,34",
+            "41,26",
+            "25,32",
+            "31,35",
+            "27,26",
+            "39,40",
+            "28,35",
+            "45,30",
+            "40,31",
+            "41,35",
+            "26,33",
+            "28,26",
+            "41,27",
+            "31,26",
+            "31,25",
+            "30,26",
+            "29,26",
+            "30,25",
+            "42,35",
+            "34,39",
+            "30,29",
+            "33,28",
+            "32,34"
+          ]
+        }
+      ],
+      "ms": 2787.7084589999995,
+      "hash": "20baa45a1500049b5295ad10b3df246b7a0a621ab2b2c14fc60d3c858bfc0a73",
+      "unchanged": true
+    }
+  ],
+  "rosterExperiment": {
+    "procedure": "20 warm calls, then 140 unchanged syncCitizens calls. New process for each group of four. Record wall time and complete city SHA-256. Prototype kept outside the release.",
+    "runs": [
+      {
+        "i": 0,
+        "variant": "81d68c28",
+        "ms": 305.24474999999984,
+        "hash": "cdfea3141c07e31fdbc89dba9eef6028af9ade36a6c8e323fcbf2e67e7c40346"
+      },
+      {
+        "i": 1,
+        "variant": "experimental",
+        "ms": 219.05762500000037,
+        "hash": "cdfea3141c07e31fdbc89dba9eef6028af9ade36a6c8e323fcbf2e67e7c40346"
+      },
+      {
+        "i": 2,
+        "variant": "experimental",
+        "ms": 242.20208300000013,
+        "hash": "cdfea3141c07e31fdbc89dba9eef6028af9ade36a6c8e323fcbf2e67e7c40346"
+      },
+      {
+        "i": 3,
+        "variant": "81d68c28",
+        "ms": 233.9212920000009,
+        "hash": "cdfea3141c07e31fdbc89dba9eef6028af9ade36a6c8e323fcbf2e67e7c40346"
+      },
+      {
+        "i": 0,
+        "variant": "experimental",
+        "ms": 235.48575000000028,
+        "hash": "cdfea3141c07e31fdbc89dba9eef6028af9ade36a6c8e323fcbf2e67e7c40346"
+      },
+      {
+        "i": 1,
+        "variant": "81d68c28",
+        "ms": 257.14391700000033,
+        "hash": "cdfea3141c07e31fdbc89dba9eef6028af9ade36a6c8e323fcbf2e67e7c40346"
+      },
+      {
+        "i": 2,
+        "variant": "81d68c28",
+        "ms": 243.02395799999977,
+        "hash": "cdfea3141c07e31fdbc89dba9eef6028af9ade36a6c8e323fcbf2e67e7c40346"
+      },
+      {
+        "i": 3,
+        "variant": "experimental",
+        "ms": 269.6966249999987,
+        "hash": "cdfea3141c07e31fdbc89dba9eef6028af9ade36a6c8e323fcbf2e67e7c40346"
+      }
+    ]
+  }
+}

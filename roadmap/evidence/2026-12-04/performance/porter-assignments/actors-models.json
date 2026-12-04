@@ -1,0 +1,57 @@
+{
+  "city": [
+    {
+      "mode": "city",
+      "warm": 8,
+      "reverse": 0,
+      "comparisons": 14,
+      "rows": 13095,
+      "ms": {
+        "baseline": 631.5731670000005,
+        "candidate": 627.4119590000009
+      }
+    },
+    {
+      "mode": "city",
+      "warm": 12,
+      "reverse": 1,
+      "comparisons": 16,
+      "rows": 14971,
+      "ms": {
+        "baseline": 610.6398739999986,
+        "candidate": 579.9434179999989
+      }
+    }
+  ],
+  "far": [
+    {
+      "mode": "actors",
+      "warm": 8,
+      "reverse": 0,
+      "comparisons": 16,
+      "rows": 14967,
+      "ms": {
+        "baseline": 557.4622500000005,
+        "candidate": 546.9217070000013
+      }
+    },
+    {
+      "mode": "actors",
+      "warm": 12,
+      "reverse": 1,
+      "comparisons": 16,
+      "rows": 14971,
+      "ms": {
+        "baseline": 622.981127,
+        "candidate": 596.133665000003
+      }
+    }
+  ],
+  "fixture": "roadmap/evidence/2026-12-02/settlement/year202-pop1004.json",
+  "renderer": "Babylon NullEngine, two sets of the actual GLBs. Alternating order per frame; independent pair with reversed first call.",
+  "positionParity": {
+    "mode": "positions",
+    "comparisons": 36,
+    "rows": 33616
+  }
+}

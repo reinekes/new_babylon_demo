@@ -1,0 +1,1034 @@
+[
+  {
+    "stage": "candidate",
+    "errors": [],
+    "method": "Babylon 9.31.0 scene.render on the frozen porter candidate; exclusive elapsed main-thread stages. shadowMs/shadowCalls nested in renderTargets. mainDraw covers main camera pass only. Babylon drawCalls counter resets at onBeforeAnimations; active = scene.getActiveMeshes().length. GPU is asynchronous EXT_disjoint_timer_query_webgl2 for scene.render only; disjoint/invalid/busy/unresolved excluded. GPU is not additive with CPU.",
+    "seconds": 10.699599999999998,
+    "simulated": 24.00000000023283,
+    "fps": 3.738457512430372,
+    "actualSpeed": 3.7384575124666397,
+    "frames": 40,
+    "stages": {
+      "otherMs": {
+        "n": 40,
+        "mean": 2.4500000029802322,
+        "p50": 0.30000007152557373,
+        "p95": 5.300000071525574
+      },
+      "animationsMs": {
+        "n": 40,
+        "mean": 8.717500004172326,
+        "p50": 7.200000047683716,
+        "p95": 19.700000047683716
+      },
+      "activeMeshesMs": {
+        "n": 40,
+        "mean": 14.69749999344349,
+        "p50": 13.600000023841858,
+        "p95": 19.59999990463257
+      },
+      "renderTargetsMs": {
+        "n": 40,
+        "mean": 7.100000002980233,
+        "p50": 0.10000002384185791,
+        "p95": 16.700000047683716
+      },
+      "mainDrawMs": {
+        "n": 40,
+        "mean": 36.439999997615814,
+        "p50": 12.099999904632568,
+        "p95": 65.89999997615814
+      },
+      "shadowMs": {
+        "n": 40,
+        "mean": 7.082500001788139,
+        "p50": 0,
+        "p95": 16.700000047683716
+      },
+      "shadowCalls": {
+        "n": 40,
+        "mean": 420.05,
+        "p50": 0,
+        "p95": 892
+      },
+      "shadowPasses": {
+        "n": 40,
+        "mean": 0.5,
+        "p50": 0,
+        "p95": 1
+      },
+      "renderTargetsCalls": {
+        "n": 40,
+        "mean": 420.05,
+        "p50": 0,
+        "p95": 892
+      },
+      "mainDrawCalls": {
+        "n": 40,
+        "mean": 1062.375,
+        "p50": 1047,
+        "p95": 1341
+      },
+      "sceneMs": {
+        "n": 40,
+        "mean": 69.40250000059605,
+        "p50": 47.89999997615814,
+        "p95": 142.69999992847443
+      },
+      "drawCalls": {
+        "n": 40,
+        "mean": 1482.425,
+        "p50": 1361,
+        "p95": 2142
+      },
+      "active": {
+        "n": 40,
+        "mean": 3452.875,
+        "p50": 3430,
+        "p95": 3683
+      },
+      "meshes": {
+        "n": 40,
+        "mean": 11375.175,
+        "p50": 10714,
+        "p95": 14731
+      }
+    },
+    "endScene": {
+      "activeMeshPrefixes": {
+        "distant": 541,
+        "citizen": 217,
+        "game": 135,
+        "livestock": 62,
+        "field": 55,
+        "submerged": 52,
+        "deposit": 46,
+        "valley": 43,
+        "fauna": 37,
+        "profession": 26,
+        "parked": 18,
+        "instance": 15
+      },
+      "activeIndices": 25113738,
+      "activeParticles": 0,
+      "skeletons": 198,
+      "animatables": 11579,
+      "renderSize": [
+        1440,
+        623
+      ]
+    },
+    "gpu": {
+      "extensionAvailable": true,
+      "babylonInstrumentationExported": false,
+      "disjoint": 0,
+      "busy": 0,
+      "invalid": 0,
+      "unresolved": 0,
+      "samples": [
+        {
+          "frame": 0,
+          "ms": 15.341791
+        },
+        {
+          "frame": 1,
+          "ms": 17.381749
+        },
+        {
+          "frame": 2,
+          "ms": 15.864791
+        },
+        {
+          "frame": 3,
+          "ms": 19.553499
+        },
+        {
+          "frame": 4,
+          "ms": 15.436583
+        },
+        {
+          "frame": 5,
+          "ms": 18.478624
+        },
+        {
+          "frame": 6,
+          "ms": 13.257041
+        },
+        {
+          "frame": 7,
+          "ms": 20.073624
+        },
+        {
+          "frame": 8,
+          "ms": 15.83875
+        },
+        {
+          "frame": 9,
+          "ms": 16.826499
+        },
+        {
+          "frame": 10,
+          "ms": 12.600291
+        },
+        {
+          "frame": 11,
+          "ms": 26.110208
+        },
+        {
+          "frame": 12,
+          "ms": 17.211499
+        },
+        {
+          "frame": 13,
+          "ms": 22.588208
+        },
+        {
+          "frame": 14,
+          "ms": 42.768291
+        },
+        {
+          "frame": 15,
+          "ms": 30.114458
+        },
+        {
+          "frame": 16,
+          "ms": 17.794583
+        },
+        {
+          "frame": 17,
+          "ms": 23.968874
+        },
+        {
+          "frame": 18,
+          "ms": 17.395874
+        },
+        {
+          "frame": 19,
+          "ms": 21.017041
+        },
+        {
+          "frame": 20,
+          "ms": 13.674958
+        },
+        {
+          "frame": 21,
+          "ms": 46.108958
+        },
+        {
+          "frame": 22,
+          "ms": 17.589249
+        },
+        {
+          "frame": 23,
+          "ms": 20.060958
+        },
+        {
+          "frame": 24,
+          "ms": 16.685875
+        },
+        {
+          "frame": 25,
+          "ms": 20.497
+        },
+        {
+          "frame": 26,
+          "ms": 16.327916
+        },
+        {
+          "frame": 27,
+          "ms": 18.690583
+        },
+        {
+          "frame": 28,
+          "ms": 18.26425
+        },
+        {
+          "frame": 29,
+          "ms": 18.807624
+        },
+        {
+          "frame": 30,
+          "ms": 15.402208
+        },
+        {
+          "frame": 31,
+          "ms": 33.331291
+        },
+        {
+          "frame": 32,
+          "ms": 18.161791
+        },
+        {
+          "frame": 33,
+          "ms": 32.557999
+        },
+        {
+          "frame": 34,
+          "ms": 18.409749
+        },
+        {
+          "frame": 35,
+          "ms": 20.394874
+        },
+        {
+          "frame": 36,
+          "ms": 16.905333
+        },
+        {
+          "frame": 37,
+          "ms": 21.100791
+        },
+        {
+          "frame": 38,
+          "ms": 17.429041
+        },
+        {
+          "frame": 39,
+          "ms": 21.01775
+        }
+      ],
+      "summary": {
+        "n": 40,
+        "mean": 20.526011899999993,
+        "p50": 18.26425,
+        "p95": 33.331291
+      }
+    },
+    "rows": [
+      {
+        "frame": 0,
+        "otherMs": 0.10000002384185791,
+        "animationsMs": 4.600000023841858,
+        "activeMeshesMs": 12.599999904632568,
+        "renderTargetsMs": 0,
+        "mainDrawMs": 20.600000023841858,
+        "shadowMs": 0,
+        "shadowCalls": 0,
+        "shadowPasses": 0,
+        "renderTargetsCalls": 0,
+        "mainDrawCalls": 963,
+        "sceneMs": 37.89999997615814,
+        "drawCalls": 963,
+        "active": 3463,
+        "meshes": 10710
+      },
+      {
+        "frame": 1,
+        "otherMs": 4.200000047683716,
+        "animationsMs": 4.5,
+        "activeMeshesMs": 12.199999928474426,
+        "renderTargetsMs": 11.700000047683716,
+        "mainDrawMs": 8.799999952316284,
+        "shadowMs": 11.700000047683716,
+        "shadowCalls": 833,
+        "shadowPasses": 1,
+        "renderTargetsCalls": 833,
+        "mainDrawCalls": 967,
+        "sceneMs": 41.39999997615814,
+        "drawCalls": 1800,
+        "active": 3471,
+        "meshes": 10708
+      },
+      {
+        "frame": 2,
+        "otherMs": 0.10000002384185791,
+        "animationsMs": 5.199999928474426,
+        "activeMeshesMs": 14.700000047683716,
+        "renderTargetsMs": 0,
+        "mainDrawMs": 9.899999976158142,
+        "shadowMs": 0,
+        "shadowCalls": 0,
+        "shadowPasses": 0,
+        "renderTargetsCalls": 0,
+        "mainDrawCalls": 970,
+        "sceneMs": 29.799999952316284,
+        "drawCalls": 970,
+        "active": 3471,
+        "meshes": 10707
+      },
+      {
+        "frame": 3,
+        "otherMs": 4.599999904632568,
+        "animationsMs": 7.800000071525574,
+        "activeMeshesMs": 13.600000023841858,
+        "renderTargetsMs": 14.600000023841858,
+        "mainDrawMs": 11.299999952316284,
+        "shadowMs": 14.5,
+        "shadowCalls": 901,
+        "shadowPasses": 1,
+        "renderTargetsCalls": 901,
+        "mainDrawCalls": 992,
+        "sceneMs": 51.89999997615814,
+        "drawCalls": 1893,
+        "active": 3488,
+        "meshes": 10810
+      },
+      {
+        "frame": 4,
+        "otherMs": 0,
+        "animationsMs": 5.799999952316284,
+        "activeMeshesMs": 16.600000023841858,
+        "renderTargetsMs": 0,
+        "mainDrawMs": 12.700000047683716,
+        "shadowMs": 0,
+        "shadowCalls": 0,
+        "shadowPasses": 0,
+        "renderTargetsCalls": 0,
+        "mainDrawCalls": 1018,
+        "sceneMs": 35.10000002384186,
+        "drawCalls": 1018,
+        "active": 3506,
+        "meshes": 10825
+      },
+      {
+        "frame": 5,
+        "otherMs": 4.800000071525574,
+        "animationsMs": 5.5,
+        "activeMeshesMs": 12.899999976158142,
+        "renderTargetsMs": 14.199999928474426,
+        "mainDrawMs": 10.800000071525574,
+        "shadowMs": 14.199999928474426,
+        "shadowCalls": 846,
+        "shadowPasses": 1,
+        "renderTargetsCalls": 846,
+        "mainDrawCalls": 1028,
+        "sceneMs": 48.200000047683716,
+        "drawCalls": 1874,
+        "active": 3521,
+        "meshes": 10819
+      },
+      {
+        "frame": 6,
+        "otherMs": 0.30000007152557373,
+        "animationsMs": 5.399999976158142,
+        "activeMeshesMs": 12.299999952316284,
+        "renderTargetsMs": 0,
+        "mainDrawMs": 9.5,
+        "shadowMs": 0,
+        "shadowCalls": 0,
+        "shadowPasses": 0,
+        "renderTargetsCalls": 0,
+        "mainDrawCalls": 1019,
+        "sceneMs": 27.5,
+        "drawCalls": 1019,
+        "active": 3510,
+        "meshes": 10822
+      },
+      {
+        "frame": 7,
+        "otherMs": 4.799999952316284,
+        "animationsMs": 8.600000023841858,
+        "activeMeshesMs": 13.200000047683716,
+        "renderTargetsMs": 14.600000023841858,
+        "mainDrawMs": 10.299999952316284,
+        "shadowMs": 14.600000023841858,
+        "shadowCalls": 837,
+        "shadowPasses": 1,
+        "renderTargetsCalls": 837,
+        "mainDrawCalls": 1012,
+        "sceneMs": 51.5,
+        "drawCalls": 1849,
+        "active": 3496,
+        "meshes": 10853
+      },
+      {
+        "frame": 8,
+        "otherMs": 0.10000002384185791,
+        "animationsMs": 5.399999976158142,
+        "activeMeshesMs": 15,
+        "renderTargetsMs": 0,
+        "mainDrawMs": 663.5,
+        "shadowMs": 0,
+        "shadowCalls": 0,
+        "shadowPasses": 0,
+        "renderTargetsCalls": 0,
+        "mainDrawCalls": 1000,
+        "sceneMs": 684,
+        "drawCalls": 1000,
+        "active": 3487,
+        "meshes": 10853
+      },
+      {
+        "frame": 9,
+        "otherMs": 6.100000023841858,
+        "animationsMs": 5.800000071525574,
+        "activeMeshesMs": 12.5,
+        "renderTargetsMs": 13.099999904632568,
+        "mainDrawMs": 44.200000047683716,
+        "shadowMs": 13.099999904632568,
+        "shadowCalls": 830,
+        "shadowPasses": 1,
+        "renderTargetsCalls": 830,
+        "mainDrawCalls": 966,
+        "sceneMs": 81.70000004768372,
+        "drawCalls": 1796,
+        "active": 3454,
+        "meshes": 10750
+      },
+      {
+        "frame": 10,
+        "otherMs": 0.10000002384185791,
+        "animationsMs": 5.5,
+        "activeMeshesMs": 14.5,
+        "renderTargetsMs": 0,
+        "mainDrawMs": 21.700000047683716,
+        "shadowMs": 0,
+        "shadowCalls": 0,
+        "shadowPasses": 0,
+        "renderTargetsCalls": 0,
+        "mainDrawCalls": 961,
+        "sceneMs": 41.800000071525574,
+        "drawCalls": 961,
+        "active": 3451,
+        "meshes": 10726
+      },
+      {
+        "frame": 11,
+        "otherMs": 4.299999952316284,
+        "animationsMs": 4.300000071525574,
+        "activeMeshesMs": 11.5,
+        "renderTargetsMs": 13.700000047683716,
+        "mainDrawMs": 11.199999928474426,
+        "shadowMs": 13.600000023841858,
+        "shadowCalls": 824,
+        "shadowPasses": 1,
+        "renderTargetsCalls": 824,
+        "mainDrawCalls": 943,
+        "sceneMs": 45,
+        "drawCalls": 1767,
+        "active": 3430,
+        "meshes": 10714
+      },
+      {
+        "frame": 12,
+        "otherMs": 0.10000002384185791,
+        "animationsMs": 4.899999976158142,
+        "activeMeshesMs": 12.099999904632568,
+        "renderTargetsMs": 0,
+        "mainDrawMs": 10.5,
+        "shadowMs": 0,
+        "shadowCalls": 0,
+        "shadowPasses": 0,
+        "renderTargetsCalls": 0,
+        "mainDrawCalls": 941,
+        "sceneMs": 27.59999990463257,
+        "drawCalls": 941,
+        "active": 3425,
+        "meshes": 10724
+      },
+      {
+        "frame": 13,
+        "otherMs": 4.800000071525574,
+        "animationsMs": 4.700000047683716,
+        "activeMeshesMs": 12.799999952316284,
+        "renderTargetsMs": 12.799999952316284,
+        "mainDrawMs": 181,
+        "shadowMs": 12.699999928474426,
+        "shadowCalls": 816,
+        "shadowPasses": 1,
+        "renderTargetsCalls": 816,
+        "mainDrawCalls": 957,
+        "sceneMs": 216.10000002384186,
+        "drawCalls": 1773,
+        "active": 3443,
+        "meshes": 10703
+      },
+      {
+        "frame": 14,
+        "otherMs": 0.20000004768371582,
+        "animationsMs": 4.899999976158142,
+        "activeMeshesMs": 14.5,
+        "renderTargetsMs": 0,
+        "mainDrawMs": 33.60000002384186,
+        "shadowMs": 0,
+        "shadowCalls": 0,
+        "shadowPasses": 0,
+        "renderTargetsCalls": 0,
+        "mainDrawCalls": 954,
+        "sceneMs": 53.200000047683716,
+        "drawCalls": 954,
+        "active": 3435,
+        "meshes": 10631
+      },
+      {
+        "frame": 15,
+        "otherMs": 4.600000023841858,
+        "animationsMs": 3.600000023841858,
+        "activeMeshesMs": 11.899999976158142,
+        "renderTargetsMs": 13.800000071525574,
+        "mainDrawMs": 9.799999952316284,
+        "shadowMs": 13.800000071525574,
+        "shadowCalls": 803,
+        "shadowPasses": 1,
+        "renderTargetsCalls": 803,
+        "mainDrawCalls": 902,
+        "sceneMs": 43.700000047683716,
+        "drawCalls": 1705,
+        "active": 3392,
+        "meshes": 10470
+      },
+      {
+        "frame": 16,
+        "otherMs": 0,
+        "animationsMs": 3,
+        "activeMeshesMs": 12,
+        "renderTargetsMs": 0,
+        "mainDrawMs": 9.799999952316284,
+        "shadowMs": 0,
+        "shadowCalls": 0,
+        "shadowPasses": 0,
+        "renderTargetsCalls": 0,
+        "mainDrawCalls": 888,
+        "sceneMs": 24.799999952316284,
+        "drawCalls": 888,
+        "active": 3380,
+        "meshes": 10454
+      },
+      {
+        "frame": 17,
+        "otherMs": 5.100000023841858,
+        "animationsMs": 3.600000023841858,
+        "activeMeshesMs": 13.299999952316284,
+        "renderTargetsMs": 12.899999976158142,
+        "mainDrawMs": 9.700000047683716,
+        "shadowMs": 12.899999976158142,
+        "shadowCalls": 800,
+        "shadowPasses": 1,
+        "renderTargetsCalls": 800,
+        "mainDrawCalls": 888,
+        "sceneMs": 44.60000002384186,
+        "drawCalls": 1688,
+        "active": 3383,
+        "meshes": 10444
+      },
+      {
+        "frame": 18,
+        "otherMs": 0,
+        "animationsMs": 3.799999952316284,
+        "activeMeshesMs": 12.900000095367432,
+        "renderTargetsMs": 0,
+        "mainDrawMs": 12.099999904632568,
+        "shadowMs": 0,
+        "shadowCalls": 0,
+        "shadowPasses": 0,
+        "renderTargetsCalls": 0,
+        "mainDrawCalls": 894,
+        "sceneMs": 28.799999952316284,
+        "drawCalls": 894,
+        "active": 3383,
+        "meshes": 10469
+      },
+      {
+        "frame": 19,
+        "otherMs": 5.200000047683716,
+        "animationsMs": 26.199999928474426,
+        "activeMeshesMs": 27,
+        "renderTargetsMs": 18.399999976158142,
+        "mainDrawMs": 65.89999997615814,
+        "shadowMs": 18.399999976158142,
+        "shadowCalls": 810,
+        "shadowPasses": 1,
+        "renderTargetsCalls": 810,
+        "mainDrawCalls": 1232,
+        "sceneMs": 142.69999992847443,
+        "drawCalls": 2042,
+        "active": 3685,
+        "meshes": 14767
+      },
+      {
+        "frame": 20,
+        "otherMs": 0.10000002384185791,
+        "animationsMs": 19.700000047683716,
+        "activeMeshesMs": 19.59999990463257,
+        "renderTargetsMs": 0,
+        "mainDrawMs": 15.800000071525574,
+        "shadowMs": 0,
+        "shadowCalls": 0,
+        "shadowPasses": 0,
+        "renderTargetsCalls": 0,
+        "mainDrawCalls": 1341,
+        "sceneMs": 55.200000047683716,
+        "drawCalls": 1341,
+        "active": 3680,
+        "meshes": 14748
+      },
+      {
+        "frame": 21,
+        "otherMs": 5.399999976158142,
+        "animationsMs": 15.899999976158142,
+        "activeMeshesMs": 17.100000023841858,
+        "renderTargetsMs": 19.699999928474426,
+        "mainDrawMs": 19.700000047683716,
+        "shadowMs": 19.699999928474426,
+        "shadowCalls": 803,
+        "shadowPasses": 1,
+        "renderTargetsCalls": 803,
+        "mainDrawCalls": 1339,
+        "sceneMs": 77.79999995231628,
+        "drawCalls": 2142,
+        "active": 3680,
+        "meshes": 14697
+      },
+      {
+        "frame": 22,
+        "otherMs": 0,
+        "animationsMs": 18.100000023841858,
+        "activeMeshesMs": 19.399999976158142,
+        "renderTargetsMs": 0,
+        "mainDrawMs": 16.200000047683716,
+        "shadowMs": 0,
+        "shadowCalls": 0,
+        "shadowPasses": 0,
+        "renderTargetsCalls": 0,
+        "mainDrawCalls": 1361,
+        "sceneMs": 53.700000047683716,
+        "drawCalls": 1361,
+        "active": 3700,
+        "meshes": 14731
+      },
+      {
+        "frame": 23,
+        "otherMs": 4.899999976158142,
+        "animationsMs": 15.100000023841858,
+        "activeMeshesMs": 18.199999928474426,
+        "renderTargetsMs": 16.100000023841858,
+        "mainDrawMs": 19.100000023841858,
+        "shadowMs": 16,
+        "shadowCalls": 875,
+        "shadowPasses": 1,
+        "renderTargetsCalls": 875,
+        "mainDrawCalls": 1346,
+        "sceneMs": 73.39999997615814,
+        "drawCalls": 2221,
+        "active": 3683,
+        "meshes": 14366
+      },
+      {
+        "frame": 24,
+        "otherMs": 0.2999999523162842,
+        "animationsMs": 14.200000047683716,
+        "activeMeshesMs": 17.5,
+        "renderTargetsMs": 0,
+        "mainDrawMs": 15.899999976158142,
+        "shadowMs": 0,
+        "shadowCalls": 0,
+        "shadowPasses": 0,
+        "renderTargetsCalls": 0,
+        "mainDrawCalls": 1282,
+        "sceneMs": 47.89999997615814,
+        "drawCalls": 1282,
+        "active": 3611,
+        "meshes": 13865
+      },
+      {
+        "frame": 25,
+        "otherMs": 5.300000071525574,
+        "animationsMs": 33,
+        "activeMeshesMs": 21.799999952316284,
+        "renderTargetsMs": 16.700000047683716,
+        "mainDrawMs": 19.399999976158142,
+        "shadowMs": 16.700000047683716,
+        "shadowCalls": 901,
+        "shadowPasses": 1,
+        "renderTargetsCalls": 901,
+        "mainDrawCalls": 1271,
+        "sceneMs": 96.20000004768372,
+        "drawCalls": 2172,
+        "active": 3585,
+        "meshes": 13502
+      },
+      {
+        "frame": 26,
+        "otherMs": 0,
+        "animationsMs": 9.5,
+        "activeMeshesMs": 15.100000023841858,
+        "renderTargetsMs": 0.10000002384185791,
+        "mainDrawMs": 12.700000047683716,
+        "shadowMs": 0,
+        "shadowCalls": 0,
+        "shadowPasses": 0,
+        "renderTargetsCalls": 0,
+        "mainDrawCalls": 1076,
+        "sceneMs": 37.40000009536743,
+        "drawCalls": 1076,
+        "active": 3378,
+        "meshes": 11522
+      },
+      {
+        "frame": 27,
+        "otherMs": 4.5000001192092896,
+        "animationsMs": 9.5,
+        "activeMeshesMs": 13.799999952316284,
+        "renderTargetsMs": 14.100000023841858,
+        "mainDrawMs": 29.199999928474426,
+        "shadowMs": 14,
+        "shadowCalls": 892,
+        "shadowPasses": 1,
+        "renderTargetsCalls": 892,
+        "mainDrawCalls": 1109,
+        "sceneMs": 71.10000002384186,
+        "drawCalls": 2001,
+        "active": 3394,
+        "meshes": 11348
+      },
+      {
+        "frame": 28,
+        "otherMs": 0.20000004768371582,
+        "animationsMs": 7.600000023841858,
+        "activeMeshesMs": 13.5,
+        "renderTargetsMs": 0,
+        "mainDrawMs": 12.699999928474426,
+        "shadowMs": 0,
+        "shadowCalls": 0,
+        "shadowPasses": 0,
+        "renderTargetsCalls": 0,
+        "mainDrawCalls": 1071,
+        "sceneMs": 34,
+        "drawCalls": 1071,
+        "active": 3347,
+        "meshes": 10781
+      },
+      {
+        "frame": 29,
+        "otherMs": 4.299999833106995,
+        "animationsMs": 7.5,
+        "activeMeshesMs": 13.400000095367432,
+        "renderTargetsMs": 13.800000071525574,
+        "mainDrawMs": 10.599999904632568,
+        "shadowMs": 13.800000071525574,
+        "shadowCalls": 892,
+        "shadowPasses": 1,
+        "renderTargetsCalls": 892,
+        "mainDrawCalls": 1066,
+        "sceneMs": 49.59999990463257,
+        "drawCalls": 1958,
+        "active": 3347,
+        "meshes": 10759
+      },
+      {
+        "frame": 30,
+        "otherMs": 0.20000004768371582,
+        "animationsMs": 7.100000023841858,
+        "activeMeshesMs": 13.5,
+        "renderTargetsMs": 0,
+        "mainDrawMs": 10,
+        "shadowMs": 0,
+        "shadowCalls": 0,
+        "shadowPasses": 0,
+        "renderTargetsCalls": 0,
+        "mainDrawCalls": 1057,
+        "sceneMs": 30.800000071525574,
+        "drawCalls": 1057,
+        "active": 3330,
+        "meshes": 10659
+      },
+      {
+        "frame": 31,
+        "otherMs": 4.699999809265137,
+        "animationsMs": 7.200000047683716,
+        "activeMeshesMs": 13.700000047683716,
+        "renderTargetsMs": 12.800000071525574,
+        "mainDrawMs": 12,
+        "shadowMs": 12.800000071525574,
+        "shadowCalls": 847,
+        "shadowPasses": 1,
+        "renderTargetsCalls": 847,
+        "mainDrawCalls": 1047,
+        "sceneMs": 50.39999997615814,
+        "drawCalls": 1894,
+        "active": 3324,
+        "meshes": 10662
+      },
+      {
+        "frame": 32,
+        "otherMs": 0.20000004768371582,
+        "animationsMs": 7.300000071525574,
+        "activeMeshesMs": 14.699999928474426,
+        "renderTargetsMs": 0,
+        "mainDrawMs": 12.799999952316284,
+        "shadowMs": 0,
+        "shadowCalls": 0,
+        "shadowPasses": 0,
+        "renderTargetsCalls": 0,
+        "mainDrawCalls": 1066,
+        "sceneMs": 35,
+        "drawCalls": 1066,
+        "active": 3339,
+        "meshes": 10664
+      },
+      {
+        "frame": 33,
+        "otherMs": 4.399999976158142,
+        "animationsMs": 7.799999952316284,
+        "activeMeshesMs": 13.200000047683716,
+        "renderTargetsMs": 13.200000047683716,
+        "mainDrawMs": 11.699999928474426,
+        "shadowMs": 13.200000047683716,
+        "shadowCalls": 862,
+        "shadowPasses": 1,
+        "renderTargetsCalls": 862,
+        "mainDrawCalls": 1069,
+        "sceneMs": 50.299999952316284,
+        "drawCalls": 1931,
+        "active": 3344,
+        "meshes": 10705
+      },
+      {
+        "frame": 34,
+        "otherMs": 0.19999992847442627,
+        "animationsMs": 7.899999976158142,
+        "activeMeshesMs": 14.899999976158142,
+        "renderTargetsMs": 0,
+        "mainDrawMs": 11.900000095367432,
+        "shadowMs": 0,
+        "shadowCalls": 0,
+        "shadowPasses": 0,
+        "renderTargetsCalls": 0,
+        "mainDrawCalls": 1060,
+        "sceneMs": 34.89999997615814,
+        "drawCalls": 1060,
+        "active": 3331,
+        "meshes": 10678
+      },
+      {
+        "frame": 35,
+        "otherMs": 4.299999833106995,
+        "animationsMs": 7.600000023841858,
+        "activeMeshesMs": 13.400000095367432,
+        "renderTargetsMs": 13,
+        "mainDrawMs": 11.800000071525574,
+        "shadowMs": 13,
+        "shadowCalls": 844,
+        "shadowPasses": 1,
+        "renderTargetsCalls": 844,
+        "mainDrawCalls": 1067,
+        "sceneMs": 50.10000002384186,
+        "drawCalls": 1911,
+        "active": 3335,
+        "meshes": 10698
+      },
+      {
+        "frame": 36,
+        "otherMs": 0.20000004768371582,
+        "animationsMs": 7.199999928474426,
+        "activeMeshesMs": 13.5,
+        "renderTargetsMs": 0,
+        "mainDrawMs": 11.100000023841858,
+        "shadowMs": 0,
+        "shadowCalls": 0,
+        "shadowPasses": 0,
+        "renderTargetsCalls": 0,
+        "mainDrawCalls": 1069,
+        "sceneMs": 32,
+        "drawCalls": 1069,
+        "active": 3341,
+        "meshes": 10700
+      },
+      {
+        "frame": 37,
+        "otherMs": 4.599999904632568,
+        "animationsMs": 7.800000071525574,
+        "activeMeshesMs": 14.200000047683716,
+        "renderTargetsMs": 12.899999976158142,
+        "mainDrawMs": 12,
+        "shadowMs": 12.899999976158142,
+        "shadowCalls": 823,
+        "shadowPasses": 1,
+        "renderTargetsCalls": 823,
+        "mainDrawCalls": 1088,
+        "sceneMs": 51.5,
+        "drawCalls": 1911,
+        "active": 3356,
+        "meshes": 10700
+      },
+      {
+        "frame": 38,
+        "otherMs": 0.20000004768371582,
+        "animationsMs": 7.299999952316284,
+        "activeMeshesMs": 13.799999952316284,
+        "renderTargetsMs": 0,
+        "mainDrawMs": 12.600000023841858,
+        "shadowMs": 0,
+        "shadowCalls": 0,
+        "shadowPasses": 0,
+        "renderTargetsCalls": 0,
+        "mainDrawCalls": 1102,
+        "sceneMs": 33.89999997615814,
+        "drawCalls": 1102,
+        "active": 3367,
+        "meshes": 10628
+      },
+      {
+        "frame": 39,
+        "otherMs": 4.5000001192092896,
+        "animationsMs": 8.299999952316284,
+        "activeMeshesMs": 15.5,
+        "renderTargetsMs": 11.799999952316284,
+        "mainDrawMs": 13.5,
+        "shadowMs": 11.700000047683716,
+        "shadowCalls": 763,
+        "shadowPasses": 1,
+        "renderTargetsCalls": 763,
+        "mainDrawCalls": 1113,
+        "sceneMs": 53.60000002384186,
+        "drawCalls": 1876,
+        "active": 3369,
+        "meshes": 10635
+      }
+    ],
+    "intervals": [
+      233.29999999999563,
+      200,
+      216.70000000000437,
+      200,
+      283.29999999999563,
+      200,
+      216.60000000000582,
+      166.79999999999563,
+      250,
+      883.2000000000044,
+      250,
+      183.29999999999563,
+      200,
+      166.70000000000437,
+      433.29999999999563,
+      1183.300000000003,
+      183.29999999999563,
+      200,
+      183.3000000000029,
+      200.09999999999854,
+      766.5999999999985,
+      183.3000000000029,
+      216.6999999999971,
+      199.90000000000146,
+      266.59999999999854,
+      216.8000000000029,
+      233.3000000000029,
+      200,
+      216.59999999999854,
+      266.59999999999854,
+      183.40000000000146,
+      166.6999999999971,
+      233.3000000000029,
+      166.6999999999971,
+      216.59999999999854,
+      216.60000000000582,
+      150.09999999999854,
+      183.29999999999563,
+      200,
+      183.3000000000029
+    ],
+    "webgl": 2,
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "loadedBuildings": 520,
+    "population": 1004,
+    "buildings": 521,
+    "quality": "high",
+    "radius": 55,
+    "viewport": [
+      1440,
+      773
+    ],
+    "assetErrors": 0
+  }
+]

@@ -1,0 +1,132 @@
+{
+  "sourceHashes": {
+    "before": {
+      "workforce": "5c6413c0a5bf118dcc042c2c837b5e599f3abe3ba65a8a712d2fd1a122d4c0c1",
+      "districtLogistics": "1297c0b66ff0cc10e42a7d5ce867a3c62c452b38b961810692965c40027ff208",
+      "householdInitiative": "d4389de634cf44b6dba0d8cb15450366a2c9f564e7c0dadde39d1cbba77eb9de"
+    },
+    "after": {
+      "workforce": "a53ed1e9bfd88ea026fdf9d922ef64a7b0567fe7d5a0c0947ed1033c3e9ff8b4",
+      "districtLogistics": "1297c0b66ff0cc10e42a7d5ce867a3c62c452b38b961810692965c40027ff208",
+      "householdInitiative": "3a71fb74e709443341f0dc2b2cd76ed250abf4886cd6a935826046c6378d7fdd"
+    }
+  },
+  "method": "Compare all fields in complete saved states after warmup and at frame 180. Validate both versions by decode/encode and by checking every resident, job and stock after reload.",
+  "comparisonToPreviousCandidate": {
+    "before": true,
+    "after": true
+  },
+  "roundTrip": {
+    "control:0": {
+      "population": 1004,
+      "loadedDistrictCarriers": 39,
+      "encodedSha256": "c5842b3a2b101efd8944ff8fca0e8e47461adca62c20dcd5875e626492f1e509",
+      "reencodedSha256": "c5842b3a2b101efd8944ff8fca0e8e47461adca62c20dcd5875e626492f1e509",
+      "byteIdentical": true
+    },
+    "control:180": {
+      "population": 1004,
+      "loadedDistrictCarriers": 37,
+      "encodedSha256": "3fe613aa0c4afc219da6391eee47fff40481f986881c6b1fc1ac9d9a5998fa01",
+      "reencodedSha256": "3fe613aa0c4afc219da6391eee47fff40481f986881c6b1fc1ac9d9a5998fa01",
+      "byteIdentical": true
+    },
+    "final2-code:0": {
+      "population": 1004,
+      "loadedDistrictCarriers": 39,
+      "encodedSha256": "6dd2ad111f9f1b5520fe32cc83c48cfac684093eb2f818a7642a4e29dd682428",
+      "reencodedSha256": "6dd2ad111f9f1b5520fe32cc83c48cfac684093eb2f818a7642a4e29dd682428",
+      "byteIdentical": true
+    },
+    "final2-code:180": {
+      "population": 1004,
+      "loadedDistrictCarriers": 37,
+      "encodedSha256": "bc00f2d4d30f66e70d712a34dfa99780f60e53a1daed78a34e94867624bc2238",
+      "reencodedSha256": "bc00f2d4d30f66e70d712a34dfa99780f60e53a1daed78a34e94867624bc2238",
+      "byteIdentical": true
+    }
+  },
+  "checkpoints": [
+    {
+      "frame": 0,
+      "identicalToFirstCandidate": true,
+      "differentTopLevelKeys": [
+        "citizens"
+      ],
+      "differentResidents": 10,
+      "residentIds": [
+        2460,
+        2472,
+        2498,
+        2516,
+        2526,
+        2534,
+        2538,
+        2556,
+        2561,
+        2578
+      ],
+      "leafCounts": {
+        "route[].y": 6,
+        "routeIndex": 10,
+        "y": 2,
+        "x": 2,
+        "route[].x": 1
+      },
+      "totalDifferentLeaves": 21,
+      "assignmentChanges": [],
+      "maximumResidentDisplacementInTiles": 0.03499999999999659
+    },
+    {
+      "frame": 180,
+      "identicalToFirstCandidate": true,
+      "differentTopLevelKeys": [
+        "citizens"
+      ],
+      "differentResidents": 14,
+      "residentIds": [
+        1935,
+        2460,
+        2470,
+        2472,
+        2484,
+        2498,
+        2512,
+        2516,
+        2526,
+        2534,
+        2538,
+        2556,
+        2561,
+        2578
+      ],
+      "leafCounts": {
+        "y": 9,
+        "route[].y": 10,
+        "routeIndex": 10,
+        "work": 2,
+        "store": 2,
+        "x": 5,
+        "route[].x": 4
+      },
+      "totalDifferentLeaves": 42,
+      "assignmentChanges": [
+        {
+          "id": 2470,
+          "workBefore": null,
+          "workAfter": "38,38",
+          "storeBefore": "25,32",
+          "storeAfter": "39,40"
+        },
+        {
+          "id": 2484,
+          "workBefore": "38,38",
+          "workAfter": null,
+          "storeBefore": "39,40",
+          "storeAfter": "45,30"
+        }
+      ],
+      "maximumResidentDisplacementInTiles": 0.2799999999999727
+    }
+  ]
+}
