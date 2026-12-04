@@ -1,0 +1,380 @@
+{
+  "method": "Existing synchronous ambientAnchor calls. Second failed search for same actor within a displayed frame counted only when species, index, state/buildings identity and count, ordered occupied coordinates and null results match. Search milliseconds exclude observation and candidate-list setup.",
+  "frames": {
+    "0": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.100000023841858,
+      "searchMs": 8.299999952316284,
+      "unexpectedPairs": 0
+    },
+    "1": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.100000023841858,
+      "searchMs": 9.00000011920929,
+      "unexpectedPairs": 0
+    },
+    "2": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.200000047683716,
+      "searchMs": 8.400000095367432,
+      "unexpectedPairs": 0
+    },
+    "3": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.200000047683716,
+      "searchMs": 8.50000011920929,
+      "unexpectedPairs": 0
+    },
+    "4": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.400000095367432,
+      "searchMs": 8.50000011920929,
+      "unexpectedPairs": 0
+    },
+    "5": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.5,
+      "searchMs": 8.799999952316284,
+      "unexpectedPairs": 0
+    },
+    "6": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.299999952316284,
+      "searchMs": 8.700000047683716,
+      "unexpectedPairs": 0
+    },
+    "7": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.200000047683716,
+      "searchMs": 9,
+      "unexpectedPairs": 0
+    },
+    "8": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.100000023841858,
+      "searchMs": 8.700000047683716,
+      "unexpectedPairs": 0
+    },
+    "9": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.300000071525574,
+      "searchMs": 8.399999976158142,
+      "unexpectedPairs": 0
+    },
+    "10": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.099999904632568,
+      "searchMs": 8.200000047683716,
+      "unexpectedPairs": 0
+    },
+    "11": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.099999904632568,
+      "searchMs": 8.299999952316284,
+      "unexpectedPairs": 0
+    },
+    "12": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 3.9999998807907104,
+      "searchMs": 8.199999928474426,
+      "unexpectedPairs": 0
+    },
+    "13": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 7.299999952316284,
+      "searchMs": 13,
+      "unexpectedPairs": 0
+    },
+    "14": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.5,
+      "searchMs": 8.899999976158142,
+      "unexpectedPairs": 0
+    },
+    "15": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.5,
+      "searchMs": 8.899999976158142,
+      "unexpectedPairs": 0
+    },
+    "16": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 8.99999988079071,
+      "searchMs": 13.200000047683716,
+      "unexpectedPairs": 0
+    },
+    "17": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4,
+      "searchMs": 8,
+      "unexpectedPairs": 0
+    },
+    "18": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.199999928474426,
+      "searchMs": 8.399999976158142,
+      "unexpectedPairs": 0
+    },
+    "19": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.199999928474426,
+      "searchMs": 8.600000023841858,
+      "unexpectedPairs": 0
+    },
+    "20": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.199999928474426,
+      "searchMs": 8.5,
+      "unexpectedPairs": 0
+    },
+    "21": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 5.5,
+      "searchMs": 9.700000166893005,
+      "unexpectedPairs": 0
+    },
+    "22": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.299999952316284,
+      "searchMs": 8.5,
+      "unexpectedPairs": 0
+    },
+    "23": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.199999928474426,
+      "searchMs": 8.399999976158142,
+      "unexpectedPairs": 0
+    },
+    "24": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4,
+      "searchMs": 8.299999952316284,
+      "unexpectedPairs": 0
+    },
+    "25": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.300000071525574,
+      "searchMs": 8.50000011920929,
+      "unexpectedPairs": 0
+    },
+    "26": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.1000001430511475,
+      "searchMs": 8.700000047683716,
+      "unexpectedPairs": 0
+    },
+    "27": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.299999952316284,
+      "searchMs": 8.5,
+      "unexpectedPairs": 0
+    },
+    "28": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.100000023841858,
+      "searchMs": 8.200000047683716,
+      "unexpectedPairs": 0
+    },
+    "29": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.100000023841858,
+      "searchMs": 8.5,
+      "unexpectedPairs": 0
+    },
+    "30": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.5000001192092896,
+      "searchMs": 8.600000023841858,
+      "unexpectedPairs": 0
+    },
+    "31": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.300000071525574,
+      "searchMs": 8.600000023841858,
+      "unexpectedPairs": 0
+    },
+    "32": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.200000166893005,
+      "searchMs": 8.600000143051147,
+      "unexpectedPairs": 0
+    },
+    "33": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.199999928474426,
+      "searchMs": 8.199999928474426,
+      "unexpectedPairs": 0
+    },
+    "34": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 3.899999976158142,
+      "searchMs": 8.100000023841858,
+      "unexpectedPairs": 0
+    },
+    "35": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.099999904632568,
+      "searchMs": 8.299999952316284,
+      "unexpectedPairs": 0
+    },
+    "36": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.300000071525574,
+      "searchMs": 8.299999952316284,
+      "unexpectedPairs": 0
+    },
+    "37": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.400000095367432,
+      "searchMs": 8.700000166893005,
+      "unexpectedPairs": 0
+    },
+    "38": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 5.5,
+      "searchMs": 9.699999928474426,
+      "unexpectedPairs": 0
+    },
+    "39": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 3.899999976158142,
+      "searchMs": 8.199999928474426,
+      "unexpectedPairs": 0
+    },
+    "40": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4.300000071525574,
+      "searchMs": 8.600000143051147,
+      "unexpectedPairs": 0
+    },
+    "41": {
+      "calls": 4,
+      "failed": 4,
+      "repeatedFailures": 2,
+      "repeatedMs": 4,
+      "searchMs": 8.200000047683716,
+      "unexpectedPairs": 0
+    }
+  },
+  "animals": {
+    "donkey/1": {
+      "calls": 84,
+      "failed": 84,
+      "repeatedFailures": 42,
+      "repeatedMs": 82.10000002384186,
+      "searchMs": 158.9000004529953,
+      "unexpectedPairs": 0
+    },
+    "donkey/3": {
+      "calls": 84,
+      "failed": 84,
+      "repeatedFailures": 42,
+      "repeatedMs": 104.90000009536743,
+      "searchMs": 209.00000047683716,
+      "unexpectedPairs": 0
+    }
+  },
+  "total": {
+    "calls": 168,
+    "failed": 168,
+    "repeatedFailures": 84,
+    "repeatedMs": 187.0,
+    "searchMs": 367.9,
+    "unexpectedPairs": 0
+  },
+  "window": {
+    "frames": 42,
+    "wallSeconds": 13.026300000071526,
+    "startSim": 144735.00000000012,
+    "endSim": 144759.44736000037,
+    "running": true,
+    "population": 1004,
+    "buildings": 521,
+    "assetErrors": 0,
+    "radius": 55,
+    "quality": "high",
+    "errors": []
+  }
+}

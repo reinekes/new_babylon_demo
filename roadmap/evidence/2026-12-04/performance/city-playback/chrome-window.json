@@ -1,0 +1,13 @@
+{
+  "frames": 43,
+  "wallSeconds": 12.395399999976158,
+  "startSim": 144735.00000000012,
+  "endSim": 144759.34032000016,
+  "running": true,
+  "population": 1004,
+  "buildings": 521,
+  "assetErrors": 0,
+  "radius": 55,
+  "quality": "high",
+  "errors": []
+}

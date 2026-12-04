@@ -1,0 +1,441 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "scenario": "isolated browser fixed-step engine; no WebGL, HUD or IndexedDB",
+  "fixture": "/roadmap/evidence/2026-12-02/settlement/year202-pop1004.json",
+  "fixtureSha256": "aebcf5fa6c77ece78f1eab5e66107ecb53fec5b98dffe1a6151d4c6726c2adb9",
+  "warm": 60,
+  "steps": 300,
+  "speed": 4,
+  "stepSeconds": 0.03333333333333333,
+  "targetGameSecondsPerWallSecond": 2.4,
+  "parity": {
+    "poseStreamSha256": true,
+    "saveSha256": true,
+    "resumedSaveSha256": true,
+    "freight": true,
+    "selections": true,
+    "preferences": true
+  },
+  "runs": [
+    {
+      "mode": "main",
+      "wallMs": 10012.899999976158,
+      "gameSeconds": 23.999999996158294,
+      "achievedGameSpeed": 3.99484664719436,
+      "emptyPageRafGapsMs": {
+        "count": 568,
+        "mean": 17.605024647887326,
+        "p50": 16.699999999999818,
+        "p95": 33.29999999999927,
+        "max": 50.100000000000364
+      },
+      "simulationMs": {
+        "count": 300,
+        "mean": 16.299000002145767,
+        "p50": 13.100000023841858,
+        "p95": 41.700000047683716,
+        "max": 53.299999952316284
+      },
+      "packMs": {
+        "count": 300,
+        "mean": 0.19200000206629436,
+        "p50": 0.20000004768371582,
+        "p95": 0.30000007152557373,
+        "max": 0.6000000238418579
+      },
+      "deliveryAfterPostMs": {
+        "count": 300,
+        "mean": 0.010664876302083333,
+        "p50": 0,
+        "p95": 0.10009765625,
+        "max": 0.199951171875
+      },
+      "latenessAfterScheduledStartMs": {
+        "count": 300,
+        "mean": 18.346333359479907,
+        "p50": 14.700000047683716,
+        "p95": 43.06666664282602,
+        "max": 58.76666669050792
+      },
+      "positionBytesPerStep": 12048,
+      "poseStreamSha256": "a628d9186527259400fbaa597cdc79918d3ead63812172ddae0fe8969e18a252",
+      "saveSha256": "90a8e6041c638777a645da45a007714708343d0803e667ba2ee74cfbd363ea3e",
+      "resumedSaveSha256": "c27a23cf24be94e7807f36f225a8e23a154f10d15eabce960c4f4b9dddbbf190",
+      "reloadExact": true,
+      "freight": {
+        "start": {
+          "carriers": 39,
+          "deliveries": 131193,
+          "orders": 400,
+          "sha256": "cfee99df726bb3fe241a649cfdd22301132f6de1088d19100466f0fbab4b7401"
+        },
+        "end": {
+          "carriers": 29,
+          "deliveries": 131242,
+          "orders": 403,
+          "sha256": "09bc7a6d5bb0d7b73dd065abdf895d1f38538113344f3197b880ded5a39ed358"
+        },
+        "deliveredAmounts": {
+          "food": 85.6940599999507,
+          "faith": 36.10070219106274,
+          "prestige": 4.419999999954598
+        }
+      },
+      "selections": [
+        {
+          "revision": 160,
+          "resident": {
+            "id": 1911,
+            "name": "Энлил 160 Старейшина",
+            "phase": "toDistrictStore",
+            "home": "32,47",
+            "cargo": {
+              "food": 2.4173247754298473
+            },
+            "x": 39.5,
+            "y": 43.75050184983843
+          }
+        },
+        {
+          "revision": 260,
+          "resident": {
+            "id": 1911,
+            "name": "Энлил 160 Старейшина",
+            "phase": "toDistrictStore",
+            "home": "32,47",
+            "cargo": {
+              "food": 2.4173247754298473
+            },
+            "x": 39.5,
+            "y": 41.96302311248227
+          }
+        }
+      ],
+      "preferences": [
+        {
+          "revision": 160,
+          "enabled": false
+        },
+        {
+          "revision": 260,
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "mode": "worker",
+      "wallMs": 10011.299999952316,
+      "gameSeconds": 23.999999996158294,
+      "achievedGameSpeed": 3.9954851012143955,
+      "emptyPageRafGapsMs": {
+        "count": 601,
+        "mean": 16.666056572379368,
+        "p50": 16.700000000000728,
+        "p95": 16.700000000000728,
+        "max": 16.80000000000291
+      },
+      "simulationMs": {
+        "count": 300,
+        "mean": 17.459333329995474,
+        "p50": 13.100000023841858,
+        "p95": 43.10000002384186,
+        "max": 127.10000002384186
+      },
+      "packMs": {
+        "count": 300,
+        "mean": 0.19700000564257303,
+        "p50": 0.20000004768371582,
+        "p95": 0.3999999761581421,
+        "max": 1.2999999523162842
+      },
+      "deliveryAfterPostMs": {
+        "count": 300,
+        "mean": 0.37414469401041667,
+        "p50": 0.400146484375,
+        "p95": 0.5,
+        "max": 0.80029296875
+      },
+      "latenessAfterScheduledStartMs": {
+        "count": 300,
+        "mean": 23.55399995525678,
+        "p50": 15.5,
+        "p95": 65.06666664282602,
+        "max": 143.76666657130045
+      },
+      "positionBytesPerStep": 12048,
+      "poseStreamSha256": "a628d9186527259400fbaa597cdc79918d3ead63812172ddae0fe8969e18a252",
+      "saveSha256": "90a8e6041c638777a645da45a007714708343d0803e667ba2ee74cfbd363ea3e",
+      "resumedSaveSha256": "c27a23cf24be94e7807f36f225a8e23a154f10d15eabce960c4f4b9dddbbf190",
+      "reloadExact": true,
+      "freight": {
+        "start": {
+          "carriers": 39,
+          "deliveries": 131193,
+          "orders": 400,
+          "sha256": "cfee99df726bb3fe241a649cfdd22301132f6de1088d19100466f0fbab4b7401"
+        },
+        "end": {
+          "carriers": 29,
+          "deliveries": 131242,
+          "orders": 403,
+          "sha256": "09bc7a6d5bb0d7b73dd065abdf895d1f38538113344f3197b880ded5a39ed358"
+        },
+        "deliveredAmounts": {
+          "food": 85.6940599999507,
+          "faith": 36.10070219106274,
+          "prestige": 4.419999999954598
+        }
+      },
+      "selections": [
+        {
+          "revision": 160,
+          "resident": {
+            "id": 1911,
+            "name": "Энлил 160 Старейшина",
+            "phase": "toDistrictStore",
+            "home": "32,47",
+            "cargo": {
+              "food": 2.4173247754298473
+            },
+            "x": 39.5,
+            "y": 43.75050184983843
+          }
+        },
+        {
+          "revision": 260,
+          "resident": {
+            "id": 1911,
+            "name": "Энлил 160 Старейшина",
+            "phase": "toDistrictStore",
+            "home": "32,47",
+            "cargo": {
+              "food": 2.4173247754298473
+            },
+            "x": 39.5,
+            "y": 41.96302311248227
+          }
+        }
+      ],
+      "preferences": [
+        {
+          "revision": 160,
+          "enabled": false
+        },
+        {
+          "revision": 260,
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "mode": "worker",
+      "wallMs": 10009.5,
+      "gameSeconds": 23.999999996158294,
+      "achievedGameSpeed": 3.996203605934079,
+      "emptyPageRafGapsMs": {
+        "count": 601,
+        "mean": 16.66605657237936,
+        "p50": 16.69999999999709,
+        "p95": 16.700000000004366,
+        "max": 16.80000000000291
+      },
+      "simulationMs": {
+        "count": 300,
+        "mean": 15.388333335717519,
+        "p50": 12.399999976158142,
+        "p95": 39.199999928474426,
+        "max": 49.5
+      },
+      "packMs": {
+        "count": 300,
+        "mean": 0.16799999912579855,
+        "p50": 0.19999992847442627,
+        "p95": 0.2999999523162842,
+        "max": 0.3999999761581421
+      },
+      "deliveryAfterPostMs": {
+        "count": 300,
+        "mean": 0.46213623046875,
+        "p50": 0.5,
+        "p95": 0.500244140625,
+        "max": 0.600341796875
+      },
+      "latenessAfterScheduledStartMs": {
+        "count": 300,
+        "mean": 17.319000022808712,
+        "p50": 14.100000023841858,
+        "p95": 41.033333381019474,
+        "max": 50.7333333094939
+      },
+      "positionBytesPerStep": 12048,
+      "poseStreamSha256": "a628d9186527259400fbaa597cdc79918d3ead63812172ddae0fe8969e18a252",
+      "saveSha256": "90a8e6041c638777a645da45a007714708343d0803e667ba2ee74cfbd363ea3e",
+      "resumedSaveSha256": "c27a23cf24be94e7807f36f225a8e23a154f10d15eabce960c4f4b9dddbbf190",
+      "reloadExact": true,
+      "freight": {
+        "start": {
+          "carriers": 39,
+          "deliveries": 131193,
+          "orders": 400,
+          "sha256": "cfee99df726bb3fe241a649cfdd22301132f6de1088d19100466f0fbab4b7401"
+        },
+        "end": {
+          "carriers": 29,
+          "deliveries": 131242,
+          "orders": 403,
+          "sha256": "09bc7a6d5bb0d7b73dd065abdf895d1f38538113344f3197b880ded5a39ed358"
+        },
+        "deliveredAmounts": {
+          "food": 85.6940599999507,
+          "faith": 36.10070219106274,
+          "prestige": 4.419999999954598
+        }
+      },
+      "selections": [
+        {
+          "revision": 160,
+          "resident": {
+            "id": 1911,
+            "name": "Энлил 160 Старейшина",
+            "phase": "toDistrictStore",
+            "home": "32,47",
+            "cargo": {
+              "food": 2.4173247754298473
+            },
+            "x": 39.5,
+            "y": 43.75050184983843
+          }
+        },
+        {
+          "revision": 260,
+          "resident": {
+            "id": 1911,
+            "name": "Энлил 160 Старейшина",
+            "phase": "toDistrictStore",
+            "home": "32,47",
+            "cargo": {
+              "food": 2.4173247754298473
+            },
+            "x": 39.5,
+            "y": 41.96302311248227
+          }
+        }
+      ],
+      "preferences": [
+        {
+          "revision": 160,
+          "enabled": false
+        },
+        {
+          "revision": 260,
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "mode": "main",
+      "wallMs": 10011.5,
+      "gameSeconds": 23.999999996158294,
+      "achievedGameSpeed": 3.9954052832839393,
+      "emptyPageRafGapsMs": {
+        "count": 574,
+        "mean": 17.42108013937282,
+        "p50": 16.69999999999709,
+        "p95": 16.80000000000291,
+        "max": 50
+      },
+      "simulationMs": {
+        "count": 300,
+        "mean": 15.235,
+        "p50": 12.299999952316284,
+        "p95": 40.199999928474426,
+        "max": 51.5
+      },
+      "packMs": {
+        "count": 300,
+        "mean": 0.1700000015894572,
+        "p50": 0.19999992847442627,
+        "p95": 0.2999999523162842,
+        "max": 0.3999999761581421
+      },
+      "deliveryAfterPostMs": {
+        "count": 300,
+        "mean": 0.0033341471354166666,
+        "p50": 0,
+        "p95": 0,
+        "max": 0.10009765625
+      },
+      "latenessAfterScheduledStartMs": {
+        "count": 300,
+        "mean": 16.976333358685174,
+        "p50": 13.800000071525574,
+        "p95": 41.43333335717762,
+        "max": 51.36666671434796
+      },
+      "positionBytesPerStep": 12048,
+      "poseStreamSha256": "a628d9186527259400fbaa597cdc79918d3ead63812172ddae0fe8969e18a252",
+      "saveSha256": "90a8e6041c638777a645da45a007714708343d0803e667ba2ee74cfbd363ea3e",
+      "resumedSaveSha256": "c27a23cf24be94e7807f36f225a8e23a154f10d15eabce960c4f4b9dddbbf190",
+      "reloadExact": true,
+      "freight": {
+        "start": {
+          "carriers": 39,
+          "deliveries": 131193,
+          "orders": 400,
+          "sha256": "cfee99df726bb3fe241a649cfdd22301132f6de1088d19100466f0fbab4b7401"
+        },
+        "end": {
+          "carriers": 29,
+          "deliveries": 131242,
+          "orders": 403,
+          "sha256": "09bc7a6d5bb0d7b73dd065abdf895d1f38538113344f3197b880ded5a39ed358"
+        },
+        "deliveredAmounts": {
+          "food": 85.6940599999507,
+          "faith": 36.10070219106274,
+          "prestige": 4.419999999954598
+        }
+      },
+      "selections": [
+        {
+          "revision": 160,
+          "resident": {
+            "id": 1911,
+            "name": "Энлил 160 Старейшина",
+            "phase": "toDistrictStore",
+            "home": "32,47",
+            "cargo": {
+              "food": 2.4173247754298473
+            },
+            "x": 39.5,
+            "y": 43.75050184983843
+          }
+        },
+        {
+          "revision": 260,
+          "resident": {
+            "id": 1911,
+            "name": "Энлил 160 Старейшина",
+            "phase": "toDistrictStore",
+            "home": "32,47",
+            "cargo": {
+              "food": 2.4173247754298473
+            },
+            "x": 39.5,
+            "y": 41.96302311248227
+          }
+        }
+      ],
+      "preferences": [
+        {
+          "revision": 160,
+          "enabled": false
+        },
+        {
+          "revision": 260,
+          "enabled": true
+        }
+      ]
+    }
+  ]
+}
