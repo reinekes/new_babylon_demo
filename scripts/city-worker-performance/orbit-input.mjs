@@ -64,7 +64,7 @@ async function exercise({send, evaluate, waitFor, errors}) {
   return {dx,dy,before,after};
  }
  await seedCity({send,evaluate,waitFor},server.origin,fixture);
- await send('Page.navigate',{url:server.origin+'/'+(mode==='worker'?'?simulation=worker':'')});
+ await send('Page.navigate',{url:server.origin+'/'+('?simulation='+mode)});
  await waitFor(`${observer}?.loaded && orbitQA.renderer.layersReady && orbitQA.renderer.mode==='3d'`);
  assert.deepEqual(await evaluate('[orbitQA.state.citizens.length,orbitQA.state.buildings.length,orbitQA.paused]'),
    [source.citizens.length,source.buildings.length,true]);

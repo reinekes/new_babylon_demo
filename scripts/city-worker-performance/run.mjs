@@ -18,7 +18,7 @@ try {
     const city=saved.state||saved;
     const options={population:city.citizens.length,buildings:city.buildings.length,orbit:process.env.NB_CAMERA==='orbit'};
     await seedCity(browser,server.origin,savePath);
-    const query=mode==='worker'?'simulation=worker':'';
+    const query=process.env.NB_AUTO_SIMULATION==='1'?'':'simulation='+mode;
     await browser.send('Page.navigate',{url:server.origin+'/?'+query});
     await browser.waitFor('Boolean(globalThis.cityPerf)');
     const r=await browser.evaluate('('+measure.toString()+')('+Number(process.env.NB_SECONDS||60)+','+JSON.stringify(mode)+','+JSON.stringify(options)+')');

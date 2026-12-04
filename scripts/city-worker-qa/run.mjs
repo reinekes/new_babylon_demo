@@ -82,7 +82,7 @@ async function run(mode){
       const {createSaveLibrary}=await import('/save-library.js');
       return (await createSaveLibrary().create(JSON.stringify(raw),'QA B')).id;
     })()`);
-    const url=host.origin+'/'+(mode==='worker'?'?simulation=worker':'');
+    const url=host.origin+'/'+('?simulation='+mode);
     await send('Page.navigate',{url});
     await waitFor('globalThis.workerQA?.state().loaded&&workerQA.state().people===1004');
     const original=await snapshot();

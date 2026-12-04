@@ -151,11 +151,21 @@ const desiredRoles=new Map();
 const entityAt=(x,y)=>state.buildings.find(b=>b.x===x&&b.y===y)||(state.roads||[]).find(b=>b.x===x&&b.y===y);
 const entityName=b=>b.type==='road'?'Участок дороги':buildingPresentation(state,b).name;
 let state=useOneDayCalendar(createNewCity({centeredStart:true})),loaded=false,storageOK=true,corrupt=false,legacyRaw=null;
-const citySimulation=createCitySimulation({trackLifeArchive:true,enabled:new URLSearchParams(location.search).get('simulation')==='worker',advance:advanceFrame});
+const simulationQuery=new URLSearchParams(location.search);
+const simulationMode=simulationQuery.get('simulation');
+const makeCitySimulation=enabled=>createCitySimulation({enabled,trackLifeArchive:true,advance:advanceFrame});
+let citySimulation=makeCitySimulation(simulationMode==='worker');
+let automaticSimulation=simulationMode===null&&simulationQuery.get('view')!=='2d'&&typeof Worker==='function';
+function startLargeCitySimulation(){
+ if(!automaticSimulation||state.citizens.length<500)return false;
+ automaticSimulation=false;
+ citySimulation=makeCitySimulation(true);
+ return citySimulation.enabled;
+}
 const saveLibrary=createSaveLibrary();
 const autosave=createAutosave({key,local:()=>localStorage,library:saveLibrary});
 window.addEventListener('storage',event=>autosave.observeStorage(event));
-try{const raw=await autosave.read();if(raw){const saved=decode(raw);if(saved){state=enableCareerRules(useOneDayCalendar(saved));if(citySimulation.enabled)syncCitizens(state);loaded=true;if(JSON.parse(raw).version<22)legacyRaw=raw;}else corrupt=true;}}catch{storageOK=false;}
+try{const raw=await autosave.read();if(raw){const saved=decode(raw);if(saved){state=enableCareerRules(useOneDayCalendar(saved));startLargeCitySimulation();if(citySimulation.enabled)syncCitizens(state);loaded=true;if(JSON.parse(raw).version<22)legacyRaw=raw;}else corrupt=true;}}catch{storageOK=false;}
 let savesUI=null,switchingCity=false,citySwitchRevision=0,cityWriteController=null,saveRevision=0;
 let autosaveStatus='';
 let encyclopediaUI=null,encyclopediaRequest=0;
@@ -2206,7 +2216,7 @@ async function replaceCity(next,{fresh=false}={}){
   const nextState=enableCareerRules(useOneDayCalendar(next));
   cityWriteController=new AbortController();
   const backend=await autosave.write(encode(nextState),legacyRaw,cityWriteController.signal);
-  cityWriteController=null;state=nextState;loaded=true;legacyRaw=null;resetCityPresentation();markSaved(backend);if(citySimulation.enabled)syncCitizens(state);update();
+  cityWriteController=null;state=nextState;loaded=true;legacyRaw=null;resetCityPresentation();markSaved(backend);startLargeCitySimulation();if(citySimulation.enabled)syncCitizens(state);update();
   if(fresh)intro();else{toast('Город загружен. Предыдущая история лежит в архиве. Нажми ▶, чтобы продолжить.');checkDialogs();}
  }finally{cityWriteController=null;switchingCity=false;}
 }
@@ -2301,6 +2311,7 @@ function ceremonyPresentation(){
  if(ceremonyNotice.textContent!==action)ceremonyNotice.textContent=action;
 }
 function frame(now){
+ if(startLargeCitySimulation())syncCitizens(state);
  // Keep camera input responsive while a worker owns the next simulation interval.
  // The next full frame accounts for the complete elapsed time, exactly once.
  const pending=citySimulation.calculating;
