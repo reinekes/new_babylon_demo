@@ -1,0 +1,18 @@
+{
+  "gameCommit": "8540cbf9a4c45f6af37c02c631eaf19a5c92012b",
+  "release": "depot-family-memorial-20261205",
+  "nodeTests": {
+    "passed": 2486,
+    "failed": 0
+  },
+  "pythonTests": {
+    "passed": 7,
+    "failed": 0
+  },
+  "workerBytes": 776991,
+  "workerReproducible": true,
+  "review": "No actionable findings for depot outbound, relocation, memorial-water fixes",
+  "save336FullPersistentStateIdentical": true,
+  "webglEvidence": "webgl-memorial-recovery.json",
+  "goal1000Complete": false
+}

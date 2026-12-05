@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-05",
+  "url": "http://127.0.0.1:8096/",
+  "source": "attempt-10/failed-save.json",
+  "gameCommit": "8540cbf9",
+  "importAccepted": true,
+  "loadedPopulation": 336,
+  "loadedCapacity": 724,
+  "loadedYear": 52,
+  "paused": true,
+  "consoleErrors": [],
+  "note": "Native UI import and load. This is not a 1000-resident or 4x performance check."
+}
