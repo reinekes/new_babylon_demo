@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-05",
+  "attempt": 12,
+  "reviewedFiles": [
+    "attempt-12/run.mjs",
+    "attempt-12/irrigation-plan.mjs",
+    "attempt-12/founders.json",
+    "attempt-12/actions.ndjson"
+  ],
+  "independentReview": true,
+  "directGameStateEditsFound": false,
+  "instantBuildsFound": false,
+  "foundersMatchNativeGenerator": true,
+  "nativeStart": {
+    "population": 12,
+    "food": 100,
+    "faith": 1000,
+    "seed": 1524547168,
+    "mode": "mature"
+  },
+  "actionTimeMonotonic": true,
+  "scope": "Current script and recorded journal; scripts evolved during playtest. Headless advanceFrame(.1,25) is not FPS evidence."
+}

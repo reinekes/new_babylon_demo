@@ -1,0 +1,57 @@
+{
+  "checkedAt": "2026-12-05T18:10:29.310973+00:00",
+  "release": "depot-family-memorial-20261205",
+  "files": [
+    {
+      "path": "index.html",
+      "match": true,
+      "sha256": "34abd2a9b0df6100a57b091bd4cb25835302f9a936b62301b6131909a11d68c3"
+    },
+    {
+      "path": "workforce.js",
+      "match": true,
+      "sha256": "9ed618bf7ccc8606a87ac093c5f50211e104377da7bf1f2c91ed9c58af21de1a"
+    },
+    {
+      "path": "demography.js",
+      "match": true,
+      "sha256": "e7b033f5d0ff830e2bc4a63111261921d5664508753c0f1310a4e351e9b1921a"
+    },
+    {
+      "path": "desert-funeral.js",
+      "match": true,
+      "sha256": "e0033f3f62424d027a28c6c8022e79bd5385c351061e78e58e676b7cabe2ef4e"
+    },
+    {
+      "path": "water.js",
+      "match": true,
+      "sha256": "55aba1de8f9aa17e885a108a0d0aaa1be69c44e5bfa8e6279a569253136ff96d"
+    },
+    {
+      "path": "life-analytics.js",
+      "match": true,
+      "sha256": "dc86a5db850aca73f4991cc592f12929dd62d66663e741abce8847b2c6ee5c2b"
+    },
+    {
+      "path": "city-simulation.js",
+      "match": true,
+      "sha256": "13f653d8feedd8d15ce0803546c992b72fe58b5f5019224743348e3eac1b49a4"
+    },
+    {
+      "path": "game-worker/city-simulation-worker.js",
+      "match": true,
+      "sha256": "40b705e33f116ef22a10ec98fbd0944e9685bb47a089973698d2e123123b76c6"
+    },
+    {
+      "path": "docs/versions/2026-12-05-02.md",
+      "match": true,
+      "sha256": "6e4efe9cf289619615e831911b0f7a5348fd0ac6eb21a3d59f0be50e0216ef89"
+    },
+    {
+      "path": "docs/playtest/2026-12-05/fixes-and-1000.md",
+      "match": true,
+      "sha256": "8528bfbb825c85eeb74fc2577c0135ee072aea3e6ff1b9ee6982a729883c415f"
+    }
+  ],
+  "allMatch": true
+}

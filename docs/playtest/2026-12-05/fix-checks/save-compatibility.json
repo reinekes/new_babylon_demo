@@ -1,0 +1,37 @@
+{
+  "gameCommit": "59fcb03e4e267f001411a2cfb2375fa4708b96b1",
+  "checks": [
+    {
+      "file": "attempt-3/first-failed-save.json",
+      "population": 100,
+      "accepted": true,
+      "identitiesAndCargoIdentical": true,
+      "resourcesIdentical": true,
+      "inputSha256": "285e38c929c68b538031850a983781be210ccc49f1918a820fb4d02ec434611f"
+    },
+    {
+      "file": "attempt-4/failed-save.json",
+      "population": 206,
+      "accepted": true,
+      "identitiesAndCargoIdentical": true,
+      "resourcesIdentical": true,
+      "inputSha256": "744a7c311ff5922d1acc655491ad18e0bf0ede1f6d366260147f85b381542d89"
+    },
+    {
+      "file": "attempt-10/failed-save.json",
+      "population": 336,
+      "accepted": true,
+      "identitiesAndCargoIdentical": true,
+      "resourcesIdentical": true,
+      "inputSha256": "0eabd411271d25c1a68f58e9fa0cf90962456241efc70ccb1c367c498b57517b"
+    },
+    {
+      "file": "attempt-8/failed-save.json",
+      "population": 208,
+      "accepted": true,
+      "identitiesAndCargoIdentical": true,
+      "resourcesIdentical": true,
+      "inputSha256": "587050f929113749257fa2eaba7c04b6ec7f5c9c64ad19ee65c621d9ab8ef7a6"
+    }
+  ]
+}
