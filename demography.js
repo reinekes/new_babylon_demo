@@ -83,8 +83,12 @@ export function advanceGenerations(s,recover=()=>{}){
   }
   return choice;
  };
+ const relocationOpen=!s.funeral||s.funeral.scope==='family';
+ const mournerHomes=new Set(s.funeral?.scope==='family'?s.funeral.actors.map(a=>living.get(a.id)?.home).filter(Boolean):[]);
  const moveInto=(family,house)=>{
   const destination=buildingKey(house);
+  // Relatives keep their original homes and return destinations throughout the rite.
+  if(mournerHomes.has(destination)||family.some(c=>mournerHomes.has(c.home)))return false;
   if(householdMoveActivityReason(s,family,destination))return false;
   const origins=new Set(family.map(c=>c.home).filter(key=>key!==destination));
   for(const key of origins){
@@ -106,7 +110,7 @@ export function advanceGenerations(s,recover=()=>{}){
   }
   return true;
  };
- if(!s.funeral)for(const a of s.citizens.filter(c=>c.sex==='f'&&c.partner!==null)){
+ if(relocationOpen)for(const a of s.citizens.filter(c=>c.sex==='f'&&c.partner!==null)){
   const partner=living.get(a.partner);if(!partner)continue;
   const current=homes.get(a.home)||[];
   const reserved=reservedHomes.get(a.id)||reservedHomes.get(partner.id);
@@ -132,7 +136,7 @@ export function advanceGenerations(s,recover=()=>{}){
   news(s,'Семья обрела дом',`${citizenName(a.id)} и ${citizenName(partner.id)} поселились в доме ${buildingKey(house)}.`);
  }
  const reviewed=new Set();
- if(!s.funeral&&emptyHomes.size)for(const adult of s.citizens){
+ if(relocationOpen&&emptyHomes.size)for(const adult of s.citizens){
   if(adult.age<16||adult.partner!==null||reviewed.has(adult.id))continue;
   const courtyard=homes.get(adult.home);
   const family=[adult];
