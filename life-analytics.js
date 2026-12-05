@@ -188,7 +188,10 @@ export function validateLifeAnalytics(s){
  for(const c of s.citizens||[]){
   const m=c.memorialMove;if(m===undefined)continue;
   const record=ids.get(m?.id);
-  if(!m||!record?.memorial||!isStrictSumer(s)||c.age<16||!integer(m.id)||carried.has(m.id)||!isMemorialRelative(record,c)||record.memorial.home!==m.source||m.target!==c.home||m.target===m.source||!['toHome','blocked'].includes(c.phase))return false;
+  // Older family rites could release a memorial courier into a household water
+  // trip. Keep both physical loads until that trip actually returns home.
+  const ownWater=c.phase==='waterTrip'&&c.waterTrip?.station===null&&c.waterTrip.origin===c.home&&c.waterTrip.target===c.home;
+  if(!m||!record?.memorial||!isStrictSumer(s)||c.age<16||!integer(m.id)||carried.has(m.id)||!isMemorialRelative(record,c)||record.memorial.home!==m.source||m.target!==c.home||m.target===m.source||!['toHome','blocked'].includes(c.phase)&&!ownWater)return false;
   const linked=m.sourceId!==undefined||m.targetId!==undefined;
   if(linked&&(!integer(m.sourceId)||m.sourceId===0||!integer(m.targetId)||m.targetId===0||m.sourceId===m.targetId||
    record.memorial.homeId!==m.sourceId||

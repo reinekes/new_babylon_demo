@@ -98,7 +98,7 @@ function initializeDesertFuneral(s,deceased,{family=false,legacyRite=false}={}){
  const partners=new Set(deceased.map(d=>d.partner).filter(id=>id!=null));
  const participants=family?s.citizens.filter(c=>
   c.age>=16&&(parents.has(c.id)||partners.has(c.id)||deadIds.has(c.partner)||c.parents?.some(id=>deadIds.has(id)||parents.has(id)))&&
-  c.clothingTarget===undefined&&!c.waterTrip&&!c.craftSite&&!c.seedField&&!c.pantryTrip&&
+  c.clothingTarget===undefined&&!c.waterTrip&&!c.memorialMove&&!c.craftSite&&!c.seedField&&!c.pantryTrip&&
   !Object.values(c.cargo||{}).some(n=>n>0)&&!Object.values(c.buildCargo||{}).some(n=>n>0)&&
   (legacyRite||nav.route(c,gather).length)).slice(0,4):s.citizens;
  // The procession moves participants away from their fishing stance. Their

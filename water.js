@@ -1,3 +1,4 @@
+import {finishMemorialMove} from './life-analytics.js';
 import {workRate} from './wellbeing.js';
 import {toolWorkMultiplier,wearWorkTool} from './axe-kit.js';
 import {motionRateFor} from './calendar.js';
@@ -131,7 +132,7 @@ export function initializeWater(s){
   house.waterDelivered??=house.water;
  }
 }
-function eligible(c){return c.age>=16&&c.health>20&&!c.clinic&&!c.school&&!c.waterTrip&&!c.pantryTrip&&!c.craftSite&&!c.seedField&&c.clothingTarget===undefined&&!c.districtJob&&!c.tradeJob&&!c.saleJob&&!Object.values(c.cargo||{}).some(n=>n>0)&&!Object.values(c.buildCargo||{}).some(n=>n>0);}
+function eligible(c){return c.age>=16&&c.health>20&&!c.clinic&&!c.school&&!c.memorialMove&&!c.waterTrip&&!c.pantryTrip&&!c.craftSite&&!c.seedField&&c.clothingTarget===undefined&&!c.districtJob&&!c.tradeJob&&!c.saleJob&&!Object.values(c.cargo||{}).some(n=>n>0)&&!Object.values(c.buildCargo||{}).some(n=>n>0);}
 // Read-only hint for the 3D presentation. Preparing a rig never schedules a
 // water trip or reserves a vessel; advanceWater still decides who leaves.
 export function nearTermWaterCouriers(s,lookAhead=18){
@@ -296,7 +297,7 @@ function advanceTrip(s,c,dt,nav,targetsByKey){
    const amount=Math.min(t.load,Math.max(0,targetCapacity(s,b)-targetStock(b)));
    if(isResidence(b))b.water+=amount;else if(b.type==='cowshed')b.dairy.water+=amount;else if(isArtisan(b))b.artisan.water+=amount;else b.brickmaking.water+=amount;b.waterDelivered=(b.waterDelivered||0)+amount;
    if(amount>0&&t.station&&s.creatorMaterials)recordCreatorUse(s,s.buildings.find(site=>site.type==='waterpoint'&&buildingKey(site)===t.station));recordCitizenDelivery(s,c,{water:amount});t.load-=amount;recordDepthSupply(s,c,b,amount);recordNeighborWaterFact(s,c,b,t,amount);confirmFirstWaterHelp(s,c,b,amount);confirmProjectWater(s,c,t.station,b,amount);
-   if(t.origin!==t.target){const back=roadRoute(nav,t.target,t.origin,c.id);if(!back)return;setRoute(t,back,'return',c);}else finish(s,c);
+   if(t.origin!==t.target){const back=roadRoute(nav,t.target,t.origin,c.id);if(!back)return;setRoute(t,back,'return',c);}else{if(t.target===c.home)finishMemorialMove(s,c);finish(s,c);}
    if(!c.waterTrip)return;continue;
   }
   if(t.fire&&t.load>eps){
