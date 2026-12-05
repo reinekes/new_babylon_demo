@@ -1,0 +1,66 @@
+{
+  "variant": "baseline",
+  "initial": {
+    "time": 33840,
+    "pop": 423,
+    "health": 99.19016614244282,
+    "hunger": 1.570238918222629,
+    "missed": 17,
+    "starved": 0,
+    "delivered": 44421.71174484091,
+    "pantry": 2219.6000265361454,
+    "output": 91.79728000000011,
+    "jobs": 49
+  },
+  "days": [
+    {
+      "time": 33900,
+      "pop": 423,
+      "health": 99.43798080621995,
+      "hunger": 0,
+      "missed": 0,
+      "starved": 0,
+      "delivered": 44553.24888479203,
+      "pantry": 2066.9434993395903,
+      "output": 78.59085429311736,
+      "jobs": 40,
+      "valid": true
+    },
+    {
+      "time": 33960,
+      "pop": 423,
+      "health": 99.62057224462285,
+      "hunger": 0,
+      "missed": 0,
+      "starved": 0,
+      "delivered": 44754.08766333378,
+      "pantry": 1968.3295761896775,
+      "output": 67.75,
+      "jobs": 26,
+      "valid": true
+    },
+    {
+      "time": 34020,
+      "pop": 426,
+      "health": 99.75211396326664,
+      "hunger": 0,
+      "missed": 0,
+      "starved": 0,
+      "delivered": 45053.838696542705,
+      "pantry": 1917.2009207621893,
+      "output": 178.0766415429597,
+      "jobs": 40,
+      "valid": true
+    }
+  ],
+  "frames": 120,
+  "elapsedMs": 9408.425167,
+  "stats": {
+    "foodPickups": 104,
+    "foodLoad": 982.625170395157,
+    "tiny": 10,
+    "maxConservationError": 4.547473508864641e-13,
+    "released": 0,
+    "guardViolations": 0
+  }
+}

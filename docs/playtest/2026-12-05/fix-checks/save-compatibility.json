@@ -1,5 +1,5 @@
 {
-  "gameCommit": "59fcb03e4e267f001411a2cfb2375fa4708b96b1",
+  "gameCommit": "cc934a650cbd1cedce42c1e3a22385b88ea52cf0",
   "checks": [
     {
       "file": "attempt-3/first-failed-save.json",
@@ -32,6 +32,14 @@
       "identitiesAndCargoIdentical": true,
       "resourcesIdentical": true,
       "inputSha256": "587050f929113749257fa2eaba7c04b6ec7f5c9c64ad19ee65c621d9ab8ef7a6"
+    },
+    {
+      "file": "attempt-13/failed-save.json",
+      "population": 20,
+      "accepted": true,
+      "identitiesAndCargoIdentical": true,
+      "resourcesIdentical": true,
+      "inputSha256": "18395a382279e0fcec992369605bea4296e3f82f938bd94fdaecbc5fcf6bfaa6"
     }
   ]
 }

@@ -1,0 +1,62 @@
+{
+  "checkedAt": "2026-12-05T18:34:02.075416+00:00",
+  "release": "unstarted-funeral-recovery-20261205",
+  "files": [
+    {
+      "path": "engine.js",
+      "match": true,
+      "sha256": "88f1451072743f95d58e8a163d7157f690ea668c63ad3b7a262b29242d4e44ff"
+    },
+    {
+      "path": "index.html",
+      "match": true,
+      "sha256": "f9240da5bcb1ecd244daf04bc0d833ef19a9dc3ad7c07bdf9059cec891ac02d5"
+    },
+    {
+      "path": "workforce.js",
+      "match": true,
+      "sha256": "9ed618bf7ccc8606a87ac093c5f50211e104377da7bf1f2c91ed9c58af21de1a"
+    },
+    {
+      "path": "demography.js",
+      "match": true,
+      "sha256": "e7b033f5d0ff830e2bc4a63111261921d5664508753c0f1310a4e351e9b1921a"
+    },
+    {
+      "path": "desert-funeral.js",
+      "match": true,
+      "sha256": "20ffd4a9794909cbff30b534c4a2e26a48781576d295c3f851f22d9cbd93484b"
+    },
+    {
+      "path": "water.js",
+      "match": true,
+      "sha256": "55aba1de8f9aa17e885a108a0d0aaa1be69c44e5bfa8e6279a569253136ff96d"
+    },
+    {
+      "path": "life-analytics.js",
+      "match": true,
+      "sha256": "dc86a5db850aca73f4991cc592f12929dd62d66663e741abce8847b2c6ee5c2b"
+    },
+    {
+      "path": "city-simulation.js",
+      "match": true,
+      "sha256": "25b603afecfee16d7673cb5947d9cfd0c23b7c2b6524385d7a0315ed0bfb44ba"
+    },
+    {
+      "path": "game-worker/city-simulation-worker.js",
+      "match": true,
+      "sha256": "40b705e33f116ef22a10ec98fbd0944e9685bb47a089973698d2e123123b76c6"
+    },
+    {
+      "path": "docs/versions/2026-12-05-03.md",
+      "match": true,
+      "sha256": "60732a5cfcbcbb46c8166079f903b67fb2ce46b41b0679348f8d45eaab841d2d"
+    },
+    {
+      "path": "docs/playtest/2026-12-05/fixes-and-1000.md",
+      "match": true,
+      "sha256": "66066ed12426500ea48d625c4f35597d9c993f74e2fe87c949cdf3aa2b1cd7e1"
+    }
+  ],
+  "allMatch": true
+}
