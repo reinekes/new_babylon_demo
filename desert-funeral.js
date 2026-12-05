@@ -639,3 +639,23 @@ export function validateDesertFuneral(s){
  // The legacy structural validator also checks every route and deceased identity.
  const valid=validateLegacyDesertFuneral({...s,funeral:legacy});if(valid)navigation.set(f,navigator(s,f.gather,.19));return valid;
 }
+
+// Older builds allowed a new site across a prepared family procession. Only
+// replan a body route which has never begun; all recorded participants stay put.
+export function recoverUnstartedFuneralRoute(s){
+ const f=s.funeral;
+ if(f?.style!=='desert'||f.scope!=='family'||f.ritualVersion!==4||f.stage!=='gathering'||
+  f.bierRouteIndex!==0||f.batch!==0||f.laid!==0||!Array.isArray(f.bierProgress)||!f.bierProgress.length||
+  f.bierProgress.some(p=>p!==0)||!f.coffin||!f.gather||f.coffin.x!==f.gather.x||f.coffin.y!==f.gather.y)return false;
+ const beforeSites={...s,buildings:s.buildings.filter(b=>b.construction?.kind!=='new')};
+ if(beforeSites.buildings.length===s.buildings.length||!validateDesertFuneral(beforeSites))return false;
+ const entry=navigator(s,f.gather),clear=route=>route.every((p,i)=>entry.free(p)&&(!i||entry.clear(route[i-1],p)));
+ // No actor position, approach, departure, or completed building may be repaired.
+ if(f.actors.some(a=>{const c=s.citizens.find(c=>c.id===a.id);return !c||c.waterTrip||c.pantryFood>0||c.seedFood>0||c.clothingLoad>0||Object.values(c.cargo||{}).some(n=>n>0)||Object.values(c.buildCargo||{}).some(n=>n>0)||!entry.free(c)||!clear(a.route)||a.departure!==null&&!clear(a.departure);})||clear(f.procession))return false;
+ const route=navigator(s,f.gather,.19).route(f.gather,f.boundary);
+ const candidate={...f,procession:route};
+ if(!route.length||!validateDesertFuneral({...s,funeral:candidate}))return false;
+ f.procession=route;
+ navigation.delete(f);ritualLayouts.delete(f);
+ return true;
+}

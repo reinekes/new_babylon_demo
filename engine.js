@@ -104,7 +104,7 @@ import {residentMood,initializeWellbeing,validateWellbeing,affectResidents,mourn
 import {validateHouseholds} from './households.js';
 import {initializeDemography,advanceGenerations,validateDemography} from './demography.js';
 import {startFuneral,advanceFuneral,validateFuneral} from './funerals.js';
-import {stationaryFarewellSecondsLeft,funeralPlacementReason} from './desert-funeral.js';
+import {stationaryFarewellSecondsLeft,funeralPlacementReason,recoverUnstartedFuneralRoute} from './desert-funeral.js';
 import {marketAccess,initializeTrade,advanceTrade,validateTrade} from './trading.js';
 import {classifyLegacyRoads,roadUpgradeCost,roadKey} from './roads.js';
 import {validateFootpaths} from './footpaths.js';
@@ -692,7 +692,7 @@ export function decode(raw){
   for(const k of ['memories','achievements'])if(!Array.isArray(s[k])||s[k].some(v=>typeof v!=='string'))return null;
   if(!s.divinity||!Array.isArray(s.divinity.names)||s.divinity.names.some(v=>typeof v!=='string'||v.length>100))return null;
   for(const k of Object.keys(createDivinity().domains))if(!integer(s.divinity.domains?.[k]))return null;
-  if(s.funeral===undefined||!integer(s.deaths)||!validateFuneral(s))return null;
+  if(s.funeral===undefined||!integer(s.deaths)||!validateFuneral(s)&&(!recoverUnstartedFuneralRoute(s)||!validateFuneral(s)))return null;
   for(const k of ['rating','inspirationAttempts','inspirationSuccesses'])if(!integer(s.divinity[k]))return null;
   if(s.divinity.inspirationSuccesses>s.divinity.inspirationAttempts)return null;
   if(!Array.isArray(s.news)||s.news.length>80||s.news.some(n=>typeof n.title!=='string'||typeof n.text!=='string'||!integer(n.year,1)||!integer(n.season,0,3)||typeof n.kind!=='string'))return null;
