@@ -563,6 +563,35 @@ export function goals(s){
  return list;
 }
 export const encode=s=>{if(s?.resources&&Array.isArray(s.buildings))syncInventory(s);if(Array.isArray(s?.citizens)&&Array.isArray(s.lifeAnalytics?.people))syncLifeAnalytics(s);return JSON.stringify(s);};
+// Old city reroutes could overwrite an evacuee's phase immediately after the
+// flood ended. An empty courier still at the shelter door already has a real
+// home/supply route; release only that obsolete marker, never a physical load.
+function recoverEndedFloodReroute(s,c,buildings){
+ if(!isStrictSumer(s)||s.riverFlood!==undefined||s.year%4!==0||s.season!==1||s.seasonElapsed!==0||
+  !['toHome','toDistrictSupply'].includes(c.phase)||typeof c.floodShelter!=='string'||
+  c.fireShelter||c.work||c.site||c.freightCart||c.waterTrip||c.pantryTrip||c.clothingTarget!==undefined||
+  c.craftSite||c.seedField||c.clinic||c.school||c.tradeJob||c.saleJob||c.memorialMove||
+  Object.values(c.cargo||{}).some(n=>n>0)||Object.values(c.buildCargo||{}).some(n=>n>0)||
+  !Array.isArray(c.route)||c.route.length<2||c.routeIndex!==1)return;
+ const shelter=buildings.get(c.floodShelter);
+ if(!shelter||!['house','communalHouse','shrine'].includes(shelter.type)||!isComplete(shelter))return;
+ const target=c.phase==='toHome'&&!c.districtJob?c.home:c.phase==='toDistrictSupply'&&c.districtJob?c.store:null;
+ if(!target)return;
+ const network=networkFor(s),ports=new Map(network.ports.map(p=>[buildingKey(p.building),p]));
+ const from=ports.get(c.floodShelter),to=ports.get(target),same=(a,b)=>a&&b&&Math.hypot(a.x-b.x,a.y-b.y)<1e-8;
+ const pointKey=p=>`${p?.x},${p?.y}`,nodes=new Map([...network.nodes.values()].map(p=>[pointKey(p),p]));
+ for(let i=0;i<c.route.length;i++){
+  const node=nodes.get(pointKey(c.route[i]));
+  if(!node)return;
+  if(i===0)continue;
+  const previous=nodes.get(pointKey(c.route[i-1]));
+  // startTrip repeats its starting doorstep once. Every subsequent leg
+  // must be a real edge of today's walking graph, never a saved shortcut.
+  if(i===1&&node.key===previous.key)continue;
+  if(!network.graph.get(previous.key)?.has(node.key))return;
+ }
+ if(from&&to&&same(c,from)&&same(c.route[0],c)&&same(c.route[1],c)&&same(c.route.at(-1),to))delete c.floodShelter;
+}
 export function decode(raw){
  try{
   const s=JSON.parse(raw),legacy=s?.version===1,old=s?.version<3,oldTrade=s?.version<4,oldLogistics=s?.version<5,oldMortality=s?.version<6,oldGenerations=s?.version<7,oldHouseholds=s?.version<8,oldWellbeing=s?.version<9,oldCalling=s?.version<10,oldEducation=s?.version<11,oldAgriculture=s?.version<12,oldPests=s?.version<13,oldFoodPlan=s?.version<14,oldInventory=s?.version<15,oldTextiles=s?.version<16,oldClothing=s?.version<17,oldBricks=s?.version<18,oldFiring=s?.version<19,oldMasonry=s?.version<20,oldArtisans=s?.version<22,oldGathering=s?.version<23,oldLifeAnalytics=s?.version<26,oldEcology=s?.version<27,oldBuildingInventory=s?.version<28,oldFlax=s?.version<31,oldBaskets=s?.version<32,oldMats=s?.version<33,oldCopper=s?.version<34,oldToolTypes=s?.version<35,oldJoinery=s?.version<36;
@@ -706,6 +735,7 @@ export function decode(raw){
    if(!integer(c.id)||ids.has(c.id)||!point(c)||(!isResidence(buildings.get(c.home))||!isComplete(buildings.get(c.home)))||!['craftPetition','toCollectCart','toReturnCart','toEveningGame','eveningGuest','toManualGathering','manualGathering','toCommonMeal','commonMeal','home','toWork','toWorkshop','working','toStore','returnWork','toHome','blocked','toSupply','toSite','constructing','waiting','unloading','toMarket','toSaleSupply','toSaleMarket','toPantrySupply','toPantryHome','toRest','resting','toHealer','treatment','toSchool','studying','toDistrictSupply','toDistrictStore','waterTrip','toCraftSupply','toClothesSupply','toClothesHome','festival','relic','relicGuest','awakening'].includes(c.phase))return null;
    if(c.basketCondition!==undefined&&(!isStrictSumer(s)||c.age<16||!integer(c.basketCondition,0,6)))return null;
    if(['toEveningGame','eveningGuest'].includes(c.phase)&&(!isStrictSumer(s)||c.age<16))return null;
+   if(c.floodShelter!==undefined&&c.phase!=='blocked')recoverEndedFloodReroute(s,c,buildings);
    if(c.floodShelter!==undefined&&(typeof c.floodShelter!=='string'||!/^\d+,\d+$/.test(c.floodShelter)||c.phase!=='blocked'||!isStrictSumer(s)))return null;
    if(c.fireShelter!==undefined){
     const shelter=c.fireShelter;

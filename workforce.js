@@ -2124,7 +2124,7 @@ export function rerouteCitizens(s){
  invalidateAssignments(s);syncCitizens(s);const ctx=context(s);
  for(const c of s.citizens){
   if(['festival','relic','relicGuest','awakening'].includes(c.phase))continue;
-  if(c.fireShelter)continue;
+  if(c.fireShelter||c.floodShelter)continue;
   if(waterBusy(c)){resumeWaterAtHome(s,c);continue;}
   if(c.freightCart&&!hasCargo(c)&&!hasBuildCargo(c)&&!c.districtJob)startTrip(s,c,c.freightCart,'toReturnCart',ctx);
   else if(c.commonMealTarget)returnFromCommonMeal(s,c,ctx);
