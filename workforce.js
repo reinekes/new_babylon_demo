@@ -485,6 +485,10 @@ function districtDispatcher(s,ctx,reserved,districtAssignments){
      cursors.set(key,i);
     }
     const staff=depotStaff.get(q.target);if(staff)assignFrom(staff,staffCursor,pair);
+    // Pinned courtyard porters also distribute their own stock to local
+    // homes and workshops; otherwise stocked inputs can wait beside idle staff.
+    const outgoingStaff=depotStaff.get(q.source);
+    if(n<limit&&outgoingStaff)assignFrom(outgoingStaff,staffCursor,'outgoing:'+pair);
     if(n<limit){
      if(food&&!foodCarriersBySource.has(q.source)){
       foodCarriersBySource.set(q.source,[...free].sort((a,b)=>distance(a,source)-distance(b,source)||a.id-b.id));

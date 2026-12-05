@@ -7,7 +7,7 @@ import {lifeArchiveRevision} from './life-analytics.js';
 
 // Only a committed frame belongs to the city. Handlers and saves always see
 // that frame, even when the next one is already running on another thread.
-export function createCitySimulation({enabled,advance,trackLifeArchive=false,makeWorker=()=>new Worker(new URL('./game-worker/city-simulation-worker.js?v=supply-inputs-and-save-recovery-20261205',import.meta.url),{type:'module'}),timeout=20000,startupTimeout=120000}){
+export function createCitySimulation({enabled,advance,trackLifeArchive=false,makeWorker=()=>new Worker(new URL('./game-worker/city-simulation-worker.js?v=depot-outbound-20261205-2',import.meta.url),{type:'module'}),timeout=20000,startupTimeout=120000}){
  let worker,mirror,owner,incoming=[],sentInputPaths=0,ticket,retry,waiting,watchdog;
  let ready=false,startupWatchdog,lastPlan;
  // Game archive writers advance a revision. Other callers may freely edit
