@@ -1,0 +1,20 @@
+{
+  "frames": 200,
+  "allFrameStatesEqual": true,
+  "baselineSHA256": "27979d9bddba592bc4446ed30b270d8b2251104167a12cd18a1c9c4a833cc30d",
+  "optimizedSHA256": "27979d9bddba592bc4446ed30b270d8b2251104167a12cd18a1c9c4a833cc30d",
+  "wallStepMeanMsBaseline": [
+    31.74,
+    34.88,
+    33.37
+  ],
+  "wallStepMeanMsOptimized": [
+    27.67,
+    27.8,
+    24.73
+  ],
+  "medianStepMeanMsBefore": 33.37,
+  "medianStepMeanMsAfter": 27.67,
+  "FPSMeasured": false,
+  "scope": "Local reuse of reconciled stores in closestStock; no cross-resident cache"
+}

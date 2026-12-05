@@ -48,6 +48,8 @@ const roles=ROLES;
 const hasLoad=c=>!!c.freightCart||!!c.waterTrip||c.clothingTarget!==undefined||!!c.craftSite||!!c.seedField||c.pantryFood>0||Object.values(c.cargo||{}).some(v=>v>0)||Object.values(c.buildCargo||{}).some(v=>v>0);
 const find=(s,x,y)=>constructionEntities(s).find(b=>b.x===x&&b.y===y);
 const blocked=s=>cityCommandReason(s)||(s.funeral?'Жители прощаются с умершими':s.lost?'Поселение покинуто':s.event?'Сначала заверши событие':'');
+// A small family rite locks its own mourners, while the rest of the city works.
+const workforceBlocked=(s,id)=>blocked(s.funeral?.scope==='family'&&!s.funeral.actors.some(a=>a.id===id)?{...s,funeral:null}:s);
 const upgradePrice=(b,level)=>({...level===2?(b.type==='house'?{wood:4,hides:2}:b.type!=='bridge'?{stone:8}:{}):{},clay:Math.ceil(BUILDINGS[b.type].clay*(level===1?1.5:2.5)),reed:Math.max(4,Math.ceil(BUILDINGS[b.type].reed*(level===1?1.5:2.5)))});
 function note(s,title,text){s.news.unshift({title,text,kind:'build',tick:s.tick,year:s.year,season:s.season});s.news=s.news.slice(0,80);}
 export function cancellationRefund(b){const q=b?.construction;return q?{...q.required,faith:q.kind==='new'?(BUILDINGS[b.type]?.faith||0):0}:{clay:0,reed:0,faith:0};}
@@ -70,7 +72,7 @@ export function setPriority(s,x,y,priority){
  if(b.construction.routeOrder!==undefined){for(const r of s.roads||[])if(r.construction?.routeOrder===b.construction.routeOrder)r.construction.priority=priority;}else b.construction.priority=priority;invalidateAssignments(s);syncCitizens(s);return {ok:true};
 }
 export function setCitizenRole(s,id,role){
- const reason=blocked(s);if(reason)return {ok:false,reason};const c=s.citizens.find(c=>c.id===id);
+ const reason=workforceBlocked(s,id);if(reason)return {ok:false,reason};const c=s.citizens.find(c=>c.id===id);
  if(!c||!roles.includes(role))return {ok:false,reason:'Неизвестный житель или роль'};if(!canWork(c))return {ok:false,reason:'Дети начинают работать с 16 лет'};
  if(c.selfCalling&&role!==professionRole(c.calling))return {ok:false,reason:'Житель сам выбрал это ремесло. Сменить его можно вдохновением.'};
  const previousRole=c.role||'auto';if(c.phase==='festival')recoverFestivalCitizen(s,id);
@@ -192,7 +194,6 @@ export function canDemolish(s,b){
  if(b.fishRack?.batch)return 'Дождись окончания сушки рыбы';
  if(b.dryFishLots?.length)return b.type==='granary'?'Сначала выдай сушёные пайки семьям':'Дождись вывоза сушёной рыбы в амбар';
  const riverReason=riverStoreDemolitionReason(s,b);if(riverReason)return riverReason;
- if(b.type==='bridge'&&s.citizens.some(c=>c.waterTrip))return 'Дождись возвращения жителей с водой';
  if(isArtisan(b)&&!['idle','ready'].includes(b.artisan.stage))return 'Дождись завершения ремесленной партии';
  if(b.firing?.hot>0)return 'Дождись завершения обжига и остывания печи';
  if(b.brickmaking?.wet>0)return 'Дождись высыхания партии сырца';
@@ -218,6 +219,13 @@ export function canDemolish(s,b){
    const component=nearest&&net.components.get(nearest.key);
    const stores=future.buildings.filter(v=>isComplete(v)&&['shrine','granary','depot'].includes(v.type));
    if(!stores.some(v=>map.get(buildingKey(v))&&net.components.get(map.get(buildingKey(v)).key)===component))return 'Есть грузы в пути: нужен другой доступный склад на этом берегу';
+   if(b.type==='bridge'&&c.waterTrip){
+    const trip=c.waterTrip;
+    // Water trips retain their current route, even when another bridge exists.
+    if(trip.route.slice(trip.index).some(p=>onBridge([b],p.x,p.y,s)))return 'Дождись возвращения жителей с водой';
+    const destinations=trip.phase==='return'?[trip.origin]:[trip.origin,trip.target];
+    if(destinations.some(key=>{const target=map.get(key);return !target||net.components.get(target.key)!==component;}))return 'Дождись доставки воды: снос перекроет путь водоноса';
+   }
    if(c.tradeJob||c.saleJob){const market=map.get(c.tradeMarket||c.saleMarket);if(!market||net.components.get(market.key)!==component)return 'Дождись доставки покупок: снос перекроет путь к рынку';}
    if(c.clothingLoad){const target=map.get(c.home);if(!target||net.components.get(target.key)!==component)return 'Дождись доставки одежды домой';}
    if(c.craftSite&&craftLoad(c)>0){const target=map.get(c.craftSite);if(!target||net.components.get(target.key)!==component)return 'Дождись доставки сырья: снос перекроет путь к мастерской';}
@@ -294,7 +302,7 @@ export function builderConsent(s,c,profession){
   Object.values(c.cargo||{}).some(n=>n>0)||Object.values(c.buildCargo||{}).some(n=>n>0))return 'Сначала нужно завершить текущую доставку';
  return '';
 }
-export function inspirationReason(s,id,profession){const reason=blocked(s);if(reason)return reason;const c=s.citizens.find(c=>c.id===id),role=professionRole(profession);if(!c||!PROFESSION_IDS.includes(profession))return 'Неизвестный житель или роль';if(profession==='lawmaker'&&(!s.civicOrder||c.age<16))return 'Законодателем может стать взрослый в новом «Пробуждении»';if(profession==='auto'&&(c.role||'auto')==='auto'||c.pendingRole===profession)return 'Эта профессия уже выбрана';if(c.calling===profession&&!preparedFisherInspiration(s,c,profession)&&((c.role||'auto')===role||c.pendingRole===role||c.futureRole===role))return 'Это призвание уже открыто';const knowledge=godhoodInspirationReason(s,c,profession);if(knowledge)return knowledge;const consent=builderConsent(s,c,profession);if(consent)return consent;if(s.resources.faith<inspirationCost(s,c))return inspirationCost(s,c)===1?'Нужна 1 вера':`Для попытки нужно ${inspirationPriceLabel(s,c)}`;return '';}
+export function inspirationReason(s,id,profession){const reason=workforceBlocked(s,id);if(reason)return reason;const c=s.citizens.find(c=>c.id===id),role=professionRole(profession);if(!c||!PROFESSION_IDS.includes(profession))return 'Неизвестный житель или роль';if(profession==='lawmaker'&&(!s.civicOrder||c.age<16))return 'Законодателем может стать взрослый в новом «Пробуждении»';if(profession==='auto'&&(c.role||'auto')==='auto'||c.pendingRole===profession)return 'Эта профессия уже выбрана';if(c.calling===profession&&!preparedFisherInspiration(s,c,profession)&&((c.role||'auto')===role||c.pendingRole===role||c.futureRole===role))return 'Это призвание уже открыто';const knowledge=godhoodInspirationReason(s,c,profession);if(knowledge)return knowledge;const consent=builderConsent(s,c,profession);if(consent)return consent;if(s.resources.faith<inspirationCost(s,c))return inspirationCost(s,c)===1?'Нужна 1 вера':`Для попытки нужно ${inspirationPriceLabel(s,c)}`;return '';}
 export function inspirationSuccessChance(s,c,profession){
  if(!c)return 0;
  const consent=builderConsent(s,c,profession);
@@ -319,7 +327,7 @@ export function inspireCitizen(s,id,profession){
 export function cancelRoadRoute(s,group,expectedOrder){if(!Number.isSafeInteger(group)||group<0)return {ok:false,reason:'Неизвестный дорожный маршрут'};const reason=blocked(s);if(reason)return {ok:false,reason};const roads=(s.roads||[]).filter(r=>r.construction?.routeOrder===group);if(expectedOrder!==undefined&&!roads.some(r=>r.construction===expectedOrder))return {ok:false,reason:'Дорожный заказ изменился. Обнови карточку участка.'};if(!roads.length)return {ok:false,reason:'У маршрута нет незавершённых работ'};for(const r of roads)refundOrder(s,r);rerouteCitizens(s);note(s,'Маршрут отменён','Незавершённые дорожные работы отменены, их материалы возвращены. Готовые участки сохранены.');return {ok:true,count:roads.length};}
 
 function callCityWorkers(s,kind,hasWork,emptyReason){
- const reason=blocked(s);
+ const reason=workforceBlocked(s);
  if(reason)return {ok:false,reason};
  if(s.cityLabor?.year===s.year)return {ok:false,reason:'Городской призыв уже использован в этом году'};
  if(!hasWork(s))return {ok:false,reason:emptyReason};
@@ -411,7 +419,7 @@ export function setCanalDrain(s,key,drain){
 }
 
 export function assignWorkplace(s,id,key){
- const reason=blocked(s);if(reason)return {ok:false,reason};const c=s.citizens.find(c=>c.id===id);if(!c||!canWork(c))return {ok:false,reason:'Нужен взрослый работник'};
+ const reason=workforceBlocked(s,id);if(reason)return {ok:false,reason};const c=s.citizens.find(c=>c.id===id);if(!c||!canWork(c))return {ok:false,reason:'Нужен взрослый работник'};
  if(key){const b=s.buildings.find(b=>buildingKey(b)===key);if(!b||!isComplete(b)||!hasWorkplace(b.type))return {ok:false,reason:'Нужна готовая производственная постройка'};
   if(!canStaffBuilding(c,b))return {ok:false,reason:'Не подходит профессия: сначала вдохнови жителя'};
   if(s.citizens.filter(v=>v.id!==id&&v.workplace===key).length>=workplaceCapacity(b.type))return {ok:false,reason:'Все постоянные места заняты'};
@@ -422,7 +430,7 @@ export function assignWorkplace(s,id,key){
 }
 
 export function assignGuard(s,id,key){
- const reason=blocked(s);if(reason)return {ok:false,reason};const c=s.citizens.find(c=>c.id===id);if(!c||!canWork(c)||!['auto','production'].includes(c.role))return {ok:false,reason:'Нужен взрослый со свободной производственной профессией'};
+ const reason=workforceBlocked(s,id);if(reason)return {ok:false,reason};const c=s.citizens.find(c=>c.id===id);if(!c||!canWork(c)||!['auto','production'].includes(c.role))return {ok:false,reason:'Нужен взрослый со свободной производственной профессией'};
  if(key&&c.selfCalling)return {ok:false,reason:'Житель хочет остаться в своём ремесле'};
  if(key){
   const b=s.buildings.find(b=>buildingKey(b)===key),capacity=guardCapacity(b?.type);

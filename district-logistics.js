@@ -18,12 +18,26 @@ import {stockStores,storeCapacity,storeStock,foodAvailableAt,foodAvailability,ta
 import {networkFor,invalidateAssignments,isWorkday} from './workforce.js';
 import {isBuildingStore,isProductionStore,initializeBuildingInventory,collectReadyOutputs,buildingInputRoom,buildingInputStock,putBuildingInput,takeBuildingOutput,inputNeeds,homeStockCapacity} from './building-inventory.js';
 const eps=1e-7;
+export const MAX_ACTIVE_DISTRICT_JOBS=2048;
+// Four live routes per operational supply endpoint leave room for meals,
+// producer pickup and inputs without a city-size-independent bottleneck.
+// Keep a hard bound on the index and its scan work.
+export function districtJobLimit(s,pass=null){
+ if(pass?.endpoints)return Math.min(MAX_ACTIVE_DISTRICT_JOBS,Math.max(128,4*pass.endpoints.size));
+ const central=new Set(stockStores(s));
+ const endpoints=s.buildings.filter(b=>isOperational(b)&&(central.has(b)||isBuildingStore(b)||isVotiveTemple(b)));
+ return Math.min(MAX_ACTIVE_DISTRICT_JOBS,Math.max(128,4*endpoints.length));
+}
 const store=(s,key,pass)=>pass?pass.endpoints.get(key):s.buildings.find(b=>buildingKey(b)===key&&isOperational(b)&&(stockStores(s).includes(b)||isBuildingStore(b)));
 const central=(s,b,pass)=>pass?pass.central.has(b):stockStores(s).includes(b);
 const entry=(key,resource)=>`${key}:${resource}`;
 const add=(map,key,n)=>map.set(key,(map.get(key)||0)+n);
 const mealRoute=(source,target,k,targetKind)=>`${source}>${target}:${k}:${targetKind||''}`;
 const looseMeal=(k,from)=>['food','milk'].includes(k)&&from&&from.grainFieldId===undefined&&from.grainEvidence===undefined;
+
+// Ordinary workshop inputs can arrive as tiny continuous consumption deltas.
+// Keep special lots and story-owned transfers on their separate IDs.
+const coalescibleRoute=(k,from,targetKind)=>looseMeal(k,from)||targetKind==='input'&&!['food','milk'].includes(k);
 
 function canExtendOrder(pass,order,amount){
  return order&&order.remaining+(pass.carried.get(order.id)||0)>eps&&order.amount+amount<=1e9;
@@ -32,7 +46,7 @@ function canExtendOrder(pass,order,amount){
 function indexMealOrders(s,pass,protectedJobs){
  const routes=new Map(),duplicates=new Set();
  for(const q of s.district.jobs){
-  if(!q.automatic||q.remaining<=eps||protectedJobs.has(q.id)||q.fishLot||q.shapingBatch||q.campSalvage||q.targetKind==='votive'||!looseMeal(q.resource,store(s,q.source,pass)))continue;
+  if(!q.automatic||q.remaining<=eps||protectedJobs.has(q.id)||q.fishLot||q.shapingBatch||q.campSalvage||q.targetKind==='votive'||!coalescibleRoute(q.resource,store(s,q.source,pass),q.targetKind))continue;
   const key=mealRoute(q.source,q.target,q.resource,q.targetKind),first=routes.get(key);
   if(!first){routes.set(key,q);continue;}
   // An untouched duplicate has no cargo owner or delivery history. The
@@ -137,10 +151,10 @@ export function setStoreExports(s,key,allowed){const reason=relicCommandReason(s
 export function requestTransfer(s,source,target,k,n,{automatic=false,targetKind=null}={},pass=null){
  const reason=(!automatic&&relicCommandReason(s))||blocked(s);if(reason)return {ok:false,reason};const from=store(s,source,pass),to=store(s,target,pass);if(targetKind!==null&&(targetKind!=='input'||!isBuildingStore(to)))return {ok:false,reason:'Недопустимый местный склад'};if(!from||!to||from===to||!MATERIALS.includes(k)||!Number.isFinite(n)||n<=eps||n>1e6||!automatic&&!Number.isSafeInteger(n))return {ok:false,reason:'Выбери два разных склада, груз и целое количество'};
  if(!pass){initializeBuildingInventory(s);initializeDistricts(s);pass=createDistrictPass(s);}
- const route=automatic&&pass.mealOrders&&looseMeal(k,from)?mealRoute(source,target,k,targetKind):null;
+ const route=automatic&&pass.mealOrders&&coalescibleRoute(k,from,targetKind)?mealRoute(source,target,k,targetKind):null;
  const existing=route&&pass.mealOrders.get(route);
  const growing=canExtendOrder(pass,existing,n);
- if(!growing&&pass.active>=128)return {ok:false,reason:'Слишком много перевозок'};
+ if(!growing&&pass.active>=districtJobLimit(s,pass))return {ok:false,reason:'Слишком много перевозок'};
  if(!connectedStores(s,source,target,pass))return {ok:false,reason:'Нет дороги между складами: нужен готовый мост'};
  if(exportable(s,source,k,pass)-(pass.queued.get(entry(source,k))||0)+eps<n)return {ok:false,reason:'Нет свободного груза: проверь местный запас, минимум и разрешение отправки'};
  if(logisticsRoom(s,to,k,targetKind,pass)-pending(s,target,k,pass)+eps<n)return {ok:false,reason:'На принимающем складе не хватает места'};
@@ -178,7 +192,7 @@ function scheduleDryFish(s,pass,destinations,nearest){
   for(const lot of source.dryFishLots){
    let available=lot.amount-(reserved.get(claimKey(from,lot))||0);
    for(const target of targets){
-    if(available<.01||pass.active>=128)break;
+    if(available<.01||pass.active>=districtJobLimit(s,pass))break;
     const to=buildingKey(target),destKey=entry(to,'food');
     const room=housebound?buildingInputRoom(s,target,'food',pass.mealHouseholds)-(pass.incoming.get(destKey)||0)-(pass.extra.get(destKey)||0):
      dryFishRoom(s,target)-(inGranary.get(to)||0);
@@ -208,7 +222,7 @@ export function syncDistrictJobs(s){
  for(const batch of s.shapingBatches?.rows||[]){
   const source=`${batch.x},${batch.y}`;
   for(const [resource,amount] of Object.entries(batch.remaining)){
-   if(amount<=eps||pass.active>=128||s.district.jobs.some(q=>q.shapingBatch===batch.id&&q.resource===resource&&(q.remaining>eps||transferCarried(s,q,pass)>eps)))continue;
+   if(amount<=eps||pass.active>=districtJobLimit(s,pass)||s.district.jobs.some(q=>q.shapingBatch===batch.id&&q.resource===resource&&(q.remaining>eps||transferCarried(s,q,pass)>eps)))continue;
    const target=pass.stores.find(b=>buildingKey(b)!==source&&connectedStores(s,source,buildingKey(b),pass)&&
     logisticsRoom(s,b,resource,null,pass)-pending(s,buildingKey(b),resource,pass)>eps);
    if(!target)continue;
@@ -226,7 +240,7 @@ export function syncDistrictJobs(s){
    s.citizens.some(c=>Math.abs(c.x-b.x)<.75&&Math.abs(c.y-b.y)<.75))continue;
   b.campSalvage??={reed:CAMP_REEDS};
   const amount=b.campSalvage.reed;
-  if(amount<=eps||pass.active>=128||s.district.jobs.some(q=>q.campSalvage&&q.source===source&&(q.remaining>eps||transferCarried(s,q,pass)>eps)))continue;
+  if(amount<=eps||pass.active>=districtJobLimit(s,pass)||s.district.jobs.some(q=>q.campSalvage&&q.source===source&&(q.remaining>eps||transferCarried(s,q,pass)>eps)))continue;
   const target=pass.stores.find(t=>t!==b&&!t.reedCamp&&connectedStores(s,source,buildingKey(t),pass)&&
    logisticsRoom(s,t,'reed',null,pass)-pending(s,buildingKey(t),'reed',pass)>=amount-eps);
   if(!target)continue;
@@ -331,7 +345,7 @@ export function syncDistrictJobs(s){
    if(short<=eps)break;
    const source=buildingKey(a),key=entry(source,'food');
    const existing=pass.mealOrders?.get(mealRoute(source,target,'food','input'));
-   if(pass.active>=128&&!canExtendOrder(pass,existing,short))continue;
+   if(pass.active>=districtJobLimit(s,pass)&&!canExtendOrder(pass,existing,short))continue;
    let free=Math.max(0,exportable(s,source,'food',pass)-(pass.queued.get(key)||0));
    for(const q of reroutable.get(source)||[]){
     if(!lowStock&&pass.owners.has(q.id))continue;
@@ -447,7 +461,7 @@ export function districtReport(s){
 }
 export function validateDistricts(s){
  const d=s.district,finite=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=1e9;
- if(!d||!Number.isSafeInteger(d.nextId)||d.nextId<1||d.lastScan!==undefined&&(!Number.isInteger(d.lastScan)||d.lastScan< -1||d.lastScan>Math.floor(s.simTime))||!Array.isArray(d.jobs)||d.jobs.length>256&&d.jobs.filter(q=>q.automatic).length>Math.max(256,s.citizens.length+144))return false;const ids=new Set(),index=indexDistrictJobs(s),warehouses=new Set(stockStores(s)),pass={...index,endpoints:new Map(s.buildings.filter(b=>isOperational(b)&&(warehouses.has(b)||isBuildingStore(b)||isVotiveTemple(b))).map(b=>[buildingKey(b),b]))};
+ if(!d||!Number.isSafeInteger(d.nextId)||d.nextId<1||d.lastScan!==undefined&&(!Number.isInteger(d.lastScan)||d.lastScan< -1||d.lastScan>Math.floor(s.simTime))||!Array.isArray(d.jobs)||d.jobs.length>256&&d.jobs.filter(q=>q.automatic).length>Math.max(256,s.citizens.length+MAX_ACTIVE_DISTRICT_JOBS+16))return false;const ids=new Set(),index=indexDistrictJobs(s),warehouses=new Set(stockStores(s)),pass={...index,endpoints:new Map(s.buildings.filter(b=>isOperational(b)&&(warehouses.has(b)||isBuildingStore(b)||isVotiveTemple(b))).map(b=>[buildingKey(b),b]))};
  for(const b of s.buildings){if(b.noExport!==undefined&&typeof b.noExport!=='boolean'||b.stockMinimum!==undefined&&(!b.stock||!b.stockMinimum||Array.isArray(b.stockMinimum)||Object.entries(b.stockMinimum).some(([k,n])=>!MATERIALS.includes(k)||!finite(n)||n>storeCapacity(b))))return false;}
  for(const q of d.jobs){if(!Number.isSafeInteger(q.id)||q.id<1||q.id>=d.nextId||ids.has(q.id)||typeof q.source!=='string'||typeof q.target!=='string'||q.source===q.target||!MATERIALS.includes(q.resource)||typeof q.automatic!=='boolean'||q.targetKind!==undefined&&(!['input','votive'].includes(q.targetKind)||q.remaining+transferCarried(s,q,pass)>eps&&!(q.targetKind==='votive'?isVotiveTemple(store(s,q.target,pass)):isBuildingStore(store(s,q.target,pass))))||!['amount','remaining','delivered','cancelled'].every(k=>finite(q[k]))||q.amount<=0||Math.abs(q.amount-q.remaining-q.delivered-q.cancelled-transferCarried(s,q,pass))>1e-6)return false;ids.add(q.id);
   if(q.fishLot!==undefined){

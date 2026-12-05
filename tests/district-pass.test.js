@@ -33,8 +33,14 @@ test('an uncollected night order resumes at dawn without a new production event'
 test('large cities can retain two hundred owned completed orders plus active automatic transfers',()=>{
  const s=makeStressDistrict(),target=s.buildings.find(b=>b.type==='granary'),key=`${target.x},${target.y}`;
  for(const c of s.citizens){recoverCitizenCargo(s,c.id);Object.assign(c,{age:20,work:null,site:null,phase:'home',route:[],routeIndex:0,store:key,districtJob:c.id+1,cargo:{}});}
- s.district.jobs=Array.from({length:344},(_,i)=>({id:i+1,source:'9,8',target:key,resource:'wood',amount:1,remaining:i>=200&&i<328?1:0,delivered:i>=200&&i<328?0:1,cancelled:0,automatic:true}));s.district.nextId=345;s.district.lastScan=-1;
- assert.ok(decode(encode(s)),'owned IDs and one hundred twenty-eight active orders fit a valid save');districts.syncDistrictJobs(s);assert.equal(s.district.jobs.length,344);assert.equal(s.district.nextId,345);assert.ok(decode(encode(s)));
+ const limit=districts.districtJobLimit(s),rows=200+limit+16;
+ s.district.jobs=Array.from({length:rows},(_,i)=>({id:i+1,source:'9,8',target:key,resource:'wood',amount:1,remaining:i>=200&&i<200+limit?1:0,delivered:i>=200&&i<200+limit?0:1,cancelled:0,automatic:true}));s.district.nextId=rows+1;s.district.lastScan=-1;
+ assert.ok(decode(encode(s)),'owned IDs and a full scaled active queue fit a valid save');
+ const original=[...s.district.jobs];districts.syncDistrictJobs(s);
+ for(const q of original)assert.equal(districts.districtJobById(s,q.id),q,'owned IDs, live loads and bounded history retain their identities');
+ assert.ok(s.district.jobs.length<=s.citizens.length+districts.districtJobLimit(s)+16);
+ assert.equal(s.district.nextId,rows+1+s.district.jobs.length-original.length);
+ assert.ok(decode(encode(s)));
 });
 
 test('one supply scan groups residents once when checking all household goods',()=>{

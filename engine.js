@@ -104,7 +104,7 @@ import {residentMood,initializeWellbeing,validateWellbeing,affectResidents,mourn
 import {validateHouseholds} from './households.js';
 import {initializeDemography,advanceGenerations,validateDemography} from './demography.js';
 import {startFuneral,advanceFuneral,validateFuneral} from './funerals.js';
-import {stationaryFarewellSecondsLeft} from './desert-funeral.js';
+import {stationaryFarewellSecondsLeft,funeralPlacementReason} from './desert-funeral.js';
 import {marketAccess,initializeTrade,advanceTrade,validateTrade} from './trading.js';
 import {classifyLegacyRoads,roadUpgradeCost,roadKey} from './roads.js';
 import {validateFootpaths} from './footpaths.js';
@@ -163,6 +163,7 @@ function placementReason(s,type,{x,y,deposit},placementOnly,rotation,{householdI
  if(type==='field'&&!fieldWater(s,{x,y}).productive)return 'Полю нужна приречная земля или готовый канал с водой рядом';
  if(['fishing','waterpoint'].includes(type)&&!isShore(s,x,y))return 'Нужна сухая клетка у воды';
  const footprint=newFootprint(type),prospective={type,x,y,...footprint>1?{footprint}:{}},cells=footprintCells(prospective);
+ const funeralReason=funeralPlacementReason(s,prospective);if(funeralReason)return funeralReason;
  if(cells.some(p=>relicSiteReserved(s,p.x,p.y)))return 'Здесь лежит уникальная реликвия: сначала найди печать земли';
  if(footprint>1){
   if((s.roads||[]).some(r=>[r.a,r.b].some(p=>insideFootprint(prospective,p.x,p.y))))return `Выбери площадку ${footprint} × ${footprint} без улицы внутри`;
@@ -729,6 +730,16 @@ export function decode(raw){
    if(!Array.isArray(c.route)||c.route.length>worldWidth(s)*worldHeight(s)*2||c.route.some(p=>!point(p))||!integer(c.routeIndex,0,c.route.length)||!finite(c.workElapsed,0,60))return null;
    if(!c.cargo||typeof c.cargo!=='object'||Array.isArray(c.cargo)||Object.entries(c.cargo).some(([k,v])=>!(k in emptyResources())||!finite(v,0,1e6)))return null;
    if(c.phase==='home'&&Object.values(c.cargo).some(v=>v>0)||c.phase==='working'&&!c.work)return null;
+   // Older empty-cart returns could abandon a meal marker after reaching home.
+   // Only an empty marker with no food provenance is recoverable here.
+   if(c.pantryTrip===true&&c.pantryFood===0&&['home','resting'].includes(c.phase)&&['pantryTarget','neighborPantry','pantryOrigin','pantryRemainder','giftPantry','fishPantry','grainPantry'].every(k=>c[k]===undefined)){delete c.pantryTrip;delete c.pantryFood;}
+   // Saves made while a builder sheltered could retain the just-finished site.
+   // Recover only that empty assignment; missing sites and undelivered loads
+   // remain invalid rather than silently losing reserved construction materials.
+   if(c.floodShelter&&c.site!=null&&buildings.has(c.site)&&!buildings.get(c.site).construction&&typeof c.sitePort==='string'&&c.store&&!Object.values(c.buildCargo||{}).some(n=>n>0)){c.site=null;c.sitePort=null;c.siteDuty=null;}
+   // In old saves a family food trip could still own an empty construction
+   // assignment even though its store endpoint belonged to the meal instead.
+   if(c.pantryTrip===true&&['toPantrySupply','toPantryHome','blocked'].includes(c.phase)&&c.site!=null&&buildings.has(c.site)&&typeof c.sitePort==='string'&&!Object.values(c.buildCargo||{}).some(n=>n>0)){c.site=null;c.sitePort=null;c.siteDuty=null;}
    if(c.site!=null&&(!buildings.get(c.site)?.construction||typeof c.sitePort!=='string'||!c.store))return null;
    if(['toSupply','toSite','constructing','waiting'].includes(c.phase)&&!c.site)return null;
    if(c.buildCargo!==undefined&&(!c.buildCargo||typeof c.buildCargo!=='object'||Array.isArray(c.buildCargo)||Object.entries(c.buildCargo).some(([k,v])=>!MATERIALS.includes(k)||!finite(v,0,c.freightCart?12:6))))return null;

@@ -357,8 +357,9 @@ function closestStock(s,ctx,origin,k,{seed=false,sources=null,receiving=false}={
    if(permanentStores)return null;
   }
  }
- syncInventory(s);const food=normalFood?foodAvailability(s):null;let best=null,length=Infinity;
- for(const b of stockStores(s)){const key=buildingKey(b),amount=sources?Object.values(sources[key]||{}).reduce((n,v)=>n+v,0):receiving?Math.max(0,storeCapacity(b)-(b.stock?.[k]||0)):food?food.get(key)||0:b.stock?.[k]||0;if(amount<=1e-8||k==='clothing'&&amount<1)continue;const target=ctx.ports.get(key),route=target&&routeBetween(s,p.key,target.key,ctx);if(route&&route.length<length){best=key;length=route.length;}}
+ // Reuse this reconciled inventory only within the synchronous lookup.
+ syncInventory(s);const stores=stockStores(s),food=normalFood?foodAvailability(s,{reconcile:false,stores}):null;let best=null,length=Infinity;
+ for(const b of stores){const key=buildingKey(b),amount=sources?Object.values(sources[key]||{}).reduce((n,v)=>n+v,0):receiving?Math.max(0,storeCapacity(b)-(b.stock?.[k]||0)):food?food.get(key)||0:b.stock?.[k]||0;if(amount<=1e-8||k==='clothing'&&amount<1)continue;const target=ctx.ports.get(key),route=target&&routeBetween(s,p.key,target.key,ctx);if(route&&route.length<length){best=key;length=route.length;}}
  return best;
 }
 function receivingStore(s,ctx,origin,cargo){for(const [k,n]of Object.entries(cargo||{}))if(n>0&&MATERIALS.includes(k)){const key=closestStock(s,ctx,origin,k,{receiving:true});if(key)return key;}return closestStore(s,ctx,origin);}
@@ -367,13 +368,26 @@ function collectCartForLoad(s,c,ctx,source,amount){
  if(amount>=MIN_CART_LOAD&&!c.freightCart)borrowFreightCart(s,c,ctx.buildings.get(source),ctx.ports.get(source));
 }
 function startTrip(s,c,targetKey,phase,ctx,via=null,considerCart=true){
- if(c.freightCart&&!hasCargo(c)&&!hasBuildCargo(c)&&phase!=='toDistrictSupply'){
+ // A meal already withdrawn must reach its household before an empty cart
+ // return, including rerouting an older saved trip with both owners present.
+ if(c.pantryTrip&&c.pantryFood>0&&phase==='toReturnCart'){
+  targetKey=c.pantryTarget||c.home;phase='toPantryHome';via=null;
+ }
+ if(c.freightCart&&!hasCargo(c)&&!hasBuildCargo(c)&&!(c.pantryFood>0)&&phase!=='toDistrictSupply'){
   const owner=ctx.buildings.get(c.freightCart);
   if(!freightCartCapacity(owner)||atFreightCartStand(c,owner,ctx.ports.get(c.freightCart))){
    delete c.freightCart;
    if(phase==='toReturnCart'){targetKey=c.home;phase='toHome';porterAvailable(s,c);}
   }else{
    if(c.districtJob){delete c.districtJob;c.store=closestStore(s,ctx,c.home);porterAvailable(s,c);}
+   // The cart must return before an empty meal errand can begin. Nothing
+   // has been withdrawn yet; leave the household's demand for its next trip.
+   // A loaded pantry bag bypasses this branch and retains its provenance.
+   if(c.pantryTrip&&c.pantryFood===0){
+    finishNeighborTrip(s,c,ctx);
+    delete c.pantryTrip;delete c.pantryFood;delete c.pantryTarget;
+    delete c.walkPantryPickup;
+   }
    targetKey=c.freightCart;phase='toReturnCart';via=null;
   }
  }
@@ -726,6 +740,9 @@ export function syncCitizens(s){
  for(const c of citizens)if(c.guardPost){const b=ctx.buildings.get(c.guardPost);if(!guardCapacity(b?.type)||!isComplete(b)||!canWork(c)||!['auto','production'].includes(c.role))delete c.guardPost;}
  const reserved=new Set(citizens.filter(c=>c.workplace||c.guardPost).map(c=>c.id));
  const assignments=new Map(),locked=new Set(citizens.filter(c=>['festival','relic','relicGuest','awakening'].includes(c.phase)||c.floodShelter||c.fireShelter||c.commonMealTarget||c.memorialMove||!canWork(c)||c.manualGathering||c.pantryTrip||c.clinic||c.school||unloadingAtMarket(s,c)).map(c=>c.id));
+ // Sheltered residents are locked below, but completed sites must
+ // release their assignments before that lock can skip ordinary reassignment.
+ for(const c of citizens)if((c.floodShelter||c.fireShelter)&&c.site&&!ctx.buildings.get(c.site)?.construction){c.site=null;c.sitePort=null;c.siteDuty=null;}
  for(const c of citizens)if(c.pantryTrip||waterBusy(c)){
   // A completed construction releases an assignment, even while its worker is fetching water.
   locked.add(c.id);
@@ -1266,6 +1283,12 @@ function arrival(s,c,ctx){
  }
  c.phase='working';c.workElapsed=0;if(c.role==='auto'&&!c.workplace&&s.district?.jobs.some(q=>q.remaining>1e-7))porterAvailable(s,c);
 }
+// Food collection owns the store endpoint. An empty construction assignment
+// must not survive after its material source has been replaced by a meal donor.
+function beginPantryTrip(c){
+ c.pantryTrip=true;
+ if(c.site&&!hasBuildCargo(c)){c.site=null;c.sitePort=null;c.siteDuty=null;}
+}
 // Interrupt work only when the resident can take a real route and has no
 // material order in hand. Existing pantry logistics retain stock provenance.
 function criticalFoodTrip(s,c,ctx){
@@ -1282,7 +1305,10 @@ function criticalFoodTrip(s,c,ctx){
  startTrip(s,draft,hasMeal?c.home:store,hasMeal?'toHome':'toPantrySupply',ctx);
  if(draft.phase==='blocked')return false;
  c.route=draft.route;c.routeIndex=draft.routeIndex;c.phase=draft.phase;
- if(store){c.store=store;c.pantryTrip=true;c.pantryFood=0;}
+ // A cart return may have replaced the requested meal route in the draft.
+ // Copy its physical ownership and begin shopping only on the actual food leg.
+ if(draft.freightCart===undefined)delete c.freightCart;else c.freightCart=draft.freightCart;
+ if(store&&draft.phase==='toPantrySupply'){c.store=store;beginPantryTrip(c);c.pantryFood=0;}
  return true;
 }
 // A visit is local by walking distance, including the detour to a bridge.
@@ -1375,7 +1401,7 @@ function urgentHouseholdSupply(s,c,ctx){
  const donor=s.calendarDaysPerMonth===1?nearbyDonor(s,c,ctx,houseDemand(s,ctx,c.home)*4/3,store):null;
  if(!store&&!donor)return false;
  if(donor)c.neighborPantry=donor;
- c.store=donor||store;c.pantryTrip=true;c.pantryFood=0;startTrip(s,c,c.store,'toPantrySupply',ctx);return true;
+ c.store=donor||store;beginPantryTrip(c);c.pantryFood=0;startTrip(s,c,c.store,'toPantrySupply',ctx);return true;
 }
 function dependentHouseholds(s,ctx){
  if(ctx.dependentCitizens!==s.citizens){
@@ -1398,7 +1424,7 @@ function neighborHouseholdSupply(s,c,ctx){
   if(store&&route.length<length){best=target;bestStore=store;length=route.length;}
  }
  if(!best)return false;
- c.pantryTarget=best;c.store=bestStore;c.pantryTrip=true;c.pantryFood=0;startTrip(s,c,bestStore,'toPantrySupply',ctx);return true;
+ c.pantryTarget=best;c.store=bestStore;beginPantryTrip(c);c.pantryFood=0;startTrip(s,c,bestStore,'toPantrySupply',ctx);return true;
 }
 function waitForHomeMeal(s,c,ctx){
  if(!['home','resting'].includes(c.phase)||c.pantryTrip||c.waterTrip||c.craftSite||c.clothingTarget!==undefined||c.districtJob||c.tradeJob||c.saleJob||c.seedField||hasBuildCargo(c))return false;
@@ -1686,7 +1712,7 @@ function advanceCitizen(s,c,dt,ctx,constructionWork,fishingTimerRate){
  // Like outgoing caravan goods, an already collected purchase completes its trip
  // after sunset. If the receiver is full, the owner can still rest with the load.
  if(!day&&!(c.tradeJob&&c.phase==='toStore')&&!c.craftSite&&c.clothingTarget===undefined&&!c.districtJob&&!c.seedField&&!c.pantryTrip&&!c.saleJob&&!hasBuildCargo(c)&&hasCargo(c)&&['toStore','unloading','blocked'].includes(c.phase))startTrip(s,c,c.home,'toRest',ctx);
- if(c.phase==='resting'){if((day||hourAt(s.simTime)>=19&&hourAt(s.simTime)<20)&&!c.saleJob&&hasMealStock(s,ctx)&&needsReserveTrip(s,ctx,c)&&!s.citizens.some(p=>p.pantryTrip&&(p.pantryTarget||p.home)===c.home)){c.store=closestStock(s,ctx,c.home,'food');if(c.store){c.pantryTrip=true;c.pantryFood=0;startTrip(s,c,c.store,'toPantrySupply',ctx);}}if(!c.pantryTrip){if(!day)return;if(hasCargo(c))startTrip(s,c,c.store,'toStore',ctx);else c.phase='home';}}
+ if(c.phase==='resting'){if((day||hourAt(s.simTime)>=19&&hourAt(s.simTime)<20)&&!c.saleJob&&hasMealStock(s,ctx)&&needsReserveTrip(s,ctx,c)&&!s.citizens.some(p=>p.pantryTrip&&(p.pantryTarget||p.home)===c.home)){c.store=closestStock(s,ctx,c.home,'food');if(c.store){beginPantryTrip(c);c.pantryFood=0;startTrip(s,c,c.store,'toPantrySupply',ctx);}}if(!c.pantryTrip){if(!day)return;if(hasCargo(c))startTrip(s,c,c.store,'toStore',ctx);else c.phase='home';}}
  if(c.phase==='unloading'){if(hasCargo(c)){if(!deposit(s,c,ctx)){if(!c.districtJob){const next=receivingStore(s,ctx,c.store||c.home,c.cargo);if(next&&next!==c.store){c.store=next;startTrip(s,c,next,'toStore',ctx);}}return;}if(c.tradeJob){c.tradeJob=null;c.tradeMarket=null;invalidateAssignments(s);}else porterAvailable(s,c);if(c.districtJob){delete c.districtJob;c.store=closestStore(s,ctx,c.home);}}startTrip(s,c,c.home,'toHome',ctx);}
  if(c.freightCart&&!hasCargo(c)&&!hasBuildCargo(c)&&!c.districtJob&&c.phase==='blocked'){startTrip(s,c,c.freightCart,'toReturnCart',ctx);if(c.phase==='blocked')return;}
  if(c.phase==='blocked'&&c.districtJob){const q=districtJobById(s,c.districtJob);if(q)startTrip(s,c,hasCargo(c)?q.target:q.source,hasCargo(c)?'toDistrictStore':'toDistrictSupply',ctx);if(c.phase==='blocked')return;}
@@ -1734,7 +1760,7 @@ function advanceCitizen(s,c,dt,ctx,constructionWork,fishingTimerRate){
   if(canWork(c)&&!c.craftSite&&c.clothingTarget===undefined&&!c.districtJob&&!c.tradeJob&&!c.saleJob&&(householdTime||evening)){
    const needs=needsReserveTrip(s,ctx,c);
    const store=needs&&hasMealStock(s,ctx)&&!s.citizens.some(p=>p.pantryTrip&&(p.pantryTarget||p.home)===c.home)?closestStock(s,ctx,c.home,'food'):null;
-   if(store){c.store=store;c.pantryTrip=true;c.pantryFood=0;startTrip(s,c,store,'toPantrySupply',ctx);}
+   if(store){c.store=store;beginPantryTrip(c);c.pantryFood=0;startTrip(s,c,store,'toPantrySupply',ctx);}
   }
   if(!c.pantryTrip&&householdTime&&canWork(c)&&c.clothingTarget===undefined&&!c.craftSite&&!c.districtJob&&!c.saleJob&&!c.tradeJob&&!hasCargo(c)&&!hasBuildCargo(c)&&s.resources.clothing>=1){
    const targets=residentsAtHome(s,ctx,c.home).filter(p=>p.clothing<=REPLACE_CLOTHING_AT&&!s.citizens.some(q=>q.clothingTarget===p.id)).sort((a,b)=>a.clothing-b.clothing||a.id-b.id),target=targets[0],store=target?closestStock(s,ctx,c.home,'clothing'):null;
@@ -1886,7 +1912,7 @@ function advanceCitizen(s,c,dt,ctx,constructionWork,fishingTimerRate){
    c.x=stop.x;c.y=stop.y;c.store=source;c.phase=phase;c.route=route;c.routeIndex=1;
    c.walkPantryPickup=true;
    if(job){c.work=null;c.workElapsed=0;c.districtJob=job.id;}
-   else{c.pantryTrip=true;c.pantryFood=0;if(home!==c.home)c.pantryTarget=home;}
+   else{beginPantryTrip(c);c.pantryFood=0;if(home!==c.home)c.pantryTarget=home;}
    remaining-=along/speed;
    continue;
   }

@@ -121,11 +121,29 @@ test('a family building a small courtyard takes part through the normal site que
  assert.ok(offer.members.includes(builder.id)&&offer.members.includes(carrier.id));
  const result=approveHouseholdInitiative(s,source,offer);
  assert.ok(result.ok,result.reason);
+ const site=s.buildings.find(b=>buildingKey(b)===result.key),members=[...site.householdInitiative.members];
+ const pantryBefore=source.pantryDelivered||0;
  advanceTime(s,.1);
- assert.equal(builder.site,result.key);
- assert.equal(builder.siteDuty,'builder');
+ // The builder first brings a real meal home; that trip owns its store endpoint.
+ assert.equal(builder.pantryTrip,true);
+ assert.equal(builder.site,null);
+ assert.equal(builder.sitePort,null);
+ assert.equal(builder.siteDuty,null);
  assert.equal(carrier.site,result.key);
  assert.equal(carrier.siteDuty,'carrier');
+ let collectedMeal=false,rejoined=false,deliveredMaterials=false;
+ for(let i=0;i<100&&!(rejoined&&deliveredMaterials);i++){
+  s.event=null;advanceTime(s,.1);
+  collectedMeal||=builder.pantryFood>0;
+  if(builder.pantryTrip){assert.equal(builder.site,null);assert.equal(builder.sitePort,null);assert.equal(builder.siteDuty,null);}
+  if(!builder.pantryTrip&&builder.site===result.key){assert.equal(builder.siteDuty,'builder');rejoined=true;}
+  deliveredMaterials||=Object.values(site.construction?.delivered||{}).some(n=>n>0);
+  assert.deepEqual(site.householdInitiative.members,members);
+ }
+ assert.ok(collectedMeal,'the builder physically collects household food');
+ assert.ok(source.pantryDelivered>pantryBefore,'the builder delivers the meal before resuming the project');
+ assert.ok(rejoined,'the family builder returns to the same construction queue');
+ assert.ok(deliveredMaterials,'the family carrier delivers reserved construction materials');
  const raw=encode(s);
  assert.equal(encode(decode(raw)),raw);
 });

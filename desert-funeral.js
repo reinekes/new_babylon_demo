@@ -46,6 +46,32 @@ function navigator(s,gather,clearance=0,blockGather=false){
  }
  return {free,clear,nearest,route,state:s};
 }
+// Family rites share the city with construction, but their saved and prepared
+// paths must remain traversable until the ceremony releases them.
+export function funeralPlacementReason(s,prospective){
+ const f=s.funeral;
+ if(f?.style!=='desert'||f.scope!=='family'||['field','garden','bridge'].includes(prospective.type))return '';
+ const future={...s,buildings:[...s.buildings,{...prospective,construction:{kind:'new'}}]};
+ const current=navigator(s,f.gather),planned=navigator(future,f.gather);
+ const obstructs=(route,old=current,next=planned)=>route?.filter(Boolean).some((p,i,points)=>old.free(p)&&!next.free(p)||i>0&&old.clear(points[i-1],p)&&!next.clear(points[i-1],p));
+ if(obstructs(f.procession)||f.actors.some(a=>obstructs(a.route)||obstructs(a.departure)))return 'Дождись завершения семейного прощания: здесь проходит обряд';
+ for(const a of f.actors){
+  const c=s.citizens.find(c=>c.id===a.id);
+  if(c&&current.free(c)&&!planned.free(c))return 'Дождись, пока участники прощания освободят площадку';
+ }
+ if(hasBearers(f)){
+  const layout=ritualLayout(s,f),next=navigator(future,f.gather,.19,true);
+  for(let i=0;i<f.deceased.length;i++){
+   ritualBierPoint(layout,f,i,0);
+   if(obstructs(layout.routes.get(i),layout.nav,next)||obstructs([layout.gather[i]],layout.nav,next)||obstructs([layout.laid[i]],layout.nav,next))return 'Дождись завершения семейного прощания: здесь проходит обряд';
+  }
+ }
+ // Upcoming gathering and homeward routes must see any allowed new site.
+ // Keep the reserved bier layout, but rebuild city navigation lazily.
+ navigation.delete(f);
+ const layout=ritualLayouts.get(f);if(layout){delete layout.entryNav;delete layout.street;delete layout.buildings;}
+ return '';
+}
 function move(s,entity,actor,dt){let remaining=dt*motionRateFor(s)*(actor.id===undefined?.85:.72+((actor.id*.61803398875)%1)*.22);while(remaining>1e-8){const target=actor.route[actor.routeIndex];if(!target)return true;const d=distance(entity,target);if(d<=remaining+1e-8){entity.x=target.x;entity.y=target.y;actor.routeIndex++;remaining-=d;}else{entity.x+=(target.x-entity.x)*remaining/d;entity.y+=(target.y-entity.y)*remaining/d;return false;}}return actor.routeIndex>=actor.route.length;}
 function walkRiteRoute(s,f,entity,actor,dt,crew){
  if(!hasBearers(f))return move(s,entity,actor,dt);
