@@ -91,3 +91,18 @@ test('resident inspector distinguishes actual work, accepted inspiration and the
  c.work=null;
  assert.doesNotMatch(card(),/data-career-match|Эффективность/);
 });
+
+test('Districts renders populated household and warehouse cards in English',()=>{
+ const s=town();
+ const model=cityDiagnostics(s);
+ model.neighborhoods=[
+  {type:'house',key:'home',focus:'29,30',label:'Дом · 29, 30',homeKeys:['29,30'],population:10,food:164.3,homeFood:30,foodInTransit:0,water:2,waterDemand:9.5,workers:1,cargo:2,troubled:1,reasons:[{label:'Нужна вода'}]},
+  {type:'granary',key:'store',focus:'36,31',label:'Амбар и склад · 36, 31',homeKeys:[],food:567.21,troubled:0,reasons:[]}
+ ];
+ s.buildings.push({type:'granary',x:36,y:31,stock:{food:567.21,clay:2896,reed:12}});
+ const render=language=>cityToolsHTML(s,{tab:'districts',language,model}).split('<div class="city-district-intro">')[1].split('</section>').slice(0,3).join('</section>');
+ const en=render('en');
+ for(const label of ['Household supplies','Residential districts','House · 29, 30','Needs water','Granary and warehouse','Clay and pottery','567.21'])assert.ok(en.includes(label),label);
+ assert.doesNotMatch(en,/[А-Яа-яЁё]/);
+ assert.match(render('ru'),/Нужна вода/);
+});

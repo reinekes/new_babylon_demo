@@ -1,3 +1,4 @@
+import {buildingLabel} from './ui-game-terms.js';
 import {productionChainsHTML} from './ui-production-chains.js';
 import {mountProductionGraph} from './ui-production-graph.js';
 import {RESIDENT_REACTION_LABELS} from './resident-reactions.js';
@@ -61,11 +62,23 @@ const tag=(text,warn=false)=>`<span class="city-tools-tag${warn?' is-warning':''
 function select(name,label,value,options){return `<label class="city-tools-field"><span>${label}</span><select data-city-filter="${name}" aria-label="${label}">${options.map(([id,text])=>`<option value="${escape(id)}"${value===id?' selected':''}>${escape(text)}</option>`).join('')}</select></label>`;}
 const empty=text=>`<p class="city-tools-empty">${escape(text)}</p>`;
 const districtActions={path:['food','Проверить путь к складу'],food:['food','Открыть еду'],helper:['food','Проверить доставку'],delivery:['food','Посмотреть еду в пути'],water:['water','Открыть воду'],health:['family','Открыть семью']};
-function neighborhoodsHTML(s,model){
+const numberRU=number;
+const englishFormatter=new Intl.NumberFormat('en',{maximumFractionDigits:1});
+const englishNumber=n=>englishFormatter.format(n||0);
+const englishDistrictIssues={
+ 'Нет пути к складу':'No route to a warehouse','Недоедание':'Undernourished',
+ 'Еда в пути':'Food in transit','Ждёт доставку еды':'Waiting for food',
+ 'Некому принести еду':'No one can fetch food','Не хватает домашней еды':'Not enough food at home',
+ 'Нужна вода':'Needs water','Нужно лечение':'Needs treatment'
+};
+function neighborhoodsHTML(s,model,language){
+ const tr=(ru,en)=>language==='en'?en:ru;
+ const number=language==='en'?englishNumber:numberRU;
+ const label=n=>language!=='en'?n.label:n.type?`${buildingLabel(n.type,n.label.split(' · ')[0],language)} · ${n.focus.replace(',',', ')}`:tr(n.label,'No local warehouse');
  const storeStocks=new Map(s.buildings.filter(b=>b.stock).map(b=>[buildingKey(b),b.stock]));
  const housing=model.neighborhoods.filter(n=>n.homeKeys.length),stores=model.neighborhoods.filter(n=>!n.homeKeys.length);
- const cards=items=>[...items].sort((a,b)=>b.troubled-a.troubled).map(n=>`<article class="city-tools-row"${!n.homeKeys.length?` data-city-store-group="${escape(n.key)}"`:''}><div class="city-tools-row-head"><div class="city-district-name">${uiIcon(n.homeKeys.length?'house':'depot')}${focus(n.focus,n.label)}</div>${tag(n.homeKeys.length?`${n.population} жителей · ${n.homeKeys.length} домов`:'Склад')}</div>${n.homeKeys.length?'':storeStockSummaryHTML(storeStocks.get(n.focus))}<div class="city-tools-metrics"><span>Доступно для питания <b>${number(n.food)}</b></span>${n.homeKeys.length?`<span>Дома <b>${number(n.homeFood)}</b></span><span>В пути <b>${number(n.foodInTransit)}</b></span><span>Вода <b>${number(n.water)}</b> / ${number(n.waterDemand)}</span><span>Работают <b>${n.workers}</b> · с грузом <b>${n.cargo}</b></span>`:''}</div>${n.reasons.length?`<div class="city-tools-reasons">${n.reasons.map(r=>`<button type="button" class="city-tools-link is-warning" data-city-homes="${escape(n.key)}">${escape(r.label)}</button>`).join('')}</div>`:tag(n.homeKeys.length?'Дома обеспечены':'Без соседних семей')}${n.troubled?`<button type="button" class="city-tools-households" data-city-homes="${escape(n.key)}">Проблемные дома · ${n.troubled} →</button>`:''}</article>`).join('');
- return `<div class="city-district-intro"><h3>Снабжение дворов</h3><p>Здесь видно, где не хватает еды или воды. Дома сгруппированы по ближайшему доступному складу; запас склада, припасы дома и грузы в пути считаются отдельно.</p></div><section class="city-tools-category" data-city-district-section="housing"><h3>Жилые кварталы <small>${housing.length}</small></h3><div class="city-tools-list city-tools-card-grid">${cards(housing)||empty('Пока нет жилых домов.')}</div></section><section class="city-tools-category" data-city-district-section="stores"><h3>Другие здания с запасами <small>${stores.length}</small></h3><div class="city-tools-list city-tools-card-grid">${cards(stores)||empty('Все склады обслуживают жилые кварталы.')}</div></section>`;
+ const cards=items=>[...items].sort((a,b)=>b.troubled-a.troubled).map(n=>`<article class="city-tools-row"${!n.homeKeys.length?` data-city-store-group="${escape(n.key)}"`:''}><div class="city-tools-row-head"><div class="city-district-name">${uiIcon(n.homeKeys.length?'house':'depot')}${focus(n.focus,label(n))}</div>${tag(n.homeKeys.length?`${n.population} ${tr('жителей','residents')} · ${n.homeKeys.length} ${tr('домов','homes')}`:tr('Склад','Warehouse'))}</div>${n.homeKeys.length?'':storeStockSummaryHTML(storeStocks.get(n.focus),language)}<div class="city-tools-metrics"><span>${tr('Доступно для питания','Food available')} <b>${number(n.food)}</b></span>${n.homeKeys.length?`<span>${tr('Дома','At home')} <b>${number(n.homeFood)}</b></span><span>${tr('В пути','In transit')} <b>${number(n.foodInTransit)}</b></span><span>${tr('Вода','Water')} <b>${number(n.water)}</b> / ${number(n.waterDemand)}</span><span>${tr('Работают','Working')} <b>${n.workers}</b> · ${tr('с грузом','carrying cargo')} <b>${n.cargo}</b></span>`:''}</div>${n.reasons.length?`<div class="city-tools-reasons">${n.reasons.map(r=>`<button type="button" class="city-tools-link is-warning" data-city-homes="${escape(n.key)}">${escape(tr(r.label,englishDistrictIssues[r.label]||r.label))}</button>`).join('')}</div>`:tag(n.homeKeys.length?tr('Дома обеспечены','Homes supplied'):tr('Без соседних семей','No neighboring households'))}${n.troubled?`<button type="button" class="city-tools-households" data-city-homes="${escape(n.key)}">${tr('Проблемные дома','Homes needing help')} · ${n.troubled} →</button>`:''}</article>`).join('');
+ return `<div class="city-district-intro"><h3>${tr('Снабжение дворов','Household supplies')}</h3><p>${tr('Здесь видно, где не хватает еды или воды. Дома сгруппированы по ближайшему доступному складу; запас склада, припасы дома и грузы в пути считаются отдельно.','See which households need food or water. Homes are grouped by their nearest accessible warehouse. Warehouse stock, household supplies, and cargo in transit are counted separately.')}</p></div><section class="city-tools-category" data-city-district-section="housing"><h3>${tr('Жилые кварталы','Residential districts')} <small>${housing.length}</small></h3><div class="city-tools-list city-tools-card-grid">${cards(housing)||empty(tr('Пока нет жилых домов.','No residential homes yet.'))}</div></section><section class="city-tools-category" data-city-district-section="stores"><h3>${tr('Другие здания с запасами','Other buildings with stock')} <small>${stores.length}</small></h3><div class="city-tools-list city-tools-card-grid">${cards(stores)||empty(tr('Все склады обслуживают жилые кварталы.','All warehouses serve residential districts.'))}</div></section>`;
 }
 function optionsHTML(options,value){return options.map(([id,text])=>`<option value="${escape(id)}"${value===id?' selected':''}>${escape(text)}</option>`).join('');}
 function personControls(s,c,desired){
@@ -540,7 +553,7 @@ export function cityToolsHTML(s,{tab='districts',filter={},page=0,selectedId=nul
   case 'citizens': content=citizensHTML(s,filter,page,selectedId,desiredInspirations,expandedCitizens);break;
   case 'workshops': content=workshopsHTML(s,model,expandedBuildings,buildingFilter,page);break;
   case 'homes': content=homesHTML(model,group);break;
-  default: content=neighborhoodsHTML(s,model)+fireForecastHTML(s)+blessingProgressHTML(s)+peaceProgressHTML(s)+
+  default: content=neighborhoodsHTML(s,model,language)+fireForecastHTML(s)+blessingProgressHTML(s)+peaceProgressHTML(s)+
     earthProgressHTML(s)+richCatchProgressHTML(s)+creatorMaterialsHTML(s)+shapingProjectsHTML(s)+
     arrivalHospitalityHTML(s)+starObservationsHTML(s)+depthSupplyHTML(s)+landMemoryHTML(s)+
     inannaDiscoveryHTML(s)+windDeliveryHTML(s)+abundanceDiscoveryHTML(s)+sunlightDedicationsHTML(s)+

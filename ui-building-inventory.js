@@ -1,3 +1,4 @@
+import {englishResources} from './ui-game-terms.js';
 import {RESOURCE_NAMES} from './definitions.js';
 import {resourceIcon} from './resource-icons.js';
 import {RESOURCE_GROUPS} from './season-balance.js';
@@ -17,24 +18,28 @@ const storeChains=[
  ['Дерево и камень',['wood','timber','joinery','stone']],
  ['Медь и орудия',['copper','blade','chisel','axe']]
 ];
+const englishStockGroups=['Food and drinks','Clay and pottery','Basketry','Textiles and hides','Wood and stone','Copper and tools'];
+const englishStockFormatter=new Intl.NumberFormat('en',{maximumFractionDigits:2,roundingMode:'trunc'});
 const stockFormatter=new Intl.NumberFormat('ru',{maximumFractionDigits:2,roundingMode:'trunc'});
 
 /** A compact ledger of the goods physically held at one store. */
-export function storeStockSummaryHTML(stock={}){
+export function storeStockSummaryHTML(stock={},language){
  const groups=[];
- for(const [title,keys] of storeChains){
+ const en=language==='en',heading=en?'Stock':'Запасы',empty=en?'Empty':'Пусто';
+ for(const [index,[sourceTitle,keys]] of storeChains.entries()){
+  const title=en?englishStockGroups[index]:sourceTitle;
   const items=[];
   for(const key of keys){
    const amount=stock?.[key];
    if(!Number.isFinite(amount)||amount<=0)continue;
-   const fullName=RESOURCE_NAMES[key];
+   const fullName=en?englishResources[key]:RESOURCE_NAMES[key];
    const label=fullName[0].toUpperCase()+fullName.slice(1);
-   const count=amount<.01?'&lt;0,01':stockFormatter.format(amount);
+   const count=amount<.01?(en?'&lt;0.01':'&lt;0,01'):(en?englishStockFormatter:stockFormatter).format(amount);
    items.push(`<div class="store-stock-item" data-stock-resource="${key}"><dt>${label}</dt><dd>${resourceIcon(key,{decorative:true})}<b>${count}</b></dd></div>`);
   }
   if(items.length)groups.push(`<div class="store-stock-group"><span class="store-stock-group-name" aria-hidden="true">${title}</span><dl class="store-stock-grid" aria-label="${title}">${items.join('')}</dl></div>`);
  }
- return `<section class="store-stock-summary" data-store-stock-summary aria-label="Запасы"><h4 class="store-stock-heading">Запасы</h4>${groups.join('')||'<span class="store-stock-empty">Пусто</span>'}</section>`;
+ return `<section class="store-stock-summary" data-store-stock-summary aria-label="${heading}"><h4 class="store-stock-heading">${heading}</h4>${groups.join('')||`<span class="store-stock-empty">${empty}</span>`}</section>`;
 }
 
 function resources(values,capacities={}){
