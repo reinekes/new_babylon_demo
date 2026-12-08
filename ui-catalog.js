@@ -67,12 +67,14 @@ export const BUILDING_GROUPS=[
 export const groupFor=type=>BUILDING_GROUPS.find(g=>g.types.includes(type));
 
 // Keep catalogue copy current when loading a city from another historical branch.
-export function updateBuildingCardName(card,state){
+export function updateBuildingCardName(card,state,translateText=text=>text){
  const def=buildingDefinition(state,card.dataset.type),strong=card.querySelector('.build-copy strong');
- if(!def||!strong||strong.textContent===def.name)return;
- strong.textContent=def.name;
+ if(!def||!strong)return;
+ const name=translateText(def.name);
+ if(strong.textContent===name)return;
+ strong.textContent=name;
  const info=card.parentElement?.querySelector('.building-info');
- if(info){info.setAttribute('aria-label',`О здании: ${def.name}`);info.title=`Описание: ${def.name}`;}
+ if(info){info.setAttribute('aria-label',translateText(`О здании: ${def.name}`));info.title=translateText(`Описание: ${def.name}`);}
 }
 
 // Reused cards must update every visible/accessible price when switching saves.

@@ -102,7 +102,10 @@ export function birthFoodHTML(s,home){
  return `<p class="city-tools-muted" data-birth-food>Еда для рождения · ${local?'запас двора':'городской запас'} ≈ ${amount(available)} ед. · порог ≈ ${amount(needed)} ед. · ${enough?'порог достигнут':'еды меньше порога'}.${familyNote}</p>`;
 }
 const workKey=c=>c.workplace||c.work||c.site||c.guardPost;
-const searchMatch=(query,fields)=>query.trim().toLocaleLowerCase('ru').split(/\s+/).every(word=>fields.join(' ').toLocaleLowerCase('ru').includes(word));
+const searchMatch=(query,fields,translateText)=>{
+ const text=[...fields,...(translateText?fields.map(translateText):[])].join(' ').toLocaleLowerCase('ru');
+ return query.trim().toLocaleLowerCase('ru').split(/\s+/).every(word=>text.includes(word));
+};
 const searchField=(id,value,placeholder)=>`<input type="search" class="city-register-search" data-city-search="${id}" value="${escape(value)}" placeholder="${placeholder}" aria-label="${placeholder}">`;
 function registerPage(total,page,kind){
  const pages=Math.max(1,Math.ceil(total/PAGE_SIZE)),current=Math.min(page,pages-1),start=current*PAGE_SIZE,end=Math.min(start+PAGE_SIZE,total);
@@ -194,14 +197,14 @@ function residentInspector(s,c,desiredInspirations,expandedCitizens,workplace,bu
   <details class="city-tools-person-more" data-city-person-disclosure="${c.id}"${expandedCitizens.has(c.id)?' open':''}><summary>Подробнее о работе</summary><p>100% — обычный темп. На личную эффективность влияют здоровье, сытость, настроение и совпадение работы с призванием.</p>${citizenEpithetHTML(s,c)}</details>
  </aside>`;
 }
-function residentRegisterRows(s,filter){
+function residentRegisterRows(s,filter,translateText){
  const buildings=new Map(s.buildings.map(b=>[buildingKey(b),b]));
  const workplace=(c,key=workKey(c))=>{const b=buildings.get(key);return b?buildingDefinition(s,b.type)?.name||b.type:key||'—';};
- const people=sortedCityCitizens(s,filter).filter(c=>searchMatch(filter.query||'',[displayName(s,c),citizenProfessionName(c),c.home,workKey(c),workplace(c)]));
+ const people=sortedCityCitizens(s,filter).filter(c=>searchMatch(filter.query||'',[displayName(s,c),citizenProfessionName(c),c.home,workKey(c),workplace(c)],translateText));
  return {people,workplace,buildings};
 }
-function citizensHTML(s,filter,page,selectedId,desiredInspirations,expandedCitizens){
- const {people,workplace,buildings}=residentRegisterRows(s,filter);
+function citizensHTML(s,filter,page,selectedId,desiredInspirations,expandedCitizens,translateText){
+ const {people,workplace,buildings}=residentRegisterRows(s,filter,translateText);
  const roles=[...new Set(['auto','production','carrier','builder','healer','tailor','watercarrier',...(s.citizens||[]).map(c=>professionRole(c.calling)===c.role?c.calling:c.role||'auto')])];
  const {start,end,footer}=registerPage(people.length,page,'жителей'),rows=people.slice(start,end);
  const selected=rows.find(c=>c.id===selectedId)||rows.find(c=>expandedCitizens.has(c.id))||rows[0];
@@ -293,7 +296,7 @@ function fireForecastHTML(s){
  const rows=sites.map(site=>`<li>${focus(site.key,`Печь · ${site.key}`)} · <b>${site.fire?`Очаг у печи · до повреждения ${Math.ceil(site.remaining)} игр. сек.`:labels[site.level]}</b><br>${site.homes.length?`Жилые дворы рядом · ${site.homes.map(key=>focus(key,key)+(site.fire&&!s.citizens.some(c=>c.home===key&&c.fireShelter)?` <button type="button" data-city-fire-evacuate="${escape(key)}" data-kiln="${escape(site.key)}">Укрыть семью</button>`:'' )).join(' ')}. Доступная вода сверх суточной потребности · ${number(site.reserve)}.`:'Рядом нет жилых дворов.'} <button type="button" data-city-bank-kiln="${escape(site.key)}">Остановить обжиг</button> ${site.fire?`<button type="button" data-city-extinguish-kiln="${escape(site.key)}"${site.canExtinguish?'':' disabled'}>Отправить воду к печи</button>${site.inTransit>0?` <small>Несут к печи · ${number(site.inTransit)} воды.</small>`:''}`:''}</li>`).join('');
  return `<article class="city-tools-row" data-fire-forecast><h3>Риск пожара у печей</h3><p>${dry?'Сухо':'Без сухости'} · ${wind?'ветрено':'без сильного ветра'}. ${sites.length?'Оценка при текущем обжиге.':'Сейчас печи не горят.'}</p>${evacuees.length?`<p>В укрытии · ${sheltered} чел. Идут или ждут прохода · ${evacuees.length-sheltered} чел.</p>`:''}${rows||stopped?`<ul>${rows}${stopped}</ul>`:''}<small>Оставляй проход между печью и двором. Вода для тушения считается сверх запаса на питьё. Остановка сохраняет сырец. Для нового обжига нужен свежий тростник.</small></article>`;
 }
-function workshopsHTML(s,model,expanded,filter,page){
+function workshopsHTML(s,model,expanded,filter,page,translateText){
  const buildings=new Map(s.buildings.map(b=>[buildingKey(b),b]));
  const known=new Map(model.workshops.map(w=>[w.key,w])),people=new Map(s.citizens.map(c=>[c.id,c]));
  const categories=[...CITY_WORK_CATEGORIES,{id:'other',name:'Прочие здания',types:[]}];
@@ -304,7 +307,7 @@ function workshopsHTML(s,model,expanded,filter,page){
   groups.get(category.id).push(w);
  }
  const category=categories.find(c=>c.id===filter.category),all=categories.flatMap(c=>groups.get(c.id));
- const matches=(category?groups.get(category.id):all).filter(w=>(!filter.attention||w.status==='attention')&&searchMatch(filter.query||'',[w.name,w.key,`${w.x}, ${w.y}`,...((w.assigned?.length?w.assigned:w.workers)||[]).map(id=>displayName(s,people.get(id)))]));
+ const matches=(category?groups.get(category.id):all).filter(w=>(!filter.attention||w.status==='attention')&&searchMatch(filter.query||'',[w.name,w.key,`${w.x}, ${w.y}`,...((w.assigned?.length?w.assigned:w.workers)||[]).map(id=>displayName(s,people.get(id)))],translateText));
  matches.sort((a,b)=>a.name.localeCompare(b.name,'ru')||compareBuildingsNewest(buildings.get(a.key),buildings.get(b.key)));
  const {start,end,footer}=registerPage(matches.length,page,'зданий'),byType=new Map();
  for(const w of matches.slice(start,end)){if(!byType.has(w.type))byType.set(w.type,[]);byType.get(w.type).push(w);}
@@ -522,7 +525,7 @@ const cityTabs=[
  ['testing','Тестирование','Тестирование']
 ];
 
-export function cityToolsHTML(s,{tab='districts',filter={},page=0,selectedId=null,buildingFilter={},group=null,model,desiredInspirations=new Map(),expandedBuildings=new Set(),expandedCitizens=new Set(),testOptions={},production={},language}={}){
+export function cityToolsHTML(s,{tab='districts',filter={},page=0,selectedId=null,buildingFilter={},group=null,model,desiredInspirations=new Map(),expandedBuildings=new Set(),expandedCitizens=new Set(),testOptions={},production={},language,translateText}={}){
  const tr=(ru,en)=>language==='en'?en:ru;
  const reference=tab==='chains';
  if(!reference) model??=cityDiagnostics(s);
@@ -550,8 +553,8 @@ export function cityToolsHTML(s,{tab='districts',filter={},page=0,selectedId=nul
   case 'testing': content=renderTestTools(s,{...testOptions,language,showHeading:false});break;
   case 'production': content=annualProductionHTML(s,production);break;
   case 'professions': content=professionStaffingHTML(s,model.workshops);break;
-  case 'citizens': content=citizensHTML(s,filter,page,selectedId,desiredInspirations,expandedCitizens);break;
-  case 'workshops': content=workshopsHTML(s,model,expandedBuildings,buildingFilter,page);break;
+  case 'citizens': content=citizensHTML(s,filter,page,selectedId,desiredInspirations,expandedCitizens,translateText);break;
+  case 'workshops': content=workshopsHTML(s,model,expandedBuildings,buildingFilter,page,translateText);break;
   case 'homes': content=homesHTML(model,group);break;
   default: content=neighborhoodsHTML(s,model,language)+fireForecastHTML(s)+blessingProgressHTML(s)+peaceProgressHTML(s)+
     earthProgressHTML(s)+richCatchProgressHTML(s)+creatorMaterialsHTML(s)+shapingProjectsHTML(s)+
@@ -584,7 +587,7 @@ export function renderCityTools(root,s,options={}){
    const summaryKey=summaryKeys.find(key=>summary?.hasAttribute(key)),summaryValue=summaryKey?summary.getAttribute(summaryKey):null;
    const openHelp=new Set([...(root.querySelectorAll?.('[data-city-vital-help][open]')||[])].map(e=>e.dataset.cityVitalHelp));
    const scroll=root.querySelector?.('[data-city-scroll]'),previousTop=scroll?.scrollTop||0;
-   const changed=setHTML(root,cityToolsHTML(ctl.s,{language:ctl.options.language,tab:ctl.tab,filter:ctl.filter,buildingFilter:ctl.buildingFilter,page:ctl.page,selectedId:ctl.selectedId,group:ctl.group,model:ctl.model,desiredInspirations:ctl.desiredInspirations,expandedBuildings:ctl.expandedBuildings,expandedCitizens:ctl.expandedCitizens,production:ctl.production,testOptions:{...ctl.testOptions,audioStatus:ctl.options.audioStatus,mapUpgrade:ctl.options.mapUpgrade,quickBuild:ctl.options.quickBuild}}));
+   const changed=setHTML(root,cityToolsHTML(ctl.s,{language:ctl.options.language,translateText:ctl.options.translateText,tab:ctl.tab,filter:ctl.filter,buildingFilter:ctl.buildingFilter,page:ctl.page,selectedId:ctl.selectedId,group:ctl.group,model:ctl.model,desiredInspirations:ctl.desiredInspirations,expandedBuildings:ctl.expandedBuildings,expandedCitizens:ctl.expandedCitizens,production:ctl.production,testOptions:{...ctl.testOptions,audioStatus:ctl.options.audioStatus,mapUpgrade:ctl.options.mapUpgrade,quickBuild:ctl.options.quickBuild}}));
    if(changed){
     ctl.stopProductionGraph?.();
     const graph=ctl.tab==='chains'?root.querySelector?.('.production-graph'):null;

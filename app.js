@@ -1,3 +1,4 @@
+import {createEnglishText,localizeEnglishDocument} from './ui-text-localization.js';
 import {gameClockLabels,divineNameLabel} from './ui-game-clock.js';
 import {hasEpilogueKey,requestEpilogue} from './settlement-epilogue.js';
 import {freightCartCapacity,availableFreightCarts} from './freight-carts.js';
@@ -169,6 +170,9 @@ const saveLibrary=createSaveLibrary();
 const language=readGameLanguage(()=>localStorage);
 const tr=(ru,en)=>language==='en'?en:ru;
 localizeGameShell(document,language);
+const translateGameText=language==='en'?createEnglishText((await import('./game-english-catalog.js?v=full-english-20261208')).default):text=>text;
+if(language==='en')localizeEnglishDocument(document,translateGameText);
+
 const autosave=createAutosave({key,local:()=>localStorage,library:saveLibrary});
 window.addEventListener('storage',event=>autosave.observeStorage(event));
 try{const raw=await autosave.read();if(raw){const saved=decode(raw);if(saved){state=enableCareerRules(useOneDayCalendar(saved));startLargeCitySimulation();if(citySimulation.enabled)syncCitizens(state);loaded=true;if(JSON.parse(raw).version<22)legacyRaw=raw;}else corrupt=true;}}catch{storageOK=false;}
@@ -203,7 +207,7 @@ const renderer=await createGameRenderer($('city'),tile=>{
  if(person){if(person.visitor)showTrade();else personDetail(person);return;}
  inspected=null;inspectedDeposit=null;$('tile-detail').hidden=true;
  toast(terrain(tile.x,tile.y,state)==='water'?'Вода: рыбачить можно с сухого берега. Мост строится только через реку.':terrain(tile.x,tile.y,state)==='fertile'?'Плодородная земля — здесь можно посадить ячмень.':'Сухая земля — подходит для домов, мастерских и храмов.');
-},{initialState:state});
+},{initialState:state,translateText:translateGameText});
 const seasonVeil=document.createElement('div');seasonVeil.className='season-transition';seasonVeil.hidden=true;seasonVeil.setAttribute('role','status');seasonVeil.setAttribute('aria-live','polite');$('city').parentNode.append(seasonVeil);
 document.addEventListener('click',event=>{if(seasonJumping){event.preventDefault();event.stopImmediatePropagation();}},true);
 document.addEventListener('keydown',event=>{if(seasonJumping){event.preventDefault();event.stopImmediatePropagation();}},true);
@@ -1517,7 +1521,7 @@ async function showEncyclopedia(){
  if(relicControlActive(state)){toast('Сначала заверши путь избранного');return;}
  openDialog('encyclopedia','<button class="management-close" id="close-encyclopedia" aria-label="Вернуться в город">×</button><div id="encyclopedia-root"><span class="eyebrow">ГЛИНЯНЫЕ ТАБЛИЧКИ</span><h2>Энциклопедия</h2><p role="status">Открываем песенные таблички…</p></div>');$('close-encyclopedia').onclick=closeDialog;
  const request=encyclopediaRequest,root=$('encyclopedia-root');
- try{const {renderSongEncyclopedia}=await import('./ui-encyclopedia.js');if(request!==encyclopediaRequest||modalKind!=='encyclopedia')return;const controller=await renderSongEncyclopedia(root,{dataUrl:new URL('./assets/encyclopedia/songs.json?v=ceremony-speed-lights-20261028-1',import.meta.url),onPreviewChange:value=>cityAudio.setPreviewing(value)});if(request!==encyclopediaRequest||modalKind!=='encyclopedia'){controller.destroy();return;}encyclopediaUI=controller;}
+ try{const {renderSongEncyclopedia}=await import('./ui-encyclopedia.js');if(request!==encyclopediaRequest||modalKind!=='encyclopedia')return;const controller=await renderSongEncyclopedia(root,{translateText:language==='en'?translateGameText:undefined,dataUrl:new URL('./assets/encyclopedia/songs.json?v=ceremony-speed-lights-20261028-1',import.meta.url),onPreviewChange:value=>cityAudio.setPreviewing(value)});if(request!==encyclopediaRequest||modalKind!=='encyclopedia'){controller.destroy();return;}encyclopediaUI=controller;}
  catch{if(request!==encyclopediaRequest||modalKind!=='encyclopedia')return;root.innerHTML='<h2>Энциклопедия</h2><p>Не удалось загрузить песенные таблички.</p><button id="encyclopedia-retry">Попробовать снова</button>';$('encyclopedia-retry').onclick=showEncyclopedia;}
 }
 function showLifeAnalytics(selectedId){
@@ -1532,7 +1536,7 @@ function showCityOverview(tab='districts',residentView,group){
 }
 function refreshCityOverview(tab,residentView,group){
  const root=$('city-tools-root');if(modalKind!=='citytools'||!root||root.contains(document.activeElement)&&['SELECT','INPUT'].includes(document.activeElement.tagName))return;
- renderCityTools(root,state,{language,...(tab?{tab}:{}),onVitalHome:openVitalHome,onDistrictBuilding:openDistrictBuilding,residentView,group,audioStatus:cityAudio.status,onInannaMeeting:()=>{const result=startInannaMeeting(state);if(!result.ok){toast(result.reason);return;}closeDialog();paused=false;syncCeremonySpeed();const p=state.miracleCelebration.center;renderer.focusOn(p.x,p.y);save();update();},onFireEvacuate:(kiln,home)=>mutate(evacuateFireHome(state,state.buildings.find(b=>buildingKey(b)===kiln),home),'Семья направилась в укрытие'),onKilnExtinguish:key=>mutate(extinguishKilnFire(state,state.buildings.find(b=>buildingKey(b)===key)),'Соседи понесли воду к печи'),onKilnBank:(key,banked)=>mutate(setKilnBanked(state,state.buildings.find(b=>buildingKey(b)===key),banked),banked?'Обжиг остановлен':'Обжиг разрешён'),onAutoHousing:enabled=>mutate(setAutonomousHousing(state,enabled),enabled?'Самостоятельная стройка разрешена':'Самостоятельная стройка выключена'),mapUpgrade:testMapUpgrade,quickBuild,onTestAction:handleTestAction,onHarvest:()=>mutate(callHarvestWorkers(state),'Объявлен призыв на жатву'),onUnload:()=>mutate(callUnloadWorkers(state),'Объявлен призыв на разгрузку'),onRepair:()=>mutate(callRepairWorkers(state),'Объявлен призыв на расчистку каналов'),onRole:(id,role)=>mutate(setCitizenRole(state,id,role),'Работа жителя изменена; взятый груз будет доставлен'),onInspire:(id,profession)=>{const result=inspireCitizen(state,id,profession);mutate(result,result.success?'Житель обрёл новое призвание':'Вдохновение пока не пришло');},onAssign:(id,key)=>mutate(assignWorkplace(state,id,key),'Житель закреплён за зданием'),onRelease:id=>mutate(assignWorkplace(state,id,''),'Житель вернулся к автоматическому распределению'),onFocus:key=>{const road=state.roads.find(r=>r.id===key);if(road){closeDialog();renderer.focusOn(road.x,road.y);roadDetail(road);return;}const b=state.buildings.find(b=>buildingKey(b)===key);if(!b)return;const {x,y}=b;closeDialog();renderer.focusOn(x,y);inspected={x,y};detail(b.type,false,b);},onCitizen:id=>{const c=state.citizens.find(c=>c.id===id);if(!c)return;closeDialog();renderer.focusOn(c.x,c.y);personDetail(c);}});
+ renderCityTools(root,state,{language,translateText:language==='en'?translateGameText:undefined,...(tab?{tab}:{}),onVitalHome:openVitalHome,onDistrictBuilding:openDistrictBuilding,residentView,group,audioStatus:cityAudio.status,onInannaMeeting:()=>{const result=startInannaMeeting(state);if(!result.ok){toast(result.reason);return;}closeDialog();paused=false;syncCeremonySpeed();const p=state.miracleCelebration.center;renderer.focusOn(p.x,p.y);save();update();},onFireEvacuate:(kiln,home)=>mutate(evacuateFireHome(state,state.buildings.find(b=>buildingKey(b)===kiln),home),'Семья направилась в укрытие'),onKilnExtinguish:key=>mutate(extinguishKilnFire(state,state.buildings.find(b=>buildingKey(b)===key)),'Соседи понесли воду к печи'),onKilnBank:(key,banked)=>mutate(setKilnBanked(state,state.buildings.find(b=>buildingKey(b)===key),banked),banked?'Обжиг остановлен':'Обжиг разрешён'),onAutoHousing:enabled=>mutate(setAutonomousHousing(state,enabled),enabled?'Самостоятельная стройка разрешена':'Самостоятельная стройка выключена'),mapUpgrade:testMapUpgrade,quickBuild,onTestAction:handleTestAction,onHarvest:()=>mutate(callHarvestWorkers(state),'Объявлен призыв на жатву'),onUnload:()=>mutate(callUnloadWorkers(state),'Объявлен призыв на разгрузку'),onRepair:()=>mutate(callRepairWorkers(state),'Объявлен призыв на расчистку каналов'),onRole:(id,role)=>mutate(setCitizenRole(state,id,role),'Работа жителя изменена; взятый груз будет доставлен'),onInspire:(id,profession)=>{const result=inspireCitizen(state,id,profession);mutate(result,result.success?'Житель обрёл новое призвание':'Вдохновение пока не пришло');},onAssign:(id,key)=>mutate(assignWorkplace(state,id,key),'Житель закреплён за зданием'),onRelease:id=>mutate(assignWorkplace(state,id,''),'Житель вернулся к автоматическому распределению'),onFocus:key=>{const road=state.roads.find(r=>r.id===key);if(road){closeDialog();renderer.focusOn(road.x,road.y);roadDetail(road);return;}const b=state.buildings.find(b=>buildingKey(b)===key);if(!b)return;const {x,y}=b;closeDialog();renderer.focusOn(x,y);inspected={x,y};detail(b.type,false,b);},onCitizen:id=>{const c=state.citizens.find(c=>c.id===id);if(!c)return;closeDialog();renderer.focusOn(c.x,c.y);personDetail(c);}});
 }
 function handleTestAction(action,data){
  if(action==='cat-scene'||action==='earth-scene'){
@@ -1849,7 +1853,7 @@ function update(){
  }
  godhoodUI.refresh();modeBadge.textContent=gameModeLabel(state,language);
  const soundEnabled=!!cityAudio.enabled;$('toggle-sound').textContent=soundEnabled?'Звук включён':'Звук выключен';$('toggle-sound').setAttribute('aria-pressed',String(soundEnabled));
- for(const card of document.querySelectorAll('.building-card')){const reason=buildingAvailabilityReason(card.dataset.type);card.disabled=!!reason;card.classList.toggle('knowledge-locked',!!reason);card.title=reason||`Поставить: ${buildingDefinition(state,card.dataset.type).name}`;const hint=card.querySelector('.build-lock-reason');hint.hidden=!reason;if(hint.textContent!==reason)hint.textContent=reason;updateBuildingCardName(card,state);}
+ for(const card of document.querySelectorAll('.building-card')){const reason=buildingAvailabilityReason(card.dataset.type);card.disabled=!!reason;card.classList.toggle('knowledge-locked',!!reason);card.title=reason||`Поставить: ${buildingDefinition(state,card.dataset.type).name}`;const hint=card.querySelector('.build-lock-reason');hint.hidden=!reason;if(hint.textContent!==reason)hint.textContent=reason;updateBuildingCardName(card,state,translateGameText);}
  for(const id of ['lay-roads','open-roads']){const reason=buildingKnowledgeReason(state,'road');$(id).disabled=!!reason;$(id).title=reason||'Проложить или улучшить путь';}
  $('test-resources').disabled=false;$('test-resources').title='Открыть вкладку тестирования: события, ресурсы, улучшения и похороны';
  document.body.classList.toggle('relic-control-active',relicControlActive(state));for(const el of document.querySelectorAll('.build-panel,#miracles,.time-controls [data-speed],#next-season,#day-cycle,#open-photo'))el.inert=relicControlActive(state);relicUI.refresh();
@@ -2060,7 +2064,7 @@ function checkDialogs(){
   const chronicle=$('ending-chronicle');
   if(chronicle){
    if(hasEpilogueKey()){chronicle.hidden=false;chronicle.textContent='Писец готовит эпилог…';}
-   requestEpilogue(state).then(story=>{if(!chronicle.isConnected)return;if(story){chronicle.textContent=story;chronicle.hidden=false;}else if(!chronicle.hidden)chronicle.textContent='DeepSeek не вернул эпилог.';}).catch(()=>{if(chronicle.isConnected&&!chronicle.hidden)chronicle.textContent='Эпилог DeepSeek недоступен. Проверь ключ и баланс в своём аккаунте.';});
+   requestEpilogue(state,{language}).then(story=>{if(!chronicle.isConnected)return;if(story){chronicle.textContent=story;chronicle.hidden=false;}else if(!chronicle.hidden)chronicle.textContent='DeepSeek не вернул эпилог.';}).catch(()=>{if(chronicle.isConnected&&!chronicle.hidden)chronicle.textContent='Эпилог DeepSeek недоступен. Проверь ключ и баланс в своём аккаунте.';});
   }
   if($('continue-game'))$('continue-game').onclick=()=>{state.continued=true;closeDialog();save();update();checkDialogs();};$('end-new').onclick=askReset;return;
  }
