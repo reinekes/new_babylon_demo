@@ -1,3 +1,4 @@
+import {gameClockLabels,divineNameLabel} from './ui-game-clock.js';
 import {hasEpilogueKey,requestEpilogue} from './settlement-epilogue.js';
 import {freightCartCapacity,availableFreightCarts} from './freight-carts.js';
 import {extractionKinds,extractionSources} from './extraction-courts.js';
@@ -166,6 +167,7 @@ function startLargeCitySimulation(){
 }
 const saveLibrary=createSaveLibrary();
 const language=readGameLanguage(()=>localStorage);
+const tr=(ru,en)=>language==='en'?en:ru;
 localizeGameShell(document,language);
 const autosave=createAutosave({key,local:()=>localStorage,library:saveLibrary});
 window.addEventListener('storage',event=>autosave.observeStorage(event));
@@ -687,7 +689,7 @@ function openVitalHome(key,tab,residentId,registerView){
 function renderFoodWarnings(){
  const w=foodWarnings(state),bar=$('food-warnings');
  bar.hidden=!w.alerts.length;
- setHTML(bar,w.alerts.map(a=>`<button class="food-warning ${a.severity}" data-food-warning="${a.id}" title="${esc(a.text)}">${a.severity==='danger'?'!':'△'} ${esc(a.title)} <span>→</span></button>`).join(''));
+ setHTML(bar,w.alerts.map(a=>`<button class="food-warning ${a.severity}" data-food-warning="${a.id}" title="${esc(a.text)}">${a.severity==='danger'?'!':'△'} ${esc(a.title==='До жатвы нужны поставки'?tr(a.title,'Supplies needed before harvest'):a.title)} <span>→</span></button>`).join(''));
  for(const button of bar.querySelectorAll('[data-food-warning]'))button.onclick=()=>{
   const alert=w.alerts.find(a=>a.id===button.dataset.foodWarning);
   if(alert?.homeKey&&showSupplyHome(alert.homeKey))return;
@@ -1858,7 +1860,7 @@ function update(){
  $('population').title=`Дети: ${state.citizens.filter(c=>c.age<16).length} · взрослые: ${state.citizens.filter(c=>c.age>=16&&c.age<55).length} · пожилые: ${state.citizens.filter(c=>c.age>=55).length}`;$('population').textContent=`${state.population} / ${state.capacity}`;$('happiness').textContent=`☀ ${Math.round(state.happiness)}%`;$('happiness').style.color=state.happiness<40?'#aa654a':'';
  const efficiency=workers(state,citySimulation.enabled?stats:undefined);const ground=!state.buildings.some(b=>b.type==='granary'&&(!b.construction||b.construction.kind==='upgrade'));$('ground-storage-note').hidden=!ground;$('ground-storage-note').textContent=state.buildings.some(b=>b.starterHut)?'Запасы и припасы хранятся внутри домов':'Без амбара · запасы на земле у разгрузки';$('workers').textContent=`${stats.employed+stats.builders+(stats.carriers??0)+(stats.manualGatherers??0)+marketPorters+quarterPorters} / ${state.population}`;$('labor-meter').style.width=`${efficiency*100}%`;
  $('labor-note').textContent=state.funeral&&state.funeral.scope!=='family'?'Траурная процессия. Назначения и все грузы сохранены; работа продолжится после возвращения.':stats.disconnected?`Нет пути к ${stats.disconnected} рабочим зданиям. Нужен мост или склад на этом берегу.`:`Строители: ${stats.builders} · носильщики: ${stats.carriers??0} · площадки: ${stats.sites} · рынок: ${marketPorters} · склады: ${quarterPorters}. Собирают: ${stats.working} · несут груз: ${stats.carrying}. Ресурсы поступают только после доставки.`;
- $('date').title='Месяц длится одни сутки. На скорости 1× год проходит за 20 минут. За год города жители взрослеют на 2 года, дети работают с 16 лет.';const calendar=calendarAt(state);$('date').textContent=`Год ${state.year} · ${SEASONS[state.season]} · ${calendar.monthName}`;$('season-icon').textContent=['❀','☀','❧','❄'][state.season];
+ $('date').title='Месяц длится одни сутки. На скорости 1× год проходит за 20 минут. За год города жители взрослеют на 2 года, дети работают с 16 лет.';const calendar=calendarAt(state),clock=lightingAt(state.simTime),clockLabels=gameClockLabels(calendar,clock,clockText(state.simTime),language);$('date').textContent=clockLabels.date;$('season-icon').textContent=['❀','☀','❧','❄'][state.season];
  setHTML($('season-track'),monthTrackHTML(state));
  const threatMemory=state.fearCrisis?.last;
  const fearBadge=$('fear-reputation');
@@ -1866,7 +1868,7 @@ function update(){
   fearBadge.hidden=!threatMemory;
   if(threatMemory)fearBadge.textContent=`Грозный приказ · ${threatSiteLabel(threatMemory.kind)} ${threatMemory.x}, ${threatMemory.y} · подчинились ${threatMemory.people.length} чел. · напряжение ${fearTension(state)}`;
  }
- $('god-name').textContent=state.name;$('god-rating').textContent=`Слава ${state.divinity.rating} · вдохновлено ${state.divinity.inspirationSuccesses} · вера людей ${Math.round(beliefMultiplier(state)*60)}%`;setHTML($('god-description'),MOURNING_NAMES.includes(state.name)?'Город помнит тех, кого потерял.<br>Люди называют бога по судьбе своих близких.':Object.values(state.divinity.domains).some(v=>v>0)?'Твоё имя рождается из деяний.<br>Деяния остаются в памяти людей.':'Люди строят город.<br>Ты выбираешь, каким богом стать.');
+ $('god-name').textContent=divineNameLabel(state.name,language);$('god-rating').textContent=`Слава ${state.divinity.rating} · вдохновлено ${state.divinity.inspirationSuccesses} · вера людей ${Math.round(beliefMultiplier(state)*60)}%`;setHTML($('god-description'),MOURNING_NAMES.includes(state.name)?'Город помнит тех, кого потерял.<br>Люди называют бога по судьбе своих близких.':Object.values(state.divinity.domains).some(v=>v>0)?'Твоё имя рождается из деяний.<br>Деяния остаются в памяти людей.':'Люди строят город.<br>Ты выбираешь, каким богом стать.');
  $('god-level').textContent=count(state,'ziggurat')?'III · БОГ ВЕЛИКОГО ГОРОДА':state.population>=24?'II · ПОКРОВИТЕЛЬ ГОРОДА':'I · ДУХ ПОСЕЛЕНИЯ';$('pantheon').textContent=`Заслуженные имена · ${new Set([...state.divinity.names,...earnedResultNames(state)]).size}`;
  const weather=weatherAt(state);$('weather').textContent=state.drought?`☀ Засуха · ${state.drought} сез.`:state.rain?`☂ Благодатный дождь · ${state.rain} сез.`:({sunny:'☀ Ясно',cloudy:'☁ Облачно',rain:'☂ Дождь',wind:'≋ Ветер'}[weather.type]);$('weather').classList.toggle('drought',!!state.drought);
 
@@ -1952,9 +1954,8 @@ function update(){
  }
  $('season-countdown').textContent=`Месяц ${calendar.number} / 12 · день ${calendar.day}${ceremonyActive(state)?' · время церемонии':paused?' · пауза':''}`;
  $('pause').textContent=paused?'▶':'Ⅱ';$('pause').setAttribute('aria-label',paused?'Продолжить время':'Приостановить время');$('pause').classList.toggle('active',paused);$('next-season').disabled=seasonJumping||!!seasonJumpReason(state);$('next-season').title=seasonJumpReason(state)||(state.festival||state.miracleCelebration?'Закончить праздник и перейти к следующему сезону':'Перейти к следующему сезону');
- const clock=lightingAt(state.simTime);
- $('day-cycle').textContent=`${clock.night>.5?'☾':'☀'} ${clock.label} · ${clockText(state.simTime)}\n${calendar.monthName} · день ${calendar.day}`;
- $('day-cycle').setAttribute('aria-label',`${clock.label} ${clockText(state.simTime)}. ${calendar.monthName}, день ${calendar.day}. Дождаться ${isWorkday(state.simTime)?'ужина':'утра'}. Время и хозяйство действительно продвинутся.`);$('day-cycle').disabled=state.lost&&!state.funeral||!!state.event||ceremonyActive(state);
+ $('day-cycle').textContent=clockLabels.cycle;
+ $('day-cycle').setAttribute('aria-label',clockLabels.accessibleCycle+' '+(isWorkday(state.simTime)?tr('Дождаться ужина.','Wait until dinner.'):tr('Дождаться утра.','Wait until morning.')));$('day-cycle').disabled=state.lost&&!state.funeral||!!state.event||ceremonyActive(state);
  $('street-life').textContent=cityFuneral(state)?'Все жители провожают умерших · работы и доставки приостановлены':`Строят ${stats.builders} · доставляют на стройки ${stats.carriers??0} · с рынка ${marketPorters} · между складами ${quarterPorters} · на работе ${stats.working} · с грузом ${stats.carrying} · дома ${stats.atHome}`;
  setHTML($('delivery-log'),state.lastDelivery?`${resident(state.lastDelivery.citizen)} ${state.lastDelivery.source==='market'?'доставил покупку':'доставил'}: ${esc(resourceText(state.lastDelivery.cargo))}`:'Ресурсы поступают, когда груз доходит до склада');
  $('city').parentElement.classList.toggle('is-night',clock.night>.45);updateRationScene();updateDetail();renderManagement();renderSupply();refreshCityOverview();refreshLifeAnalytics();renderFestival();for(const el of document.querySelectorAll('[data-cost]'))setHTML(el,costs(BUILDINGS[el.dataset.cost]));$('open-construction').textContent=`Стройки · ${orderedSites(state).length}`;$('open-trade').textContent=state.trade.caravan?`● Торговля · ${state.trade.silver}`:`Торговля · ${state.trade.silver}`;$('open-trade').classList.toggle('caravan-here',state.trade.caravan?.phase==='trading');$('open-trade').title=marketStatus(state);
@@ -2243,7 +2244,7 @@ function showSaves(){
  paused=true;save();openDialog('saves','<div id="saves-root"></div>');
  savesUI=createSaveLibraryUI({language,root:$('saves-root'),library:saveLibrary,getState:()=>state,getAutosaveStatus:()=>autosaveStatus,encode,onClose:()=>{closeDialog();update();},onNew:askReset,onLoad:next=>replaceCity(next)});update();
 }
-function chooseNewMode(replace=false){paused=true;openDialog('mode',modeChooserHTML({replace}));dialog.dataset.replace=String(replace);document.querySelectorAll('[data-new-mode]').forEach(button=>button.onclick=()=>newGame(button.dataset.newMode));if($('cancel-mode'))$('cancel-mode').onclick=()=>{closeDialog();checkDialogs();};}
+function chooseNewMode(replace=false){paused=true;openDialog('mode',modeChooserHTML({replace,language}));dialog.dataset.replace=String(replace);document.querySelectorAll('[data-new-mode]').forEach(button=>button.onclick=()=>newGame(button.dataset.newMode));if($('cancel-mode'))$('cancel-mode').onclick=()=>{closeDialog();checkDialogs();};}
 function askReset(){chooseNewMode(true);}
 $('building-count').textContent=Object.keys(BUILDINGS).length;
 $('open-supply').onclick=showSupply;
@@ -2277,7 +2278,7 @@ async function jumpSeason(){
   seasonVeil.classList.remove('visible');await new Promise(resolve=>setTimeout(resolve,260));seasonVeil.hidden=true;seasonJumping=false;document.body.classList.remove('season-jumping');$('city').parentNode.removeAttribute('aria-busy');resetFrameClock();save();update();checkDialogs();
  }
 }
-$('next-season').setAttribute('aria-label','Следующий сезон');$('next-season').onclick=jumpSeason;
+$('next-season').setAttribute('aria-label',tr('Следующий сезон','Next season'));$('next-season').onclick=jumpSeason;
 $('day-cycle').onclick=()=>{const clock=lightingAt(state.simTime),target=isWorkday(state.simTime)?20.25:6,seconds=((target-clock.hour+24)%24)*DAY_SECONDS/24+.05;advanceTime(state,seconds);renderer.lightMode='auto';save();update();checkDialogs();};
 $('zoom-in').onclick=()=>renderer.zoomBy?renderer.zoomBy(.2):renderer.zoom=Math.min(3,renderer.zoom+.2);$('zoom-out').onclick=()=>renderer.zoomBy?renderer.zoomBy(-.2):renderer.zoom=Math.max(.3,renderer.zoom-.2);$('home').onclick=()=>renderer.home();$('overview').onclick=()=>renderer.overview();
 dialog.addEventListener('cancel',e=>{e.preventDefault();if(modalKind==='mode'&&dialog.dataset.replace==='true'){closeDialog();return;}if(modalKind?.endsWith('-ending')||['help','reset','pantheon','construction','residents','confirmation','water-project','household-initiative','trade','supply','citytools','festival','life','relicIntro','encyclopedia','saves','civic-order'].includes(modalKind)){closeDialog();checkDialogs();}});
@@ -2401,6 +2402,6 @@ urukUI=createUrukInterface({language,onLanguageChange:async next=>{
 },getState:()=>state,getEventAutoPause:eventAutoPause,onEventAutoPause:changeEventAutoPause,onResize:()=>renderer.resize()});
 const resourceBar=createResourceBar($('resources'));
 update();requestAnimationFrame(frame);
-if(!loaded)chooseNewMode();else{toast(legacyRaw?'Город обновлён: дворы, ремёсла, обзор кварталов и фоторежим. Прежние запасы, семьи, грузы и оплаченные стройки сохранены.':'Город и грузы восстановлены. Нажми ▶, когда будешь готов.');checkDialogs();}
+if(!loaded)chooseNewMode();else{toast(legacyRaw?'Город обновлён: дворы, ремёсла, обзор кварталов и фоторежим. Прежние запасы, семьи, грузы и оплаченные стройки сохранены.':tr('Город и грузы восстановлены. Нажми ▶, когда будешь готов.','City and cargo restored. Press ▶ when ready.'));checkDialogs();}
 if(corrupt)setTimeout(()=>toast('Сохранение повреждено или несовместимо. Начата новая история.'),500);
 if(!storageOK){$('save-status').textContent='○ Без сохранения';setTimeout(()=>toast('Хранилище браузера недоступно. Прогресс сохранится только до закрытия вкладки.'),1000);}

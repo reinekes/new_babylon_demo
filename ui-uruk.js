@@ -1,3 +1,4 @@
+import {divineNameLabel} from './ui-game-clock.js';
 import {hasEpilogueKey,setEpilogueKey} from './settlement-epilogue.js';
 // Presentation only: existing controls, listeners and authoritative game fields survive.
 const icon=name=>`<img src="assets/ui/icons/${name}.svg" alt="" aria-hidden="true">`;
@@ -99,7 +100,7 @@ export function createUrukInterface({document=globalThis.document,onResize=()=>{
  let opener=null,dialogReturnTarget=null;
  function close({restoreFocus=false}={}){body.dataset.urukPanel='';body.classList.remove('uruk-resources-open');resources.setAttribute('aria-expanded','false');resources.setAttribute('aria-label',tr('Все ресурсы','All resources'));for(const button of dock.querySelectorAll('[aria-expanded]'))button.setAttribute('aria-expanded','false');badge.setAttribute('aria-expanded','false');if(restoreFocus)opener?.focus();onResize();}
  function open(key,source){const current=body.dataset.urukPanel;close();if(current===key)return;opener=source||dock.querySelector(`[data-uruk-action="${key}"]`)||badge;body.dataset.urukPanel=key;opener?.setAttribute('aria-expanded','true');d.querySelector(`[data-uruk-drawer="${key}"] [data-uruk-close]`)?.focus();onResize();}
- function refresh(state=getState()){eventToggle.checked=getEventAutoPause(state);const name=!state.name||state.name==='Безымянный дух'?tr('Безымянный дух','Nameless spirit'):state.name,el=badge.querySelector('.uruk-god-name');if(el.textContent!==name)el.textContent=name;}
+ function refresh(state=getState()){eventToggle.checked=getEventAutoPause(state);const name=divineNameLabel(state.name||'Безымянный дух',language),el=badge.querySelector('.uruk-god-name');if(el.textContent!==name)el.textContent=name;}
  listen(dock,'click',event=>{const button=event.target.closest('[data-uruk-action]');if(!button)return;const key=button.dataset.urukAction;if(key==='people'||key==='city'){close();$(key==='people'?'open-residents':'open-city-tools').click();if(d.querySelector('dialog[open]'))dialogReturnTarget=button;}else open(key,button);});
  for(const button of d.querySelectorAll('[data-uruk-close]'))listen(button,'click',()=>close({restoreFocus:true}));
  listen(resources,'click',()=>{const expanded=!body.classList.contains('uruk-resources-open');close();opener=resources;body.classList.toggle('uruk-resources-open',expanded);resources.setAttribute('aria-expanded',String(expanded));resources.setAttribute('aria-label',expanded?tr('Закрыть запасы города','Close city stocks'):tr('Все ресурсы','All resources'));});

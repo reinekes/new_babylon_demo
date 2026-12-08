@@ -61,7 +61,7 @@ body.uruk-ui{--paper:#25231f;--ink:#f0e5ce;--muted:#baa98f;--line:#766048;--teal
 .uruk-ui .uruk-dock .time-controls button.active{background:#1f3c59 var(--uruk-lapis);background-size:320px;border-color:#6d8aa3;color:#fff1d8}
 .uruk-ui .uruk-dock #pause{border-color:#92744e83;font-size:18px;margin-right:6px}
 .uruk-ui .uruk-dock #next-season{width:auto;min-width:130px;margin-left:16px;padding:0 13px;border-left:1px solid #8d653e66;font-size:0}
-.uruk-ui .uruk-dock #next-season::before{content:'Следующий сезон';font-size:12px}
+.uruk-ui .uruk-dock #next-season::before{content:attr(aria-label);font-size:12px}
 .uruk-ui .build-panel,.uruk-ui .miraclebar,.uruk-ui .story-panel,.uruk-menu{display:none!important;position:fixed;left:24px;bottom:calc(var(--uruk-dock) + 22px);width:350px;max-width:calc(100vw - 48px);height:auto!important;max-height:calc(100dvh - var(--uruk-header) - var(--uruk-dock) - 50px)!important;min-height:0!important;margin:0!important;padding:25px 20px 20px!important;overflow:auto;scrollbar-width:thin;scrollbar-color:#95734d transparent;z-index:25;border:1px solid #b3895966;border-radius:3px;background:#674733 var(--uruk-clay);background-size:510px;color:#f0dfc1;box-shadow:0 8px 25px #0004}
 .uruk-ui[data-uruk-panel=build] .build-panel,.uruk-ui[data-uruk-panel=miracles] .miraclebar,.uruk-ui[data-uruk-panel=story] .story-panel,.uruk-ui[data-uruk-panel=menu] .uruk-menu{display:block!important}
 .uruk-ui .build-panel .panel-heading{display:block;margin:0 0 16px;padding:0}
