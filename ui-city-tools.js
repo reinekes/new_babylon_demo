@@ -509,30 +509,32 @@ const cityTabs=[
  ['testing','Тестирование','Тестирование']
 ];
 
-export function cityToolsHTML(s,{tab='districts',filter={},page=0,selectedId=null,buildingFilter={},group=null,model,desiredInspirations=new Map(),expandedBuildings=new Set(),expandedCitizens=new Set(),testOptions={},production={}}={}){
+export function cityToolsHTML(s,{tab='districts',filter={},page=0,selectedId=null,buildingFilter={},group=null,model,desiredInspirations=new Map(),expandedBuildings=new Set(),expandedCitizens=new Set(),testOptions={},production={},language}={}){
+ const tr=(ru,en)=>language==='en'?en:ru;
  const reference=tab==='chains';
  if(!reference) model??=cityDiagnostics(s);
- const title=cityTabs.find(([id])=>id===tab)?.[2]??'Кварталы';
+ const englishTabs={districts:['Districts','Districts'],citizens:['Residents','Resident register'],professions:['Professions','Professions and jobs'],workshops:['Buildings','City buildings'],production:['Production','Annual production'],chains:['Chains','Production chains'],testing:['Testing','Testing']};
+ const title=language==='en'?(englishTabs[tab]?.[1]||'Districts'):cityTabs.find(([id])=>id===tab)?.[2]??'Кварталы';
  const tabs=cityTabs.map(([id,label])=>{
   const count=reference?null:id==='citizens'?model.totals.population:id==='workshops'?s.buildings.length:null;
-  return `<button type="button" data-city-tab="${id}" aria-pressed="${tab===id||tab==='homes'&&id==='districts'}">${label}${count===null?'':` <small>${count}</small>`}</button>`;
+  return `<button type="button" data-city-tab="${id}" aria-pressed="${tab===id||tab==='homes'&&id==='districts'}">${tr(label,englishTabs[id][0])}${count===null?'':` <small>${count}</small>`}</button>`;
  }).join('');
  let clock='',summary='',legend='';
  if(!reference){
   const {hour,isDay,totals}=model;
   const needsHelp=totals.hungry||totals.ill;
   const helpCount=needsHelp?new Set([...filterCitizens(s,{trouble:'hunger'}),...filterCitizens(s,{trouble:'health'})].map(c=>c.id)).size:0;
-  clock=`<span class="city-tools-clock">${String(Math.floor(hour)).padStart(2,'0')}:${String(Math.floor(hour%1*60)).padStart(2,'0')} · ${isDay?'День':'Ночь'}</span>`;
+  clock=`<span class="city-tools-clock">${String(Math.floor(hour)).padStart(2,'0')}:${String(Math.floor(hour%1*60)).padStart(2,'0')} · ${isDay?tr('День','Day'):tr('Ночь','Night')}</span>`;
   summary=`<div class="city-tools-summary">
-   <span><b>${totals.population}</b> жителей</span><span><b>${totals.workers}</b> на службе</span>
-   <span><b>${totals.carrying}</b> с грузом</span><span class="${needsHelp?'is-warning':''}"><b>${helpCount}</b> нужна помощь</span>
+   <span><b>${totals.population}</b>${tr(' жителей',' residents')}</span><span><b>${totals.workers}</b>${tr(' на службе',' working')}</span>
+   <span><b>${totals.carrying}</b>${tr(' с грузом',' carrying cargo')}</span><span class="${needsHelp?'is-warning':''}"><b>${helpCount}</b>${tr(' нужна помощь',' need help')}</span>
   </div>`;
-  legend='<footer class="city-tools-legend">Доступно для питания — без семян, с учётом молока · Грузы не прибавлены к запасам · Вода — в домашних сосудах</footer>';
+  legend=language==='en'?'<footer class="city-tools-legend">Food includes milk and excludes seed reserves · Cargo is counted separately · Water is stored in household vessels</footer>':'<footer class="city-tools-legend">Доступно для питания — без семян, с учётом молока · Грузы не прибавлены к запасам · Вода — в домашних сосудах</footer>';
  }
  let content;
  switch(tab){
   case 'chains': content=productionChainsHTML(s);break;
-  case 'testing': content=renderTestTools(s,{...testOptions,showHeading:false});break;
+  case 'testing': content=renderTestTools(s,{...testOptions,language,showHeading:false});break;
   case 'production': content=annualProductionHTML(s,production);break;
   case 'professions': content=professionStaffingHTML(s,model.workshops);break;
   case 'citizens': content=citizensHTML(s,filter,page,selectedId,desiredInspirations,expandedCitizens);break;
@@ -544,9 +546,9 @@ export function cityToolsHTML(s,{tab='districts',filter={},page=0,selectedId=nul
     inannaDiscoveryHTML(s)+windDeliveryHTML(s)+abundanceDiscoveryHTML(s)+sunlightDedicationsHTML(s)+
     revelationEvidenceHTML(s)+housingPolicyHTML(s);
  }
- return `<section class="city-tools${tab==='testing'?'':' city-tools-register'}" data-city-view="${tab}" aria-label="Обзор города">
-  <header class="city-tools-heading"><div><span class="city-tools-eyebrow">Город в деталях</span><h2>${title}</h2></div>${clock}</header>
-  ${summary}<nav class="city-tools-tabs" aria-label="Разделы обзора">${tabs}</nav>
+ return `<section class="city-tools${tab==='testing'?'':' city-tools-register'}" data-city-view="${tab}" aria-label="${tr('Обзор города','City overview')}">
+  <header class="city-tools-heading"><div><span class="city-tools-eyebrow">${tr('Город в деталях','City in detail')}</span><h2>${title}</h2></div>${clock}</header>
+  ${summary}<nav class="city-tools-tabs" aria-label="${tr('Разделы обзора','Overview tabs')}">${tabs}</nav>
   <div class="city-tools-content">${content}</div>${legend}
  </section>`;
 }
@@ -569,7 +571,7 @@ export function renderCityTools(root,s,options={}){
    const summaryKey=summaryKeys.find(key=>summary?.hasAttribute(key)),summaryValue=summaryKey?summary.getAttribute(summaryKey):null;
    const openHelp=new Set([...(root.querySelectorAll?.('[data-city-vital-help][open]')||[])].map(e=>e.dataset.cityVitalHelp));
    const scroll=root.querySelector?.('[data-city-scroll]'),previousTop=scroll?.scrollTop||0;
-   const changed=setHTML(root,cityToolsHTML(ctl.s,{tab:ctl.tab,filter:ctl.filter,buildingFilter:ctl.buildingFilter,page:ctl.page,selectedId:ctl.selectedId,group:ctl.group,model:ctl.model,desiredInspirations:ctl.desiredInspirations,expandedBuildings:ctl.expandedBuildings,expandedCitizens:ctl.expandedCitizens,production:ctl.production,testOptions:{...ctl.testOptions,audioStatus:ctl.options.audioStatus,mapUpgrade:ctl.options.mapUpgrade,quickBuild:ctl.options.quickBuild}}));
+   const changed=setHTML(root,cityToolsHTML(ctl.s,{language:ctl.options.language,tab:ctl.tab,filter:ctl.filter,buildingFilter:ctl.buildingFilter,page:ctl.page,selectedId:ctl.selectedId,group:ctl.group,model:ctl.model,desiredInspirations:ctl.desiredInspirations,expandedBuildings:ctl.expandedBuildings,expandedCitizens:ctl.expandedCitizens,production:ctl.production,testOptions:{...ctl.testOptions,audioStatus:ctl.options.audioStatus,mapUpgrade:ctl.options.mapUpgrade,quickBuild:ctl.options.quickBuild}}));
    if(changed){
     ctl.stopProductionGraph?.();
     const graph=ctl.tab==='chains'?root.querySelector?.('.production-graph'):null;

@@ -808,3 +808,5 @@ details[open]>summary.production-total span::after{content:' −'}
 .uruk-deepseek-settings{display:grid;gap:7px;padding:12px 0;border-bottom:1px solid #95724a66}
 .uruk-deepseek-settings input{width:100%;min-width:0;box-sizing:border-box}
 .uruk-deepseek-settings small{color:#d4bfa0;line-height:1.35}
+
+html:lang(en) .uruk-menu .game3d-orbit::before {content:'Camera'}
