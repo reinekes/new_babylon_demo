@@ -63,3 +63,33 @@ test('personal DeepSeek key is hidden, kept in memory and sent only to DeepSeek'
  d.querySelector('[data-deepseek-clear]').click();
  assert.equal(hasEpilogueKey(),false);
 });
+
+test('game language defaults to English, persists independently and can be switched in settings',async()=>{
+ const {readGameLanguage,storeGameLanguage}=await import('../game-language.js');
+ const {localizeGameShell}=await import('../game-shell-language.js');
+ const dom=new JSDOM(readFileSync(new URL('../index.html',import.meta.url),'utf8'),{url:'http://localhost'});
+ const {document,localStorage}=dom.window;
+ const storage=()=>localStorage;
+ localStorage.setItem('city-save-test','untouched');
+ const language=readGameLanguage(storage);
+ assert.equal(language,'en');
+ localizeGameShell(document,language);
+ assert.equal(document.documentElement.lang,'en');
+ assert.equal(document.title,'New Babylon — Names of the Gods');
+ let requested;
+ const ui=createUrukInterface({document,language,onLanguageChange:async next=>{
+  requested=next;
+  return storeGameLanguage(storage,next);
+ }});
+ try{
+  const control=document.querySelector('.uruk-menu-settings button');
+  assert.equal(control.textContent,'Language · English');
+  control.click();
+  await Promise.resolve();
+  assert.equal(requested,'ru');
+  assert.equal(readGameLanguage(storage),'ru');
+  assert.equal(localStorage.getItem('city-save-test'),'untouched');
+  assert.equal(storeGameLanguage(storage,'de'),false);
+  assert.equal(readGameLanguage(()=>{throw Error('storage unavailable');}),'en');
+ }finally{ui.dispose();dom.window.close();}
+});

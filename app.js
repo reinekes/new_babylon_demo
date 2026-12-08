@@ -66,6 +66,8 @@ import {miraclePrice} from './miracle-discovery.js';
 import {advanceMiracleCelebration,miracleCelebrationReason,startInannaMeeting} from './miracle-celebration.js';
 import {createNewCity} from './new-game.js';
 import {buildingDefinition,buildingPresentation} from './building-presentation.js';
+import {localizeGameShell} from './game-shell-language.js';
+import {readGameLanguage,storeGameLanguage} from './game-language.js';
 import {createUrukInterface} from './ui-uruk.js';
 import {manualGatheringView,orderManualGathering,cancelManualGathering} from './manual-gathering.js';
 import {manualGatheringHTML,bindManualGathering,reedBedHTML} from './ui-manual-gathering.js';
@@ -163,6 +165,8 @@ function startLargeCitySimulation(){
  return citySimulation.enabled;
 }
 const saveLibrary=createSaveLibrary();
+const language=readGameLanguage(()=>localStorage);
+localizeGameShell(document,language);
 const autosave=createAutosave({key,local:()=>localStorage,library:saveLibrary});
 window.addEventListener('storage',event=>autosave.observeStorage(event));
 try{const raw=await autosave.read();if(raw){const saved=decode(raw);if(saved){state=enableCareerRules(useOneDayCalendar(saved));startLargeCitySimulation();if(citySimulation.enabled)syncCitizens(state);loaded=true;if(JSON.parse(raw).version<22)legacyRaw=raw;}else corrupt=true;}}catch{storageOK=false;}
@@ -2237,7 +2241,7 @@ async function newGame(mode){
 function showSaves(){
  if(relicControlActive(state)){toast('Сначала заверши путь избранного');return;}
  paused=true;save();openDialog('saves','<div id="saves-root"></div>');
- savesUI=createSaveLibraryUI({root:$('saves-root'),library:saveLibrary,getState:()=>state,getAutosaveStatus:()=>autosaveStatus,encode,onClose:()=>{closeDialog();update();},onNew:askReset,onLoad:next=>replaceCity(next)});update();
+ savesUI=createSaveLibraryUI({language,root:$('saves-root'),library:saveLibrary,getState:()=>state,getAutosaveStatus:()=>autosaveStatus,encode,onClose:()=>{closeDialog();update();},onNew:askReset,onLoad:next=>replaceCity(next)});update();
 }
 function chooseNewMode(replace=false){paused=true;openDialog('mode',modeChooserHTML({replace}));dialog.dataset.replace=String(replace);document.querySelectorAll('[data-new-mode]').forEach(button=>button.onclick=()=>newGame(button.dataset.newMode));if($('cancel-mode'))$('cancel-mode').onclick=()=>{closeDialog();checkDialogs();};}
 function askReset(){chooseNewMode(true);}
@@ -2385,7 +2389,16 @@ function frame(now){
   requestAnimationFrame(frame);
  }
 }
-urukUI=createUrukInterface({getState:()=>state,getEventAutoPause:eventAutoPause,onEventAutoPause:changeEventAutoPause,onResize:()=>renderer.resize()});
+urukUI=createUrukInterface({language,onLanguageChange:async next=>{
+ const wasPaused=paused;
+ paused=true;
+ if(await save()&&storeGameLanguage(()=>localStorage,next)){
+  window.location.reload();
+  return true;
+ }
+ paused=wasPaused;
+ return false;
+},getState:()=>state,getEventAutoPause:eventAutoPause,onEventAutoPause:changeEventAutoPause,onResize:()=>renderer.resize()});
 const resourceBar=createResourceBar($('resources'));
 update();requestAnimationFrame(frame);
 if(!loaded)chooseNewMode();else{toast(legacyRaw?'Город обновлён: дворы, ремёсла, обзор кварталов и фоторежим. Прежние запасы, семьи, грузы и оплаченные стройки сохранены.':'Город и грузы восстановлены. Нажми ▶, когда будешь готов.');checkDialogs();}
