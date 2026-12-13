@@ -1,12 +1,12 @@
 # New Babylon development plan
 
-updated: 2026-12-13
+updated: 2026-12-14
 
 Open work only. P0 covers immediate risks, P1 the next milestone, P2 further development and P3 long-term options. See the [five milestones](overview.md) for the proposed sequence. Targets are provisional until measured.
 
 ## economy-supply-recovery | Keep workshop deliveries moving
 group: economy
-status: planned
+status: verify
 priority: P0
 depends: -
 sources: roadmap/overview.md
@@ -14,15 +14,18 @@ sources: roadmap/overview.md
 ### Description
 Construction can spend stock reserved by an automatic order. An empty source can then prevent a workshop from ordering available clay elsewhere.
 
+### Evidence
+45e90db7 released unfunded automatic remainders. Regression tests cover partial and owned cargo. See the [Courtyards report](reports/2026-12-14-abundance.md).
+
 ### Next step
-Release only the unavailable, unclaimed part of an automatic order. Verify the same behavior in the worker and the main thread.
+Replay the same construction draw and alternate depot delivery in the browser worker and main thread. Compare reservations and cargo after reload.
 
 ### Acceptance criteria
 Spend the reserved clay on a house. A carrier delivers four units from another depot. Test partial shortages, reload in transit, unchanged manual orders, assigned jobs, special cargo and conservation of goods.
 
 ## economy-yield-trials | Measure how bonuses affect delivered food
 group: economy
-status: planned
+status: partial
 priority: P0
 depends: -
 sources: docs/playtest/2026-12-05/investigation/balance-multipliers.md
@@ -30,15 +33,18 @@ sources: docs/playtest/2026-12-05/investigation/balance-multipliers.md
 ### Description
 Run ordinary, tool-equipped, inspiration-led and combined strategies from matched starts. Earn every tool and pay for every miracle. Compare the same seasons, population ranges and worker hours.
 
+### Evidence
+[Four paid strategies](reports/2026-12-14-abundance.md) ran for 12 seasons from the same 107 residents. Renewed inspiration increased clay by 16.7%. The combined approach delivered 1.15% more pantry food.
+
 ### Next step
-Trace clay and reed through workshops to sickle repairs. Check each modifier at the production step where it applies.
+Separate cutting, threshing, spoilage and repair delays by district. Compare repair deliveries after urgent meals against current priorities.
 
 ### Acceptance criteria
 Report harvest, threshing, food delivered, spoilage, missed meals and starvation by district. Record actual bonus uptime, wear, health, mood, hunger, walking and waiting. Count sheaves only once. Publish the runs before changing base yields.
 
 ## economy-settlement-1000 | Reach 1,000 residents without starvation
 group: economy
-status: partial
+status: verify
 priority: P0
 depends: -
 sources: GAME_DESIGN.md; roadmap/reports/2026-11-25-settlement-1000.md
@@ -47,10 +53,10 @@ sources: GAME_DESIGN.md; roadmap/reports/2026-11-25-settlement-1000.md
 Test survival from the first twelve founders through sustained growth.
 
 ### Evidence
-Valley 1524547168 reached 1,004 on December 2. There were 119 starvation deaths before 505 and none from 505 to 1,004. [Save and diary](reports/2026-12-02-settlement-playtest.md). Valley 137 reached 154 without starvation. A separate century ended with 90. Expansion to 19 fields and 16 fishing yards exposed drainage, irrigation and delivery limits. Earlier fixes covered fishing at 25×, home deliveries, food forecasts, connected households and saves.
+[Courtyards](reports/2026-12-14-abundance.md) reached 1,006 from 12 founders. All 950 deaths were from old age. All homes, stores and assignments share a connected network. Reload and 4× simulation passed. The older city had 119 starvation deaths.
 
 ### Next step
-Trace the first missed dinner and the first starvation death, especially before 505 residents.
+Import the verified save in WebGL and inspect the northern water routes and work access in the rendered valley.
 
 ### Acceptance criteria
 A fresh 3D valley has 1,000 living residents, connected districts, reachable work for every able worker and zero starvation deaths since founding. Export and reload the city without test grants.

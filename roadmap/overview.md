@@ -1,16 +1,16 @@
 # New Babylon development roadmap
 
-13 December 2026 · Proposed milestones
+14 December 2026 · Progress and proposed milestones
 
 A player should be able to follow a missing dinner from an empty household pantry back to a delayed delivery, a blunt sickle or a flooded field. The first two milestones give players the evidence and tools to act. Later milestones make those decisions visible in the streets and memorable across generations.
 
 ## 1. Abundance
 
-The [December playthrough](reports/2026-12-02-settlement-playtest.md) grew from 12 to 1,004 residents. It recorded 119 starvation deaths before 505 residents and none from 505 to 1,004. The next goal is a fresh city of 1,000 with no starvation deaths at any point.
+[Courtyards](reports/2026-12-14-abundance.md) grew from 12 to 1,006 with zero starvation deaths. The [earlier settlement](reports/2026-12-02-settlement-playtest.md) recorded 119. Both cities used the same valley seed. The new run used paid miracles and different management decisions, so the improvement cannot be attributed to code changes alone.
 
-- Restore blocked workshop deliveries, prepare sickles before harvest and prioritize hungry homes while protecting seed grain and district reserves.
+- Verify workshop recovery in both browser execution modes. Monitor the first missed dinner and test repair deliveries once urgent food is secured.
 - Test a shared starting granary. Before separating food from workshop stock, account for every starting material and delivery route.
-- Compare ordinary play, tools, inspiration and both together. Use matched seeds and seasons, pay the normal costs and record the time each bonus is active.
+- Repeat the four paid strategies across more seeds. Use matched seeds and seasons, pay the normal costs and record the time each bonus is active.
 - Track labor hours, food delivered per resident, missed meals and spoilage. A crop passes through cutting, threshing and delivery before a household can eat it.
 
 **How bonuses combine.** For eligible clay or reed work, a matching calling (×1.20), innate affinity (×1.15), a usable tool (×1.25) and inspiration (×1.75) could multiply a work step by 3.01875 if all four apply. Check each call site. Health, hunger, mood, tool wear, idle time and transport determine actual output. Measure fertility (×1.6) and Rich Catch (×1.5) on their own production chains. Track building levels, movement speed and faith generation separately.

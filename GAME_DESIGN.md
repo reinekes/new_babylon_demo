@@ -4349,3 +4349,7 @@
 - 2026-12-14 · Courtyards crossed the river and reached 985 · all 932 deaths were natural, but accumulated grain offsets prevented loading.
 - 2026-12-14 · Preserved the first offset when merging grain lots and allowed legacy boundary rounding · 985 residents reloaded byte-for-byte, physical stock limit unchanged.
 - 2026-12-14 · Rechecked five older cities and the 1,004-resident reference at 4× · all round trips passed.
+- 2026-12-14 · Published db7d5dbf after 2,524 game tests and 7 roadmap checks · four Pages assets matched the reproducible build.
+- 2026-12-14 · Courtyards reached 1,006 from 12 founders · 950 old-age deaths and zero starvation deaths in 1,956 personal histories.
+- 2026-12-14 · Checked 472 checkpoints, routes and 4× reload · no isolated residents or stores, Desktop save matched SHA-256.
+- 2026-12-14 · Updated Abundance evidence and open checks · retained base yields, recorded repair and water delays.
