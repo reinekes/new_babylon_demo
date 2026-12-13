@@ -4334,3 +4334,5 @@
 - 2026-12-08 · Roadmap, предложено · Общие дворы, шедевры в галерее, плавная музыка на ускорении, стартовый амбар и раздельное хранение.
 - 2026-12-08 · Roadmap, уточнено · Плавная музыка на ускорении охватывает переходы между дневной и ночной темами.
 - 2026-12-13 · Planned five milestones in English · 35 open tasks with acceptance criteria and 4× performance targets.
+- 2026-12-13 · Abundance implemented · Unavailable workshop promises release only unclaimed stock. Emergency meals count returning family couriers.
+- 2026-12-13 · Abundance verified · Fixed renderer test extraction, 2,520 Node and 7 Python tests passed, five legacy saves preserved cargo and identities, 1,004 residents advanced at 4×.

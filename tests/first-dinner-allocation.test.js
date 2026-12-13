@@ -133,3 +133,21 @@ test('a blocked porter who has already picked up dinner retains the only load an
  assert.notEqual(relief.districtJob,id);
  assert.equal(field.workshopStock.output.food,0);
 });
+
+test('scarce fish goes to an empty home before a family already carrying two dinners',()=>{
+ const s=useOneDayCalendar(createGame({start:'established'}));
+ const fish={type:'fishing',x:11,y:9,level:1};
+ s.buildings.push(fish);
+ initializeBuildingInventory(s);
+ s.resources.food=s.buildings.find(b=>b.type==='shrine').stock.food=0;
+ const family=s.citizens.filter(c=>c.home==='8,8');
+ const load=2*family.reduce((sum,c)=>sum+mealRation(c),0);
+ const carriers=family.filter(c=>c.age>=16);
+ for(const c of carriers)Object.assign(c,{pantryTrip:true,pantryFood:load/carriers.length,phase:'toPantryHome'});
+ assert.ok(putProductionOutput(s,fish,{food:2}));
+ scan(s);
+ assert.equal(assigned(s,'9,9'),2);
+ assert.equal(assigned(s,'8,8'),0);
+ assert.equal(fish.workshopStock.output.food,2);
+ assert.ok(validateDistricts(s));
+});

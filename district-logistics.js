@@ -249,19 +249,25 @@ export function syncDistrictJobs(s){
   s.district.jobs.push(job);pass.jobsById.set(job.id,job);pass.active++;
   add(pass.incoming,entry(key,'reed'),amount);invalidateAssignments(s);
  }
- // Warehouse food can be eaten or reserved for seed after a household order
- // is issued. An uncollectable promise must not block a replacement delivery.
+ // Warehouse food can be eaten or reserved for seed after a household order.
+ // Construction can likewise spend stock promised to an untouched workshop
+ // input. Release only the unfetchable part so normal scheduling finds a donor.
  if(s.calendarDaysPerMonth===1){
   for(let i=s.district.jobs.length-1;i>=0;i--){
    const q=s.district.jobs[i];
-   if(!q.automatic||q.targetKind!=='input'||q.resource!=='food'||q.fishLot||q.shapingBatch||civicJobs.has(q.id)||q.remaining<=eps||
-    !isResidence(store(s,q.target,pass))||!central(s,store(s,q.source,pass),pass))continue;
-   const promised=pass.queued.get(entry(q.source,'food'))||0;
+   if(!q.automatic||q.targetKind!=='input'||q.fishLot||q.shapingBatch||civicJobs.has(q.id)||q.remaining<=eps||
+    !central(s,store(s,q.source,pass),pass))continue;
+   const target=store(s,q.target,pass);
+   if(q.resource==='food'){
+    if(!isResidence(target))continue;
+   }else if(q.resource==='milk'||q.campSalvage||pass.owners.has(q.id)||transferCarried(s,q,pass)||
+    !target||!(inputNeeds(target)[q.resource]>0))continue;
+   const promised=pass.queued.get(entry(q.source,q.resource))||0;
    const uncollected=Math.min(q.remaining,promised-districtExportable(s,q,pass));
    if(uncollected<=eps)continue;
    q.cancelled+=uncollected;q.remaining-=uncollected;
-   add(pass.queued,entry(q.source,'food'),-uncollected);
-   add(pass.incoming,entry(q.target,'food'),-uncollected);
+   add(pass.queued,entry(q.source,q.resource),-uncollected);
+   add(pass.incoming,entry(q.target,q.resource),-uncollected);
    if(q.remaining<=eps&&!transferCarried(s,q,pass))pass.active--;
    invalidateAssignments(s);
   }
@@ -329,14 +335,14 @@ export function syncDistrictJobs(s){
  if(emergency){
   const coverage=b=>{
    const key=buildingKey(b),dinner=(pass.mealHouseholds.get(key)||[]).reduce((n,c)=>n+mealRation(c),0);
-   return dinner?(homeMealFood(b)+pending(s,key,'food',pass))/dinner:Infinity;
+   return dinner?(homeMealFood(b)+pending(s,key,'food',pass)+(pass.extra.get(entry(key,'food'))||0))/dinner:Infinity;
   };
   const priorities=new Map(homes.map(b=>[b,coverage(b)]));
   homes.sort((a,b)=>priorities.get(a)-priorities.get(b));
  }
  const supplyFromProducers=(b,target,dinner)=>{
   if(!freshFood.length)return;
-  const carriedByFamily=lowStock?0:pass.extra.get(entry(target,'food'))||0;
+  const carriedByFamily=pass.extra.get(entry(target,'food'))||0;
   let short=Math.min((lowStock?2:1)*dinner-homeMealFood(b),buildingInputRoom(s,b,'food',pass.mealHouseholds))-pending(s,target,'food',pass)-carriedByFamily;
   if(short<=eps)return;
   const producers=freshFood.filter(a=>connectedStores(s,buildingKey(a),target,pass))
