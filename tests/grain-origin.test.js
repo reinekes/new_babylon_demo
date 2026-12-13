@@ -36,3 +36,19 @@ test('field grain passes through mixed stock and a saved ration trip before dinn
  assert.ok(Object.values(progress).every(Boolean));
  assert.ok(decode(encode(s)));
 });
+
+test('fractional grain offsets tolerate accumulated rounding without relaxing physical stock limits',async()=>{
+ const {appendGrain,validateGrainOrigin}=await import('../grain-origin.js');
+ const store={stock:{food:2},grainStock:[{field:'1,1',amount:1,end:1}]};
+ const s={buildings:[store],citizens:[]};
+ for(let i=1;i<=5;i++)appendGrain(store,'grainStock',[{field:'2,2',amount:.2,end:.2}],1+(i-1)*.2-i*4e-9);
+ assert.ok(validateGrainOrigin(s));
+ const last=store.grainStock.at(-1);
+ assert.ok(last.end-last.amount>=1-1e-8);
+ store.grainStock=[store.grainStock[0],{field:'2,2',amount:1,end:2-1.38e-8}];
+ assert.ok(validateGrainOrigin(s));
+ store.grainStock[1].end=2-1e-5;
+ assert.equal(validateGrainOrigin(s),false);
+ store.grainStock[1].end=2+2e-8;
+ assert.equal(validateGrainOrigin(s),false);
+});

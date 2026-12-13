@@ -4346,3 +4346,6 @@
 - 2026-12-13 · Checked five prior saves and the 1,004-resident reference at 4× · identities, cargo and resources preserved across reloads.
 - 2026-12-13 · Published 06a612b2 after 2,523 game and 7 roadmap checks · four Pages assets matched, worker reproducible.
 - 2026-12-13 · Courtyards year 59 · extended construction searches beyond the central riverbank after finding eight remaining clay sites.
+- 2026-12-14 · Courtyards crossed the river and reached 985 · all 932 deaths were natural, but accumulated grain offsets prevented loading.
+- 2026-12-14 · Preserved the first offset when merging grain lots and allowed legacy boundary rounding · 985 residents reloaded byte-for-byte, physical stock limit unchanged.
+- 2026-12-14 · Rechecked five older cities and the 1,004-resident reference at 4× · all round trips passed.

@@ -1,7 +1,9 @@
 import {isResidence} from './definitions.js';
 // Offsets count the unlabelled food before a batch. Trailing unlabelled food
 // is implicit, so older saves and other food producers need no extra records.
-const EPS=1e-8, LIMIT=32;
+// Older saves can accumulate sub-EPS overlaps when adjacent lots merge.
+// Only their shared boundaries need extra tolerance. Keep physical bounds strict.
+const EPS=1e-8, JOIN_EPS=1e-7, LIMIT=32;
 const end=parts=>parts.at(-1)?.end||0;
 
 export function appendGrain(holder,key,parts,before){
@@ -11,7 +13,8 @@ export function appendGrain(holder,key,parts,before){
   const next={...part,end:before+part.end};
   const last=queue.at(-1);
   if(last?.field===next.field&&Math.abs(last.end-next.end+next.amount)<EPS){
-   last.amount+=next.amount;last.end=next.end;
+   // Preserve the first offset instead of accumulating every tiny overlap.
+   last.amount=next.end-(last.end-last.amount);last.end=next.end;
   }else queue.push(next);
  }
  holder[key]=queue.slice(-LIMIT);
@@ -44,7 +47,7 @@ export function recordGrainDinner(s,home,amount){
 const validPart=p=>p&&typeof p.field==='string'&&/^\d+,\d+$/.test(p.field)&&Number.isFinite(p.amount)&&p.amount>EPS;
 function validQueue(queue,physical=0){
  return queue===undefined||Array.isArray(queue)&&queue.length>0&&queue.length<=LIMIT&&end(queue)<=physical+EPS&&
-  queue.every((p,i)=>validPart(p)&&Number.isFinite(p.end)&&p.end-p.amount>=end(queue.slice(0,i))-EPS);
+  queue.every((p,i)=>validPart(p)&&Number.isFinite(p.end)&&p.end-p.amount>=end(queue.slice(0,i))-(i?JOIN_EPS:EPS));
 }
 export function validateGrainOrigin(s){
  return s.buildings.every(b=>validQueue(b.grainStock,b.stock?.food)&&
