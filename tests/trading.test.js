@@ -86,3 +86,36 @@ test('new markets reserve four cells while a legacy market saves and trades in o
  assert.deepEqual(footprintCells(restored.buildings.find(b=>b.type==='market')),[{x:10,y:9}]);
  assert.ok(trading.trade(restored,'stone','buy',1).ok);
 });
+
+test('a whole sale split across fractional stocks survives each payment',async()=>{
+ const {initializeBuildingInventory}=await import('../building-inventory.js');
+ const {takeStock,putStock,syncInventory}=await import('../inventory.js');
+ const s=summer();
+ s.buildings.push({type:'granary',x:7,y:10,level:1});
+ initializeBuildingInventory(s);
+ takeStock(s,'9,8','reed',1e6);
+ putStock(s,'9,8','reed',9.5);
+ putStock(s,'7,10','reed',.5);
+ syncInventory(s);
+ const c=s.trade.caravan,stock=c.stock.reed,balance=s.trade.silver;
+ assert.ok(decode(encode(s)));
+ assert.ok(trading.trade(s,'reed','sell',10).ok);
+ const sale=s.trade.sales.at(-1);
+ let partial=false;
+ for(let i=0;i<1800&&sale.loaded<10;i++){
+  s.event=null;
+  advanceTime(s,.1);
+  if(!partial&&!Number.isInteger(sale.loaded)){
+   partial=true;
+   const raw=encode(s);
+   assert.equal(encode(decode(raw))===raw,true);
+   const bad=structuredClone(s);
+   bad.trade.sales.at(-1).loaded+=.25;
+   assert.equal(decode(encode(bad)),null);
+  }
+ }
+ assert.ok(partial);
+ assert.equal(sale.loaded,10);
+ assert.equal(c.stock.reed,stock+10);
+ assert.equal(s.trade.silver,balance+10*sale.unitPrice);
+});
