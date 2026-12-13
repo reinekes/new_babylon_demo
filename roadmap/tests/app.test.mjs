@@ -150,3 +150,20 @@ test('model register compares the two visuals and filters status without changin
   assert.equal(doc.querySelector('[data-model]').dataset.model,'scribal-house');
   dom.window.close();
 });
+
+test('the English open plan is directly linkable and every task has a summary',()=>{
+  const dom=new JSDOM(fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'),{
+    url:'https://example.org/roadmap/#plan',runScripts:'dangerously',
+    beforeParse(w){w.TextEncoder=TextEncoder;}
+  });
+  try {
+    const {document,Roadmap}=dom.window;
+    const summaries=[...document.querySelectorAll('.tasks .summary-text')];
+    assert.ok(summaries.length>0);
+    assert.equal(summaries.length,Roadmap.getData().tasks.length);
+    assert.ok(summaries.every(node=>node.textContent.trim()));
+    assert.doesNotMatch(document.querySelector('main').textContent,/[а-яё]/iu);
+    document.querySelector('nav [data-view="overview"]').click();
+    assert.doesNotMatch(document.querySelector('main').textContent,/[а-яё]/iu);
+  } finally { dom.window.close(); }
+});

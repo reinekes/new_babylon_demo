@@ -11,13 +11,13 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent
 GROUPS = {
-    'graphics': 'Графика и окружение', 'simulation': 'Внутренняя симуляция',
-    'godhood': 'Бог, вера и чудеса', 'economy': 'Хозяйство и логистика',
-    'people': 'Жители и общество', 'audio': 'Музыка и церемонии',
-    'ux': 'Интерфейс и удобство', 'performance': 'Производительность',
-    'reliability': 'Сохранения, проверки и выпуск', 'history': 'Историческая уместность',
+    'graphics': 'Visuals and environment', 'simulation': 'Simulation',
+    'godhood': 'Faith and miracles', 'economy': 'Economy and logistics',
+    'people': 'Residents and society', 'audio': 'Music and ceremonies',
+    'ux': 'Interface and usability', 'performance': 'Performance',
+    'reliability': 'Saves, testing and releases', 'history': 'Historical context',
 }
-STATUSES = {'planned': 'Запланировано', 'partial': 'Сделано частично', 'verify': 'Нужно проверить', 'decision': 'Нужно решение'}
+STATUSES = {'planned': 'Planned', 'partial': 'In progress', 'verify': 'Needs verification', 'decision': 'Needs a decision'}
 RECORD = re.compile(r'^## ([a-zA-Z0-9][a-zA-Z0-9_-]*) \| (.+)$', re.M)
 
 

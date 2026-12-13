@@ -1,350 +1,555 @@
-# Открытый план развития
+# New Babylon development plan
 
-updated: 2026-12-08
+updated: 2026-12-13
 
-Только незавершённое. Наличие идеи здесь не означает её реализацию. P0 — ближайшая проверка/блокер, P1 — следующий этап, P2 — развитие, P3 — дальняя перспектива.
+Open work only. P0 covers immediate risks, P1 the next milestone, P2 further development and P3 long-term options. See the [five milestones](overview.md) for the proposed sequence. Targets are provisional until measured.
 
-## reliability-funeral-procession | Скорость, походка и общий вынос на похоронах
-group: reliability
-status: verify
+## economy-supply-recovery | Keep workshop deliveries moving
+group: economy
+status: planned
 priority: P0
 depends: -
-sources: GAME_DESIGN.md; roadmap/reports/2026-11-25-settlement-1000.md; roadmap/reports/2026-12-02-settlement-playtest.md
+sources: roadmap/overview.md
 
-### Описание
-В WebGL исключение анимации водоноса останавливало кадр. Процессия переносила тела по очереди. Исправлены кадр водоноса и ход обряда. Проверены 25×, отдельные команды, сохранение в пути и завершение тройного обряда в обычной 3D-партии.
+### Description
+Construction can spend stock reserved by an automatic order. An empty source can then prevent a workshop from ordering available clay elsewhere.
 
-### Готово когда
-При входе в обряд один раз включается 1×. После этого работают обычные 2×, 4×, 25× и пауза. На 1× шаг, повороты и перенос носилок выглядят естественно, на других скоростях движение и анимация ускоряются вместе. Все носилки выходят одной процессией с отдельными командами; предусмотреть случай нехватки носильщиков. В 2D и WebGL обряд завершается при четырёх умерших, в том числе после загрузки в середине церемонии, и календарь снова идёт.
+### Next step
+Release only the unavailable, unclaimed part of an automatic order. Verify the same behavior in the worker and the main thread.
 
-Осталась проверка снимка «Год 5 · Зима» с четырьмя умершими в 2D и WebGL.
+### Acceptance criteria
+Spend the reserved clay on a house. A carrier delivers four units from another depot. Test partial shortages, reload in transit, unchanged manual orders, assigned jobs, special cargo and conservation of goods.
 
-9 ноября 2026 пользователь отложил наблюдаемый плейтест до появления участников и поручил выполнить три задачи оптимизации. [Материалы проекта](../docs/ASSET_NEEDS_2026-11-08.md).
+## economy-yield-trials | Measure how bonuses affect delivered food
+group: economy
+status: planned
+priority: P0
+depends: -
+sources: docs/playtest/2026-12-05/investigation/balance-multipliers.md
 
-Новый этап «Последствия решений» по игровому аудиту. Сначала связываем предупреждения с действиями, затем проводим один кризис до результата и фиксируем память жителей и города.
+### Description
+Run ordinary, tool-equipped, inspiration-led and combined strategies from matched starts. Earn every tool and pay for every miracle. Compare the same seasons, population ranges and worker hours.
 
-## economy-settlement-1000 | Поселение на 1000 жителей без голодных смертей
+### Next step
+Trace clay and reed through workshops to sickle repairs. Check each modifier at the production step where it applies.
+
+### Acceptance criteria
+Report harvest, threshing, food delivered, spoilage, missed meals and starvation by district. Record actual bonus uptime, wear, health, mood, hunger, walking and waiting. Count sheaves only once. Publish the runs before changing base yields.
+
+## economy-settlement-1000 | Reach 1,000 residents without starvation
 group: economy
 status: partial
 priority: P0
 depends: -
 sources: GAME_DESIGN.md; roadmap/reports/2026-11-25-settlement-1000.md
 
-### Что уже есть
-Исправлены время промысла на 25×, доставка до дома, прогноз еды, подбор семей по связности и несколько сбоев сохранений. В дневнике записаны результаты обычных партий и отличия от диагностических прогонов.
+### Description
+Test survival from the first twelve founders through sustained growth.
 
-2 декабря в долине №1524547168 одновременно жили 1004 человека. Между отметками 505 и 1004 голодных смертей не было. До этого умерли от голода 119 жителей. Критерий нулевых потерь с начала партии остаётся открытым. [Сохранение, журнал и снимки](reports/2026-12-02-settlement-playtest.md).
+### Evidence
+Valley 1524547168 reached 1,004 on December 2. There were 119 starvation deaths before 505 and none from 505 to 1,004. [Save and diary](reports/2026-12-02-settlement-playtest.md). Valley 137 reached 154 without starvation. A separate century ended with 90. Expansion to 19 fields and 16 fishing yards exposed drainage, irrigation and delivery limits. Earlier fixes covered fishing at 25×, home deliveries, food forecasts, connected households and saves.
 
-В долине №137 проверены 154 жителя без голодных смертей и отдельная партия на 100 полных лет с 90 жителями к концу. Дальнейшее расширение показало нехватку дренажа, полива и вывоза еды при 19 полях и 16 рыбацких дворах.
+### Next step
+Trace the first missed dinner and the first starvation death, especially before 505 residents.
 
-### Готово когда
-В новой 3D-долине без тестовых выдач 1000 живых жителей, у каждого трудоспособного есть доступная работа, районы связаны, в летописи ноль смертей от голода с начала партии.
+### Acceptance criteria
+A fresh 3D valley has 1,000 living residents, connected districts, reachable work for every able worker and zero starvation deaths since founding. Export and reload the city without test grants.
 
-## ux-new-player-playtest | Наблюдаемый плейтест новых игроков
-group: ux
-status: planned
-priority: P2
+## reliability-funeral-procession | Verify funeral processions and speed changes
+group: reliability
+status: verify
+priority: P0
 depends: -
-sources: docs/UNFINISHED_DISCUSSIONS_AUDIT_2026-10-27.md; docs/GODHOOD_GAME_DESIGN_2026-10-20.md
+sources: GAME_DESIGN.md; roadmap/reports/2026-11-25-settlement-1000.md; roadmap/reports/2026-12-02-settlement-playtest.md
 
-### Описание
-Проверка интереса/темпа: 5–8 новых игроков, узнаваемость первого человека, цены решения, два поколения и забвение.
+### Description
+A water carrier animation once stopped WebGL frames. Separate teams now carry biers together. A triple funeral, 25× and saving in transit passed in 3D.
 
-### Что уже есть
-Автотесты и browser QA уже есть. Подготовлен [20-минутный протокол наблюдения](../docs/NEW_PLAYER_PLAYTEST.md) с нейтральными репликами, шкалой подсказок и листом наблюдений. Добавлены два импортируемых сохранения для отдельных сессий перед взрослением и утратой последнего свидетеля. Обычный набор тестов проверяет эти файлы через импорт, взросление, восстановление связи и добровольное наблюдение на 4×. Стартовая ссылка задаёт одинаковое зерно карты для новой партии со вступлением. Вступление показывает календарь посева и источники материалов текущего города.
+### Next step
+Replay Winter, Year 5 with four deaths in 2D and WebGL.
 
-### Следующий шаг
-Провести сессии с 5–8 новыми игроками на одном выпуске и свести наблюдения. Протокол, зерно и контрольные сохранения готовы. Пункт отложен по решению пользователя до появления участников. Наблюдений участников пока нет. Отдельные сессии о поколениях и забвении зависят от соответствующих правил.
+### Acceptance criteria
+Enter 1× once. Pause, 2×, 4× and 25× must remain available. Match turns and steps to travel speed. Verify shared departure, insufficient bearers, reload during the rite and calendar recovery in both views.
 
-### Готово когда
-Есть записи поведения и конкретные выводы, тесты не названы пользовательской приёмкой.
-
-## perf-city-1004-live | Плавность при смене ракурса в городе на 1004 жителя
+## perf-city-1004-live | Keep camera moves smooth at 1,004 residents
 group: performance
 status: partial
 priority: P0
 depends: -
 sources: roadmap/reports/2026-12-04-camera-orbit.md; roadmap/reports/2026-12-04-worker-commands.md; roadmap/reports/2026-12-04-evening-experiments.md; roadmap/reports/2026-12-04-evening-city.md; roadmap/reports/2026-12-04-city-playback.md; roadmap/reports/2026-12-04-porter-assignments.md; roadmap/reports/2026-12-03-harvest-performance.md; roadmap/reports/2026-12-03-bottleneck-audit.md; roadmap/reports/2026-12-03-house-shadows.md
 
-### Что уже есть
-Город при 4× прошёл минутные проверки с поворотом камеры и неподвижным ракурсом. На 500 жителях и 260 зданиях получено 43,10 и 45,02 FPS соответственно. На 1004 жителях и 520 зданиях — 31,22 и 34,14 FPS. С 500 жителей в 3D автоматически включается отдельный поток симуляции. Между шагами города движутся видимые дальние жители. [Замеры, снимки и сохранение на 500 жителей](reports/2026-12-04-camera-orbit.md).
+### Description
+Test crowded streets and moves between districts with the HUD and autosave active at 4×.
 
-В Chrome проверены команды при незавершённом шаге Worker, сохранение, переход в другой город и возврат после перезагрузки. В предыдущем выпуске сцена дала 8,09 FPS в основном потоке, 8,73 и 7,31 FPS в Worker. [Проверки, интервалы кадров и скриншоты](reports/2026-12-04-worker-commands.md)
+### Evidence
+One-minute orbit and stationary runs averaged 43.10 and 45.02 FPS at 500 residents and 260 buildings, then 31.22 and 34.14 at 1,004 and 520. The 3D worker starts at 500. Distant residents move between steps. [Camera runs](reports/2026-12-04-camera-orbit.md).
 
-В более раннем опыте с одним полным обновлением на кадр группировка дальних жителей не дала устойчивого выигрыша. Тогда же проверены упрощение дворов и индекс свободных мест для фауны. Стенд с отдельным потоком прошёл 90 полных сверок и показал 6,30 и 6,81 FPS при передаче изменений, контроль дал 5,69 и 4,38 FPS. [Дополнительные прогоны, ограничения и исходные файлы](reports/2026-12-04-evening-experiments.md)
+Earlier tests covered [commands, saving and switching cities](reports/2026-12-04-worker-commands.md), [90 worker comparisons](reports/2026-12-04-evening-experiments.md), [evening frames](reports/2026-12-04-evening-city.md), [live versus playback](reports/2026-12-04-city-playback.md) and [92 freight operations](reports/2026-12-04-porter-assignments.md).
 
-На 4× прежняя игра дала 5,26 и 4,99 FPS за минуту, версия с правками вечерней сцены — 7,17 и 6,26 FPS. Сошлись все покадровые отпечатки жителей. [Замеры, снимки и стенд](reports/2026-12-04-evening-city.md)
+### Next step
+Investigate full WebGL updates. Frame time p95 was 82.2 ms in orbit and 77.5 ms at rest.
 
-Живая игра дала 4,34 и 4,17 FPS, воспроизведение тех же движений — 5,16 и 5,23. Воспроизведение тратило около 147 мс на 3D-отрисовку. В отдельном потоке браузера симуляция удержала 4× без 3D. [Покадровое сравнение, вечерние задержки и скриншоты](reports/2026-12-04-city-playback.md)
+### Acceptance criteria
+Repeat both moves twice at 30 FPS or better with about 2.4 game seconds per real second. Check long frames, resident selection, assignments and freight.
 
-На том же сохранении с 1004 жителями диспетчер обработал 52 из 79 прежних общих пересчётов локально. Совпали очередь, владельцы и все 92 операции с грузами за прогрев и измерение. В первой паре исходная и опубликованная версии дали 4,01 и 3,82 FPS, во второй — 3,97 и 3,82 FPS. Самостоятельная проверка семьёй места под дом ускорилась с 2,79–3,11 до 0,27–0,30 с. [Отчёт, кадр и исходные данные](reports/2026-12-04-porter-assignments.md)
-
-### Следующий шаг
-Сократить редкие задержки на полном обновлении WebGL. При повороте в большом городе p95 составляет 82,2 мс, при неподвижной камере — 77,5 мс. Следующую проверку провести при приближении к толпе и переносе камеры между районами.
-
-### Готово когда
-На контрольной партии приближение к толпе и перенос камеры между районами дважды дают не менее 30 FPS при 4× с работающими HUD и автосохранением. За реальную секунду проходит около 2,4 игровых секунд. Проверены движение камеры, выбор жителя, интервалы долгих кадров и сохранность назначений и грузов.
-
-## perf-water-trip-spike | Короткий рывок при массовом выходе за водой
+## perf-water-trip-spike | Reduce the afternoon water collection hitch
 group: performance
 status: partial
 priority: P1
 depends: -
 sources: docs/PERFORMANCE_CITY_500_2026-11-13.md; docs/PERFORMANCE_CITY_500_2026-11-16.md; roadmap/reports/2026-12-02-city-rendering.md
 
-### Описание
-На тестовом городе из 500 жителей при 4× появляется отдельный длинный кадр около 14:00 игрового времени.
+### Description
+At 4× a 500-person city sometimes stalls near 14:00.
 
-### Что уже есть
-В выпуске 13 ноября публичный средний FPS достиг 33,20; три прогона показали длинные кадры 383–467 мс. 16 ноября одно вычисление путей к берегу вместо повторного поиска сократило пиковый шаг симуляции с 20,67 до 5,41 мс; 31 контрольное сохранение совпало побайтно.
+### Evidence
+November 13 averaged 33.20 FPS with 383–467 ms spikes. Shared shoreline searches cut peak simulation time from 20.67 to 5.41 ms with 31 identical saves. Preloading reduced peak frame time from 483 to 117–133 ms. At 612 residents and 303 buildings, wide and street views improved from 3.63 to 9.02 and 3.77 to 4.64 FPS. [Measurements](reports/2026-12-02-city-rendering.md).
 
-### Следующий шаг
-На прежнем контрольном стенде подготовка моделей до выхода уменьшила максимальный кадр с 483 до 117–133 мс. В городе из прохождения на 612 жителей и 303 постройки общий вид ускорился с 3,63 до 9,02 FPS, вид над улицами с 3,77 до 4,64 FPS. Проверяем стоимость подробных моделей в кадре и пересборки протоптанных дорог на изменившихся участках. [Кадры и замеры](reports/2026-12-02-city-rendering.md).
+### Next step
+Profile detailed models and road updates on changed tiles.
 
-### Готово когда
-Два последовательных полных прогона при 500 жителях и 250 зданиях на 4× с HUD и автосохранением дают не менее 30 FPS. Рывок у 14:00 не возвращается; грузы, назначения и сохранения совпадают.
+### Acceptance criteria
+Two consecutive runs with 500 residents, 250 buildings, HUD and autosave average at least 30 FPS at 4× without the spike. Freight, assignments and saves agree.
 
-## audit-awakening-to-victory | Пройти обычную партию от первого знака до победы
+## ux-new-player-playtest | Observe first-time players
+group: ux
+status: planned
+priority: P2
+depends: -
+sources: docs/UNFINISHED_DISCUSSIONS_AUDIT_2026-10-27.md; docs/GODHOOD_GAME_DESIGN_2026-10-20.md
+
+### Description
+Check whether players recognize the first witness, understand costs and follow two generations through loss of memory.
+
+### Evidence
+The [20-minute protocol](../docs/NEW_PLAYER_PLAYTEST.md) includes neutral prompts, help levels and notes. A shared seed, sowing calendar and material hints support the opening. Two importable saves cover adulthood and the last witness. Tests cover import, adulthood, reconnection and observation at 4×. No participants yet.
+
+### Next step
+Wait for volunteers as agreed on November 9. Run generation and forgetting sessions when their rules are available.
+
+### Acceptance criteria
+Document observed behavior and specific findings for 5–8 people on one release. Keep automated QA separate.
+
+## audit-awakening-to-victory | Play from awakening to victory
 group: godhood
 status: planned
 priority: P1
 depends: -
 sources: GAME_DESIGN.md
 
-### Описание
-Проверить переходы между хозяйством, верой, реликвиями и победой в одной партии.
+### Description
+Connect food, faith, relics and victory in one ordinary game.
 
-### Что уже есть
-Вручную подтверждены первый свидетель, вдохновение и пять законченных заказов. Реликвии и финалы проверены на отдельных состояниях.
+### Evidence
+The first witness, inspiration and five orders passed manual checks. Relics and endings were checked separately.
 
-### Следующий шаг
-В одном новом сохранении наладить продовольствие, получить первый дар через рыбака, построить святилище и пройти главу зиккурата до 10-го года.
+### Next step
+Secure food, discover the first gift through a fisher, build a shrine and reach the ziggurat chapter by year ten.
 
-### Готово когда
-Один журнал партии показывает последовательность целей, реальные грузы, открытие дара и экран победы. После перезагрузки партия продолжается с сохранённым прогрессом.
+### Acceptance criteria
+One diary shows the objectives, cargo, first gift and victory screen. Reload preserves progress.
 
-## audit-fauna-motion | Движения береговых и дворовых животных
+## audit-fauna-motion | Match animal motion to terrain
 group: graphics
 status: planned
 priority: P1
 depends: -
 sources: docs/MODEL_INDEX.md; docs/versions/2026-11-13-03.md
 
-### Описание
-У части животных клипы и перемещение не согласованы, несколько GLB статичны.
+### Description
+Some clips drift and some models remain static.
 
-### Что уже есть
-Кряквы ходят и плавают, у квакши есть прыжок. Свиньи шагают по сухим маршрутам, змеи изгибаются, рыбы держат курс. Старый пролёт пеликана снят; зимняя птица остаётся на воде. В атласе видны варианты в игре и в резерве.
+### Evidence
+Mallards walk and swim, frogs jump, pigs follow dry routes, snakes bend and fish keep course. The old pelican flyover was removed. Winter birds stay on water. The atlas lists reserve variants.
 
-### Следующий шаг
-Проверить перепелов и черепаху на обычной карте, а также стада и ворота в нескольких долинах. Для пеликана проверить предоставленные пользователем либо бесплатные модели с полётом и посадкой; заменить после просмотра в игре. Для статичных сканов использовать имеющиеся клипы или поведение в покое.
+### Next step
+Check quail, turtles, herds and gates across valleys. Preview supplied or freely available pelican flight and landing clips in game before replacement. Use idle poses where needed.
 
-### Готово когда
-Ноги стоят на земле в остановке, шаг совпадает со скоростью перемещения, птицы и водные животные используют подходящую среду. Поведение видно на коротких записях в обычной карте.
+### Acceptance criteria
+Record grounded feet, matching stride and speed, and appropriate habitats on a normal map.
 
-## audit-building-levels | Осмотреть здания, строительство и улучшения по уровням
+## audit-building-levels | Review every building level in play
 group: graphics
 status: planned
 priority: P2
 depends: -
 sources: docs/MODEL_INDEX.md; GAME_DESIGN.md
 
-### Описание
-Проверить, как постройки выглядят и работают при нормальной эксплуатации на карте.
+### Description
+Inspect construction and upgrades under normal use.
 
-### Что уже есть
-Каталог показывает 40 типов, в том числе Караульный двор. В партии проверены дома, поле, место святилища, причины отказов и порядок появления стройплощадки.
+### Evidence
+The catalog lists 40 types including the guard yard. Houses, fields, shrine placement, rejection reasons and site creation have been checked.
 
-### Следующий шаг
-Пройти по типам и доступным уровням. Сверить силуэт, опору на рельеф, проходы, позиции рабочих и анимации доставки.
+### Next step
+Check silhouettes, ground contact, entrances, worker positions and delivery animations.
 
-### Готово когда
-Есть таблица типов и уровней с кадрами из города и перечнем исключений, которые имеют воспроизводимый сценарий.
+### Acceptance criteria
+Publish a level-by-level screenshot table and reproducible exceptions.
 
-## audit-resource-recovery | Помочь городу с продовольствием и материалами в начале
+## audit-resource-recovery | Help players recover early supplies
 group: ux
 status: planned
 priority: P1
 depends: -
 sources: GAME_DESIGN.md; docs/versions/2026-11-13-04.md
 
-### Описание
-После нескольких простых строек игроку нужно успеть запустить добычу и не остаться без еды к следующему этапу.
+### Description
+The first buildings can exhaust supplies before extraction begins.
 
-### Что уже есть
-Показываются предупреждения о поставках, требования к святилищу и причины блокировки месторождений.
+### Evidence
+Supply alerts, shrine requirements and blocked deposit explanations already appear.
 
-### Следующий шаг
-Проверить подсказки для выбора конкретного места добычи и для восстановления запасов в нескольких новых долинах.
+### Next step
+Try location hints and stock recovery across new valleys.
 
-### Готово когда
-Из предупреждения понятно, какое действие даст недостающий ресурс, и это действие доступно без тестовых инструментов.
+### Acceptance criteria
+Each warning leads to a feasible action that provides the missing resource without test tools.
 
-
-## dismantle-and-recover | Разбор здания и возврат материалов на склад
+## dismantle-and-recover | Dismantle buildings and recover materials
 group: simulation
 status: planned
 priority: P1
 depends: -
 sources: GAME_DESIGN.md; docs/versions/2026-11-13-02.md
 
-### Описание
-Снос становится заказом жителям. Они разбирают строение на месте, складывают пригодные материалы и вывозят их в доступное хранилище.
+### Description
+Residents dismantle structures on site and carry reusable goods into storage.
 
-### Что уже есть
-Так работает освобождение временного тростникового шалаша после переезда. Обычный снос зданий пока использует прежние правила.
+### Evidence
+Temporary reed huts already use this process after relocation. Other buildings still use the old rules.
 
-### Следующий шаг
-Показать сроки работ, что подлежит возврату и куда поступят грузы. Учитывать жителей, материалы незавершённой стройки, переправы и вместимость склада. Освобождать участок после разборки и вывоза; сохранять прогресс и право на остаток материалов.
+### Next step
+Show duration, salvage and destination. Respect occupants, crossings, capacity and construction stock. Release land after clearance and preserve progress and claims.
 
-### Готово когда
-На карте видны разбор и перенос материалов. Закрытый или полный склад оставляет груз на площадке, повторная загрузка не дублирует возврат, отмена сохраняет уже доставленное. Тест пройден для дома, мастерской и незавершённого здания.
+### Acceptance criteria
+Test a house, workshop and unfinished site. Blocked storage leaves cargo on site. Reload never duplicates goods and cancellation preserves deliveries.
 
-## family-home-succession | Молодые семьи заселяют свободные дома
+## family-home-succession | Let young couples establish households
 group: simulation
 status: planned
 priority: P1
 depends: -
 sources: GAME_DESIGN.md; docs/NEW_PLAYER_PLAYTEST.md
 
-### Что уже есть
-Взрослые находят пару, а некоторые семьи могут переехать в свободный доступный дом или построить собственный малый двор. Возраст, связи и родословная уже сохраняются.
+### Description
+Adults can form couples, move to some accessible houses or build a small courtyard. Saves retain age and kinship.
 
-### Следующий шаг
-Проверить отдельно выпуск из родительского дома после взросления. Пара резервирует подходящий пустой дом; завершает работу и переносит вещи, после прибытия образует самостоятельное хозяйство. Если пара ещё не сложилась или нет доступного жилья, игрок видит причину ожидания.
+### Next step
+Reserve a reachable home, finish work, carry belongings and establish the household on arrival. Explain delays when a partner or home is missing.
 
-### Готово когда
-Два выросших жителя уходят из родительских домов и заселяют ровно один свободный дом. Имена, родство, грузы, запасы и ход переезда переживают загрузку.
+### Acceptance criteria
+Two adults leave their parents for one vacant home. Names, kinship, cargo, stores and relocation progress survive reload.
 
-## vacant-house-decay | Заброшенный дом ветшает
+## vacant-house-decay | Let vacant homes deteriorate
 group: simulation
 status: planned
 priority: P2
 depends: family-home-succession; dismantle-and-recover
 sources: GAME_DESIGN.md
 
-### Описание
-Длительно пустующий дом без ухода постепенно теряет крышу и кладку. Перед разрушением можно заселить дом и отремонтировать его; срок и стадия видны в карточке.
+### Description
+Show stages and time remaining as roofs and masonry decay. Allow resettlement and repairs before collapse.
 
-### Готово когда
-Временный отъезд, эвакуация и бронь новой семьи не запускают необратимое разрушение. У настоящих руин сохраняется участок и пригодные материалы, которые можно вывезти обычным разбором.
+### Acceptance criteria
+Temporary absences, evacuations and reservations protect homes. Ruins preserve the lot and salvage for normal dismantling.
 
-## event-micro-videos | Короткие ролики чудес и вечерней игры
+## event-micro-videos | Show short clips for miracles and evening games
 group: graphics
 status: planned
 priority: P2
 depends: -
 sources: docs/ASSET_BRIEF_2026-11-13.md
 
-### Следующий шаг
-Получить исходники из списка. Подключить короткий ролик после подтверждённого события, с пропуском, ручным повтором и общим управлением звуком. Вечернюю игру показывать после того, как оба жителя сели за доску. Сначала принять четыре ролика из первой очереди.
+### Description
+Start with four clips from the [asset list](../docs/ASSET_NEEDS_2026-11-08.md). Offer skip, replay and shared volume controls.
 
-### Готово когда
-Показ не дублирует событие и не расходует ресурсы. Событие продолжается при пропуске или отсутствии файла; после загрузки ролик не запускается повторно сам. В игре остаются доступными все обычные действия и без ролика.
+### Next step
+Obtain source files. Trigger clips after confirmed events, including both players sitting at the board.
 
-## production-fishing-and-workshops | Сушка рыбы и новые заказы мастерских
+### Acceptance criteria
+Skipping, missing files and reloads leave play available. A clip never repeats a transaction, consumes resources or replays automatically after loading.
+
+## production-fishing-and-workshops | Expand fish drying and workshop orders
 group: economy
 status: partial
 priority: P1
 depends: -
 sources: docs/PRODUCTION_AND_MIRACLES_2026-11-21.md; roadmap/reports/2026-11-21-fishery.md
 
-### Описание
-Предложены пять цепочек. Первой рыбацкий двор отдаёт улов на сегодняшнюю еду или на сушку. Следом идут вторая грузовая тележка, пропитка снастей рыбьим жиром, товарные финики и праздничное храмовое полотно.
+### Description
+Offer fresh or dried fish, a second freight cart, fish oil for gear, trade dates and ceremonial temple cloth.
 
-### Что уже есть
-Рыбацкий двор может повесить две меры нового улова на сушильную раму. Проверена партия № 1 от берега через амбар до жилого дома, включая обоих носильщиков.
+### Evidence
+Two measures of fresh catch can dry on a rack. Batch one travelled from shore through the granary to a home with two carriers.
 
-### Следующий шаг
-Выбрать следующий заказ. Предложена молочная кладовая с маслом и сухим сыром, также разобраны сандалии, пломбы для корзин и лазуритовые бусы. Для загруженных складов остаётся предложение второй тележки.
+### Next step
+Compare dairy storage for butter and dry cheese, sandals, basket seals, lapis beads and a second cart at busy depots.
 
-### Готово когда
-Для каждой принятой ветки проверены действия мастера, доставка до получателя, учёт товара и загрузка в середине рейса.
+### Acceptance criteria
+For every adopted chain verify the artisan, final recipient, inventory and reload during transport.
 
-## miracles-in-the-city | Чудеса на реке, в поле и во дворе
+## miracles-in-the-city | Show miracles in the city
 group: godhood
 status: partial
 priority: P1
 depends: -
 sources: docs/PRODUCTION_AND_MIRACLES_2026-11-21.md; roadmap/assets/rich-catch-storyboard-2026-11-21.webp; roadmap/reports/2026-11-21-fishery.md
 
-### Описание
-Предложена постановка трёх действующих даров в игровом мире. Для «Богатого улова» подготовлен концепт из трёх кадров. Для «Небесного дождя» и «Дыхания земли» расписано движение воды, света и растительности.
+### Description
+Develop river, field and yard effects. Rich Catch has three concept frames. Heavenly Rain and Breath of the Earth have motion notes for water, light and plants.
 
-### Что уже есть
-В WebGL сняты обычная и первая благословлённая поклёвки одного рыбака с одинакового ракурса. При выборе двора у воды расходится рябь, а косяк появляется при удачной поклёвке.
+### Evidence
+WebGL captures compare ordinary and blessed bites from one angle. The selected yard shows ripples and successful bites reveal fish.
 
-### Следующий шаг
-Согласовать первый прототип из [17 описанных знаков и трёх концептов](../docs/PRODUCTION_AND_MIRACLES_2026-11-21.md). Для первого сравнения предложен «Попутный ветер» на реальном маршруте носильщика.
+### Next step
+Select from [17 signs and three concepts](../docs/PRODUCTION_AND_MIRACLES_2026-11-21.md). Try Tailwind on a real carrier route first.
 
-### Готово когда
-Каждый принятый дар виден на карте, отражает фактический результат в городе и проверен на общем плане, вблизи и на большом городе при 4×.
+### Acceptance criteria
+Each accepted effect reflects the real outcome at close and wide zoom and in a large city at 4×.
 
-## reliability-away-meals | Ужин работающих жителей и разбор причин смерти
+## reliability-away-meals | Trace missed meals and deaths away from home
 group: reliability
 status: partial
 priority: P0
 depends: -
 sources: GAME_DESIGN.md; roadmap/reports/2026-11-23-starvation-stock-diagnosis.md
 
-### Описание
-Жители пропускали ужин, если в момент подачи находились на работе или шли по маршруту, даже когда их домашняя кладовая была полна. После смерти не хватало данных, чтобы отличить пустой дом от недоступного общего склада.
+### Description
+Workers once missed dinner in transit despite full home stores.
 
-### Что уже есть
-Причина воспроизведена в городе на 200 жителях. Исправленный расчёт выдаёт домашнюю порцию члену семьи в пути и списывает её из того же домашнего запаса. Общий городской запас по-прежнему требует доставки. Летопись записывает место жителя, фазу, здоровье, голод, жажду, пропущенные порции, еду/воду дома и общий остаток города.
+### Evidence
+Reproduced at 200 residents. Meals now debit home stock for absent workers. Public food still requires delivery. The chronicle records location, phase, health, hunger, thirst, missed portions, home food and water, and city totals.
 
-### Следующий шаг
-Отдельно разобрать снабжение домов, которые отрезаны от склада. Проверка при 500 жителях на 4× и результаты тестов приведены в отчёте.
+### Next step
+Investigate disconnected homes and repeat at 500 residents on 4×.
 
-### Готово когда
-Работающий житель не умирает при достаточном запасе еды в своём доме. Если дома пусто, летопись показывает это отдельно от общего городского остатка; состояние новой записи переживает сохранение и загрузку.
+### Acceptance criteria
+Workers with sufficient home supplies survive. Empty homes and city totals appear separately in the chronicle and survive reload.
 
-## graphics-neighboring-yards | Связать соседние однотипные постройки
+## graphics-neighboring-yards | Connect neighboring courtyards
 group: graphics
 status: planned
 priority: P2
 depends: -
 sources: GAME_DESIGN.md
 
-### Описание
-Соседние дома или мастерские одного типа могли бы выглядеть как часть общего двора. Варианты для эскиза — общий тканый навес, крытый проход или переход между постройками. Подходящую форму стоит выбирать для каждого типа зданий.
+### Description
+Try woven awnings, covered paths or shared passages between adjacent houses or workshops of the same type. Choose by building type.
 
-## godhood-masterpiece-gallery | Вдохновлять жителей на шедевры
+### Acceptance criteria
+Inspect connected and isolated pairs. Entrances and routes remain usable after a neighbor is removed.
+
+## godhood-masterpiece-gallery | Create a gallery of inspired masterpieces
 group: godhood
 status: planned
 priority: P2
 depends: -
 sources: GAME_DESIGN.md
 
-### Описание
-Бог может вдохновить жителя на создание особой работы. У каждого шедевра свой автор и уникальное изображение, созданное с помощью ИИ. Завершённые работы попадают в галерею города, где их можно пересмотреть.
+### Description
+Let a god inspire a resident to make a unique work with an AI-generated image and named creator.
 
-## audio-fast-speed-transitions | Плавные переходы музыки на высокой скорости
+### Acceptance criteria
+Players can revisit each finished work and its author after saving and loading.
+
+## audio-fast-speed-transitions | Smooth music at high speeds
 group: audio
 status: planned
 priority: P2
 depends: -
 sources: GAME_DESIGN.md
 
-### Описание
-На высокой скорости музыкальные переходы должны оставаться плавными, в том числе при смене дня и ночи. Продумать минимальное время звучания темы по реальному времени. Если за это время город пережил несколько событий, рассветов или закатов, переходить к теме актуального состояния, пропуская промежуточные переключения.
+### Description
+Set a minimum real-time theme duration. Crossfade between day and night, skipping obsolete events, dawns and sunsets.
 
-## economy-starting-granary | Один общий амбар в начале игры
+### Acceptance criteria
+At 4× and 25×, rapid changes resolve to the current theme without abrupt cuts or a backlog.
+
+## economy-starting-granary | Start with a shared granary
 group: economy
 status: planned
 priority: P2
 depends: -
 sources: GAME_DESIGN.md
 
-### Описание
-Начать с одного общего амбара, где видны стартовые запасы. В карточке показать остаток, кто забирает припасы и куда идут доставки. Так игрок сможет с первых минут понять, где лежат запасы и как они попадают в дома.
+### Description
+Show opening stores, who collects them and where deliveries go.
 
-## economy-granary-and-warehouse | Разделить амбар и склад по назначению
+### Acceptance criteria
+Follow an initial ration from the granary to a home and reconcile both inventories.
+
+## economy-granary-and-warehouse | Separate granaries and warehouses
 group: economy
 status: planned
 priority: P2
 depends: -
 sources: GAME_DESIGN.md
 
-### Описание
-Рассмотреть два здания с разными задачами. Амбар хранит и выдаёт продовольствие. Склад принимает сырьё и готовую продукцию ремесленников. До реализации определить, где хранятся стартовые материалы, если у поселения пока есть только амбар, и как выглядит доставка между зданиями и дворами.
+### Description
+Granaries handle food while warehouses receive raw materials and manufactured goods.
+
+### Acceptance criteria
+Specify where starting materials go before a warehouse exists and test routes between both buildings and households.
+
+## economy-district-reserves | Prioritize hungry families and district reserves
+group: economy
+status: planned
+priority: P1
+depends: -
+sources: roadmap/overview.md
+
+### Description
+Rank reachable homes by missed meals and available portions. Respect food already in transit, seed grain and district reserves.
+
+### Acceptance criteria
+Compare identical shortages with and without priority. Count missed dinners per district, delivery distance and spoilage. Check that distant homes still receive food and no cargo is counted twice.
+
+## economy-harvest-readiness | Prepare sickles before harvest
+group: economy
+status: planned
+priority: P1
+depends: economy-yield-trials
+sources: roadmap/overview.md
+
+### Description
+Estimate usable cutting capacity from remaining edges, available pottery, clay deliveries and time to repair. Show the deficit before harvest.
+
+### Acceptance criteria
+Compare fields with sharp and blunt sickles. Track pottery consumed, sheaves cut, grain threshed and lost crops. Reload mid-repair without extra charges.
+
+## ux-city-council | Open the City Council on a clay tablet
+group: ux
+status: planned
+priority: P1
+depends: -
+sources: roadmap/overview.md
+
+### Description
+Show days of usable food, water coverage, harvest at risk, blunt sickles, pending deliveries and housing vacancies. Pair each warning with a cause and a link to the affected family, building or action.
+
+### Next step
+Start with a hungry home in a district where the granary still has food.
+
+### Acceptance criteria
+Trace all six indicators to city records. Follow one crisis from warning through action to recovery. Compare predicted and actual supply and demand and explain deviations.
+
+## simulation-city-policies | Let players set seasonal policies
+group: simulation
+status: planned
+priority: P1
+depends: ux-city-council
+sources: roadmap/overview.md
+
+### Description
+Offer temporary harvest work for free hands, minimum grain reserves, export restrictions during shortages, advance repairs and a pause on optional construction.
+
+### Acceptance criteria
+Each rule can be switched off. Show affected workers and trade-offs, restore assignments after harvest and preserve active journeys, physical deliveries and settings across reloads.
+
+## graphics-working-city | Make production visible from the street
+group: graphics
+status: planned
+priority: P2
+depends: -
+sources: roadmap/overview.md
+
+### Description
+Show smoke from active kilns, storage fill levels, sheaves near fields, shoppers and goods at markets, artisans at workshops and festival decorations at temples.
+
+### Acceptance criteria
+Compare working and idle states at two zoom levels. Visuals follow real inventories and events. Repeat the large-city 4× camera test.
+
+## graphics-home-history | Show household prosperity over time
+group: graphics
+status: planned
+priority: P2
+depends: -
+sources: roadmap/overview.md
+
+### Description
+Let maintained homes and shared family yards reflect sustained prosperity and hardship through visible repairs and furnishings.
+
+### Acceptance criteria
+Follow one household through growth, hardship, recovery and reload. Short absences do not erase its history.
+
+## godhood-reputation | Let deeds shape divine epithets
+group: godhood
+status: planned
+priority: P2
+depends: -
+sources: roadmap/overview.md
+
+### Description
+Build on existing divine names. Food relief earns the Provider, flood protection the Guardian of the Valley, artisan inspiration the Patron of Crafts, good harvests the Lord of Fertility and monuments the Great Builder.
+
+### Acceptance criteria
+Trace each title to a recorded outcome. Show how two districts can judge the same god differently. Preserve local attitudes and the name through reload.
+
+## people-living-memory | Pass family memories into local legends
+group: people
+status: planned
+priority: P2
+depends: godhood-reputation
+sources: roadmap/overview.md
+
+### Description
+Families remember who saved their ancestors. Let residents commemorate events with annual festivals, offerings and local legends.
+
+### Acceptance criteria
+Protect the eastern district in a flood. Verify that descendants can retell the event after the last witness dies, that offerings debit real stock once and that the annual celebration survives reload.
+
+## economy-river-treaties | Negotiate with neighboring cities
+group: economy
+status: planned
+priority: P3
+depends: -
+sources: roadmap/overview.md
+
+### Description
+Extend existing river trade with named neighbors, diplomacy, agreements and cultural influence.
+
+### Acceptance criteria
+Negotiate a delivery, trace the goods by river and compare fulfillment with disruption. Show the effect on relations after reload.
+
+## simulation-great-works | Organize major irrigation projects and monuments
+group: simulation
+status: planned
+priority: P3
+depends: -
+sources: roadmap/overview.md
+
+### Description
+Coordinate several districts on large canals and unique public monuments. Show labor, materials, construction stages and water access.
+
+### Acceptance criteria
+Complete a project in stages, interrupt it and resume after loading. Account for goods, affected routes, water and diverted labor.
+
+## people-scribes-crafts | Teach scribes and sustain artisan dynasties
+group: people
+status: planned
+priority: P3
+depends: -
+sources: roadmap/overview.md
+
+### Description
+Explore scribal schools and craft apprenticeships across generations. Let skilled families influence the reputation of the city.
+
+### Acceptance criteria
+Trace a named teacher, pupil and finished work across two generations. Verify relationships and skill records after loading.
+
+## perf-city-2000 | Benchmark cities from 250 to 2,000 residents
+group: performance
+status: planned
+priority: P2
+depends: -
+sources: roadmap/reports/2026-12-04-camera-orbit.md
+
+### Description
+At 4× aim for 60 FPS at 250 and 500 residents, 45–60 at 1,000 and at least 30 at 1,500 and 2,000. Keep individual residents and cargo simulated.
+
+### Next step
+Repeat each one-minute run with HUD and autosave enabled. Report CPU timings separately from rendered FPS.
+
+### Acceptance criteria
+Publish hardware, quality, resident and building counts, frame times, actual calendar speed, input latency and memory for stationary, orbit, crowd and district views. Mark missed targets explicitly. Verify identities, assignments and freight after reload.

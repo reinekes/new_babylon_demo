@@ -1,65 +1,67 @@
-# Путь развития «Нового Вавилона»
+# New Babylon development roadmap
 
-Состояние на 16 ноября 2026 года. В датированных отчётах указаны опубликованные изменения и проверки. В открытом плане остаются задачи, которые ещё требуют работы или приёмки.
+13 December 2026 · Proposed milestones
 
-## Что уже составляет основу
+A player should be able to follow a missing dinner from an empty household pantry back to a delayed delivery, a blunt sickle or a flooded field. The first two milestones give players the evidence and tools to act. Later milestones make those decisions visible in the streets and memorable across generations.
 
-Жители строят здания, переносят грузы и ведут хозяйство. Работают поля, каналы, рынок, пристань, речная торговля, развитие ремёсел, именованные сохранения и импорт архивов. Два режима начала позволяют играть за слабого бога без веры или за покровителя. Есть сюжетные цепочки чудес, реликвии, поздняя глава зиккурата и несколько финалов с возможностью продолжить историю.
+## 1. Abundance
 
-[3D-атлас](../model-atlas/?group=animals&supplied=1) показывает все 16 присланных моделей и их статусы. В обычной реке плавают оба присланных бычка как визуальные заменители местной рыбы. Для сравнения есть [ближний вид рыб](../?fish-preview=1).
+The [December playthrough](reports/2026-12-02-settlement-playtest.md) grew from 12 to 1,004 residents. It recorded 119 starvation deaths before 505 residents and none from 505 to 1,004. The next goal is a fresh city of 1,000 with no starvation deaths at any point.
 
-Поля соединяются в крупные делянки, открытые добывающие дворы сохраняют отдельные залежи, а рабочие подбирают сырьё внутри ограды. Сезонные работы поля показывают упряжку волов. Скриншоты и подробности — в выпуске от 16 ноября.
+- Restore blocked workshop deliveries, prepare sickles before harvest and prioritize hungry homes while protecting seed grain and district reserves.
+- Test a shared starting granary. Before separating food from workshop stock, account for every starting material and delivery route.
+- Compare ordinary play, tools, inspiration and both together. Use matched seeds and seasons, pay the normal costs and record the time each bonus is active.
+- Track labor hours, food delivered per resident, missed meals and spoilage. A crop passes through cutting, threshing and delivery before a household can eat it.
 
-## Этап 1. Убедиться, что в это удобно играть
+**How bonuses combine.** For eligible clay or reed work, a matching calling (×1.20), innate affinity (×1.15), a usable tool (×1.25) and inspiration (×1.75) could multiply a work step by 3.01875 if all four apply. Check each call site. Health, hunger, mood, tool wear, idle time and transport determine actual output. Measure fertility (×1.6) and Rich Catch (×1.5) on their own production chains. Track building levels, movement speed and faith generation separately.
 
-2 декабря обычную партию довели от 12 до **1004 живых жителей**. В готовом городе 517 построек и три стройплощадки. На реальном поселении из этой партии с 612 жителями и 303 постройками обзор на 4× ускорился с 3,63 до 9,02 FPS, вид над улицами с 3,77 до 4,64 FPS. Плавность в большом действующем городе остаётся открытой задачей. [Сохранение и журнал игры](reports/2026-12-02-settlement-playtest.md) · [Кадры и методика](reports/2026-12-02-city-rendering.md)
+Only if shortages persist with working deliveries and maintained tools, test a 10% increase in harvest speed or carrying capacity separately. Compare against unchanged rules before adopting either.
 
-В более раннем контрольном 3D-сценарии на **500 жителей и 250 зданий** получено **31,58 и 32,75 FPS** на Apple M2. Публичный повтор дал **33,20 FPS**. В обоих 30-секундных прогонах работали HUD, тени, скорость 4× и автосохранение. На том же городе 16 ноября в локальном сравнении самый длинный кадр сократился с 483 до 117–133 мс. Средний FPS в новых прогонах 26,40–27,32; устойчивые 30 FPS ещё предстоит подтвердить. [Замеры и сохранение](#performance).
+## 2. City Council
 
-Открытый наблюдаемый плейтест ждёт участников. Для него есть протокол и контрольные сохранения. [Протокол](../docs/NEW_PLAYER_PLAYTEST.md)
+Give the player one clay tablet with a forecast, an explanation and a direct action for each warning. The following numbers illustrate the interface.
 
-## Этап 2. Слабый бог и первое настоящее открытие
+| Indicator | Example | Suggested action |
+| --- | --- | --- |
+| Food | 8 days left | Inspect district reserves |
+| Water | 84% coverage | Locate homes without service |
+| Harvest | 37% at risk | Assign 12 available farmers |
+| Tools | 24 blunt sickles | Check pottery and clay supply |
+| Freight | 86 pending jobs | Assign 5 available carriers |
+| Housing | 48 vacancies | Review incoming households |
 
-Первый знак, первая помощь водой и история рыбака с кошкой уже доступны в «Пробуждении». Игрок ещё не всесилен: замечает человека, вдохновляет его, человек действует, свидетели связывают результат с божеством. Только после конкретного события открывается определённая помощь. Вера определяет возможность и цену использования, но не заменяет само открытие.
+Let players opt into seasonal work, minimum reserves, export limits, early tool repairs and construction pauses. Preview the cost of each decision. Keep residents, routes and freight visible throughout.
 
-Состояние цепочек и свидетельства хранятся в сохранении. В датированных отчётах можно проследить, какие действия жителей открывают каждый дар. В игре эти условия должны читаться по подсказкам и летописи.
+The [Metropolitan Museum catalog of cuneiform texts](https://resources.metmuseum.org/resources/metpublications/pdf/Cuneiform_Texts_in_The_Metropolitan_Museum_of_Art_Volume_I_Tablets_Cones_and_Bricks_of_the_Third_.pdf#page=118) documents barley payments in the Ur III period. The tablet forecast and automatic policies are game abstractions.
 
-Дальнейшая проверка должна показать, находит ли игрок цепочку первого дара и понимает ли, какое действие жителей продвинуло историю.
+## 3. Living Babylon
 
-## Этап 3. Чудеса приобретают характер
+Make production readable from street level. Show active kilns, full warehouses, sheaves, shoppers, artisans, festival decorations and neighboring family courtyards. Let homes reflect long-term prosperity. Add a gallery of inspired masterpieces and smooth day-to-night music changes even at high speed.
 
-Для каждого дара разделить открытие, применение, последствие и память жителей. Вода оставляет влажный след, помощь ремесленнику видна в его действии, общественное событие имеет свидетелей. Эффект должен объяснять происходящее даже без музыки. Модельки и музыкальные мотивы можно добавлять позже через согласованный набор точек подключения.
+## 4. Memory Across Generations
 
-У новых партий в «Пробуждении» уже есть отдельные условия доступа к дарам. Летопись и городские разделы показывают результаты труда, семейную память и обеты.
+Let food relief, flood protection, craft inspiration, good harvests and great buildings earn different divine names. Districts may disagree. A family rescued in the eastern flood could leave descendants who bring the first fruits to the temple every year. Trace each local legend to a real event, a witness and a family.
 
-## Этап 4. Исторический облик без повторного строительства готовых систем
+## 5. City-State
 
-Новые партии используют профиль «Южный Шумер». В нём торговый караван идёт с ослами, а священный двор оформлен Вратами Инанны. Прежние сохранения продолжают использовать собственный профиль.
+Extend existing river trade through diplomacy and agreements with neighboring cities. Explore regional irrigation, unique monuments, scribal schools and artisan dynasties. Review the historical evidence for each institution before implementation.
 
-В игре есть оборонительные стены, тростниковые постройки, гончарные мастерские, поля и каналы. Их модели и материалы следует сверять с источниками для выбранной эпохи. Современные мудхиф и машуф дают ориентир по работе с тростником. Конкретный вид древних построек и лодок требует самостоятельного обоснования.
+| Residents | Main challenge |
+| --- | --- |
+| 12–50 | Survival |
+| 50–150 | Reliable food and water |
+| 150–300 | Specialized crafts |
+| 300–500 | Districts and freight |
+| 500–1,000 | Citywide management |
+| 1,000–2,000 | A city-state |
+| 2,000+ | Trade and cultural influence |
 
-В сухой части долины появились низкие гряды, редкие группы травы и плавный переход к горизонту. Сухие холмы — художественный выбор; основа карты по-прежнему низкая пойма.
+These ranges guide playtests. They do not lock features behind population thresholds.
 
-![Сухая окраина до и после изменения рельефа](evidence/2026-11-13/desert-relief.webp)
+## Performance throughout
 
-Результат: визуальная приёмка по датированным музейным или научным аналогам. В каждом спорном пункте сохраняется оговорка, где кончается подтверждение и начинается игровой выбор.
+On an Apple M2 at 4×, the [December camera benchmark](reports/2026-12-04-camera-orbit.md) averaged 31.22 FPS in orbit and 34.14 FPS at rest with 1,004 residents and 520 buildings. Proposed 4× targets are 60 FPS at 250 and 500 residents, 45–60 at 1,000 and 30 at 1,500 and 2,000. Measure real calendar progress, input delay, memory and long frames alongside FPS. Preserve each resident, job and load.
 
-## Этап 5. Живой город и более глубокое хозяйство
+## Continuing work
 
-Есть смена сезонов, обслуживание каналов, разливы, ученичество, ремёсла, внешние договоры и гости, семейная забота и общие трапезы. Следующие проверки должны показать, понимает ли игрок причину предупреждения и может ли исправить положение доступным действием.
-
-Связывать системы через реальные запасы и труд. Перед любой миграцией отдельно проверять старые сохранения, личности и грузовые поручения. Крупные ветви страха, войны и региона оставить решениями дальней перспективы, пока основной путь доброжелательного слабого бога не проходит целиком.
-
-## Этап 6. Приёмка, звук и выпуск
-
-Музыка уже существует; требуется развитие взаимодействия со сценой, ремёслами и церемониями, а не новая музыка «с нуля». Индекс моделей опубликован. Следующие графические изменения нужно проверять вблизи и в полном обзоре большого города. После каждого согласованного игрового этапа: подходящие проверки, ручная приёмка, публикация Pages и новый неизменяемый снимок в docs/versions. Desktop/Steam — отдельные работы после устойчивости браузерного выпуска.
-
-## Как выбирать следующую задачу
-
-Сначала посмотрите P0 и незакрытые зависимости. Берите одну проверку или одну цепочку с наблюдаемым результатом. Критерий «Готово когда» определяет конец работы. Если задача оказалась слишком широкой, разделите её на новые стабильные ID и обновите зависимости. Закрывайте только проверенную часть: не удаляйте оставшиеся требования вместе с названием большой идеи.
-
-Для каждого пункта используйте свой критерий приёмки. Исследование источников, решение о механике и её проверка в игре требуют разных подтверждений.
-
-## Материалы для ближайшей записи
-
-Откройте [«Звуки и ролики»](#materials). Там полный список для записи и съёмки, включая шаги, факел, вечернюю игру и ролики чудес.
+Keep the [first-time player study](../docs/NEW_PLAYER_PLAYTEST.md) on hold until volunteers are available. Follow the first witness from awakening to victory, test animal motion in the [model atlas](../model-atlas/?group=animals&supplied=1) and on the map, and check ceremonies and saves in both views. The [November planning notes](https://github.com/reinekes/new_babylon_demo/blob/0438b9d9/roadmap/overview.md) retain earlier design discussions and recording references.
