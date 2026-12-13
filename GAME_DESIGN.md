@@ -4336,3 +4336,5 @@
 - 2026-12-13 · Planned five milestones in English · 35 open tasks with acceptance criteria and 4× performance targets.
 - 2026-12-13 · Abundance implemented · Unavailable workshop promises release only unclaimed stock. Emergency meals count returning family couriers.
 - 2026-12-13 · Abundance verified · Fixed renderer test extraction, 2,520 Node and 7 Python tests passed, five legacy saves preserved cargo and identities, 1,004 residents advanced at 4×.
+- 2026-12-13 · Abundance published · Verified four files on Pages for 45e90db7 and archived the release.
+- 2026-12-13 · Balance measured · Four 12-season branches, six tool uses in each copper branch, no change to base yields.
