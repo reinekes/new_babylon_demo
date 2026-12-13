@@ -4344,3 +4344,5 @@
 - 2026-12-13 · Courtyards reached 374 residents · sale 141 split 10 reeds across two stores and the loader rejected a valid half-unit in transit.
 - 2026-12-13 · Fixed fractional sale loads, merchant inventory and payment validation · integer orders and prices retained, original save reloaded byte-for-byte and sale completed.
 - 2026-12-13 · Checked five prior saves and the 1,004-resident reference at 4× · identities, cargo and resources preserved across reloads.
+- 2026-12-13 · Published 06a612b2 after 2,523 game and 7 roadmap checks · four Pages assets matched, worker reproducible.
+- 2026-12-13 · Courtyards year 59 · extended construction searches beyond the central riverbank after finding eight remaining clay sites.
