@@ -151,3 +151,35 @@ test('scarce fish goes to an empty home before a family already carrying two din
  assert.equal(fish.workshopStock.output.food,2);
  assert.ok(validateDistricts(s));
 });
+
+test('two empty homes each get their first dinner before a producer promises seconds',()=>{
+ const s=useOneDayCalendar(createGame({start:'established'}));
+ const fish={type:'fishing',x:11,y:9,level:1};
+ s.buildings.push(fish);
+ initializeBuildingInventory(s);
+ s.resources.food=s.buildings.find(b=>b.type==='shrine').stock.food=0;
+ const demand=key=>s.citizens.filter(c=>c.home===key).reduce((sum,c)=>sum+mealRation(c),0);
+ const total=demand('8,8')+demand('9,9');
+ assert.ok(putProductionOutput(s,fish,{food:total}));
+ scan(s);
+ for(const key of ['8,8','9,9'])assert.ok(Math.abs(assigned(s,key)-demand(key))<1e-7,key);
+ assert.equal(fish.workshopStock.output.food,total);
+ assert.ok(validateDistricts(s));
+});
+
+test('fresh food left after the first pass supplies a second dinner without duplicating reservations',()=>{
+ const s=useOneDayCalendar(createGame({start:'established'}));
+ const fish={type:'fishing',x:11,y:9,level:1};
+ s.buildings.push(fish);
+ initializeBuildingInventory(s);
+ s.resources.food=s.buildings.find(b=>b.type==='shrine').stock.food=0;
+ const total=s.citizens.reduce((sum,c)=>sum+mealRation(c),0);
+ assert.ok(putProductionOutput(s,fish,{food:2*total}));
+ scan(s);scan(s);
+ for(const key of ['8,8','9,9']){
+  const dinner=s.citizens.filter(c=>c.home===key).reduce((sum,c)=>sum+mealRation(c),0);
+  assert.ok(Math.abs(assigned(s,key)-2*dinner)<1e-7,key);
+ }
+ assert.equal(fish.workshopStock.output.food,2*total);
+ assert.ok(validateDistricts(s));
+});

@@ -343,7 +343,7 @@ export function syncDistrictJobs(s){
  const supplyFromProducers=(b,target,dinner)=>{
   if(!freshFood.length)return;
   const carriedByFamily=pass.extra.get(entry(target,'food'))||0;
-  let short=Math.min((lowStock?2:1)*dinner-homeMealFood(b),buildingInputRoom(s,b,'food',pass.mealHouseholds))-pending(s,target,'food',pass)-carriedByFamily;
+  let short=Math.min(dinner-homeMealFood(b),buildingInputRoom(s,b,'food',pass.mealHouseholds))-pending(s,target,'food',pass)-carriedByFamily;
   if(short<=eps)return;
   const producers=freshFood.filter(a=>connectedStores(s,buildingKey(a),target,pass))
    .sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y));
@@ -383,6 +383,13 @@ export function syncDistrictJobs(s){
   if(urgentHomes.has(target))supplyFromProducers(b,target,dinner);
   inbound(b,'food',need);
   if(lowStock)supplyFromProducers(b,target,dinner);
+ }
+ // Allocate the second dinner only after every reachable household has
+ // had a chance to reserve its first, including direct producer orders.
+ if(lowStock&&freshFood.length)for(const b of homes){
+  const target=buildingKey(b);
+  const dinner=dinnerNeeds.get(target)+homeMealFood(b);
+  supplyFromProducers(b,target,2*dinner);
  }
  // An emergency yard first returns recovered stock. Its ordinary finished
  // goods remain safely in their separate output buffer until that stock clears.

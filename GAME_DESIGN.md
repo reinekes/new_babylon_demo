@@ -4338,3 +4338,5 @@
 - 2026-12-13 · Abundance verified · Fixed renderer test extraction, 2,520 Node and 7 Python tests passed, five legacy saves preserved cargo and identities, 1,004 residents advanced at 4×.
 - 2026-12-13 · Abundance published · Verified four files on Pages for 45e90db7 and archived the release.
 - 2026-12-13 · Balance measured · Four 12-season branches, six tool uses in each copper branch, no change to base yields.
+- 2026-12-13 · Abundance implemented · Reserve a first dinner for each reachable home before second portions from producers.
+- 2026-12-13 · Abundance verified · 2,522 Node tests and 7 Python tests passed, including repeated scans. The 1,004-resident save round-tripped after 20 frames at 4×.
