@@ -4340,3 +4340,4 @@
 - 2026-12-13 · Balance measured · Four 12-season branches, six tool uses in each copper branch, no change to base yields.
 - 2026-12-13 · Abundance implemented · Reserve a first dinner for each reachable home before second portions from producers.
 - 2026-12-13 · Abundance verified · 2,522 Node tests and 7 Python tests passed, including repeated scans. The 1,004-resident save round-tripped after 20 frames at 4×.
+- 2026-12-13 · Abundance first dinners published · Matched all four deployed game files to 4ca5ade2 and archived the second release.
