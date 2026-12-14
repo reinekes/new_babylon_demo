@@ -223,3 +223,53 @@ test('a remote station leaves a shorter bank trip to the family but still serves
  assert.equal(run(30,{clinic:'8,9'}).origin,'8,26');
  assert.equal(run(30,{},3).origin,'8,26');
 });
+
+function neighborCity(){
+ const donor={type:'house',x:10,y:8,level:1};
+ const s=city([{...home},donor,{type:'waterpoint',x:11,y:8,level:1}]);
+ s.calendarDaysPerMonth=1;
+ const resident=s.citizens[0];
+ Object.assign(resident,{phase:'toDistrictSupply',districtJob:1,thirst:60});
+ const p=generateStreets(s.buildings,s).ports.find(p=>p.building===donor);
+ s.citizens.push({...resident,id:2,phase:'home',districtJob:undefined,home:'10,8',x:p.x,y:p.y,thirst:0});
+ s.buildings[0].water=0;donor.water=3;
+ return s;
+}
+
+test('optional neighbor aid fills at the bank and finishes after the switch is off',async()=>{
+ const {setNeighborWaterAid}=await import('../management.js');
+ const s=neighborCity(),[recipient,helper]=s.citizens;
+ const initial=s.buildings[0].waterDelivered;
+ advanceWater(s,.1);
+ assert.ok(!helper.waterTrip);
+ assert.ok(setNeighborWaterAid(s,true).ok);
+ advanceWater(s,.1);
+ assert.equal(helper.waterTrip.target,'8,8');
+ assert.equal(helper.waterTrip.load,0);
+ assert.equal(recipient.districtJob,1);
+ assert.equal(s.buildings[0].waterDelivered,initial);
+ assert.ok(validateWater(s));
+ for(let i=0;i<200&&!helper.waterTrip?.load;i++)advance(s,.1);
+ assert.ok(helper.waterTrip.load>0);
+ const load=helper.waterTrip.load;
+ assert.ok(setNeighborWaterAid(s,false).ok);
+ assert.equal(helper.waterTrip.load,load);
+ advance(s,40);
+ assert.ok(s.buildings[0].waterDelivered>initial);
+ assert.ok(validateWater(s));
+ s.neighborWaterAid=1;
+ assert.equal(validateWater(s),false);
+});
+
+test('aid respects supplies, posts, cargo, existing reservations and calendars',()=>{
+ for(const change of [
+  s=>s.buildings[1].water=1.4,s=>s.citizens[1].workplace='11,8',
+  s=>s.citizens[1].cargo={food:1},s=>s.calendarDaysPerMonth=3,
+  s=>s.citizens[0].thirst=10,s=>s.buildings[0].water=.5,
+  s=>Object.assign(s.citizens[0],{phase:'home',districtJob:undefined})
+ ]){
+  const s=neighborCity();
+  s.neighborWaterAid=true;change(s);advanceWater(s,.1);
+  assert.notEqual(s.citizens[1].waterTrip?.target,'8,8',String(change));
+ }
+});

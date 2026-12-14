@@ -394,6 +394,14 @@ export function closeFishingGround(state,building,ground){
  return {ok:true};
 }
 
+export function setNeighborWaterAid(s,enabled){
+ const reason=blocked(s);
+ if(reason)return {ok:false,reason};
+ if(s.calendarDaysPerMonth!==1||typeof enabled!=='boolean'||!s.buildings.some(b=>b.type==='waterpoint'&&isComplete(b)))return {ok:false,reason:'Нужен готовый водозабор и короткий календарь'};
+ if(enabled)s.neighborWaterAid=true;
+ else delete s.neighborWaterAid;
+ return {ok:true};
+}
 export function setThreshingYard(s,key,enabled){
  const reason=blocked(s);
  if(reason)return {ok:false,reason};

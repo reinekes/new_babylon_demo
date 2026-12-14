@@ -4396,3 +4396,8 @@
 - 2026-12-14 · Compared six two-year staffing plans · Three nearby yards led in city grain but increased severe thirst over the old six-yard plan.
 - 2026-12-14 · Passed 102 focused tests and worker check · Six WebGL hires at 4× reached 1,011 residents, 36.83 FPS and zero starvation deaths.
 - 2026-12-14 · Verified 05555da4 on Pages · Four runtime files matched and the staffing report records the water trade-off.
+- 2026-12-14 · Rechecked [Gudea](https://etcsl.orinst.ox.ac.uk/section2/tr217.htm) · Temple water service is attested, neighborhood dispatch is a game abstraction.
+- 2026-12-14 · Traced household waits and active deliveries · Rejected a wider station range after seven concurrent missed meals.
+- 2026-12-14 · Added optional citywide neighbor aid at waterpoints · Off by default because thirst rose with zero and three yards.
+- 2026-12-14 · Replayed six yards for two years · Severe thirst fell 49.4%, trace reproduced byte for byte.
+- 2026-12-14 · Passed 2,556 tests and two WebGL years at 4× · Original jobs 34.62 FPS, six yards 32.53 FPS, no starvation deaths.

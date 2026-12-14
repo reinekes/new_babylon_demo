@@ -342,9 +342,10 @@ export function advanceWater(s,dt){
  }
  if(day<5||day>=19)return changes.delete(s);
  // Build household demand once per step: never rescan every resident per courier.
- const buildings=new Map(s.buildings.map(b=>[buildingKey(b),b])),daily=new Map(),adults=new Set(),selfSupply=new Set(),assigned=new Set();
+ const buildings=new Map(s.buildings.map(b=>[buildingKey(b),b])),daily=new Map(),adults=new Set(),selfSupply=new Set(),urgent=new Set(),assigned=new Set();
  for(const c of s.citizens){
   const home=supplyHome(c);
+  if(s.neighborWaterAid&&s.calendarDaysPerMonth===1&&c.thirst>=30)urgent.add(home);
   daily.set(home,(daily.get(home)||0)+waterDemand(c));
   if(c.age>=16&&c.health>20&&!c.floodShelter){
    adults.add(home);
@@ -413,9 +414,31 @@ export function advanceWater(s,dt){
   }
   if(c.phase==='working'&&(work?.type==='brickyard'||work?.type==='cowshed'||isArtisan(work))&&wanted(work))dispatch(c,work);
  }
+ // When a dry household's adults are away, a nearby neighbor can make
+ // a real bank trip after the household and waterpoint passes have run.
+ if(urgent.size){
+  for(const id of urgent){
+   const b=houses.get(id);
+   if(!wanted(b)||b.water>eps)continue;
+   let helper,best=Infinity;
+   for(const c of s.citizens){
+    if(c.phase!=='home'||c.home===id||c.workplace||c.guardPost||c.manualGathering||c.site||c.floodShelter||c.fireShelter||c.health<60||mourning.has(c.id)||!eligible(c))continue;
+    const home=houses.get(c.home);
+    if(!home||home.water<(daily.get(c.home)||0)*refillDays(s)||Math.hypot(home.x-b.x,home.y-b.y)>6)continue;
+    const road=roadRoute(nav,c.home,id);
+    if(!road||road.length>7)continue;
+    const bank=bankRoute(s,nav,c.home);
+    if(!bank||Math.hypot(c.x-bank[0].x,c.y-bank[0].y)>.8)continue;
+    const cost=bank.length*2+road.length;
+    if(cost<best){best=cost;helper=c;}
+   }
+   if(helper)dispatch(helper,b,null,helper.home);
+  }
+ }
  return changes.delete(s);
 }
 export function validateWater(s){
+ if(s.neighborWaterAid!==undefined&&s.neighborWaterAid!==true)return false;
  const finite=(v,max=1e9)=>Number.isFinite(v)&&v>=0&&v<=max;
  if(!s.buildings.every(b=>(isResidence(b)?finite(b.water)&&finite(b.waterDelivered):b.water===undefined)&&
   (b.waterReserve===undefined||s.depthSupply&&b.type==='waterpoint'&&isOperational(b)&&finite(b.waterReserve,WATERPOINT_CAPACITY))))return false;

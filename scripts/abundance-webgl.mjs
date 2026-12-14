@@ -73,19 +73,32 @@ const probe=`
   yardCards.push(document.querySelector('[data-yard-panel]').innerText);
   document.querySelector('#tile-detail .detail-close').click();
  }
+ const aid=${process.env.WATER_AID==='1'},helpers=new Set();
+ if(aid){
+  const station=state.buildings.find(b=>b.type==='waterpoint'&&!b.construction);
+  inspected={x:station.x,y:station.y};detail('waterpoint',false,station);
+  document.querySelector('[data-neighbor-water]').click();
+  if(!state.neighborWaterAid)throw Error('Water aid switch failed');
+  document.querySelector('#tile-detail .detail-close').click();
+ }
  let edge=fields.map(b=>b.sickle.edge);
  setSpeed(4);paused=false;last=lastUI=lastSave=performance.now();frameClock.reset();
  const begin=await raf();let now=begin;
  while(state.simTime-start.time<${duration}&&now-begin<${duration*1800}){
   now=await raf();frames++;
   repairs+=fields.filter((b,j)=>b.sickle.edge>edge[j]).length;edge=fields.map(b=>b.sickle.edge);
+  if(aid&&frames%20===0)for(const c of state.citizens){
+   const t=c.waterTrip;
+   if(t&&!t.station&&!t.fire&&t.origin===c.home&&t.target!==c.home)helpers.add(c.id);
+  }
   if(frames%20===0)missedPeak=Math.max(missedPeak,state.citizens.filter(c=>c.missedMeals).length);
   if(state.simTime-start.time>=60*(samples.length+1))samples.push({...metrics(state),northSevere:north(),repairs,frames,seconds:(now-begin)/1000});
   if(speed!==4||paused||dialog.open||document.hidden||state.event)break;
  }
  const status=citySimulation.status,end=metrics(state),saved=engine.encode(state);
  const yards=state.buildings.filter(b=>b.threshingYard).map(b=>({key:buildingKey(b),food:b.productionAnnual?.rows.reduce((n,r)=>n+(r.resources.food||0),0)||0}));
- const result={yardOrders,yardCards,yards,harvestCard,start,end,access,finalAccess:network(),samples,missedPeak,repairs,speed,frames,seconds:(now-begin)/1000,fps:1000*frames/(now-begin),status,
+ if(aid&&!engine.decode(saved).neighborWaterAid)throw Error("Lost water aid");
+ const result={aid,neighborCouriers:helpers.size,yardOrders,yardCards,yards,harvestCard,start,end,access,finalAccess:network(),samples,missedPeak,repairs,speed,frames,seconds:(now-begin)/1000,fps:1000*frames/(now-begin),status,
  webgl:gl.getParameter(gl.VERSION),gpu:gpu&&gl.getParameter(gpu.UNMASKED_RENDERER_WEBGL),
  size:[gl.drawingBufferWidth,gl.drawingBufferHeight],contextLost:gl.isContextLost(),dialog:dialog.open&&modalKind,
  reload:engine.encode(engine.decode(saved))===saved};

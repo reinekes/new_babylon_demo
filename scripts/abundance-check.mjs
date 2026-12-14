@@ -14,6 +14,11 @@ if(yardCount){
  for(const {key,worker} of orders)shifts.push({key,worker,water:0,walk:0,work:0,other:0,absent:0});
  assert.equal(encode(decode(encode(s))),encode(s));
 }
+if(process.env.WATER_AID==='1'){
+ const {setNeighborWaterAid}=await import('../management.js');
+ assert.ok(setNeighborWaterAid(s,true).ok);
+ assert.equal(decode(encode(s)).neighborWaterAid,true);
+}
 let repairs=0,steps=0,thirstSum=0,extreme=0,missedPeak=0;
 const fields=s.buildings.filter(b=>b.sickle);
 const first=metrics(s);
@@ -23,7 +28,22 @@ const years=[];
 // Sample after each advance to match the aggregate severe thirst counter.
 function observe(step,before){
  const y=Math.floor((step-1)/3000);
- const year=years[y]??={severe:{},fields:{}};
+ const year=years[y]??={severe:{},fields:{},water:{}};
+ const trips=new Map(),residents=new Map();
+ for(const c of s.citizens){
+  if(c.waterTrip&&c.waterTrip.phase!=='return')trips.set(c.waterTrip.target,c.waterTrip);
+  if(!residents.has(c.home))residents.set(c.home,[]);
+  residents.get(c.home).push(c);
+ }
+ for(const [home,family] of residents){
+  const severe=family.filter(c=>c.thirst>=90).length;
+  if(!severe)continue;
+  const row=year.water[home]??={};
+  const t=trips.get(home);
+  const kind=t?(t.station?'station':'family')+':'+t.phase:'waiting';
+  row[kind]=(row[kind]||0)+severe;
+  for(const c of family)if(c.age>=16)row[c.phase]=(row[c.phase]||0)+1;
+ }
  for(const c of s.citizens)if(c.thirst>=90)year.severe[c.home]=(year.severe[c.home]||0)+1;
  for(const [j,b] of fields.entries()){
   const k=b.x+','+b.y;
