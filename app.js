@@ -131,7 +131,8 @@ import {trade,tradeReason,marketStatus,logisticsSummary,salesSummary,cancelSale,
 import {externalGuestView,externalMasterOffer,inviteExternalMaster,visitorOffer,inviteVisitor,visitorsView} from './external-guest.js';
 import {upgradeRoad,roadUpgradeCost,planRoadRoute,upgradeRoadRoute,planNewRoad,layRoad} from './roads.js';
 import {weatherAt} from './environment.js';
-import {yardPanel} from './ui-threshing-yard.js';
+import {yardPanel} from './ui-threshing-yard.js?v=yard-walk-20261214';
+import {yardCandidates} from './yard-staffing.js';
 import {setThreshingYard,builderConsent,setCitizenRole,assignGuard,assignWorkplace,callHarvestWorkers,callUnloadWorkers,callRepairWorkers,queueCanalCleaning,adoptAutumnCrops,closeFishingGround,closeForestForRest,closeReedBed,setFieldRest,setCanalDrain,setPriority,inspireCitizen,inspirationReason,inspirationSuccessChance,cancelConstruction,demolish,cancellationRefund,demolitionRefund,canDemolish,cancelRoadRoute} from './management.js';
 import {resourceIcon} from './resource-icons.js';
 import {constructionProgress,orderedSites,floodRepairCost,boatRepairCost,boatTenderCost,joineryBoatCost,joineryUpgradeTypes,joineryUpgradeCost} from './construction.js';
@@ -873,6 +874,15 @@ function updateDetail(){
  $('tile-detail').querySelector('.map-card-production').textContent=(previewCompleted?'После завершения: ':'')+yieldSummary(state,previewCompleted?{...b,construction:undefined}:b);
  $('building-controls').innerHTML=q?`<div id="inspector-site-live">${siteStatus(b)}</div>${priorityControl(b)}<button class="management-button danger" data-cancel="${b.x},${b.y}">${q.kind==='repair'?'Отменить ремонт':q.kind==='upgrade'?'Отменить улучшение':'Отменить строительство'}</button>`:`<p>${isResidence(b)?'':['market','harbor'].includes(b.type)?`Носильщиков у торговой площадки: ${state.citizens.filter(c=>(c.tradeMarket||c.saleMarket)===buildingKey(b)).length} / ${activeLaborKind(state)==='unload'?UNLOAD_PORTERS:2}.`:stockStores(state).some(store=>buildingKey(store)===buildingKey(b))?'':`Назначено работников: ${state.citizens.filter(c=>c.work===buildingKey(b)).length}.`}</p>${!singleLevel&&levelOf(b)<3?`<h4>Цена улучшения до ${levelOf(b)+1}</h4>${costs(cost,true,b.type!=='house')}<small>${levelOf(b)===1?'II уровень: сырцовая кладка':'III уровень: обожжённая кладка, новый сырец не нужен'}</small>`:''}<button class="upgrade-button" id="upgrade-building" ${reason?'disabled':''}>${singleLevel?'Один уровень':levelOf(b)>=3?'Максимальный уровень':`Улучшить до ${levelOf(b)+1}`}</button><small id="upgrade-reason">${esc(reason||'Материалы резервируются сразу.')}</small>`;
  if(!q||q.kind!=='new')$('building-controls').insertAdjacentHTML('afterbegin',votivePanel(b)+guardControl(b)+yardPanel(state,b,language)+staffingControl(b)+stockAccountControl(b));
+ const hire=$('building-controls').querySelector('[data-yard-hire]');
+ if(hire)hire.onclick=()=>{
+  const id=Number(hire.dataset.yardHire);
+  if(!b.threshingYard||yardCandidates(state,b)[0]?.worker.id!==id){
+   updateDetail();toast(tr('Кандидат изменился. Проверь новый список.','Candidate changed. Check the updated list.'));return;
+  }
+  const select=$('building-controls').querySelector('[data-pin-building]');
+  if(select&&!select.disabled){select.value=String(id);select.dispatchEvent(new Event('change',{bubbles:true}));}
+ };
  const yardToggle=$('building-controls').querySelector('[data-yard-toggle]');
  if(yardToggle)yardToggle.onclick=()=>{
   const enable=!b.threshingYard;

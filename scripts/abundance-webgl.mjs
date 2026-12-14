@@ -60,9 +60,15 @@ const probe=`
   const yard=state.buildings.find(b=>buildingKey(b)===key);
   inspected={x:yard.x,y:yard.y};detail('granary',false,yard);
   document.querySelector('#building-controls [data-yard-toggle]').click();
+  if(${process.env.TEST_YARD_HIRE==='1'}){
+   const hire=document.querySelector('#building-controls [data-yard-hire]');
+   if(Number(hire?.dataset.yardHire)!==worker)throw Error('Unexpected candidate '+key);
+   hire.click();
+  }else{
   const select=document.querySelector('#building-controls [data-pin-building]');
   select.value=String(worker);
   select.dispatchEvent(new Event('change',{bubbles:true}));
+  }
   if(!yard.threshingYard||!state.citizens.some(c=>c.id===worker&&c.workplace===key))throw Error('Yard staffing failed '+key);
   yardCards.push(document.querySelector('[data-yard-panel]').innerText);
   document.querySelector('#tile-detail .detail-close').click();

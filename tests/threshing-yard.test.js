@@ -113,3 +113,31 @@ test('upgraded floors scale the batch but cannot multiply the remaining crop',()
   assert.ok(Math.abs(b.stock.food-before-field.crop.threshed)<1e-8);
  }
 });
+
+test('yard preview respects household water, protected posts and active water trips',async()=>{
+ const {yardCandidates}=await import('../yard-staffing.js');
+ const {s,b,c}=setup();
+ assert.ok(assignWorkplace(s,c.id,'').ok);
+ const raw=encode(s);
+ const rows=yardCandidates(s,b);
+ assert.ok(rows.length>=2);
+ assert.match(yardPanel(s,b,'en'),new RegExp('data-yard-hire="'+rows[0].worker.id+'"'));
+ assert.match(yardPanel(s,b,'ru'),/переходов от дома/);
+ assert.match(yardPanel(s,b,'en'),/Priority field 12,8 · available this cycle 7/);
+ assert.equal(encode(s),raw);
+ const first=rows[0].worker;
+ first.waterTrip={};
+ assert.ok(!yardCandidates(s,b).some(r=>r.worker===first));
+ delete first.waterTrip;
+ first.guardPost='occupied';
+ assert.ok(!yardCandidates(s,b).some(r=>r.worker===first));
+ delete first.guardPost;
+ const home=s.buildings.find(h=>buildingKey(h)===first.home);
+ home.water=0;
+ const ranked=yardCandidates(s,b);
+ assert.ok(ranked.find(r=>r.worker===first).low);
+ assert.ok(ranked.every((r,i)=>!i||Number(r.low)>=Number(ranked[i-1].low)));
+ assert.ok(setThreshingYard(s,buildingKey(b),false).ok);
+ assert.match(yardPanel(s,b,'en'),/data-yard-preview/);
+ assert.doesNotMatch(yardPanel(s,b,'en'),/data-yard-hire/);
+});

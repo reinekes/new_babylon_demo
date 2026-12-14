@@ -6,9 +6,12 @@ import assert from 'node:assert/strict';
 const raw=fs.readFileSync(process.argv[2],'utf8'),s=decode(raw);
 assert.ok(encode(s)===raw);
 const yardCount=Number(process.env.YARDS||0);
+const shifts=[];
 if(yardCount){
  const {openYards}=await import('./yard-orders.mjs');
- console.log(JSON.stringify({orders:openYards(s,yardCount)}));
+ const orders=openYards(s,yardCount,[false,true,'near','ready'][Number(process.env.LOCAL_YARDS||0)]);
+ console.log(JSON.stringify({orders}));
+ for(const {key,worker} of orders)shifts.push({key,worker,water:0,walk:0,work:0,other:0,absent:0});
  assert.equal(encode(decode(encode(s))),encode(s));
 }
 let repairs=0,steps=0,thirstSum=0,extreme=0,missedPeak=0;
@@ -34,12 +37,16 @@ function observe(step,before){
  }
 }
 let spoiled=0,sharpCut=0,bluntCut=0,ceramics=0,northPeak=0;
-const log=()=>console.log(JSON.stringify({...metrics(s),...(yardCount?{yards:s.buildings.filter(b=>b.threshingYard).map(b=>({x:b.x,y:b.y,grain:b.productionAnnual?.rows.reduce((n,r)=>n+(r.resources.food||0),0)||0}))}:{}),repairs,steps,thirstSum,extreme,missedPeak,spoiled,sharpCut,bluntCut,ceramics,northPeak}));
+const log=()=>console.log(JSON.stringify({...metrics(s),...(yardCount?{shifts,yards:s.buildings.filter(b=>b.threshingYard).map(b=>({x:b.x,y:b.y,grain:b.productionAnnual?.rows.reduce((n,r)=>n+(r.resources.food||0),0)||0}))}:{}),repairs,steps,thirstSum,extreme,missedPeak,spoiled,sharpCut,bluntCut,ceramics,northPeak}));
 log();
 for(let i=1;i<=Number(process.argv[3]||3000);i++){
  const before=fields.map(b=>[b.sickle.edge,b.sickle.pottery,b.crop.harvested,b.crop.spoiled,b.crop.sheaves,b.crop.threshed]);
  if(s.event||s.lost)break;
  advanceFrame(s,.1,4);
+ for(const row of shifts){
+  const c=s.citizens.find(c=>c.id===row.worker);
+  row[!c||c.workplace!==row.key?'absent':c.waterTrip?'water':c.work===row.key&&c.phase==='working'?'work':c.work===row.key&&['toWork','toHome','returnWork'].includes(c.phase)?'walk':'other']++;
+ }
  if(diagnostics)observe(i,before);
  for(const [j,b] of fields.entries()){
   const [edge,vessel,harvested,loss]=before[j];

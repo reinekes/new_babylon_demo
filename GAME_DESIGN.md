@@ -4391,3 +4391,7 @@
 - 2026-12-14 · Opened six yards in WebGL at 4× · All produced grain, 1,006 to 1,009 people, reload passed.
 - 2026-12-14 · Verified 8ef0c372 on GitHub Pages · All 16 runtime files matched, isolated WebGL averaged 39.97 FPS and 2.39× effective speed at 4×.
 - 2026-12-14 · Recorded the granary trial · Proposed measuring travel, meals and thirst before expanding yard staffing.
+- 2026-12-14 · Rechecked [ETCSL 5.6.3](https://etcsl.orinst.ox.ac.uk/section5/tr563.htm) · Route and water rankings are gameplay assumptions.
+- 2026-12-14 · Added optional yard candidate and batch previews · Compare home routes, half-day water reserves and usable sheaves before assigning.
+- 2026-12-14 · Compared six two-year staffing plans · Three nearby yards led in city grain but increased severe thirst over the old six-yard plan.
+- 2026-12-14 · Passed 102 focused tests and worker check · Six WebGL hires at 4× reached 1,011 residents, 36.83 FPS and zero starvation deaths.
