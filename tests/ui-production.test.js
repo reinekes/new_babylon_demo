@@ -62,3 +62,20 @@ test('a delivered sickle replacement no longer prompts another shipment',async()
  assert.match(productionReadout(s,b),/Керамика доставлена/);
  assert.doesNotMatch(productionReadout(s,b),/Нужна 1 керамика/);
 });
+
+test('threshing panel separates waiting grain from carried loads and permits small final lots',async()=>{
+ const {productionReadout}=await import('../ui-production.js');
+ const s=createGame({start:'established'}),b=s.buildings.find(b=>b.type==='field');
+ s.calendarDaysPerMonth=1;
+ b.crop.sheaves=12;b.workshopStock.output.food=23.5;
+ s.district.jobs=[{source:'12,8',resource:'food',remaining:3},{source:'12,8',resource:'food',remaining:0},{source:'12,8',resource:'reed',remaining:8}];
+ const before=JSON.stringify(s);
+ const card=productionReadout(s,b,'en');
+ assert.match(card,/Grain awaiting pickup · 3/);
+ assert.match(card,/No room for the next batch/);
+ assert.equal(JSON.stringify(s),before);
+ b.crop.sheaves=.5;
+ assert.doesNotMatch(productionReadout(s,b,'en'),/No room for the next batch/);
+ b.crop.sheaves=0;
+ assert.doesNotMatch(productionReadout(s,b),/data-threshing/);
+});

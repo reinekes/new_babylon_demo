@@ -1,4 +1,5 @@
 import {decode,encode,advanceFrame} from '../engine.js';
+import {outputRoom} from '../building-inventory.js';
 import {metrics} from './abundance-metrics.js';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
@@ -7,13 +8,33 @@ assert.ok(encode(s)===raw);
 let repairs=0,steps=0,thirstSum=0,extreme=0,missedPeak=0;
 const fields=s.buildings.filter(b=>b.sickle);
 const first=metrics(s);
+const diagnostics=process.argv[4];
+const years=[];
+// Count resident-steps and field-steps, not unique people or fields.
+// Sample after each advance to match the aggregate severe thirst counter.
+function observe(step,before){
+ const y=Math.floor((step-1)/3000);
+ const year=years[y]??={severe:{},fields:{}};
+ for(const c of s.citizens)if(c.thirst>=90)year.severe[c.home]=(year.severe[c.home]||0)+1;
+ for(const [j,b] of fields.entries()){
+  const k=b.x+','+b.y;
+  const row=year.fields[k]??={backlog:0,full:0,initial:before[j][4],grainStart:before[j][5]};
+  if(b.crop.sheaves>=1){
+   row.backlog++;
+   if(outputRoom(b,'food')<1)row.full++;
+  }
+  row.final=b.crop.sheaves;
+  row.grain=b.crop.threshed-row.grainStart;
+ }
+}
 let spoiled=0,sharpCut=0,bluntCut=0,ceramics=0,northPeak=0;
 const log=()=>console.log(JSON.stringify({...metrics(s),repairs,steps,thirstSum,extreme,missedPeak,spoiled,sharpCut,bluntCut,ceramics,northPeak}));
 log();
 for(let i=1;i<=Number(process.argv[3]||3000);i++){
- const before=fields.map(b=>[b.sickle.edge,b.sickle.pottery,b.crop.harvested,b.crop.spoiled]);
+ const before=fields.map(b=>[b.sickle.edge,b.sickle.pottery,b.crop.harvested,b.crop.spoiled,b.crop.sheaves,b.crop.threshed]);
  if(s.event||s.lost)break;
  advanceFrame(s,.1,4);
+ if(diagnostics)observe(i,before);
  for(const [j,b] of fields.entries()){
   const [edge,vessel,harvested,loss]=before[j];
   if(b.sickle.edge>edge)repairs++;
@@ -34,3 +55,7 @@ assert.ok(encode(decode(out))===out);
 assert.equal(s.deaths,s.demography.naturalDeaths);
 assert.ok(!s.lifeAnalytics.people.some(p=>p.cause==='starvation'));
 log();
+if(diagnostics){
+ assert.equal(years.reduce((sum,y)=>sum+Object.values(y.severe).reduce((a,b)=>a+b,0),0),extreme);
+ fs.writeFileSync(diagnostics,JSON.stringify(years,null,2)+'\n',{flag:'wx'});
+}

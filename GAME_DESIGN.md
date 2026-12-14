@@ -4372,3 +4372,9 @@
 - 2026-12-14 · Verified two years on Courtyards · field losses down 35.3%, severe thirst up 40.5% in year one and down 7.3% over both years.
 - 2026-12-14 · Passed 2,542 tests and worker build check · WebGL 4× year averaged 33.35 FPS, zero starvation, two replays up to 574.5 ms.
 - 2026-12-14 · Verified e44e1696 on GitHub Pages · four matching runtime files, first-year thirst remains open in the roadmap.
+- 2026-12-14 · Checked [ETCSL](https://etcsl.orinst.ox.ac.uk/section5/tr563.htm) on threshing · district dispatch distances are game assumptions.
+- 2026-12-14 · Traced four dry homes with 16 severely thirsty residents · distant stations had reserved all four, including 32,7 to 35,62.
+- 2026-12-14 · Limited remote reservations where families can reach the bank · isolated dependents retain station access.
+- 2026-12-14 · Added field storage and pickup diagnostics · discarded freight priority changes that caused missed dinners.
+- 2026-12-14 · Replayed two years from 1,006 residents · severe thirst observations 28,060 to 8,357, 266 more grain threshed, 99 fewer sheaves, home 35,62 worse.
+- 2026-12-14 · Verified 2,544 tests, reproducible worker and field card · WebGL 4× averaged 40.13 FPS, 1,010 residents, zero starvation.

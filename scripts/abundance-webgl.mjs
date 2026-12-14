@@ -47,7 +47,9 @@ const probe=`
   inspected={x:field.x,y:field.y};detail('field',false,field);
   const card=document.querySelector('#building-controls [data-harvest-forecast]');
   if(!card||/NaN|undefined/.test(card.textContent))throw Error('Missing harvest forecast');
-  const text=card.innerText;
+  const threshing=document.querySelector('#building-controls [data-threshing]');
+  if(field.crop.sheaves>0&&!threshing)throw Error('Missing threshing panel');
+  const text=[card.innerText,threshing?.innerText].filter(Boolean).join('\\n');
   document.querySelector('#tile-detail .detail-close').click();
   return text;
  };

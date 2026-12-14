@@ -201,3 +201,25 @@ test('autumn sowing uses the spring harvest window and skips legacy spring crops
  advanceWater(s,.1);
  assert.equal(s.citizens[1].waterTrip?.target,'8,8');
 });
+
+test('a remote station leaves a shorter bank trip to the family but still serves children',()=>{
+ function run(age,extra={},calendar=1){
+  const station={type:'waterpoint',x:8,y:26,level:1};
+  const s=city([{...home},station,{type:'house',x:7,y:25,level:1}]);
+  s.calendarDaysPerMonth=1;
+  const [resident]=s.citizens;
+  const p=generateStreets(s.buildings,s).ports.find(p=>p.building===station);
+  const carrier={...resident,id:2,home:'7,25',work:'8,26',phase:'working',role:'watercarrier',x:p.x,y:p.y};
+  s.citizens.unshift(carrier);
+  s.calendarDaysPerMonth=calendar;Object.assign(resident,{age},extra);s.buildings[0].water=0;s.buildings[2].water=3;
+  advanceWater(s,.1);
+  assert.equal(s.citizens.filter(c=>c.waterTrip).length,1);
+  assert.equal(s.buildings[0].water,0);
+  return s.citizens.find(c=>c.waterTrip).waterTrip;
+ }
+ assert.equal(run(30).origin,'8,8');
+ assert.equal(run(12).origin,'8,26');
+ assert.equal(run(30,{guardPost:'8,9'}).origin,'8,26');
+ assert.equal(run(30,{clinic:'8,9'}).origin,'8,26');
+ assert.equal(run(30,{},3).origin,'8,26');
+});

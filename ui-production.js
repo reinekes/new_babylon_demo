@@ -1,3 +1,4 @@
+import {outputRoom} from './building-inventory.js';
 import {harvestForecast} from './harvest-forecast.js';
 import {toolResource,workTool,TOOL_EDGE} from './axe-kit.js';
 import {foodYieldMultiplier,richCatchCharges} from './rich-catch.js';
@@ -29,6 +30,17 @@ function outputAmounts(s,b){
  if(b.type==='field')return {food:Math.min(7*mult,n(b.crop?.sheaves))};
  return Object.fromEntries(Object.entries(BUILDINGS[b.type].output).map(([key,value])=>[key,value*mult*(key==='food'?foodYieldMultiplier(s,b):['clay','reed'].includes(key)&&s.buffs?.inspiration?1.75:['faith','prestige'].includes(key)&&s.buffs?.sunlight?1.8:1)*(key==='faith'?beliefMultiplier(s):1)]));
 }
+function threshingCard(s,b,key,language){
+ if(b.type!=='field'||!(b.crop?.sheaves>1e-8)||s.calendarDaysPerMonth!==1)return '';
+ const en=language==='en',room=outputRoom(b,'food');
+ const waiting=(s.district?.jobs||[]).filter(q=>q.source===key&&q.resource==='food'&&q.remaining>1e-8);
+ const queued=waiting.reduce((sum,q)=>sum+q.remaining,0);
+ const blocked=room<Math.min(1,b.crop.sheaves);
+ const message=queued>0
+  ?(en?'Grain is waiting for pickup. Check the carrier routes.':'Зерно ждёт вывоза. Проверьте маршруты носильщиков.')
+  :(en?'Check storage space and road access.':'Проверьте свободное место на складах и доступ к дороге.');
+ return `<section class="staffing-panel" data-threshing><h4>${en?'Threshing':'Обмолот'}</h4>${en?'Sheaves':'Снопов'} · ${amount(b.crop.sheaves)}<br>${en?'Free grain space':'Места для зерна'} · ${amount(room)}<br>${en?'Grain awaiting pickup':'Зерна к вывозу'} · ${amount(queued)}${blocked?`<p><b>${en?'No room for the next batch.':'Нет места для следующей партии.'}</b> ${message}</p>`:''}</section>`;
+}
 function readinessCard(s,b,language){
  const f=harvestForecast(s,b);
  if(!f)return '';
@@ -55,5 +67,5 @@ export function productionReadout(s,b,language='ru'){
  const results=Object.keys(output).map(resource=>{const ready=isArtisan(b)||['brickyard','kiln'].includes(b.type)?n(v.ready):b.type==='sheepfold'?n(b.flock?.fleece):null,carried=people.reduce((total,c)=>total+(c.work===key&&!c.site&&!c.tradeJob&&!c.saleJob&&!c.districtJob?n(c.cargo?.[resource]):0),0);return `<p class="production-output"><b>${resourceLabel(resource)}</b>${ready!==null?`<br>${b.type==='sheepfold'?'Доступно для сбора':'Готово на месте'}: <b>${amount(ready)}</b>`:''}<br>Несут на склад: <b>${amount(carried)}</b><br>${MATERIALS.includes(resource)?'На складах города':'Накоплено городом'}: <b>${amount(s.resources?.[resource])}</b>${MATERIALS.includes(resource)?`<br>Зарезервировано городом: <b>${amount(reserved(s,resource))}</b>`:''}</p>`;}).join('');
  const notes=[tool?(edge>0?`${resourceLabel(tool)} · прочность ${edge}/${TOOL_EDGE} · работа ×1,25`:edge===0?'Орудие затупилось · для ремонта нужна 1 медь':`Для ускорения нужен инструмент: ${resourceLabel(tool)}`):'',b.creatorDedication?'Кирпич-посвящение хранится в мастерской.':'',b.sickle?(sickleRepairReady(b)?'Серп затупился · Керамика доставлена':sickleBlunt(b)?'Серп затупился · срезка вдвое меньше. Нужна 1 керамика для замены.':`Серп · осталось срезать ${amount(b.sickle.edge)} из ${SICKLE_EDGE} ед.`):'',Object.keys(recipe).length?'В буфере — уже доставленное сырьё; груз в пути ещё не доступен мастерам.':'',active?'Сырьё текущей партии уже израсходовано.':'','Городские запасы уже доставлены на склады. Резервы отложены на стройки, продажи и праздник.',isArtisan(b)?`Труд ×${amount(v.laborMultiplier)}; сушка, обжиг и остывание идут отдельно от труда.`:'',b.type==='brewery'?`Сосуд служит 4 партиям; использований сосуда: <b>${amount(v.vesselUses)}</b>.`:'',b.type==='field'?`Осталось в поле: ${amount(b.crop?.remaining)} еды; снопов на току: ${amount(b.crop?.sheaves)}. Снопы требуют обмолота.`:'',b.type==='sheepfold'?'Показана шерсть на овцах; пастухам ещё нужно её собрать.':'',Object.hasOwn(recipe,'water')?'Вода хранится только на месте и у водоносов; общего складского запаса нет.':''].filter(Boolean).join('<br>');
  const progress=artisan?.duration>0?Math.floor(Math.min(1,n(v.elapsed)/v.duration)*100):b.type==='brickyard'&&v.wet?Math.floor(Math.min(1,n(v.drying)/30)*100):b.type==='kiln'&&v.hot?Math.floor(Math.min(1,v.time<FIRING_SECONDS?n(v.time)/FIRING_SECONDS:n(v.time-FIRING_SECONDS)/COOLING_SECONDS)*100):null;
- return `<section class="production-readout" aria-label="Производство: ${def.name}"><h4>${stage}</h4>${readinessCard(s,b,language)}${progress===null?'':`<div class="artisan-stage" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}" aria-label="Этап выполнен на ${progress}%"><i style="width:${progress}%"></i></div><small>Этап выполнен на ${progress}%</small>`}<p class="production-recipe">${recipeText}</p>${inputs}${Object.keys(recipe).some(resource=>MATERIALS.includes(resource))?`<small class="production-note">Сырьё на складах города: ${quantities(Object.fromEntries(Object.keys(recipe).filter(resource=>MATERIALS.includes(resource)).map(resource=>[resource,n(s.resources?.[resource])])))}</small>`:''}${results}<small class="production-note">${notes}</small></section>`;
+ return `<section class="production-readout" aria-label="Производство: ${def.name}"><h4>${stage}</h4>${readinessCard(s,b,language)}${threshingCard(s,b,key,language)}${progress===null?'':`<div class="artisan-stage" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}" aria-label="Этап выполнен на ${progress}%"><i style="width:${progress}%"></i></div><small>Этап выполнен на ${progress}%</small>`}<p class="production-recipe">${recipeText}</p>${inputs}${Object.keys(recipe).some(resource=>MATERIALS.includes(resource))?`<small class="production-note">Сырьё на складах города: ${quantities(Object.fromEntries(Object.keys(recipe).filter(resource=>MATERIALS.includes(resource)).map(resource=>[resource,n(s.resources?.[resource])])))}</small>`:''}${results}<small class="production-note">${notes}</small></section>`;
 }

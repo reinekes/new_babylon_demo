@@ -342,8 +342,16 @@ export function advanceWater(s,dt){
  }
  if(day<5||day>=19)return changes.delete(s);
  // Build household demand once per step: never rescan every resident per courier.
- const buildings=new Map(s.buildings.map(b=>[buildingKey(b),b])),daily=new Map(),adults=new Set(),assigned=new Set();
- for(const c of s.citizens){const home=supplyHome(c);daily.set(home,(daily.get(home)||0)+waterDemand(c));if(c.age>=16&&c.health>20&&!c.floodShelter)adults.add(home);if(supplyingWater(c))assigned.add(c.waterTrip.target);}
+ const buildings=new Map(s.buildings.map(b=>[buildingKey(b),b])),daily=new Map(),adults=new Set(),selfSupply=new Set(),assigned=new Set();
+ for(const c of s.citizens){
+  const home=supplyHome(c);
+  daily.set(home,(daily.get(home)||0)+waterDemand(c));
+  if(c.age>=16&&c.health>20&&!c.floodShelter){
+   adults.add(home);
+   if(!c.fireShelter&&!c.guardPost&&!c.clinic&&!c.school&&!c.memorialMove&&!mourning.has(c.id))selfSupply.add(home);
+  }
+  if(supplyingWater(c))assigned.add(c.waterTrip.target);
+ }
  const targets=s.buildings.filter(b=>isOperational(b)&&(isResidence(b)?(daily.get(buildingKey(b))||0)>0&&b.water<(daily.get(buildingKey(b))||0)*refillDays(s):b.type==='cowshed'?dairyNeeds(b).water>eps:isArtisan(b)?(artisanNeeds(b).water||0)>eps:b.type==='brickyard'&&b.brickmaking&&!b.brickmaking.wet&&!b.brickmaking.ready&&b.brickmaking.water<2-eps));
  const needy=new Set(targets.map(buildingKey)),orphans=targets.filter(b=>isResidence(b)&&!adults.has(buildingKey(b)));
  const wanted=b=>b&&needy.has(buildingKey(b))&&!assigned.has(buildingKey(b));
@@ -383,6 +391,10 @@ export function advanceWater(s,dt){
     if(!wanted(target))continue;
     const id=buildingKey(target),route=roadRoute(nav,station,id);
     if(!route)continue;
+    // A long reservation blocks both the household and nearer stations.
+    // Leave trips beyond a normal day's walk to local supply only when
+    // the family has an adult and a reachable river bank.
+    if(s.calendarDaysPerMonth===1&&route.length>18&&selfSupply.has(id)&&isResidence(target)&&bankRoute(s,nav,id))continue;
     // Trade one day of reserve against twelve road segments on the short calendar.
     const stock=targetStock(target),days=stock/(daily.get(id)||1);
     const cost=s.calendarDaysPerMonth===1?days*12+route.length:stock;
