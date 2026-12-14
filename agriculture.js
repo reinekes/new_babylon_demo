@@ -57,6 +57,12 @@ export function cutSize(b,edge){
  const batch=7*outputMultiplier(b);
  return edge==null?batch:edge>0?Math.min(batch,edge):batch/2;
 }
+export function threshSheaves(c,amount){
+ c.sheaves=Math.max(0,c.sheaves-amount);
+ c.threshed+=amount;
+ if(c.humanSheaves!==undefined)c.humanSheaves=Math.max(0,c.humanSheaves-amount);
+ return amount;
+}
 export function workField(s,b,seconds,worker,grainRoom=Infinity,seedBudget){
  const c=cropFor(s,b),calendar=fieldCalendar(s,b);if(!isOperational(b)||seconds<=0)return 0;
  // One field hand has three short workdays in a season. Leave time to walk
@@ -66,7 +72,7 @@ export function workField(s,b,seconds,worker,grainRoom=Infinity,seedBudget){
  // The continuous sowing path can also call this function with a fraction of a cycle.
  const sowing=s.season===calendar.sow&&!fieldResting(s,b)&&c.sown<1-1e-8&&c.seedStock>1e-8;
  if(sickleRepairReady(b)&&!sowing){b.sickle.pottery=0;b.sickle.edge=SICKLE_EDGE;return 0;}
- if(shouldThresh(s,b,grainRoom,seedBudget)){const amount=Math.min(c.sheaves,7*outputMultiplier(b),Math.max(0,grainRoom));c.sheaves=Math.max(0,c.sheaves-amount);c.threshed+=amount;if(c.humanSheaves!==undefined)c.humanSheaves=Math.max(0,c.humanSheaves-amount);return amount;}
+ if(shouldThresh(s,b,grainRoom,seedBudget)){const amount=Math.min(c.sheaves,7*outputMultiplier(b),Math.max(0,grainRoom));return threshSheaves(c,amount);}
  if(s.season===calendar.sow&&!fieldResting(s,b)){const delta=Math.max(0,Math.min(1-c.sown,seconds*motionRateFor(s)/12,c.seedStock/SEED_COST));c.sown+=delta;if(c.sown>=1-1e-8)c.sown=1;if(b.giftSeedStock)takeGiftFood(b,'giftSeedStock',delta*SEED_COST,c.seedStock);c.seedStock=Math.max(0,c.seedStock-delta*SEED_COST);c.seedUsed=c.sown*SEED_COST;return 0;}
  if(s.season!==calendar.harvest||c.remaining<=0)return 0;
  const tool=b.sickle;
@@ -137,6 +143,7 @@ export function validateCrops(s){
   !Number.isSafeInteger(harvest.farmerId)||harvest.farmerId<0||harvest.farmerId>=s.demography.nextId||
   !Number.isFinite(harvest.time)||harvest.time<0||harvest.time>s.simTime))return false;
  return s.buildings.every(b=>{
+ if(b.threshingYard!==undefined&&(b.type!=='granary'||!isOperational(b)||b.threshingYard!==true))return false;
  const tool=b.sickle;
  if(tool!==undefined&&(!isStrictSumer(s)||b.type!=='field'||!isOperational(b)||!tool||Object.keys(tool).length!==2||!Number.isFinite(tool.edge)||tool.edge<0||tool.edge>SICKLE_EDGE||!Number.isFinite(tool.pottery)||tool.pottery<0||tool.pottery>1+1e-7))return false;
  if(b.type!=='field')return b.crop===undefined;const c=b.crop;if(!c)return true;const finite=(n,max)=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=max;return (c.springCycle===undefined||c.springCycle===true&&s.cropCalendar===AUTUMN_CROPS&&s.season!==3)&&Number.isInteger(c.year)&&c.year===s.year&&(c.tilled===undefined||finite(c.tilled,1))&&finite(c.sown,1)&&finite(c.growth,1)&&(c.humanSheaves===undefined||s.earthDiscovery&&finite(c.humanSheaves,c.sheaves+1e-8))&&(c.fertilityYield===undefined||s.earthDiscovery&&c.fertilityYield===true)&&(c.canalGrowth===undefined||usesCatDiscovery(s)&&finite(c.canalGrowth,c.growth+1e-8))&&['remaining','total','harvested','spoiled'].every(k=>finite(c[k],1e6))&&Math.abs(c.total-c.remaining-c.harvested-c.spoiled)<1e-6&&['seedStock','seedUsed','sheaves','threshed'].every(k=>Number.isFinite(c[k])&&c[k]>=-1e-8&&c[k]<=1e6)&&c.seedStock<=4.000001&&Math.abs(c.seedUsed-c.sown*SEED_COST)<1e-6&&(c.legacyYear===undefined||c.legacyYear===s.year);});}

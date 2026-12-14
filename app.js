@@ -131,7 +131,8 @@ import {trade,tradeReason,marketStatus,logisticsSummary,salesSummary,cancelSale,
 import {externalGuestView,externalMasterOffer,inviteExternalMaster,visitorOffer,inviteVisitor,visitorsView} from './external-guest.js';
 import {upgradeRoad,roadUpgradeCost,planRoadRoute,upgradeRoadRoute,planNewRoad,layRoad} from './roads.js';
 import {weatherAt} from './environment.js';
-import {builderConsent,setCitizenRole,assignGuard,assignWorkplace,callHarvestWorkers,callUnloadWorkers,callRepairWorkers,queueCanalCleaning,adoptAutumnCrops,closeFishingGround,closeForestForRest,closeReedBed,setFieldRest,setCanalDrain,setPriority,inspireCitizen,inspirationReason,inspirationSuccessChance,cancelConstruction,demolish,cancellationRefund,demolitionRefund,canDemolish,cancelRoadRoute} from './management.js';
+import {yardPanel} from './ui-threshing-yard.js';
+import {setThreshingYard,builderConsent,setCitizenRole,assignGuard,assignWorkplace,callHarvestWorkers,callUnloadWorkers,callRepairWorkers,queueCanalCleaning,adoptAutumnCrops,closeFishingGround,closeForestForRest,closeReedBed,setFieldRest,setCanalDrain,setPriority,inspireCitizen,inspirationReason,inspirationSuccessChance,cancelConstruction,demolish,cancellationRefund,demolitionRefund,canDemolish,cancelRoadRoute} from './management.js';
 import {resourceIcon} from './resource-icons.js';
 import {constructionProgress,orderedSites,floodRepairCost,boatRepairCost,boatTenderCost,joineryBoatCost,joineryUpgradeTypes,joineryUpgradeCost} from './construction.js';
 import {BUILDINGS,MIRACLES,SEASONS,build,canPlace,advanceTime,advanceFrame,advanceSeason,miracle,depthCastQuote,resolveEvent,eventReason,getCityEvent,eventAutoPause,setEventAutoPause,eventSecondsLeft,refugeeArrivalCount,populationMiracleQuote,encode,decode,terrain,count,storage,workers,goals,upgrade,upgradeCost,canUpgrade,buildingAt,yieldSummary,repairFloodDamage,repairHarborBoat,buildHarborTender} from './engine.js';
@@ -415,7 +416,7 @@ function stockAccountControl(b){
  const snapshot=account?`<h4>Последняя табличка учёта</h4><p>${amounts||'Склад был пуст'}</p><small>${esc(displayName(state,account.author))} · год ${account.year} · ${MONTH_NAMES[account.month]} · день ${account.day} · ${clockText(account.simTime)}. Остаток на момент записи.</small>`:'<h4>Табличка учёта</h4><small>Закрепи писца в амбаре. Он запишет остатки, когда обработает ожидающие доставки.</small>';
  const receipts=archive?`<details data-granary-receipts><summary>Квитанции амбара · ${archive.tablets.length} записей</summary><p>Ожидают записи: ${archive.pending.length}. Одна квитанция или сверка архива занимает 12 секунд работы писца.</p>${archive.reading?`<p>${resident(archive.reading.author)} сверил табличку № ${archive.reading.tablet} предыдущего писца.</p>`:''}<ol>${[...archive.tablets].reverse().map(t=>`<li>№ ${t.id} · ${esc(cargoAmount(t.cargo))}<br>Доставил ${resident(t.carrier)} · день ${Math.floor(t.arrivedAt/60)+1}, ${clockText(t.arrivedAt)}<br>Записал ${resident(t.author)} · день ${Math.floor(t.writtenAt/60)+1}, ${clockText(t.writtenAt)}</li>`).join('')}</ol></details>`:'';
  const seals=(state.tradeContracts||[]).filter(q=>q.seal?.archive===buildingKey(b)).slice(-8).reverse().map(sealedContractHTML).join('');
- return `<section class="staffing-panel">${snapshot}${receipts}${seals?'<h4>Печати договоров по этому адресу</h4>'+seals:''}</section>`;
+ return `<section class="staffing-panel">${b.threshingYard&&!account?'':snapshot}${receipts}${seals?'<h4>Печати договоров по этому адресу</h4>'+seals:''}</section>`;
 }
 
 function guardControl(b){
@@ -871,7 +872,12 @@ function updateDetail(){
  const previewCompleted=q?.kind==='new'&&!(b.type==='garden'&&isStrictSumer(state));
  $('tile-detail').querySelector('.map-card-production').textContent=(previewCompleted?'После завершения: ':'')+yieldSummary(state,previewCompleted?{...b,construction:undefined}:b);
  $('building-controls').innerHTML=q?`<div id="inspector-site-live">${siteStatus(b)}</div>${priorityControl(b)}<button class="management-button danger" data-cancel="${b.x},${b.y}">${q.kind==='repair'?'Отменить ремонт':q.kind==='upgrade'?'Отменить улучшение':'Отменить строительство'}</button>`:`<p>${isResidence(b)?'':['market','harbor'].includes(b.type)?`Носильщиков у торговой площадки: ${state.citizens.filter(c=>(c.tradeMarket||c.saleMarket)===buildingKey(b)).length} / ${activeLaborKind(state)==='unload'?UNLOAD_PORTERS:2}.`:stockStores(state).some(store=>buildingKey(store)===buildingKey(b))?'':`Назначено работников: ${state.citizens.filter(c=>c.work===buildingKey(b)).length}.`}</p>${!singleLevel&&levelOf(b)<3?`<h4>Цена улучшения до ${levelOf(b)+1}</h4>${costs(cost,true,b.type!=='house')}<small>${levelOf(b)===1?'II уровень: сырцовая кладка':'III уровень: обожжённая кладка, новый сырец не нужен'}</small>`:''}<button class="upgrade-button" id="upgrade-building" ${reason?'disabled':''}>${singleLevel?'Один уровень':levelOf(b)>=3?'Максимальный уровень':`Улучшить до ${levelOf(b)+1}`}</button><small id="upgrade-reason">${esc(reason||'Материалы резервируются сразу.')}</small>`;
- if(!q||q.kind!=='new')$('building-controls').insertAdjacentHTML('afterbegin',votivePanel(b)+guardControl(b)+staffingControl(b)+stockAccountControl(b));
+ if(!q||q.kind!=='new')$('building-controls').insertAdjacentHTML('afterbegin',votivePanel(b)+guardControl(b)+yardPanel(state,b,language)+staffingControl(b)+stockAccountControl(b));
+ const yardToggle=$('building-controls').querySelector('[data-yard-toggle]');
+ if(yardToggle)yardToggle.onclick=()=>{
+  const enable=!b.threshingYard;
+  if(mutate(setThreshingYard(state,buildingKey(b),enable),enable?tr('Молотильный двор открыт','Threshing yard opened'):tr('Место писца восстановлено','Scribe desk restored')))updateDetail();
+ };
  if(receiptsOpen){const receipts=$('building-controls').querySelector('[data-granary-receipts]');if(receipts)receipts.open=true;}
  const marks=cultSign(state,b);
  if(marks.length)$('building-controls').insertAdjacentHTML('afterbegin',`<section class="staffing-panel" data-cult-sign><h4>Глиняная табличка культа</h4><p>${marks.map(mark=>`${mark.label} · ${esc(mark.name)}`).join('<br>')}</p></section>`);

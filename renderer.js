@@ -197,7 +197,7 @@ export class Renderer{
   if(b.type==='market')this.marketCargo(b,state);
  }
  refreshCity(state) {
-  this.state=state;this.professionByWork=new Map(state.buildings.map(b=>[b.id||`${b.x},${b.y}`,b.type]));this.houseOccupancy=new Map();for(const c of state.citizens||[])this.houseOccupancy.set(c.home,(this.houseOccupancy.get(c.home)||0)+1);
+  this.state=state;this.professionByWork=new Map(state.buildings.map(b=>[b.id||`${b.x},${b.y}`,b.threshingYard?'field':b.type]));this.houseOccupancy=new Map();for(const c of state.citizens||[])this.houseOccupancy.set(c.home,(this.houseOccupancy.get(c.home)||0)+1);
   const signature=[...state.buildings,...state.roadAnchors||[]].map(b=>`${b.type}:${b.x},${b.y}:${b.construction?.kind||'ready'}:${b.footprint||1}${hasCivicApron(b)?'/'+(b.rotation||0)+'/'+(b.level||1):''}`).join('|')+`|roads:${roadTopologyRevision(state)}|world:${JSON.stringify(state.world)}`;
   if(signature!==this.citySignature){this.citySignature=signature;this.streets=generateStreets([...state.buildings,...state.roadAnchors||[]],state);}
   this.sceneryRevision=sceneryObstacleKey(state);

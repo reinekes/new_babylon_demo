@@ -1,9 +1,10 @@
+import {activeYardField,yardRoom} from '../threshing-yard.js';
 import {canTillField,shouldThresh} from '../agriculture.js';
 import {fieldCalendar} from '../crop-calendar.js';
 import {fieldResting} from '../field-soil.js';
 import {needsCanalCleaning} from '../canal-maintenance.js';
 import {workstationBuilding} from './workstations.js';
-import {isWorkday,treatmentViewPosition} from '../workforce.js';
+import {networkFor,isWorkday,treatmentViewPosition} from '../workforce.js';
 import {qualifiedHealer} from '../education.js';
 import {outputRoom,productionOutputFits} from '../building-inventory.js';
 import {canMilk} from '../dairy.js';
@@ -37,6 +38,16 @@ export function workplaceActivity(s,c,index,pass){
  if(c.phase!=='working'||!b)return null;
  if(['shrine','ziggurat'].includes(b.type)&&isOperational(b)&&!c.guarding)return {kind:'work',task:'offering',stage:'working',target:b};
  if(b.type==='canal')return {kind:'farming',task:'canal-cleaning',stage:needsCanalCleaning(b)?'working':'waiting',target:b};
+ if(b.threshingYard&&isOperational(b)&&!c.guarding&&c.workplace===c.work){
+  const view=pass||{};
+  if(!view.yardContext){
+   const network=networkFor(s,{materializeRoads:false});
+   view.yardContext={network,ports:new Map(network.ports.map(p=>[buildingKey(p.building),p])),buildings:index};
+  }
+  const field=activeYardField(b,view.yardContext);
+  const ready=field&&yardRoom(s,b)>=Math.min(1,field.crop.sheaves);
+  return {kind:'farming',task:'threshing',stage:ready?'working':'waiting',target:b,progress:(c.workElapsed||0)/BUILDINGS.field.workTime};
+ }
  if(b.type==='granary'&&isOperational(b)&&!c.guarding&&c.calling==='scribe'&&c.role==='production'&&c.workplace===c.work){
   return {kind:'scribing',task:'account',stage:'working',target:workstationBuilding(b,s,pass?.stations),progress:(c.workElapsed||0)/ACCOUNT_WORK_SECONDS};
  }

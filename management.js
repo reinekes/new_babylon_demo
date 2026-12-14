@@ -394,6 +394,18 @@ export function closeFishingGround(state,building,ground){
  return {ok:true};
 }
 
+export function setThreshingYard(s,key,enabled){
+ const reason=blocked(s);
+ if(reason)return {ok:false,reason};
+ const b=s.buildings.find(b=>buildingKey(b)===key);
+ if(b?.type!=='granary'||!isComplete(b)||typeof enabled!=='boolean')return {ok:false,reason:'Нужен готовый амбар'};
+ if(!!b.threshingYard===enabled)return {ok:true};
+ if(s.citizens.some(c=>c.workplace===key))return {ok:false,reason:'Сначала освободи рабочее место'};
+ if(enabled)b.threshingYard=true;
+ else delete b.threshingYard;
+ invalidateAssignments(s);syncCitizens(s);
+ return {ok:true};
+}
 export function setFieldRest(s,key,rest){
  const reason=blocked(s);
  if(reason)return {ok:false,reason};

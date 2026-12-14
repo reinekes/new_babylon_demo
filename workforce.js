@@ -6,6 +6,7 @@ import {extractableCourts,extractionSource,isExtractionCourt} from './extraction
 import {availableExtractionSources} from './extraction-stock.js';
 import {recordCivicAidReaction} from './resident-reactions.js';
 import {recordWaterCrisisDelivery} from './water-crisis.js';
+import {workThreshingYard} from './threshing-yard.js';
 import {appendGrain,takeGrain} from './grain-origin.js';
 import {householdAwaitingFamily} from './household-initiative.js';
 import {log} from './engine.js';
@@ -1840,6 +1841,10 @@ function advanceCitizen(s,c,dt,ctx,constructionWork,fishingTimerRate){
     if(needsCanalCleaning(b)&&clearCanalSilt(b,remaining*workTempo('canal')))invalidateAssignments(s);
     return;
    }
+   if(b.type==='granary'&&b.threshingYard){
+    if(workThreshingYard(s,b,c,remaining*workTempo('field'),ctx))invalidateAssignments(s);
+    return;
+   }
    if(b.type==='granary'){if(c.calling==='scribe'&&c.role==='production'&&c.workplace===c.work)workOnAccount(s,b,c,remaining*workTempo('granary'));return;}
    if(b.type==='musicHouse'){if(workMusic(s,b,c,remaining*workTempo('musicHouse')))wearWorkTool(b);return;}
    if(b.type==='cowshed'){if(outputRoom(b,'milk')<3-1e-7)return;const amount=workDairy(b,remaining*workTempo('cowshed')*outputMultiplier(b));if(amount){wearWorkTool(b);putProductionOutput(s,b,{milk:amount});recordCitizenHarvest(s,c,{milk:amount});}return;}
@@ -1962,7 +1967,7 @@ function advanceCareerChoices(s,ctx){
  for(const c of adults)if(c.workplace)pinned.set(c.workplace,(pinned.get(c.workplace)||0)+1);
  const jobs=[];
  for(const b of s.buildings){
-  const profession=professionForBuilding(b.type),key=buildingKey(b);
+  const profession=b.threshingYard?'farmer':professionForBuilding(b.type),key=buildingKey(b);
   if(s.godhood?.craftRequests&&profession&&!s.godhood.craftRequests[profession]?.heard)continue;
   if(!profession||profession==='healer'||profession==='fisher'&&s.catDiscovery&&s.catDiscovery.phase!=='opened'||!isOperational(b)||b.type==='field'&&!fieldActive(s,b))continue;
   const port=ctx.ports.get(key),component=port&&ctx.network.components.get(port.key);

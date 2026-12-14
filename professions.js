@@ -30,6 +30,7 @@ export function professionMatchesTask(c,task){
  return c.calling===task;
 }
 export function canStaffBuilding(c,b){
+ if(b?.type==='granary'&&b.threshingYard)return c.age>=16&&['auto','production'].includes(c.role)&&(!c.selfCalling||c.calling==='farmer');
  if(c.age<16||c.selfCalling&&professionForBuilding(b.type)!==c.calling)return false;
  if(b.type==='granary')return c.role==='production'&&c.calling==='scribe';
  if(b.type==='musicHouse')return c.role==='production'&&c.calling==='musician';
@@ -41,7 +42,7 @@ export function canStaffBuilding(c,b){
 }
 export function staffingCandidates(citizens,b){
  const key=`${b.x},${b.y}`;
- return citizens.filter(c=>c.workplace!==key&&canStaffBuilding(c,b)).sort((a,c)=>Number(professionMatchesTask(c,b.type))-Number(professionMatchesTask(a,b.type))||a.id-c.id);
+ return citizens.filter(c=>c.workplace!==key&&canStaffBuilding(c,b)).sort((a,c)=>Number(professionMatchesTask(c,b.threshingYard?'field':b.type))-Number(professionMatchesTask(a,b.threshingYard?'field':b.type))||a.id-c.id);
 }
 
 const vocationGroups=[

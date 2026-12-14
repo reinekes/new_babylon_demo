@@ -4385,3 +4385,7 @@
 - 2026-12-14 · Replayed two years with a Node pickup observer · 12.9% fewer trips and 13.1% higher mean load, 1.5% less total grain, 58 more sheaves.
 - 2026-12-14 · Passed 2,548 tests and worker build check · WebGL 4× year averaged 42.50 FPS, 1,012 residents, zero starvation and worker conflicts.
 - 2026-12-14 · Verified 5e3bc2a4 on GitHub Pages · five matching runtime assets, delivery throughput and first-year thirst remain open.
+- 2026-12-14 · Checked [ETCSL 5.6.3](https://etcsl.orinst.ox.ac.uk/section5/tr563.htm) · Threshing is attested, the shared granary edge and staffing are design choices.
+- 2026-12-14 · Added optional granary threshing · One worker processes connected bordering crops with grain provenance and one batch of reserved space.
+- 2026-12-14 · Ran 2,553 tests and Courtyards trials · All passed, six yards raised two-year threshing 1.8% with more severe thirst and no starvation deaths.
+- 2026-12-14 · Opened six yards in WebGL at 4× · All produced grain, 1,006 to 1,009 people, reload passed.

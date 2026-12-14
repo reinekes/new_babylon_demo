@@ -1,3 +1,4 @@
+import {yardSource,yardBatch} from './threshing-yard.js';
 import {dryFishLotStock,dryFishRoom,collectDryFishLot} from './fish-drying.js';
 import {appendGrain,takeGrain} from './grain-origin.js';
 import {addGiftFood} from './abundance-origin.js';
@@ -437,6 +438,15 @@ export function syncDistrictJobs(s){
  }
  // An emergency yard first returns recovered stock. Its ordinary finished
  // goods remain safely in their separate output buffer until that stock clears.
+ // Leave room for one local cycle without disturbing any booked delivery.
+ const floorSpace=new Map();
+ for(const yard of stores){
+  if(!yard.threshingYard)continue;
+  const key=buildingKey(yard);
+  if(!s.citizens.some(c=>c.workplace===key))continue;
+  const field=yardSource(yard,pass.endpoints,f=>connectedStores(s,key,buildingKey(f),pass));
+  if(field)floorSpace.set(yard,Math.min(yardBatch(yard),field.crop.sheaves));
+ }
  const sources=[...destinations.filter(b=>isProductionStore(b)&&!b.recoveryOnly),...stores.filter(b=>b.recoveryOnly)];
  for(const b of sources){
   const source=buildingKey(b);
@@ -444,7 +454,7 @@ export function syncDistrictJobs(s){
    const available=amount-(pass.queued.get(entry(source,k))||0);
    if(available<.01)continue;
    const candidates=nearest(b);
-   const free=a=>logisticsRoom(s,a,k,null,pass)-pending(s,buildingKey(a),k,pass);
+   const free=a=>logisticsRoom(s,a,k,null,pass)-pending(s,buildingKey(a),k,pass)-(k==='food'?floorSpace.get(a)||0:0);
    // Prefer a single pickup over a tiny remainder at a closer store.
    // Preserve the original partial delivery when every store is tight.
    const grain=s.calendarDaysPerMonth===1&&b.type==='field'&&k==='food'&&!b.recoveryOnly;

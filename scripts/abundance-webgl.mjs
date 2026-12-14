@@ -16,6 +16,7 @@ import {createSaveLibrary} from '/save-library.js';
 await createSaveLibrary().writeAutosave(await(await fetch('/${key}/save')).text());
 localStorage.setItem('new-babylon-v1','@indexeddb');location.replace('/');
 </script>`;
+const orders=JSON.parse(process.env.YARD_ORDERS||'{}').orders||[];
 const probe=`
 ;(async()=>{
  const send=result=>fetch('/${key}/result',{method:'POST',body:JSON.stringify(result)});
@@ -54,6 +55,18 @@ const probe=`
   return text;
  };
  const harvestCard=inspectForecast();
+ const yardOrders=${JSON.stringify(orders)},yardCards=[];
+ for(const {key,worker} of yardOrders){
+  const yard=state.buildings.find(b=>buildingKey(b)===key);
+  inspected={x:yard.x,y:yard.y};detail('granary',false,yard);
+  document.querySelector('#building-controls [data-yard-toggle]').click();
+  const select=document.querySelector('#building-controls [data-pin-building]');
+  select.value=String(worker);
+  select.dispatchEvent(new Event('change',{bubbles:true}));
+  if(!yard.threshingYard||!state.citizens.some(c=>c.id===worker&&c.workplace===key))throw Error('Yard staffing failed '+key);
+  yardCards.push(document.querySelector('[data-yard-panel]').innerText);
+  document.querySelector('#tile-detail .detail-close').click();
+ }
  let edge=fields.map(b=>b.sickle.edge);
  setSpeed(4);paused=false;last=lastUI=lastSave=performance.now();frameClock.reset();
  const begin=await raf();let now=begin;
@@ -65,7 +78,8 @@ const probe=`
   if(speed!==4||paused||dialog.open||document.hidden||state.event)break;
  }
  const status=citySimulation.status,end=metrics(state),saved=engine.encode(state);
- const result={harvestCard,start,end,access,finalAccess:network(),samples,missedPeak,repairs,speed,frames,seconds:(now-begin)/1000,fps:1000*frames/(now-begin),status,
+ const yards=state.buildings.filter(b=>b.threshingYard).map(b=>({key:buildingKey(b),food:b.productionAnnual?.rows.reduce((n,r)=>n+(r.resources.food||0),0)||0}));
+ const result={yardOrders,yardCards,yards,harvestCard,start,end,access,finalAccess:network(),samples,missedPeak,repairs,speed,frames,seconds:(now-begin)/1000,fps:1000*frames/(now-begin),status,
  webgl:gl.getParameter(gl.VERSION),gpu:gpu&&gl.getParameter(gpu.UNMASKED_RENDERER_WEBGL),
  size:[gl.drawingBufferWidth,gl.drawingBufferHeight],contextLost:gl.isContextLost(),dialog:dialog.open&&modalKind,
  reload:engine.encode(engine.decode(saved))===saved};

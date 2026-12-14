@@ -9,7 +9,7 @@ const REQUIRED_FIELDS=3;
 
 export const newEarthDiscovery=()=>({version:1,nextFieldId:1,receipts:[],qualifiedAt:null});
 
-export function recordFieldGrain(s,field,farmer,amount,prefix){
+export function recordFieldGrain(s,field,farmer,amount,prefix,atGranary=false){
  const q=s.earthDiscovery;
  if(!q||field.grainEvidence||amount<=EPS)return;
  recordRevelationFact(s,'food',farmer,field);
@@ -17,7 +17,9 @@ export function recordFieldGrain(s,field,farmer,amount,prefix){
  const inspired=farmer.calling==='farmer';
  if(previous&&(!inspired||previous.inspired&&q.qualifiedAt==null))return;
  field.grainFieldId??=q.nextFieldId++;
- field.grainEvidence={fieldId:field.grainFieldId,farmerId:farmer.id,inspired,prefix,amount};
+ const mark={fieldId:field.grainFieldId,farmerId:farmer.id,inspired,prefix,amount};
+ if(atGranary)acceptFieldGrain(s,{fieldGrain:mark},amount,true);
+ else field.grainEvidence=mark;
 }
 
 // Earlier food must leave the buffer or cargo before the tagged portion.

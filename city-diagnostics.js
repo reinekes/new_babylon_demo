@@ -1,3 +1,4 @@
+import {yardSource,yardRoom} from './threshing-yard.js';
 import {kilnNeedsRepair} from './kilns.js';
 import {sickleBlunt,sickleRepairReady} from './agriculture.js';
 import {fieldCalendar} from './crop-calendar.js';
@@ -41,7 +42,7 @@ function localFood(s,stores){
 }
 const homeDemand=(people,s)=>people.reduce((n,c)=>n+(isDinnerTime(s.simTime||0)?Math.max(0,mealRation(c)-(c.mealDay===mealCycle(s.simTime||0)?amount(c.mealEaten):0)):mealRation(c)),0);
 const waterDemand=people=>people.reduce((n,c)=>n+(adult(c)?1:.5),0);
-function productionReason(s,b,workers,connected,hasHomes,isDay){
+function productionReason(s,b,workers,connected,hasHomes,isDay,same){
  const key=buildingKey(b),def=BUILDINGS[b.type]||{},buffer=b.brickmaking||b.firing,artisan=artisanSummary(b);
  if(b.construction){
   const q=b.construction,missing=Object.keys(q.required||{}).filter(k=>amount(q.delivered?.[k])<amount(q.required[k])-1e-7);
@@ -62,7 +63,12 @@ function productionReason(s,b,workers,connected,hasHomes,isDay){
   if((sickleRepairReady(b)&&workers.length)||(s.season===calendar.harvest&&crop.remaining>0&&sickleBlunt(b)))return reason('input','Серп затупился',b.sickle.pottery>=1-1e-8?'Керамика доставлена. Земледелец готовит замену.':'Срезка вдвое меньше. Носильщики могут доставить одну керамику.',key);
   if(!sickleRepairReady(b)&&!(crop.sheaves>0)&&!(s.season===calendar.sow&&(crop.sown||0)<1)&&!(s.season===calendar.harvest&&crop.remaining>0))return reason('season','Сезонное ожидание',s.season===calendar.grow?'Ячмень растёт':'Сейчас нет посева, срезки или снопов для обмолота',key);
  }
- if(!workers.length)return reason('worker','Нет работника',b.type==='granary'?'Вдохнови писца и закрепи его за амбаром':b.type==='musicHouse'?'Нужен вдохновлённый музыкант, закреплённый за двором':b.type==='tailor'?'Нужен взрослый мастер одежды':b.type==='healer'?'Нужен обученный лекарь':b.type==='waterpoint'?'Нужен водонос':'Назначь взрослого или освободи рабочие руки',key);
+ if(!workers.length)return reason('worker','Нет работника',b.threshingYard?'Закрепи работника за молотильным двором':b.type==='granary'?'Вдохнови писца и закрепи его за амбаром':b.type==='musicHouse'?'Нужен вдохновлённый музыкант, закреплённый за двором':b.type==='tailor'?'Нужен взрослый мастер одежды':b.type==='healer'?'Нужен обученный лекарь':b.type==='waterpoint'?'Нужен водонос':'Назначь взрослого или освободи рабочие руки',key);
+ if(b.threshingYard){
+  const field=yardSource(b,new Map(s.buildings.map(f=>[buildingKey(f),f])),f=>same(key,buildingKey(f)));
+  if(!field)return reason('season','Нет снопов','Проверь поля с общей стороной и дорогу к амбару',key);
+  if(yardRoom(s,b)<Math.min(1,field.crop.sheaves))return reason('storage','Амбар заполнен','Вместимость занята зерном и ожидаемыми поставками',key);
+ }
  if(workers.some(c=>c.phase==='blocked'))return reason('path','Маршрут заблокирован','Проверь дорогу и пункт назначения груза',key);
  if(artisan?.stage==='idle'){
   const missing=Object.entries(artisan.needs).filter(([k,n])=>k!=='water'&&n>1e-7);
@@ -110,14 +116,14 @@ export function cityDiagnostics(s){
  });
  const hour=((8+amount(s.simTime)*24/DAY_SECONDS)%24+24)%24,isDay=hour>=6&&hour<19;
  const workshops=buildings.filter(b=>b.construction||hasWorkplace(b.type)).map(b=>{
-  const key=buildingKey(b),workers=b.construction?(bySite.get(key)||[]):(byWork.get(key)||[]).filter(c=>b.type!=='granary'||c.calling==='scribe'&&c.workplace===key),connected=stores.filter(st=>same(key,buildingKey(st))),hasHomes=homes.some(h=>h.population&&same(key,h.key));
-  const why=productionReason(s,b,workers,connected,hasHomes,isDay);
+  const key=buildingKey(b),workers=b.construction?(bySite.get(key)||[]):(byWork.get(key)||[]).filter(c=>b.type!=='granary'||(b.threshingYard||c.calling==='scribe')&&c.workplace===key),connected=stores.filter(st=>same(key,buildingKey(st))),hasHomes=homes.some(h=>h.population&&same(key,h.key));
+  const why=productionReason(s,b,workers,connected,hasHomes,isDay,same);
   // Assigned places remain occupied while their worker eats, fetches water or
   // completes a previous load. Never count a worker pinned to another building.
-  const assigned=b.construction?[]:citizens.filter(c=>adult(c)&&(c.workplace===key||c.work===key&&!c.workplace&&b.type!=='granary')),fixed=assigned.filter(c=>c.workplace===key),capacity=workplaceCapacity(b.type),matching=assigned.filter(c=>professionMatchesTask(c,b.type)).length,count=assigned.length;
+  const assigned=b.construction?[]:citizens.filter(c=>adult(c)&&(c.workplace===key||c.work===key&&!c.workplace&&b.type!=='granary')),fixed=assigned.filter(c=>c.workplace===key),capacity=workplaceCapacity(b.type),matching=assigned.filter(c=>professionMatchesTask(c,b.threshingYard?'field':b.type)).length,count=assigned.length;
   const state=!count?'empty':count<capacity?'partial':matching>=count?'matched':'full';
   const staffing=b.construction?null:{count,capacity,matching,state,label:{empty:'Нет работников',partial:'Не все места заняты',full:'Все места заняты',matched:'Все места заняты по призванию'}[state]};
-  return {key,x:b.x,y:b.y,type:b.type,name:buildingDefinition(s,b.type)?.name||b.type,workers:workers.map(c=>c.id),assigned:assigned.map(c=>c.id),fixed:fixed.map(c=>c.id),staffing,inventory:buildingInventory(s,b),builders:workers.filter(c=>c.site===key&&c.siteDuty==='builder').map(c=>c.id),carriers:workers.filter(c=>c.site===key&&c.siteDuty==='carrier').map(c=>c.id),working:workers.filter(c=>['working','constructing'].includes(c.phase)).length,reason:why,status:(why.code==='construction'&&workers.some(c=>c.phase==='constructing')||['drying','firing','working','delivery','season','night'].includes(why.code))?'process':'attention'};
+  return {key,x:b.x,y:b.y,type:b.type,...(b.threshingYard?{threshingYard:true}:{}),name:b.threshingYard?'Молотильный двор':buildingDefinition(s,b.type)?.name||b.type,workers:workers.map(c=>c.id),assigned:assigned.map(c=>c.id),fixed:fixed.map(c=>c.id),staffing,inventory:buildingInventory(s,b),builders:workers.filter(c=>c.site===key&&c.siteDuty==='builder').map(c=>c.id),carriers:workers.filter(c=>c.site===key&&c.siteDuty==='carrier').map(c=>c.id),working:workers.filter(c=>['working','constructing'].includes(c.phase)).length,reason:why,status:(why.code==='construction'&&workers.some(c=>c.phase==='constructing')||['drying','firing','working','delivery','season','night'].includes(why.code))?'process':'attention'};
  });
  const neighborhoods=new Map();
  const groupFor=(id,label,focus)=>{if(!neighborhoods.has(id))neighborhoods.set(id,{key:id,label,focus,homeKeys:[],storeKeys:[],population:0,workers:0,cargo:0,food:0,homeFood:0,foodInTransit:0,water:0,waterInTransit:0,waterDemand:0,troubled:0,reasons:[]});return neighborhoods.get(id);};
