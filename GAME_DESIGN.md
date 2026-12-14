@@ -4402,3 +4402,8 @@
 - 2026-12-14 · Replayed six yards for two years · Severe thirst fell 49.4%, trace reproduced byte for byte.
 - 2026-12-14 · Passed 2,556 tests and two WebGL years at 4× · Original jobs 34.62 FPS, six yards 32.53 FPS, no starvation deaths.
 - 2026-12-14 · Verified 32ad2958 on GitHub Pages · All six runtime files matched and both staffing profiles are documented.
+- 2026-12-14 · Checked Met storage jar evidence · Waterpoint jars, staffing and capacity are gameplay assumptions.
+- 2026-12-14 · Added optional off-duty reserve filling after ordinary dispatch · One physical trip per empty intake, no household credit until delivery.
+- 2026-12-14 · Replayed a loaded carrier at 26,44 · Mid-trip reload matched for 50 steps and 2,559 tests passed.
+- 2026-12-14 · Compared original, three and six yards · Thirst rose without yards, fell with yards, so refilling defaults to off.
+- 2026-12-15 · Completed three WebGL runs at 4× · 16.87–22.68 FPS, no starvation deaths, two extra repeats timed out.

@@ -19,6 +19,14 @@ if(process.env.WATER_AID==='1'){
  assert.ok(setNeighborWaterAid(s,true).ok);
  assert.equal(decode(encode(s)).neighborWaterAid,true);
 }
+const reserve=process.env.FILL_WATER==='1',stations=s.buildings.filter(b=>b.type==='waterpoint');
+if(reserve){
+ const {setWaterReserveFilling}=await import('../management.js');
+ assert.ok(setWaterReserveFilling(s,true).ok);
+ assert.equal(decode(encode(s)).fillWaterReserves,true);
+}
+const previous=stations.map(b=>b.waterReserve||0);
+let filled=0,drawn=0;
 let repairs=0,steps=0,thirstSum=0,extreme=0,missedPeak=0;
 const fields=s.buildings.filter(b=>b.sickle);
 const first=metrics(s);
@@ -57,12 +65,16 @@ function observe(step,before){
  }
 }
 let spoiled=0,sharpCut=0,bluntCut=0,ceramics=0,northPeak=0;
-const log=()=>console.log(JSON.stringify({...metrics(s),...(yardCount?{shifts,yards:s.buildings.filter(b=>b.threshingYard).map(b=>({x:b.x,y:b.y,grain:b.productionAnnual?.rows.reduce((n,r)=>n+(r.resources.food||0),0)||0}))}:{}),repairs,steps,thirstSum,extreme,missedPeak,spoiled,sharpCut,bluntCut,ceramics,northPeak}));
+const log=()=>console.log(JSON.stringify({...metrics(s),...(reserve?{filled,drawn}:{}),...(yardCount?{shifts,yards:s.buildings.filter(b=>b.threshingYard).map(b=>({x:b.x,y:b.y,grain:b.productionAnnual?.rows.reduce((n,r)=>n+(r.resources.food||0),0)||0}))}:{}),repairs,steps,thirstSum,extreme,missedPeak,spoiled,sharpCut,bluntCut,ceramics,northPeak}));
 log();
 for(let i=1;i<=Number(process.argv[3]||3000);i++){
  const before=fields.map(b=>[b.sickle.edge,b.sickle.pottery,b.crop.harvested,b.crop.spoiled,b.crop.sheaves,b.crop.threshed]);
  if(s.event||s.lost)break;
  advanceFrame(s,.1,4);
+ if(reserve)stations.forEach((b,j)=>{
+  const current=b.waterReserve||0,delta=current-previous[j];
+  filled+=Math.max(0,delta);drawn+=Math.max(0,-delta);previous[j]=current;
+ });
  for(const row of shifts){
   const c=s.citizens.find(c=>c.id===row.worker);
   row[!c||c.workplace!==row.key?'absent':c.waterTrip?'water':c.work===row.key&&c.phase==='working'?'work':c.work===row.key&&['toWork','toHome','returnWork'].includes(c.phase)?'walk':'other']++;

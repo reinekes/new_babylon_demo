@@ -312,6 +312,7 @@ export function miracle(s,id,target,confirmation){
  const land=id==='earthMemory'&&s.landMemoryChapter===1?landMemoryCastQuote(s):null;
  if(land&&!land.ids.length)return {ok:false,reason:'У сохранённых историй пока нет живых участников'};
  if(land)s.landMemoryCast=land;
+ if(depthIntake&&s.citizens.some(c=>c.waterTrip?.target===buildingKey(depthIntake)))return {ok:false,reason:'Водонос уже наполняет запас. Дождись его возвращения.'};
  if(depthIntake)depthIntake.waterReserve=WATERPOINT_CAPACITY;
  if(depthCanal)s.depthSupply.pressure={x:depthCanal.x,y:depthCanal.y,tick:s.tick};
  if(id==='bless'&&blessingTrialReady(s))s.blessingDiscovery.trialUsedAt=s.simTime;

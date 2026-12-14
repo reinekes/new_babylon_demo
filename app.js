@@ -133,7 +133,7 @@ import {upgradeRoad,roadUpgradeCost,planRoadRoute,upgradeRoadRoute,planNewRoad,l
 import {weatherAt} from './environment.js';
 import {yardPanel} from './ui-threshing-yard.js?v=yard-walk-20261214';
 import {yardCandidates} from './yard-staffing.js';
-import {setNeighborWaterAid,setThreshingYard,builderConsent,setCitizenRole,assignGuard,assignWorkplace,callHarvestWorkers,callUnloadWorkers,callRepairWorkers,queueCanalCleaning,adoptAutumnCrops,closeFishingGround,closeForestForRest,closeReedBed,setFieldRest,setCanalDrain,setPriority,inspireCitizen,inspirationReason,inspirationSuccessChance,cancelConstruction,demolish,cancellationRefund,demolitionRefund,canDemolish,cancelRoadRoute} from './management.js';
+import {setWaterReserveFilling,setNeighborWaterAid,setThreshingYard,builderConsent,setCitizenRole,assignGuard,assignWorkplace,callHarvestWorkers,callUnloadWorkers,callRepairWorkers,queueCanalCleaning,adoptAutumnCrops,closeFishingGround,closeForestForRest,closeReedBed,setFieldRest,setCanalDrain,setPriority,inspireCitizen,inspirationReason,inspirationSuccessChance,cancelConstruction,demolish,cancellationRefund,demolitionRefund,canDemolish,cancelRoadRoute} from './management.js';
 import {resourceIcon} from './resource-icons.js';
 import {constructionProgress,orderedSites,floodRepairCost,boatRepairCost,boatTenderCost,joineryBoatCost,joineryUpgradeTypes,joineryUpgradeCost} from './construction.js';
 import {BUILDINGS,MIRACLES,SEASONS,build,canPlace,advanceTime,advanceFrame,advanceSeason,miracle,depthCastQuote,resolveEvent,eventReason,getCityEvent,eventAutoPause,setEventAutoPause,eventSecondsLeft,refugeeArrivalCount,populationMiracleQuote,encode,decode,terrain,count,storage,workers,goals,upgrade,upgradeCost,canUpgrade,buildingAt,yieldSummary,repairFloodDamage,repairHarborBoat,buildHarborTender} from './engine.js';
@@ -1021,12 +1021,21 @@ function updateDetail(){
    if(state.buildings.includes(origin))showSupplyHome(project.home,'water');
   };
  }
- if(b.type==='waterpoint'&&(!q||q.kind==='upgrade'))$('building-controls').insertAdjacentHTML('afterbegin',`<div class="market-readout"><b>Вода кварталу</b>${state.depthSupply?`<p>Местный запас · ${Number((b.waterReserve||0).toFixed(1))} / ${WATERPOINT_CAPACITY}</p>`:''}<p>Водоносы набирают воду у берега и несут в дома, кирпичные, гончарные и пивоваренные дворы.</p><small>Нужны жители с профессией «Водонос». Вода хранится у получателей; общий склад её не хранит.</small></div>`);
+ if(b.type==='waterpoint'&&(!q||q.kind==='upgrade'))$('building-controls').insertAdjacentHTML('afterbegin',`<div class="market-readout"><b>Вода кварталу</b>${(q||state.calendarDaysPerMonth!==1)&&(state.depthSupply||b.waterReserve)?`<p>Местный запас · ${Number((b.waterReserve||0).toFixed(1))} / ${WATERPOINT_CAPACITY}</p>`:''}<p>Водоносы набирают воду у берега и несут в дома, кирпичные, гончарные и пивоваренные дворы.</p><small>Нужны жители с профессией «Водонос». Вода хранится у получателей; общий склад её не хранит.</small></div>`);
  if(b.type==='waterpoint'&&!q&&state.calendarDaysPerMonth===1){
   const root=$('building-controls'),enabled=!!state.neighborWaterAid;
   root.insertAdjacentHTML('afterbegin',`<section class="market-readout"><b>${tr('Помощь соседей · весь город','Neighbor water aid · citywide')}</b>
    <p>${tr('Если в доме нет воды и жители хотят пить, свободный сосед может сходить к берегу. У его семьи должно быть воды на полтора дня. Это может задержать другие работы.','When a thirsty household runs dry, a nearby adult can fetch river water if their family has 1.5 days in reserve. Other work may be delayed.')}</p>
    <button class="management-button" data-neighbor-water aria-pressed="${enabled}">${enabled?tr('Отключить помощь','Disable aid'):tr('Включить помощь','Enable aid')}</button></section>`);
+  const filling=!!state.fillWaterReserves;
+  const incoming=state.citizens.find(c=>c.waterTrip?.target===buildingKey(b));
+  root.insertAdjacentHTML('afterbegin',`<section class="market-readout"><b>${tr('Запас водозабора','Waterpoint reserve')} · ${Number((b.waterReserve||0).toFixed(1))} / ${WATERPOINT_CAPACITY}</b>
+   ${incoming?`<p>${tr('За водой','Fetching water')} · ${resident(incoming)}</p>`:''}
+   <p>${tr('Во всём городе свободные водоносы наполняют пустые сосуды после назначения доставок. Запас расходуется на следующие рейсы.','Across the city, idle carriers refill empty jars after deliveries are assigned. The next trips draw from the reserve.')}</p>
+   <button class="management-button" data-fill-water aria-pressed="${filling}">${filling?tr('Остановить пополнение','Stop refilling'):tr('Запасать воду','Store water')}</button></section>`);
+  root.querySelector('[data-fill-water]').onclick=()=>{
+   if(mutate(setWaterReserveFilling(state,!filling),filling?tr('Начатые рейсы продолжатся','Current trips will finish'):tr('Водоносы будут запасать воду','Water storage enabled')))updateDetail();
+  };
   root.querySelector('[data-neighbor-water]').onclick=()=>{
    if(mutate(setNeighborWaterAid(state,!enabled),enabled?tr('Новые рейсы помощи отключены','New aid trips disabled'):tr('Помощь соседей включена','Neighbor aid enabled')))updateDetail();
   };

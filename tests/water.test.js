@@ -273,3 +273,54 @@ test('aid respects supplies, posts, cargo, existing reservations and calendars',
   assert.notEqual(s.citizens[1].waterTrip?.target,'8,8',String(change));
  }
 });
+
+test('idle waterpoint fills once, carries real stock and can finish after disabling',async()=>{
+ const {setWaterReserveFilling}=await import('../management.js');
+ const station={type:'waterpoint',x:11,y:8,level:1};
+ const s=city([{...home},station]),[house]=s.buildings,[c]=s.citizens;
+ s.calendarDaysPerMonth=1;
+ const port=generateStreets(s.buildings,s).ports.find(p=>p.building===station);
+ Object.assign(c,{work:'11,8',role:'watercarrier',phase:'working',x:port.x,y:port.y});
+ const second={...c,id:2};
+ s.citizens.push(second);
+ house.water=6;
+ const before=house.waterDelivered;
+ advanceWater(s,.1);
+ assert.ok(!c.waterTrip);
+ assert.ok(setWaterReserveFilling(s,true).ok);
+ advanceWater(s,.1);
+ assert.equal(c.waterTrip.target,'11,8');
+ assert.equal(c.waterTrip.load,0);
+ assert.ok(!second.waterTrip);
+ assert.ok(validateWater(s));
+ for(let i=0;i<200&&!c.waterTrip.load;i++)advance(s,.1);
+ assert.equal(c.waterTrip.load,12);
+ assert.ok(!station.waterReserve);
+ assert.ok(setWaterReserveFilling(s,false).ok);
+ assert.ok(validateWater(s));
+ advance(s,15);
+ assert.equal(station.waterReserve,12);
+ assert.equal(house.waterDelivered,before);
+ assert.equal(station.waterDelivered,undefined);
+ house.water=0;
+ advanceWater(s,.1);
+ assert.equal(c.waterTrip.target,'8,8');
+ assert.equal(c.waterTrip.load,6);
+ assert.equal(station.waterReserve,6);
+ assert.ok(validateWater(s));
+ s.fillWaterReserves=0;
+ assert.equal(validateWater(s),false);
+});
+
+test('open household orders take precedence over water storage',()=>{
+ const station={type:'waterpoint',x:11,y:8,level:1};
+ const s=city([{...home},station]),[c]=s.citizens;
+ s.calendarDaysPerMonth=1;s.fillWaterReserves=true;
+ const port=generateStreets(s.buildings,s).ports.find(p=>p.building===station);
+ Object.assign(c,{work:'11,8',phase:'working',x:port.x,y:port.y});
+ s.buildings[0].water=0;
+ advanceWater(s,.1);
+ assert.equal(c.waterTrip.target,'8,8');
+ c.waterTrip.target='11,8';c.waterTrip.origin='8,8';
+ assert.equal(validateWater(s),false);
+});

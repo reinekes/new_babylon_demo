@@ -126,3 +126,15 @@ test('Depths refuses a changed preview before paying and returns the committed e
  assert.deepEqual(cast.receipt.depth,{kind:'intake',x:1,y:1});
  assert.deepEqual(s.miracleHistory.paid.relicAwakening.depth,cast.receipt.depth);
 });
+
+test('a refill already on the way reserves its intake before a miracle is charged',async()=>{
+ const {miracle}=await import('../engine.js');
+ const s=createNewCity({mode:'awakening',seed:137});
+ const intake={type:'waterpoint',x:1,y:1,level:1};
+ s.buildings.push(intake);s.relicQuest.phase='completed';s.resources.faith=100;
+ s.citizens[0].waterTrip={target:'1,1',station:'1,1',origin:'1,1',phase:'deliver',load:12};
+ assert.equal(miracle(s,'relicAwakening',intake).ok,false);
+ assert.equal(s.resources.faith,100);
+ assert.equal(intake.waterReserve,undefined);
+ assert.equal(s.citizens[0].waterTrip.load,12);
+});

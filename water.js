@@ -111,8 +111,8 @@ function roadRoute(nav,from,to,resident){
 export function waterpointCanReach(s,station,home){
  return !!roadRoute(navigation(s),station,home);
 }
-const targetStock=b=>isResidence(b)?b.water:(b.type==='cowshed'?b.dairy?.water:isArtisan(b)?b.artisan?.water:b.brickmaking?.water)||0;
-function targetCapacity(s,b){return b.type==='cowshed'?12:isResidence(b)?Math.max(2,s.citizens.filter(c=>supplyHome(c)===buildingKey(b)).reduce((n,c)=>n+waterDemand(c),0)*3):b.type==='brewery'?3:2;}
+const targetStock=b=>b.type==='waterpoint'?(b.waterReserve||0):isResidence(b)?b.water:(b.type==='cowshed'?b.dairy?.water:isArtisan(b)?b.artisan?.water:b.brickmaking?.water)||0;
+function targetCapacity(s,b){return b.type==='waterpoint'?WATERPOINT_CAPACITY:b.type==='cowshed'?12:isResidence(b)?Math.max(2,s.citizens.filter(c=>supplyHome(c)===buildingKey(b)).reduce((n,c)=>n+waterDemand(c),0)*3):b.type==='brewery'?3:2;}
 export const supplyingWater=c=>c.waterTrip&&c.waterTrip.phase!=='return';
 export function waterSummary(s,b){
  const residents=s.citizens.filter(c=>supplyHome(c)===buildingKey(b)),daily=residents.reduce((n,c)=>n+waterDemand(c),0),trips=s.citizens.filter(c=>supplyingWater(c)&&c.waterTrip.target===buildingKey(b));
@@ -299,6 +299,12 @@ function advanceTrip(s,c,dt,nav,targetsByKey){
     setRoute(t,route,'return',c);continue;
    }
    const amount=Math.min(t.load,Math.max(0,targetCapacity(s,b)-targetStock(b)));
+   // Refilling is an internal transfer. Only the final delivery earns credit.
+   if(b.type==='waterpoint'){
+    b.waterReserve=(b.waterReserve||0)+amount;
+    t.load-=amount;
+    finish(s,c);return;
+   }
    if(isResidence(b))b.water+=amount;else if(b.type==='cowshed')b.dairy.water+=amount;else if(isArtisan(b))b.artisan.water+=amount;else b.brickmaking.water+=amount;b.waterDelivered=(b.waterDelivered||0)+amount;
    if(amount>0&&t.station&&s.creatorMaterials)recordCreatorUse(s,s.buildings.find(site=>site.type==='waterpoint'&&buildingKey(site)===t.station));recordCitizenDelivery(s,c,{water:amount});t.load-=amount;recordDepthSupply(s,c,b,amount);recordNeighborWaterFact(s,c,b,t,amount);confirmFirstWaterHelp(s,c,b,amount);confirmProjectWater(s,c,t.station,b,amount);
    if(t.origin!==t.target){const back=roadRoute(nav,t.target,t.origin,c.id);if(!back)return;setRoute(t,back,'return',c);}else{if(t.target===c.home)finishMemorialMove(s,c);finish(s,c);}
@@ -402,7 +408,9 @@ export function advanceWater(s,dt){
     const distance=Math.hypot(target.x-work.x,target.y-work.y);
     if(cost<score||cost===score&&distance<nearest){score=cost;nearest=distance;best=target;}
    }
-   if(best)dispatch(c,best,station);continue;
+   if(best)dispatch(c,best,station);
+   else if(s.fillWaterReserves&&s.calendarDaysPerMonth===1&&!assigned.has(station)&&targetStock(work)<=eps)dispatch(c,work,station);
+   continue;
   }
   const homeDeparture=c.phase==='home'&&canDepartForWork('waterpoint',c.id,s.simTime,s);
   if(c.phase==='home'&&wanted(home)){
@@ -438,11 +446,12 @@ export function advanceWater(s,dt){
  return changes.delete(s);
 }
 export function validateWater(s){
+ if(s.fillWaterReserves!==undefined&&s.fillWaterReserves!==true)return false;
  if(s.neighborWaterAid!==undefined&&s.neighborWaterAid!==true)return false;
  const finite=(v,max=1e9)=>Number.isFinite(v)&&v>=0&&v<=max;
  if(!s.buildings.every(b=>(isResidence(b)?finite(b.water)&&finite(b.waterDelivered):b.water===undefined)&&
-  (b.waterReserve===undefined||s.depthSupply&&b.type==='waterpoint'&&isOperational(b)&&finite(b.waterReserve,WATERPOINT_CAPACITY))))return false;
+  (b.waterReserve===undefined||b.type==='waterpoint'&&isOperational(b)&&finite(b.waterReserve,WATERPOINT_CAPACITY))))return false;
  return s.citizens.every(c=>{if(!finite(c.thirst,100)||c.phase==='waterTrip'&&!c.waterTrip)return false;const t=c.waterTrip;if(!t)return true;
-  return c.age>=16&&c.phase==='waterTrip'&&typeof t.target==='string'&&s.buildings.some(b=>buildingKey(b)===t.target&&(t.fire===true?b.type==='kiln':['house','communalHouse','brickyard','pottery','brewery','bakery','linenYard','cowshed'].includes(b.type)))&&(t.fire===undefined||t.fire===true&&t.station===null&&t.origin!==t.target&&s.buildings.some(b=>isResidence(b)&&buildingKey(b)===t.origin)&&['deliver','return'].includes(t.phase)&&t.amount<=2&&t.neighborRecorded===undefined)&&(t.station===null||s.buildings.some(b=>buildingKey(b)===t.station&&b.type==='waterpoint'))&&typeof t.origin==='string'&&(t.neighborRecorded===undefined||t.neighborRecorded===true&&t.station===null&&t.origin!==t.target&&['deliver','return'].includes(t.phase))&&finite(t.load,12)&&finite(t.amount,12)&&t.amount>0&&t.load<=t.amount&&['source','fill','deliver','return'].includes(t.phase)&&finite(t.elapsed,2.01)&&Array.isArray(t.route)&&t.route.length>0&&t.route.length<worldWidth(s)*worldHeight(s)*4&&t.route.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-.5&&p.x<=worldWidth(s)-.5&&p.y>=-.5&&p.y<=worldHeight(s)-.5)&&Number.isInteger(t.index)&&t.index>=1&&t.index<=t.route.length&&!c.pantryTrip&&!c.craftSite&&!Object.values(c.cargo||{}).some(n=>n>0)&&!Object.values(c.buildCargo||{}).some(n=>n>0);
+  return c.age>=16&&c.phase==='waterTrip'&&typeof t.target==='string'&&s.buildings.some(b=>buildingKey(b)===t.target&&(t.fire===true?b.type==='kiln':b.type==='waterpoint'?isOperational(b)&&t.origin===t.target&&t.station===t.target&&t.phase!=='return':['house','communalHouse','brickyard','pottery','brewery','bakery','linenYard','cowshed'].includes(b.type)))&&(t.fire===undefined||t.fire===true&&t.station===null&&t.origin!==t.target&&s.buildings.some(b=>isResidence(b)&&buildingKey(b)===t.origin)&&['deliver','return'].includes(t.phase)&&t.amount<=2&&t.neighborRecorded===undefined)&&(t.station===null||s.buildings.some(b=>buildingKey(b)===t.station&&b.type==='waterpoint'))&&typeof t.origin==='string'&&(t.neighborRecorded===undefined||t.neighborRecorded===true&&t.station===null&&t.origin!==t.target&&['deliver','return'].includes(t.phase))&&finite(t.load,12)&&finite(t.amount,12)&&t.amount>0&&t.load<=t.amount&&['source','fill','deliver','return'].includes(t.phase)&&finite(t.elapsed,2.01)&&Array.isArray(t.route)&&t.route.length>0&&t.route.length<worldWidth(s)*worldHeight(s)*4&&t.route.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=-.5&&p.x<=worldWidth(s)-.5&&p.y>=-.5&&p.y<=worldHeight(s)-.5)&&Number.isInteger(t.index)&&t.index>=1&&t.index<=t.route.length&&!c.pantryTrip&&!c.craftSite&&!Object.values(c.cargo||{}).some(n=>n>0)&&!Object.values(c.buildCargo||{}).some(n=>n>0);
  });
 }
