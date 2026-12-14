@@ -4395,3 +4395,4 @@
 - 2026-12-14 · Added optional yard candidate and batch previews · Compare home routes, half-day water reserves and usable sheaves before assigning.
 - 2026-12-14 · Compared six two-year staffing plans · Three nearby yards led in city grain but increased severe thirst over the old six-yard plan.
 - 2026-12-14 · Passed 102 focused tests and worker check · Six WebGL hires at 4× reached 1,011 residents, 36.83 FPS and zero starvation deaths.
+- 2026-12-14 · Verified 05555da4 on Pages · Four runtime files matched and the staffing report records the water trade-off.
