@@ -4384,3 +4384,4 @@
 - 2026-12-14 · Preferred stores with room for a hand load and skipped empty cart detours for small automatic field orders · retained partial fallback and manual orders.
 - 2026-12-14 · Replayed two years with a Node pickup observer · 12.9% fewer trips and 13.1% higher mean load, 1.5% less total grain, 58 more sheaves.
 - 2026-12-14 · Passed 2,548 tests and worker build check · WebGL 4× year averaged 42.50 FPS, 1,012 residents, zero starvation and worker conflicts.
+- 2026-12-14 · Verified 5e3bc2a4 on GitHub Pages · five matching runtime assets, delivery throughput and first-year thirst remain open.
