@@ -4359,3 +4359,5 @@
 - 2026-12-14 · Corrected water reservations · empty return trips no longer block a refill and dispatch considers household demand and route length.
 - 2026-12-14 · Compared two years at 4× from the same 1,006 residents · 54 vs 8 repairs, 15.7% more threshing, 85.8% less severe thirst exposure, 66 more units spoiled.
 - 2026-12-14 · Verified 2,535 game tests, 15 roadmap checks, five previous saves and the 1,004-resident reference · worker reproducible.
+- 2026-12-14 · Verified 7f53f05b on GitHub Pages · 11 matching assets, WebGL 4× year at 35.43 FPS, 1,006 to 1,013, zero starvation, one 531 ms replay.
+- 2026-12-14 · Closed the 1,000-resident survival check · harvest losses and the pre-harvest capacity forecast remain open.

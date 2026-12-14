@@ -42,25 +42,6 @@ Separate cutting, threshing, spoilage and repair delays by district. Compare rep
 ### Acceptance criteria
 Report harvest, threshing, food delivered, spoilage, missed meals and starvation by district. Record actual bonus uptime, wear, health, mood, hunger, walking and waiting. Count sheaves only once. Publish the runs before changing base yields.
 
-## economy-settlement-1000 | Reach 1,000 residents without starvation
-group: economy
-status: verify
-priority: P0
-depends: -
-sources: GAME_DESIGN.md; roadmap/reports/2026-11-25-settlement-1000.md
-
-### Description
-Test survival from the first twelve founders through sustained growth.
-
-### Evidence
-[Courtyards](reports/2026-12-14-abundance.md) reached 1,006 from 12 founders. All 950 deaths were from old age. All homes, stores and assignments share a connected network. Reload and 4× simulation passed. The older city had 119 starvation deaths.
-
-### Next step
-Import the verified save in WebGL and inspect the northern water routes and work access in the rendered valley.
-
-### Acceptance criteria
-A fresh 3D valley has 1,000 living residents, connected districts, reachable work for every able worker and zero starvation deaths since founding. Export and reload the city without test grants.
-
 ## reliability-funeral-procession | Verify funeral processions and speed changes
 group: reliability
 status: verify
@@ -413,13 +394,19 @@ Compare identical shortages with and without priority. Count missed dinners per 
 
 ## economy-harvest-readiness | Prepare sickles before harvest
 group: economy
-status: planned
+status: partial
 priority: P1
 depends: economy-yield-trials
 sources: roadmap/overview.md
 
 ### Description
 Estimate usable cutting capacity from remaining edges, available pottery, clay deliveries and time to repair. Show the deficit before harvest.
+
+### Evidence
+The [supply comparison](reports/2026-12-14-abundance-supply.md) tracks real pottery use, cutting, threshing and field loss. Repairs can proceed with full grain storage.
+
+### Next step
+Forecast cutting capacity before harvest and verify mid-repair reloads.
 
 ### Acceptance criteria
 Compare fields with sharp and blunt sickles. Track pottery consumed, sheaves cut, grain threshed and lost crops. Reload mid-repair without extra charges.
