@@ -1,3 +1,4 @@
+import {supplyingWater} from './water.js';
 import {isDryPoint,isShore} from './world.js';
 import {stockStores,foodAvailability,projectedStoreStock} from './inventory.js';
 import {availableFood,seedReserve} from './food-planning.js';
@@ -35,7 +36,7 @@ export function householdSupplyRoute(s,key,resource){
  if(!home)return null;
  const points=(courier,route,index)=>[{x:courier.x,y:courier.y},...route.slice(index)];
  const water=resource==='water';
- const courier=water?s.citizens.find(c=>c.waterTrip?.target===key):homeFoodCouriers(s,key).find(c=>c.phase!=='blocked');
+ const courier=water?s.citizens.find(c=>supplyingWater(c)&&c.waterTrip.target===key):homeFoodCouriers(s,key).find(c=>c.phase!=='blocked');
  if(courier){
   const trip=water?courier.waterTrip:null,job=!water&&s.district?.jobs.find(q=>q.id===courier.districtJob);
   const source=water?trip.station:job?.source||courier.pantryOrigin||courier.store;

@@ -183,3 +183,18 @@ test('a second simulation owner resumes individual porter decisions from a compa
  syncCitizens(s);syncCitizens(remote);
  assert.deepEqual(remote,s);
 });
+
+test('short calendar assigns one waiting porter per hand load before sending a second',async()=>{
+ const {useOneDayCalendar}=await import('../calendar.js');
+ const s=useOneDayCalendar(createGame({start:'established'}));
+ s.simTime=20;
+ s.buildings.push({type:'depot',x:10,y:9,level:1});
+ for(const b of s.buildings.filter(b=>b.type==='house'))b.pantry=30;
+ for(const c of s.citizens)if(c.age>=16)c.role='carrier';
+ syncInventory(s);
+ const wood=requestTransfer(s,'9,8','10,9','wood',4);
+ const clay=requestTransfer(s,'9,8','10,9','clay',3);
+ assert.ok(wood.ok&&clay.ok);
+ syncCitizens(s);
+ for(const q of [wood,clay])assert.equal(s.citizens.filter(c=>c.districtJob===q.id).length,1);
+});

@@ -1,0 +1,93 @@
+import {spawn} from 'node:child_process';
+import {createServer} from 'node:http';
+import {createReadStream} from 'node:fs';
+import {readFile,mkdtemp,rm,stat} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {extname,resolve,sep,join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {randomUUID} from 'node:crypto';
+const root=fileURLToPath(new URL('../',import.meta.url));
+const raw=await readFile(process.argv[2],'utf8'),key=randomUUID();
+const duration=Number(process.argv[3]||60);
+if(!Number.isFinite(duration)||duration<60||duration>1440)throw Error('Choose 60–1440 simulation seconds');
+const profile=await mkdtemp(join(tmpdir(),'abundance-browser-'));
+const setup=`<script type="module">
+import {createSaveLibrary} from '/save-library.js';
+await createSaveLibrary().writeAutosave(await(await fetch('/${key}/save')).text());
+localStorage.setItem('new-babylon-v1','@indexeddb');location.replace('/');
+</script>`;
+const probe=`
+;(async()=>{
+ const send=result=>fetch('/${key}/result',{method:'POST',body:JSON.stringify(result)});
+ try{
+ const {metrics}=await import('/scripts/abundance-metrics.js');
+ const engine=await import('./engine.js');
+ if(renderer.mode!=='3d'||state.population!==1006)throw Error('Unexpected game '+renderer.mode+' '+state.population);
+ await renderer.detailsReady;await renderer.actors.residentDetailsReady?.();
+ const gl=renderer.scene.getEngine()._gl;
+ const gpu=gl.getExtension('WEBGL_debug_renderer_info');
+ const raf=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+ for(let i=0;i<15;i++)await raf();
+ if(dialog.open)throw Error('Open dialog '+modalKind);
+ const {createDistrictPass}=await import('./district-logistics.js');
+ const network=()=>{
+  const {components,stores}=createDistrictPass(state);
+  const component=components.get(stores[0].x+','+stores[0].y);
+  const isolated=key=>component===undefined||components.get(key)!==component;
+  return {homesOffNetwork:state.citizens.filter(c=>isolated(c.home)).length,storesOffNetwork:stores.filter(b=>isolated(b.x+','+b.y)).length,
+   jobsOffNetwork:state.citizens.filter(c=>c.workplace&&isolated(c.workplace)).length};
+ };
+ const access=network();
+ const north=()=>state.citizens.filter(c=>['27,1','27,4','27,7'].includes(c.home)&&c.thirst>=90).length;
+ const samples=[];let repairs=0,frames=0,missedPeak=0;
+ const start=metrics(state),fields=state.buildings.filter(b=>b.sickle);
+ let edge=fields.map(b=>b.sickle.edge);
+ setSpeed(4);paused=false;last=lastUI=lastSave=performance.now();frameClock.reset();
+ const begin=await raf();let now=begin;
+ while(state.simTime-start.time<${duration}&&now-begin<${duration*1800}){
+  now=await raf();frames++;
+  repairs+=fields.filter((b,j)=>b.sickle.edge>edge[j]).length;edge=fields.map(b=>b.sickle.edge);
+  if(frames%20===0)missedPeak=Math.max(missedPeak,state.citizens.filter(c=>c.missedMeals).length);
+  if(state.simTime-start.time>=60*(samples.length+1))samples.push({...metrics(state),northSevere:north(),repairs,frames,seconds:(now-begin)/1000});
+  if(speed!==4||paused||dialog.open||document.hidden||state.event)break;
+ }
+ const status=citySimulation.status,end=metrics(state),saved=engine.encode(state);
+ const result={start,end,access,finalAccess:network(),samples,missedPeak,repairs,speed,frames,seconds:(now-begin)/1000,fps:1000*frames/(now-begin),status,
+ webgl:gl.getParameter(gl.VERSION),gpu:gpu&&gl.getParameter(gpu.UNMASKED_RENDERER_WEBGL),
+ size:[gl.drawingBufferWidth,gl.drawingBufferHeight],contextLost:gl.isContextLost(),dialog:dialog.open&&modalKind,
+ reload:engine.encode(engine.decode(saved))===saved};
+ paused=true;await send(result);
+ }catch(e){await send({error:e.stack})}
+})();`;
+const app=await readFile(join(root,'app.js'),'utf8')+probe;
+let done,fail;
+const finished=new Promise((ok,no)=>{done=ok;fail=no});
+const server=createServer(async(req,res)=>{
+ try{
+ const name=new URL(req.url,'http://localhost').pathname;
+ if(name==='/'+key)return res.writeHead(200,{'Content-Type':'text/html'}).end(setup);
+ if(name==='/'+key+'/save')return res.end(raw);
+ if(name==='/'+key+'/result'&&req.method==='POST'){
+  let data='';for await(const chunk of req){data+=chunk;if(data.length>100000)throw Error('Large response');}
+  res.end();done(JSON.parse(data));return;
+ }
+ if(name==='/favicon.ico')return res.writeHead(204).end();
+ if(name==='/app.js')return res.writeHead(200,{'Content-Type':'text/javascript'}).end(app);
+ const file=resolve(root,'.'+(name==='/'?'/index.html':name));
+ if(!file.startsWith(resolve(root)+sep)||!/^\/(?:[\w.-]+\.(?:js|html|css|svg|ico|webmanifest)|scripts\/abundance-metrics.js|(?:assets|district3d|courtyard|game3d|game-worker|vendor|fonts|audio)\/)/.test(name==='/'?'/index.html':name)||!(await stat(file)).isFile())throw Error();
+ res.writeHead(200,{'Content-Type':({'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png'})[extname(file)]||'application/octet-stream'});
+ createReadStream(file).pipe(res);
+ }catch{console.error('404',req.url.slice(0,120));res.writeHead(404).end();}
+});
+await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
+const browser=spawn(process.env.CHROME_BIN||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--use-gl=angle','--use-angle=metal','--no-first-run','--disable-extensions','--disable-background-networking','--window-size=1440,860','--user-data-dir='+profile,'http://127.0.0.1:'+server.address().port+'/'+key],{stdio:'ignore'});
+const exited=new Promise(ok=>browser.once('close',ok));
+browser.once('error',fail);browser.once('exit',code=>fail(Error('Exit '+code)));
+const timer=setTimeout(()=>fail(Error('Timeout')),duration*1800+120000);
+try{
+ const r=await finished;console.log(JSON.stringify(r,null,2));
+ if(r.error||!r.reload||r.contextLost||r.speed!==4||r.end.time-r.start.time<duration-.01||r.status.fallbacks||r.end.deaths!==r.end.natural)throw Error('WebGL verification failed');
+}finally{
+ clearTimeout(timer);browser.kill();await exited;server.closeAllConnections();server.close();
+ await rm(profile,{recursive:true,force:true,maxRetries:5});
+}

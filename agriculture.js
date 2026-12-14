@@ -10,6 +10,7 @@ import {buildingKey,isOperational,outputMultiplier} from './definitions.js';
 import {fieldWater} from './irrigation.js';
 export const SICKLE_EDGE=42;
 export const sickleBlunt=b=>b.sickle?.edge===0;
+export const sickleRepairReady=b=>sickleBlunt(b)&&b.sickle.pottery>=1-1e-8;
 const FERTILITY_MULTIPLIER=1.6;
 const empty=year=>({year,sown:0,growth:0,remaining:0,total:0,harvested:0,spoiled:0,seedStock:0,seedUsed:0,sheaves:0,threshed:0});
 export function cropFor(s,b){const c=b.crop??=empty(s.year);c.seedStock??=0;c.seedUsed??=c.sown*SEED_COST;c.sheaves??=0;c.threshed??=0;return c;}
@@ -35,7 +36,7 @@ export function tillageSeason(s,b){
   !(crop.remaining>1e-8||crop.sheaves>1e-8);
 }
 export function canTillField(s,b){return tillageSeason(s,b)&&!(b.crop.tilled>=1-1e-8);}
-export function fieldActive(s,b){const c=cropFor(s,b),calendar=fieldCalendar(s,b);return isOperational(b)&&(canTillField(s,b)||s.season===calendar.sow&&!fieldResting(s,b)&&c.sown<1-1e-8||s.season===calendar.harvest&&c.remaining>1e-8||c.sheaves>1e-8);}
+export function fieldActive(s,b){const c=cropFor(s,b),calendar=fieldCalendar(s,b);return isOperational(b)&&(sickleRepairReady(b)||canTillField(s,b)||s.season===calendar.sow&&!fieldResting(s,b)&&c.sown<1-1e-8||s.season===calendar.harvest&&c.remaining>1e-8||c.sheaves>1e-8);}
 // Uncut barley spoils at the season boundary. Sheaves survive it.
 export function shouldThresh(s,b,grainRoom=Infinity,seedBudget){
  const crop=b.crop;
@@ -54,11 +55,14 @@ export function workField(s,b,seconds,worker,grainRoom=Infinity,seedBudget){
  // One field hand has three short workdays in a season. Leave time to walk
  // to the field even for the longer preparatory pass.
  if(canTillField(s,b)){c.tilled=Math.min(1,(c.tilled||0)+seconds*Math.max(1/3,motionRateFor(s))/24);return 0;}
- if(shouldThresh(s,b,grainRoom,seedBudget)){const amount=Math.min(c.sheaves,7*outputMultiplier(b));c.sheaves=Math.max(0,c.sheaves-amount);c.threshed+=amount;if(c.humanSheaves!==undefined)c.humanSheaves=Math.max(0,c.humanSheaves-amount);return amount;}
+ // Fitting the ceramic replacement takes one work cycle and no output space.
+ // The continuous sowing path can also call this function with a fraction of a cycle.
+ const sowing=s.season===calendar.sow&&!fieldResting(s,b)&&c.sown<1-1e-8&&c.seedStock>1e-8;
+ if(sickleRepairReady(b)&&!sowing){b.sickle.pottery=0;b.sickle.edge=SICKLE_EDGE;return 0;}
+ if(shouldThresh(s,b,grainRoom,seedBudget)){const amount=Math.min(c.sheaves,7*outputMultiplier(b),Math.max(0,grainRoom));c.sheaves=Math.max(0,c.sheaves-amount);c.threshed+=amount;if(c.humanSheaves!==undefined)c.humanSheaves=Math.max(0,c.humanSheaves-amount);return amount;}
  if(s.season===calendar.sow&&!fieldResting(s,b)){const delta=Math.max(0,Math.min(1-c.sown,seconds*motionRateFor(s)/12,c.seedStock/SEED_COST));c.sown+=delta;if(c.sown>=1-1e-8)c.sown=1;if(b.giftSeedStock)takeGiftFood(b,'giftSeedStock',delta*SEED_COST,c.seedStock);c.seedStock=Math.max(0,c.seedStock-delta*SEED_COST);c.seedUsed=c.sown*SEED_COST;return 0;}
  if(s.season!==calendar.harvest||c.remaining<=0)return 0;
  const tool=b.sickle;
- if(sickleBlunt(b)&&tool.pottery>=1-1e-8){tool.pottery=0;tool.edge=SICKLE_EDGE;return 0;}
  const batch=7*outputMultiplier(b);
  const amount=Math.min(c.remaining,tool?(tool.edge>0?Math.min(batch,tool.edge):batch/2):batch);
  if(tool)tool.edge=Math.max(0,tool.edge-amount);

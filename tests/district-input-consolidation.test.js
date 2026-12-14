@@ -58,3 +58,30 @@ test('medical consolidation preserves owned and manual IDs and their cargo',()=>
  assert.equal(c.districtJob,owned.id);assert.equal(c.cargo.reed,.1);
  assert.ok(validateDistricts(s));
 });
+
+test('a potter sends one physical vessel to a blunt sickle without duplicating an existing reservation',async()=>{
+ const {strictScenario}=await import('../scenario-profiles.js');
+ const {initializeArtisans}=await import('../artisan.js');
+ const {districtPickup}=await import('../district-logistics.js');
+ const s=useOneDayCalendar(createGame({start:'established',mode:'mature',scenario:strictScenario()}));
+ const yard={type:'pottery',x:10,y:9,level:1},field=s.buildings.find(b=>b.type==='field');
+ field.sickle={edge:0,pottery:0};
+ s.buildings.push(yard);
+ initializeArtisans(s);initializeBuildingInventory(s);syncInventory(s);
+ yard.workshopStock.output.pottery=2;
+ scan(s);scan(s);
+ const deliveries=s.district.jobs.filter(q=>q.resource==='pottery'&&q.target===field.x+','+field.y);
+ assert.equal(deliveries.length,1);
+ const [q]=deliveries;
+ assert.equal(q.source,'10,9');
+ assert.equal(q.remaining,1);
+ assert.equal(yard.workshopStock.output.pottery,2);
+ const porter=s.citizens.find(c=>c.age>=16);Object.assign(porter,{districtJob:q.id,work:null,phase:'toDistrictStore'});
+ assert.equal(districtPickup(s,porter),1);
+ assert.equal(yard.workshopStock.output.pottery,1);
+ assert.equal(porter.cargo.pottery,1);
+ assert.equal(field.sickle.pottery,0);
+ scan(s);
+ assert.equal(s.district.jobs.filter(job=>job.resource==='pottery'&&job.target===q.target&&job.remaining>0).length,0);
+ assert.ok(validateDistricts(s));
+});

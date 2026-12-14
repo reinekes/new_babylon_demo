@@ -1,0 +1,36 @@
+import {decode,encode,advanceFrame} from '../engine.js';
+import {metrics} from './abundance-metrics.js';
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const raw=fs.readFileSync(process.argv[2],'utf8'),s=decode(raw);
+assert.ok(encode(s)===raw);
+let repairs=0,steps=0,thirstSum=0,extreme=0,missedPeak=0;
+const fields=s.buildings.filter(b=>b.sickle);
+const first=metrics(s);
+let spoiled=0,sharpCut=0,bluntCut=0,ceramics=0,northPeak=0;
+const log=()=>console.log(JSON.stringify({...metrics(s),repairs,steps,thirstSum,extreme,missedPeak,spoiled,sharpCut,bluntCut,ceramics,northPeak}));
+log();
+for(let i=1;i<=Number(process.argv[3]||3000);i++){
+ const before=fields.map(b=>[b.sickle.edge,b.sickle.pottery,b.crop.harvested,b.crop.spoiled]);
+ if(s.event||s.lost)break;
+ advanceFrame(s,.1,4);
+ for(const [j,b] of fields.entries()){
+  const [edge,vessel,harvested,loss]=before[j];
+  if(b.sickle.edge>edge)repairs++;
+  ceramics+=Math.max(0,vessel-b.sickle.pottery);
+  const cut=Math.max(0,b.crop.harvested-harvested);
+  if(edge>0)sharpCut+=cut;else bluntCut+=cut;
+  spoiled+=Math.max(0,b.crop.spoiled-loss);
+ }
+ northPeak=Math.max(northPeak,s.citizens.filter(c=>c.thirst>=90&&['27,1','27,4','27,7'].includes(c.home)).length);
+ const m=metrics(s);steps++;missedPeak=Math.max(missedPeak,m.missed);thirstSum+=m.thirst;extreme+=m.severe;
+ if(i%250===0)log();
+}
+assert.equal(steps,Number(process.argv[3]||3000));
+const last=metrics(s);
+assert.ok(Math.abs((last.sheaves-first.sheaves)+(last.threshed-first.threshed)-sharpCut-bluntCut)<.05);
+const out=encode(s);
+assert.ok(encode(decode(out))===out);
+assert.equal(s.deaths,s.demography.naturalDeaths);
+assert.ok(!s.lifeAnalytics.people.some(p=>p.cause==='starvation'));
+log();

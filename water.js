@@ -112,8 +112,9 @@ export function waterpointCanReach(s,station,home){
 }
 const targetStock=b=>isResidence(b)?b.water:(b.type==='cowshed'?b.dairy?.water:isArtisan(b)?b.artisan?.water:b.brickmaking?.water)||0;
 function targetCapacity(s,b){return b.type==='cowshed'?12:isResidence(b)?Math.max(2,s.citizens.filter(c=>supplyHome(c)===buildingKey(b)).reduce((n,c)=>n+waterDemand(c),0)*3):b.type==='brewery'?3:2;}
+export const supplyingWater=c=>c.waterTrip&&c.waterTrip.phase!=='return';
 export function waterSummary(s,b){
- const residents=s.citizens.filter(c=>supplyHome(c)===buildingKey(b)),daily=residents.reduce((n,c)=>n+waterDemand(c),0),trips=s.citizens.filter(c=>c.waterTrip?.target===buildingKey(b));
+ const residents=s.citizens.filter(c=>supplyHome(c)===buildingKey(b)),daily=residents.reduce((n,c)=>n+waterDemand(c),0),trips=s.citizens.filter(c=>supplyingWater(c)&&c.waterTrip.target===buildingKey(b));
  return {stock:targetStock(b)||0,demand:daily,capacity:targetCapacity(s,b),delivered:b.waterDelivered||0,inTransit:trips.reduce((n,c)=>n+c.waterTrip.load,0),couriers:trips.length,thirsty:residents.filter(c=>(c.thirst||0)>30).length};
 }
 export function initializeWater(s){
@@ -133,6 +134,8 @@ export function initializeWater(s){
  }
 }
 function eligible(c){return c.age>=16&&c.health>20&&!c.clinic&&!c.school&&!c.memorialMove&&!c.waterTrip&&!c.pantryTrip&&!c.craftSite&&!c.seedField&&c.clothingTarget===undefined&&!c.districtJob&&!c.tradeJob&&!c.saleJob&&!Object.values(c.cargo||{}).some(n=>n>0)&&!Object.values(c.buildCargo||{}).some(n=>n>0);}
+// Keep half a day of travel time in the one-day calendar.
+const refillDays=s=>s.calendarDaysPerMonth===1?1.5:1;
 // Read-only hint for the 3D presentation. Preparing a rig never schedules a
 // water trip or reserves a vessel; advanceWater still decides who leaves.
 export function nearTermWaterCouriers(s,lookAhead=18){
@@ -141,21 +144,21 @@ export function nearTermWaterCouriers(s,lookAhead=18){
   const home=supplyHome(c);residents.set(home,(residents.get(home)||0)+waterDemand(c));
   if(c.phase==='home'&&eligible(c)&&!c.floodShelter&&!first.has(c.home))first.set(c.home,c);
  }
- const enRoute=new Set(s.citizens.filter(c=>c.waterTrip).map(c=>c.waterTrip.target)),candidates=[];
+ const enRoute=new Set(s.citizens.filter(supplyingWater).map(c=>c.waterTrip.target)),candidates=[];
  for(const b of s.buildings){
   if(!isResidence(b)||!isOperational(b))continue;
   const key=buildingKey(b),demand=residents.get(key),c=first.get(key);
-  if(c&&demand>0&&!enRoute.has(key)&&b.water<=demand*(1+lookAhead/WATER_DAY))candidates.push(c);
+  if(c&&demand>0&&!enRoute.has(key)&&b.water<=demand*(refillDays(s)+lookAhead/WATER_DAY))candidates.push(c);
  }
  return candidates;
 }
 function need(s,b){
  if(!isOperational(b)||!['house','communalHouse','brickyard','pottery','brewery','bakery','linenYard','cowshed'].includes(b.type))return 0;
- const id=buildingKey(b);if(s.citizens.some(c=>c.waterTrip?.target===id))return 0;
+ const id=buildingKey(b);if(s.citizens.some(c=>supplyingWater(c)&&c.waterTrip.target===id))return 0;
  if(b.type==='cowshed')return dairyNeeds(b).water;
  if(isArtisan(b))return artisanNeeds(b).water||0;
  if(b.type==='brickyard')return b.brickmaking&&!b.brickmaking.wet&&!b.brickmaking.ready?Math.max(0,2-b.brickmaking.water):0;
- const v=waterSummary(s,b);return v.demand>0&&v.stock<v.demand?Math.max(0,v.capacity-v.stock):0;
+ const v=waterSummary(s,b);return v.demand>0&&v.stock<v.demand*refillDays(s)?Math.max(0,v.capacity-v.stock):0;
 }
 function begin(s,c,b,station,nav,from=null){
  const target=buildingKey(b),origin=station||from||target;
@@ -180,7 +183,7 @@ function begin(s,c,b,station,nav,from=null){
 }
 export function neighborWaterRoute(s,c,b){
  if(!c||!b||!isResidence(b)||!isOperational(b)||!eligible(c)||c.health<60||c.phase!=='home'||c.floodShelter||c.site||c.workplace||
-  c.home===buildingKey(b)||s.citizens.some(p=>p.waterTrip?.target===buildingKey(b))||targetCapacity(s,b)-targetStock(b)<1)return null;
+  c.home===buildingKey(b)||s.citizens.some(p=>supplyingWater(p)&&p.waterTrip.target===buildingKey(b))||targetCapacity(s,b)-targetStock(b)<1)return null;
  const nav=navigation(s),source=bankRoute(s,nav,c.home);
  if(!source||Math.hypot(c.x-source[0].x,c.y-source[0].y)>.8||!roadRoute(nav,c.home,buildingKey(b)))return null;
  return nav;
@@ -327,7 +330,7 @@ export function advanceWater(s,dt){
   advanceTrip(s,c,dt,nav,tripTargets);
  }
  if(isStrictSumer(s)){
-  const assigned=new Set(s.citizens.filter(c=>c.waterTrip).map(c=>c.waterTrip.target));
+  const assigned=new Set(s.citizens.filter(supplyingWater).map(c=>c.waterTrip.target));
   for(const c of s.citizens){
    if(c.thirst<30||!['home','working','resting'].includes(c.phase)||!eligible(c)||c.guardPost||c.manualGathering||mourning.has(c.id))continue;
    const home=houses.get(c.home);
@@ -339,8 +342,8 @@ export function advanceWater(s,dt){
  if(day<5||day>=19)return changes.delete(s);
  // Build household demand once per step: never rescan every resident per courier.
  const buildings=new Map(s.buildings.map(b=>[buildingKey(b),b])),daily=new Map(),adults=new Set(),assigned=new Set();
- for(const c of s.citizens){const home=supplyHome(c);daily.set(home,(daily.get(home)||0)+waterDemand(c));if(c.age>=16&&c.health>20&&!c.floodShelter)adults.add(home);if(c.waterTrip)assigned.add(c.waterTrip.target);}
- const targets=s.buildings.filter(b=>isOperational(b)&&(isResidence(b)?(daily.get(buildingKey(b))||0)>0&&b.water<(daily.get(buildingKey(b))||0):b.type==='cowshed'?dairyNeeds(b).water>eps:isArtisan(b)?(artisanNeeds(b).water||0)>eps:b.type==='brickyard'&&b.brickmaking&&!b.brickmaking.wet&&!b.brickmaking.ready&&b.brickmaking.water<2-eps));
+ for(const c of s.citizens){const home=supplyHome(c);daily.set(home,(daily.get(home)||0)+waterDemand(c));if(c.age>=16&&c.health>20&&!c.floodShelter)adults.add(home);if(supplyingWater(c))assigned.add(c.waterTrip.target);}
+ const targets=s.buildings.filter(b=>isOperational(b)&&(isResidence(b)?(daily.get(buildingKey(b))||0)>0&&b.water<(daily.get(buildingKey(b))||0)*refillDays(s):b.type==='cowshed'?dairyNeeds(b).water>eps:isArtisan(b)?(artisanNeeds(b).water||0)>eps:b.type==='brickyard'&&b.brickmaking&&!b.brickmaking.wet&&!b.brickmaking.ready&&b.brickmaking.water<2-eps));
  const needy=new Set(targets.map(buildingKey)),orphans=targets.filter(b=>isResidence(b)&&!adults.has(buildingKey(b)));
  const wanted=b=>b&&needy.has(buildingKey(b))&&!assigned.has(buildingKey(b));
  const dispatch=(c,b,station=null,origin=null)=>{if(begin(s,c,b,station,nav,origin)){assigned.add(buildingKey(b));return true;}return false;};
@@ -360,12 +363,23 @@ export function advanceWater(s,dt){
  for(const c of s.citizens){if(!['home','working'].includes(c.phase)||!eligible(c)||mourning.has(c.id))continue;
   const work=buildings.get(c.work),home=houses.get(c.home);
   if(work?.type==='waterpoint'&&isOperational(work)&&c.phase==='working'){
-   const station=buildingKey(work),candidates=targets.filter(b=>wanted(b)&&roadRoute(nav,station,buildingKey(b))).sort((a,b)=>targetStock(a)-targetStock(b)||Math.hypot(a.x-work.x,a.y-work.y)-Math.hypot(b.x-work.x,b.y-work.y));
-   if(candidates[0])dispatch(c,candidates[0],station);continue;
+   const station=buildingKey(work);
+   let best,score=Infinity,nearest=Infinity;
+   for(const target of targets){
+    if(!wanted(target))continue;
+    const id=buildingKey(target),route=roadRoute(nav,station,id);
+    if(!route)continue;
+    // Trade one day of reserve against twelve road segments on the short calendar.
+    const stock=targetStock(target),days=stock/(daily.get(id)||1);
+    const cost=s.calendarDaysPerMonth===1?days*12+route.length:stock;
+    const distance=Math.hypot(target.x-work.x,target.y-work.y);
+    if(cost<score||cost===score&&distance<nearest){score=cost;nearest=distance;best=target;}
+   }
+   if(best)dispatch(c,best,station);continue;
   }
   const homeDeparture=c.phase==='home'&&canDepartForWork('waterpoint',c.id,s.simTime,s);
   if(c.phase==='home'&&wanted(home)){
-   if(home.water<=eps||homeDeparture)dispatch(c,home);
+   if(home.water<=eps||homeDeparture||s.calendarDaysPerMonth===1&&home.water<(daily.get(c.home)||0)*.5)dispatch(c,home);
    continue;
   }
   if(homeDeparture&&home&&home.water>(daily.get(c.home)||0)){

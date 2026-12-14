@@ -54,3 +54,11 @@ test('all existing production cards render finite values in every building level
  const {productionReadout}=await import('../ui-production.js');const {BUILDINGS}=await import('../definitions.js');
  for(const type of Object.keys(BUILDINGS).filter(k=>Object.keys(BUILDINGS[k].output).length))for(const level of [1,2,3]){const s=createGame({start:'established'}),b={type,x:10,y:9,level};s.buildings.push(b);initializeArtisans(s);initializeTextiles(s);const html=productionReadout(s,b);assert.ok(html,type);assert.doesNotMatch(html,/undefined|NaN|Infinity/,`${type}/${level}`);}
 });
+
+test('a delivered sickle replacement no longer prompts another shipment',async()=>{
+ const {productionReadout}=await import('../ui-production.js');
+ const s=createGame({start:'established'}),b=s.buildings.find(b=>b.type==='field');
+ b.sickle={edge:0,pottery:1};
+ assert.match(productionReadout(s,b),/Керамика доставлена/);
+ assert.doesNotMatch(productionReadout(s,b),/Нужна 1 керамика/);
+});

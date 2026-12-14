@@ -17,7 +17,7 @@ import {isResidence,MATERIALS,BUILDINGS,buildingKey,isOperational} from './defin
 import {stockStores,storeCapacity,storeStock,foodAvailableAt,foodAvailability,takeStock,syncInventory,refundSources} from './inventory.js';
 import {networkFor,invalidateAssignments,isWorkday} from './workforce.js';
 import {isBuildingStore,isProductionStore,initializeBuildingInventory,collectReadyOutputs,buildingInputRoom,buildingInputStock,putBuildingInput,takeBuildingOutput,inputNeeds,homeStockCapacity} from './building-inventory.js';
-const eps=1e-7;
+const eps=1e-7,MEAL_HAND_LOAD=18.75;
 export const MAX_ACTIVE_DISTRICT_JOBS=2048;
 // Four live routes per operational supply endpoint leave room for meals,
 // producer pickup and inputs without a city-size-independent bottleneck.
@@ -366,6 +366,16 @@ export function syncDistrictJobs(s){
    if(n>eps&&requestTransfer(s,source,target,'food',n,{automatic:true,targetKind:'input'},pass).ok)short-=n;
   }
  };
+ // Nearby homes can take freshly threshed grain in one trip instead of
+ // sending it through a warehouse. Never displace an existing shipment.
+ const localGrain=[];
+ if(s.calendarDaysPerMonth===1&&!emergency&&s.resources.food>=1.6*s.population){
+  for(const field of destinations){
+   if(field.type!=='field'||field.recoveryOnly||!looseMeal('food',field)||!field.crop?.sheaves)continue;
+   const source=buildingKey(field),free=exportable(s,source,'food',pass)-(pass.queued.get(entry(source,'food'))||0);
+   if(free>=1)localGrain.push({field,source,free});
+  }
+ }
  for(const b of homes){
   const target=buildingKey(b);
   const dinner=(pass.mealHouseholds.get(target)||[]).reduce((sum,c)=>sum+ration(c)*4/3,0);
@@ -381,7 +391,22 @@ export function syncDistrictJobs(s){
    }
   }
   if(urgentHomes.has(target))supplyFromProducers(b,target,dinner);
-  inbound(b,'food',need);
+  // A well-fed family can wait for several portions to share one trip.
+  // Never defer an urgent dinner or change the reservation of an existing load.
+  const waitForFullerLoad=s.calendarDaysPerMonth===1&&homeMealFood(b)>=3*dinner&&wanted+eps<Math.min(3*dinner,MEAL_HAND_LOAD);
+  if(!waitForFullerLoad&&wanted>=1&&localGrain.length&&recipient===undefined){
+   let best,nearestDistance=5;
+   for(const lot of localGrain){
+    if(lot.free+eps<Math.min(dinner,wanted))continue;
+    const distance=Math.hypot(lot.field.x-b.x,lot.field.y-b.y);
+    if(distance<nearestDistance&&connectedStores(s,lot.source,target,pass)){best=lot;nearestDistance=distance;}
+   }
+   if(best){
+    const amount=Math.min(best.free,wanted);
+    if(requestTransfer(s,best.source,target,'food',amount,{automatic:true,targetKind:'input'},pass).ok)best.free-=amount;
+   }
+  }
+  if(!waitForFullerLoad)inbound(b,'food',need);
   if(lowStock)supplyFromProducers(b,target,dinner);
  }
  // Allocate the second dinner only after every reachable household has
@@ -391,6 +416,25 @@ export function syncDistrictJobs(s){
   const dinner=dinnerNeeds.get(target)+homeMealFood(b);
   supplyFromProducers(b,target,2*dinner);
  }
+ // Dispatch finished vessels straight to nearby blunt sickles before sending
+ // the unreserved surplus to storage. Use the same physical transfer ledger.
+ if(s.calendarDaysPerMonth===1){
+  const fields=destinations.filter(b=>b.type==='field'&&b.sickle?.edge===0&&b.sickle.pottery<1-eps);
+  for(const yard of destinations){
+   if(yard.type!=='pottery'||yard.recoveryOnly)continue;
+   const source=buildingKey(yard);
+   let free=exportable(s,source,'pottery',pass)-(pass.queued.get(entry(source,'pottery'))||0);
+   if(free<1-eps)continue;
+   const distance=b=>Math.hypot(b.x-yard.x,b.y-yard.y);
+   for(const field of fields.slice().sort((a,b)=>distance(a)-distance(b))){
+    const target=buildingKey(field);
+    const need=1-field.sickle.pottery-pending(s,target,'pottery',pass);
+    if(need<=eps||need>free||!connectedStores(s,source,target,pass))continue;
+    if(requestTransfer(s,source,target,'pottery',need,{automatic:true,targetKind:'input'},pass).ok)free-=need;
+    if(free<=eps)break;
+   }
+  }
+ }
  // An emergency yard first returns recovered stock. Its ordinary finished
  // goods remain safely in their separate output buffer until that stock clears.
  for(const b of [...destinations.filter(b=>isProductionStore(b)&&!b.recoveryOnly),...stores.filter(b=>b.recoveryOnly)])for(const [k,amount]of Object.entries(b.recoveryOnly?b.stock:b.workshopStock?.output||{})){const source=buildingKey(b),queued=pass.queued.get(entry(source,k))||0;if(amount-queued<.01)continue;const target=nearest(b).find(a=>logisticsRoom(s,a,k,null,pass)-pending(s,buildingKey(a),k,pass)>.01);if(target){const key=buildingKey(target),n=Math.min(amount-queued,logisticsRoom(s,target,k,null,pass)-pending(s,key,k,pass));if(n>=.01)requestTransfer(s,source,key,k,n,{automatic:true},pass);}}
@@ -398,6 +442,8 @@ export function syncDistrictJobs(s){
  for(const b of destinations)if(isResidence(b))for(const k of ['clothing','pottery','beer','milk','mat'])inbound(b,k,buildingInputRoom(s,b,k,pass.households));
  for(const b of stores)for(const k of MATERIALS){const target=buildingKey(b),need=storeMinimum(b,k)-(b.stock?.[k]||0)-pending(s,target,k,pass);if(need<=eps||need<Math.min(1,storeMinimum(b,k))-eps)continue;for(const a of nearest(b,'taxicab')){const source=buildingKey(a),n=Math.min(need,Math.max(0,exportable(s,source,k,pass)-(pass.queued.get(entry(source,k))||0)));if(n>eps&&requestTransfer(s,source,target,k,n,{automatic:true},pass).ok)break;}}
 }
+// Dispatch and pickup must agree on what one unassisted porter can carry.
+export const handLoad=(s,q)=>s.calendarDaysPerMonth===1&&q.resource==='food'&&!q.shapingBatch?MEAL_HAND_LOAD:12;
 export function districtPickup(s,c){
  const pass=createDistrictPass(s),q=pass.jobsById.get(c.districtJob);if(!q||q.remaining<=eps||!connectedStores(s,q.source,q.target,pass))return 0;const target=store(s,q.target,pass);if(!target)return 0;if(q.targetKind==='votive'){
  if(!isVotiveTemple(target)||q.remaining!==1)return 0;
@@ -420,7 +466,7 @@ export function districtPickup(s,c){
  const repair=eligible&&fromStock&&c.basketCondition===0&&surplus('reed')>=2;
  const basket=eligible&&(c.basketCondition>0||issue||repair);
  const mealFreight=s.calendarDaysPerMonth===1&&q.resource==='food'&&!q.shapingBatch;
- const handLimit=mealFreight?18.75:12;
+ const handLimit=handLoad(s,q);
  const basketLimit=mealFreight?25:16;
  const cartLimit=mealFreight?37.5:24;
  const loadLimit=c.freightCart?cartLimit:basket?basketLimit:handLimit;

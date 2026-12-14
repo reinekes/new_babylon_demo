@@ -1,6 +1,6 @@
 import {foodYieldMultiplier} from './rich-catch.js';
 import {orchardMaturity} from './orchard-layout.js';
-import {sickleBlunt,shouldThresh} from './agriculture.js';
+import {sickleRepairReady,shouldThresh} from './agriculture.js';
 import {recordBuildingProduction} from './building-production-history.js';
 import {initializeDairy,dairyNeeds,dairyInputCapacity} from './dairy.js';
 import {isResidence,BUILDINGS,MATERIALS,buildingKey,isOperational,outputMultiplier} from './definitions.js';
@@ -27,7 +27,7 @@ function processRecipe(b){
 export function inputRecipe(b){const tool=toolResource(b);return tool?{...processRecipe(b),[tool]:1,copper:(processRecipe(b).copper||0)+1}:processRecipe(b);}
 export function inputBuffer(b){return b?.type==='field'?b.sickle:isArtisan(b)?b.artisan:b?.type==='brickyard'?b.brickmaking:b?.type==='kiln'?b.firing:b?.type==='weaver'?b.weaving:b?.type==='tailor'?b.tailoring:b?.type==='healer'?b.workshopStock?.input:b?.type==='cowshed'?b.dairy:b?.type==='sheepfold'&&b.flock?.adults!==undefined?b.flock:null;}
 function processNeeds(b){
- if(b?.type==='field'&&b.sickle)return {pottery:sickleBlunt(b)?Math.max(0,1-b.sickle.pottery):0};
+ if(b?.type==='field'&&b.sickle)return {pottery:b.sickle.edge<=7*outputMultiplier(b)?Math.max(0,1-b.sickle.pottery):0};
  if(b?.type==='cowshed')return dairyNeeds(b);if(b?.type==='sheepfold'&&b.flock?.adults!==undefined)return {reed:Math.max(0,flockRation(b)-b.flock.reed)};if(isArtisan(b))return artisanNeeds(b);if(b?.type==='brickyard')return brickNeeds(b);if(b?.type==='kiln')return kilnNeeds(b);
  return Object.fromEntries(Object.entries(processRecipe(b)).map(([k,v])=>[k,Math.max(0,v-n(inputBuffer(b)?.[k]))]));
 }
@@ -56,8 +56,8 @@ export function productionOutputFits(s,b){
  if(!isProductionStore(b))return true;
  if(b.type==='field'&&s.calendarDaysPerMonth===1){
   const room=outputRoom(b,'food');
-  // With room for a whole batch either choice (cutting or threshing) fits.
-  return room+eps>=Math.min(b.crop?.sheaves||0,7*outputMultiplier(b))||!shouldThresh(s,b,room);
+  // A partial load may use the remaining space. Avoid grinding dust-sized lots.
+  return sickleRepairReady(b)||room>=Math.min(b.crop?.sheaves||0,1)||!shouldThresh(s,b,room);
  }
  const artisan=isArtisan(b),selected=b.type==='coppersmith'?artisanOutput(b):null;
  for(const [key,amount] of Object.entries(BUILDINGS[b.type].output)){

@@ -183,3 +183,16 @@ test('fresh food left after the first pass supplies a second dinner without dupl
  assert.equal(fish.workshopStock.output.food,2*total);
  assert.ok(validateDistricts(s));
 });
+
+test('well supplied homes combine top-ups but never wait to order a missing dinner',()=>{
+ const s=useOneDayCalendar(createGame({start:'established'}));
+ const home=s.buildings.find(b=>b.x===8&&b.y===8);
+ const meal=s.citizens.filter(c=>c.home==='8,8').reduce((n,c)=>n+mealRation(c),0);
+ home.pantry=14*meal;
+ scan(s);
+ assert.equal(assigned(s,'8,8'),0);
+ home.pantry=12*meal;
+ scan(s);
+ assert.ok(assigned(s,'8,8')>0);
+ assert.ok(assigned(s,'9,9')>0);
+});

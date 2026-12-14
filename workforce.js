@@ -66,11 +66,11 @@ import {initializeWater,advanceWater,waterBusy,recoverWater,resumeWaterAtHome} f
 import {initializeTextiles,advanceTextiles,gatherWool,weaveCloth,weavingBatch,makeClothing,craftResource,craftState,craftLoad,craftBatch} from './textiles.js';
 import {initializeClothing,advanceClothing,equipClothing,REPLACE_CLOTHING_AT} from './clothing.js';
 import {stockStores,storeStock,storeCapacity,syncInventory,putStock,putRecoveryStock,takeStock,foodAvailableAt,foodAvailability,warehouseSeedTarget,takeReserved} from './inventory.js';
-import {initializeDistricts,syncDistrictJobs,districtPickup,districtExportable,exportable,districtReceiptRoom,connectedStores,logisticsDeposit,logisticsRoom,createDistrictPass,districtJobById} from './district-logistics.js';
+import {initializeDistricts,syncDistrictJobs,handLoad,districtPickup,districtExportable,exportable,districtReceiptRoom,connectedStores,logisticsDeposit,logisticsRoom,createDistrictPass,districtJobById} from './district-logistics.js';
 import {initializeBuildingInventory,collectReadyOutputs,isProductionStore,putProductionOutput,productionOutputFits,outputCapacity,outputRoom} from './building-inventory.js';
 import {SEED_COST,seedTarget} from './food-planning.js';
 import {advancePests,syncPestSites} from './pests.js';
-import {cropFor,workField,advanceCrops,canTillField,fieldActive} from './agriculture.js';
+import {cropFor,workField,sickleRepairReady,advanceCrops,canTillField,fieldActive} from './agriculture.js';
 import {fieldWater} from './irrigation.js';
 import {medicalLevel,qualifiedHealer,newMedicalSkill,STUDY_SECONDS,healingSpeed,healingQuality,healingCost} from './education.js';
 import {initializeWellbeing,advanceWellbeing,workRate,beliefMultiplier,isDinnerTime,mealCycle} from './wellbeing.js';
@@ -425,7 +425,7 @@ function districtDispatcher(s,ctx,reserved,districtAssignments){
  return function assignDistrictFreight(emergency,eligible){
   if(isWorkday(s.simTime)&&s.district.jobs.length){
    const order=eligible.filter(c=>['home','working'].includes(c.phase)&&canWork(c)&&!districtAssignments.has(c.id)).sort((a,b)=>Number(!!a.work)-Number(!!b.work)||b.id-a.id);
-   const free=[],depotStaff=new Map(),houseSupply=new Map(),freeCursor=new Map(),staffCursor=new Map(),foodCarriersBySource=new Map();
+   const free=[],depotStaff=new Map(),houseSupply=new Map(),freeCursor=new Map(),staffCursor=new Map(),localCarriersBySource=new Map();
    for(const c of order){
     if(c.workplace&&ctx.buildings.get(c.workplace)?.type==='depot'){
      if(!depotStaff.has(c.workplace))depotStaff.set(c.workplace,[]);
@@ -434,7 +434,17 @@ function districtDispatcher(s,ctx,reserved,districtAssignments){
    }
    const dinner=0.8*citizens.length;
    const transferPriority=q=>{
-    if(q.remaining<=1e-8||!['food','milk'].includes(q.resource))return 2;
+    if(q.remaining<=1e-8)return 2;
+    if(!['food','milk'].includes(q.resource)){
+     // Once two dinners are stored, keep the repair chain ahead of pantry top-ups.
+     if(s.resources.food>=2*dinner&&q.automatic){
+      const target=ctx.buildings.get(q.target);
+      if(q.resource==='clay'&&ctx.buildings.get(q.source)?.type==='clay'&&s.resources.clay<4)return 1;
+      if(q.resource==='pottery'&&(target?.type==='field'||ctx.buildings.get(q.source)?.type==='pottery')||
+         target?.type==='pottery'&&['clay','reed'].includes(q.resource))return 1;
+     }
+     return 2;
+    }
     const home=ctx.buildings.get(q.target);
     if(q.targetKind==='input'&&isResidence(home)&&homeMealFood(home)+1e-7<houseDemand(s,ctx,q.target)*4/3)return 0;
     const producer=ctx.buildings.get(q.source);
@@ -463,10 +473,11 @@ function districtDispatcher(s,ctx,reserved,districtAssignments){
     const pair=q.source+'>'+q.target,source=ctx.ports.get(q.source);
     let n=routeAssigned.get(pair)||0;
     if(n>=2||!source)continue;
-    const food=s.calendarDaysPerMonth===1&&['food','milk'].includes(q.resource);
+    const local=s.calendarDaysPerMonth===1&&['food','milk','clay','pottery','reed'].includes(q.resource);
     const owners=districtPass.owners.get(q.id)||[];
-    const waiting=food?owners.filter(c=>!hasCargo(c)&&c.phase!=='blocked'&&!shelterHome(c)).length:0;
-    const limit=food?Math.min(2,n+Math.max(0,Math.ceil(q.remaining/6)-waiting)):2;
+    const sizeLoads=s.calendarDaysPerMonth===1;
+    const waiting=sizeLoads?owners.filter(c=>!hasCargo(c)&&c.phase!=='blocked'&&!shelterHome(c)).length:0;
+    const limit=sizeLoads?Math.min(2,n+Math.max(0,Math.ceil(q.remaining/handLoad(s,q))-waiting)):2;
     if(n>=limit)continue;
     // Order, home food decisions, and routes stay fixed during this assignment
     // pass. Resume at the next candidate when another order shares the source.
@@ -490,10 +501,10 @@ function districtDispatcher(s,ctx,reserved,districtAssignments){
     const outgoingStaff=depotStaff.get(q.source);
     if(n<limit&&outgoingStaff)assignFrom(outgoingStaff,staffCursor,'outgoing:'+pair);
     if(n<limit){
-     if(food&&!foodCarriersBySource.has(q.source)){
-      foodCarriersBySource.set(q.source,[...free].sort((a,b)=>distance(a,source)-distance(b,source)||a.id-b.id));
+     if(local&&!localCarriersBySource.has(q.source)){
+      localCarriersBySource.set(q.source,[...free].sort((a,b)=>distance(a,source)-distance(b,source)||a.id-b.id));
      }
-     assignFrom(food?foodCarriersBySource.get(q.source):free,freeCursor,food?'food:'+q.source:q.source);
+     assignFrom(local?localCarriersBySource.get(q.source):free,freeCursor,local?'local:'+q.source:q.source);
     }
     routeAssigned.set(pair,n);
    }
@@ -996,7 +1007,10 @@ function harvest(s,c,ctx,via=null){
     recordFieldGrain(s,b,c,Math.min(food,before),prefix);
    }
    if(!fieldActive(s,b))invalidateAssignments(s);
-  }else c.workElapsed=0;
+  }else{
+   c.workElapsed=0;
+   if(!fieldActive(s,b))invalidateAssignments(s);
+  }
   return food>0;
  }
  const def=BUILDINGS[b.type],boost=s.buffs||{},source=via?.source||extractionSource(b);c.cargo={};
@@ -1826,7 +1840,7 @@ function advanceCitizen(s,c,dt,ctx,constructionWork,fishingTimerRate){
    if(b.type==='musicHouse'){if(workMusic(s,b,c,remaining*workTempo('musicHouse')))wearWorkTool(b);return;}
    if(b.type==='cowshed'){if(outputRoom(b,'milk')<3-1e-7)return;const amount=workDairy(b,remaining*workTempo('cowshed')*outputMultiplier(b));if(amount){wearWorkTool(b);putProductionOutput(s,b,{milk:amount});recordCitizenHarvest(s,c,{milk:amount});}return;}
    if(b.type==='garden'&&orchardMaturity(s,b).yield===0)return;
-   if(!productionOutputFits(s,b))return;
+   if(b.type!=='field'&&!productionOutputFits(s,b))return;
    if(isArtisan(b)){
     const v=b.artisan;
     if(v.stage==='ready'){collectReadyOutputs(s);return;}
@@ -1861,7 +1875,9 @@ function advanceCitizen(s,c,dt,ctx,constructionWork,fishingTimerRate){
     }
     // While a courier fetches seed, another worker can thresh the previous crop.
    }
-   if(crop.sheaves<=1e-8&&(s.season!==calendar.harvest||crop.remaining<=0))return;
+   // Seed collection and sowing use the seed buffer, not the grain output.
+   if(!productionOutputFits(s,b))return;
+   if(!sickleRepairReady(b)&&crop.sheaves<=1e-8&&(s.season!==calendar.harvest||crop.remaining<=0))return;
    }
    if(b.type==='healer'){
     const patients=(ctx.care?.get(c.work)?.patients||[]).filter(p=>p.phase==='treatment'&&p.health<(p.careGoal||85)&&!s.funeral?.actors.some(a=>a.id===p.id));

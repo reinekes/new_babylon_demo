@@ -233,3 +233,24 @@ test('a family carrying its next dinner home does not also reserve that dinner a
  assert.equal(s.district.jobs.some(q=>q.source===from&&q.target==='8,8'),false);
  assert.equal(source.workshopStock.output.food,18);
 });
+
+test('fresh field grain takes a single trip to a nearby pantry and respects pending freight',()=>{
+ const {s,source}=settlement('field');
+ source.crop={sheaves:20};
+ const pantry=s.buildings.find(b=>b.x===8&&b.y===8);
+ for(const b of s.buildings.filter(b=>b.type==='house'))b.pantry=100;
+ pantry.pantry=0;
+ const before=s.resources.food;
+ assert.ok(putProductionOutput(s,source,{food:14}));
+ const held=requestTransfer(s,from,to,'food',4);
+ assert.ok(held.ok);
+ scan(s);scan(s);
+ const direct=s.district.jobs.filter(q=>q.source===from&&q.target==='8,8');
+ assert.equal(direct.length,1);
+ assert.equal(direct[0].remaining,10);
+ assert.equal(s.district.jobs.find(q=>q.id===held.id).remaining,4);
+ assert.equal(source.workshopStock.output.food,14);
+ assert.equal(s.resources.food,before);
+ assert.equal(pantry.pantry,0);
+ assert.ok(validateDistricts(s));
+});

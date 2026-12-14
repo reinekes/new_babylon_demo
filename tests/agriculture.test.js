@@ -184,3 +184,66 @@ test('sowing uses delivered seed while last season’s sheaves wait, and threshi
  assert.equal(c.sheaves,21);
  assert.equal(workField(s,b,4),7);
 });
+
+test('a delivered sickle replacement can be fitted between harvests beside a full store',async()=>{
+ const {fieldActive}=await import('../agriculture.js');
+ const {productionOutputFits}=await import('../building-inventory.js');
+ const s=createGame({start:'established'}),b=field(s);
+ s.calendarDaysPerMonth=1;s.season=1;
+ b.sickle={edge:0,pottery:1};
+ Object.assign(cropFor(s,b),{sheaves:20,remaining:0});
+ b.workshopStock.output.food=24;
+ assert.ok(productionOutputFits(s,b));
+ assert.equal(workField(s,b,4,null,0),0);
+ assert.deepEqual(b.sickle,{edge:42,pottery:0});
+ assert.equal(b.crop.sheaves,20);
+ assert.equal(productionOutputFits(s,b),false);
+ b.crop.sheaves=0;
+ b.sickle={edge:0,pottery:1};
+ assert.ok(fieldActive(s,b));
+ workField(s,b,4,null,0);
+ assert.equal(fieldActive(s,b),false);
+});
+
+test('threshing sizes the batch to free floor space and preserves the remaining sheaves',async()=>{
+ const {productionOutputFits}=await import('../building-inventory.js');
+ const s=createGame({start:'established'}),b=field(s);
+ s.calendarDaysPerMonth=1;s.season=1;
+ Object.assign(cropFor(s,b),{sheaves:20,remaining:0,threshed:0});
+ b.workshopStock.output.food=21.5;
+ assert.ok(productionOutputFits(s,b));
+ assert.equal(workField(s,b,4,null,2.5),2.5);
+ assert.equal(b.crop.sheaves,17.5);
+ assert.equal(b.crop.threshed,2.5);
+ assert.equal(workField(s,b,4,null,0),0);
+ assert.equal(b.crop.sheaves,17.5);
+});
+
+test('order one spare before the last full cut without discarding the remaining edge',async()=>{
+ const {inputNeeds,putBuildingInput}=await import('../building-inventory.js');
+ const s=createGame({start:'established'}),b=field(s);
+ s.season=2;b.sickle={edge:8,pottery:0};
+ assert.equal(inputNeeds(b).pottery,0);
+ b.sickle.edge=7;
+ assert.equal(inputNeeds(b).pottery,1);
+ assert.equal(putBuildingInput(s,b,'pottery',1),1);
+ assert.equal(inputNeeds(b).pottery,0);
+ Object.assign(cropFor(s,b),{remaining:14,total:14,sheaves:0});
+ assert.equal(workField(s,b,4),0);
+ assert.deepEqual(b.sickle,{edge:0,pottery:1});
+ assert.equal(b.crop.sheaves,7);
+});
+
+test('a full output buffer cannot block the spring seed trip',async()=>{
+ const {useOneDayCalendar}=await import('../calendar.js');
+ const s=useOneDayCalendar(createGame({start:'established'})),b=field(s);
+ for(const c of s.citizens)if(c.age>=16)c.role='production';
+ for(const h of s.buildings.filter(t=>t.type==='house'))h.pantry=h.pantryDelivered=60;
+ assert.ok(assignWorkplace(s,0,'12,8').ok);
+ b.workshopStock.output.food=24;
+ Object.assign(cropFor(s,b),{sown:0,seedStock:0,seedUsed:0,sheaves:20});
+ for(let i=0;i<1200&&!b.crop.seedUsed;i++)advanceTime(s,.1);
+ assert.equal(b.workshopStock.output.food,24);
+ assert.ok(b.crop.seedUsed>0);
+ assert.equal(b.crop.sheaves,20);
+});

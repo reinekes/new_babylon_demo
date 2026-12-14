@@ -130,3 +130,26 @@ test('an exhausted household water supply interrupts strict-profile work without
  assert.ok(s.buildings[0].waterDelivered>2);
  assert.ok(validateWater(s));
 });
+
+test('a departing empty courier no longer reserves the household supply',()=>{
+ const station={type:'waterpoint',x:11,y:8,level:1};
+ const s=city([{...home},station]),c=s.citizens[0];
+ const p=generateStreets(s.buildings,s).ports.find(p=>p.building===station);
+ const porter={...c,id:2,work:'11,8',phase:'working',role:'watercarrier',x:p.x,y:p.y};
+ s.citizens.unshift(porter);s.buildings[0].water=0;
+ for(let i=0;i<400&&porter.waterTrip?.phase!=='return';i++)advance(s,.1);
+ assert.equal(porter.waterTrip?.phase,'return');
+ s.buildings[0].water=0;
+ advanceWater(s,.1);
+ assert.equal(c.waterTrip?.target,c.home);
+ assert.equal(porter.waterTrip.load,0);
+});
+
+test('in a short calendar an unstaffed home fetches its half-day reserve before running dry',()=>{
+ const s=city();s.calendarDaysPerMonth=1;s.simTime=53.75; // 05:30, before regular departures
+ s.buildings[0].water=.45;
+ advanceWater(s,.1);
+ assert.equal(s.citizens[0].waterTrip?.target,'8,8');
+ assert.equal(s.citizens[0].waterTrip.load,0);
+ assert.ok(s.buildings[0].water<.45);
+});

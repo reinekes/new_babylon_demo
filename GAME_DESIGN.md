@@ -4353,3 +4353,9 @@
 - 2026-12-14 · Courtyards reached 1,006 from 12 founders · 950 old-age deaths and zero starvation deaths in 1,956 personal histories.
 - 2026-12-14 · Checked 472 checkpoints, routes and 4× reload · no isolated residents or stores, Desktop save matched SHA-256.
 - 2026-12-14 · Updated Abundance evidence and open checks · retained base yields, recorded repair and water delays.
+- 2026-12-14 · Historical check · [ETCSL](https://etcsl.orinst.ox.ac.uk/section5/tr563.htm) describes threshing and [Ur III](https://www.metmuseum.org/art/collection/search/324586) records irrigation labor. Repair costs and dispatch rules are game abstractions.
+- 2026-12-14 · Reproduced full-buffer stalls · seed collection, sickle repairs and partial threshing now share the field without consuming unavailable grain.
+- 2026-12-14 · Updated physical freight · one porter per hand load, nearby grain and pottery deliveries, first dinners protected.
+- 2026-12-14 · Corrected water reservations · empty return trips no longer block a refill and dispatch considers household demand and route length.
+- 2026-12-14 · Compared two years at 4× from the same 1,006 residents · 54 vs 8 repairs, 15.7% more threshing, 85.8% less severe thirst exposure, 66 more units spoiled.
+- 2026-12-14 · Verified 2,535 game tests, 15 roadmap checks, five previous saves and the 1,004-resident reference · worker reproducible.
