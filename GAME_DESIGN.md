@@ -4361,3 +4361,7 @@
 - 2026-12-14 · Verified 2,535 game tests, 15 roadmap checks, five previous saves and the 1,004-resident reference · worker reproducible.
 - 2026-12-14 · Verified 7f53f05b on GitHub Pages · 11 matching assets, WebGL 4× year at 35.43 FPS, 1,006 to 1,013, zero starvation, one 531 ms replay.
 - 2026-12-14 · Closed the 1,000-resident survival check · harvest losses and the pre-harvest capacity forecast remain open.
+- 2026-12-14 · Checked [ETCSL](https://etcsl.orinst.ox.ac.uk/section5/tr563.htm) on harvest preparation · numerical capacity is a game estimate, exact third-millennium practice uncertain.
+- 2026-12-14 · Added field forecasts in both languages · shared yield and cutting formulas count tool wear, shift time and delivered repairs.
+- 2026-12-14 · Sampled 10,172 worker states on unfinished fields · 22.7% water trips and 21.3% travel to work, no yield or priority change.
+- 2026-12-14 · Passed 2,539 tests including mid-repair reload and worker build check · WebGL 4× card and year verified, 40.11 FPS, 1,009 residents, zero starvation.

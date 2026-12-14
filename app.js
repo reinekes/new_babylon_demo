@@ -893,7 +893,7 @@ function updateDetail(){
  }
  const gifted=giftAmount(b.giftStock);
  if(gifted>0)$('building-controls').insertAdjacentHTML('afterbegin',`<p class="abundance-store-mark">${resourceIcon('grain')} Дарственное зерно · ${foodAmount(gifted)}</p>`);
- if(!q||q.kind!=='new')$('building-controls').insertAdjacentHTML('afterbegin',productionReadout(state,b)+buildingProductionHistoryHTML(state,b)+buildingInventoryHTML(inventory,{includeStorage:!showStock,compactStorage:true,house:isResidence(b),production:!!Object.keys(BUILDINGS[b.type]?.output||{}).length}));
+ if(!q||q.kind!=='new')$('building-controls').insertAdjacentHTML('afterbegin',productionReadout(state,b,language)+buildingProductionHistoryHTML(state,b)+buildingInventoryHTML(inventory,{includeStorage:!showStock,compactStorage:true,house:isResidence(b),production:!!Object.keys(BUILDINGS[b.type]?.output||{}).length}));
  if(freightCartCapacity(b))$('building-controls').insertAdjacentHTML('afterbegin',`<p>Грузовая тележка · ${availableFreightCarts(state,b)?'свободна во дворе':'у носильщика'}</p>`);
  if(b.type==='coppersmith'&&isOperational(b)){
   const product=artisanOutput(b),busy=b.artisan.stage!=='idle';

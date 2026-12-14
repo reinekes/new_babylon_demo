@@ -50,6 +50,13 @@ export function shouldThresh(s,b,grainRoom=Infinity,seedBudget){
  const reserve=1.2*s.population;
  return s.resources.food<reserve||availableFood(s,seedBudget)<reserve;
 }
+export function standingYield(s,b,growth){
+ return 84*outputMultiplier(b)*saltYieldFactor(s,b)*b.crop.sown*growth*(s.buffs?.fertility?FERTILITY_MULTIPLIER:1);
+}
+export function cutSize(b,edge){
+ const batch=7*outputMultiplier(b);
+ return edge==null?batch:edge>0?Math.min(batch,edge):batch/2;
+}
 export function workField(s,b,seconds,worker,grainRoom=Infinity,seedBudget){
  const c=cropFor(s,b),calendar=fieldCalendar(s,b);if(!isOperational(b)||seconds<=0)return 0;
  // One field hand has three short workdays in a season. Leave time to walk
@@ -63,8 +70,7 @@ export function workField(s,b,seconds,worker,grainRoom=Infinity,seedBudget){
  if(s.season===calendar.sow&&!fieldResting(s,b)){const delta=Math.max(0,Math.min(1-c.sown,seconds*motionRateFor(s)/12,c.seedStock/SEED_COST));c.sown+=delta;if(c.sown>=1-1e-8)c.sown=1;if(b.giftSeedStock)takeGiftFood(b,'giftSeedStock',delta*SEED_COST,c.seedStock);c.seedStock=Math.max(0,c.seedStock-delta*SEED_COST);c.seedUsed=c.sown*SEED_COST;return 0;}
  if(s.season!==calendar.harvest||c.remaining<=0)return 0;
  const tool=b.sickle;
- const batch=7*outputMultiplier(b);
- const amount=Math.min(c.remaining,tool?(tool.edge>0?Math.min(batch,tool.edge):batch/2):batch);
+ const amount=Math.min(c.remaining,cutSize(b,tool?.edge));
  if(tool)tool.edge=Math.max(0,tool.edge-amount);
  c.remaining=Math.max(0,c.remaining-amount);c.harvested+=amount;c.sheaves+=amount;
  if(s.earthDiscovery)c.humanSheaves=(c.humanSheaves||0)+amount/(c.fertilityYield?FERTILITY_MULTIPLIER:1);
@@ -99,7 +105,7 @@ export function changeCropSeason(s,previous){
   if(s.season===calendar.sow){reset();continue;}
   c.year=s.year;
   if(previous===calendar.grow){
-   c.total=c.remaining=84*outputMultiplier(b)*saltYieldFactor(s,b)*c.sown*c.growth*(s.buffs?.fertility?FERTILITY_MULTIPLIER:1);
+   c.total=c.remaining=standingYield(s,b,c.growth);
    if(s.earthDiscovery&&s.buffs?.fertility)c.fertilityYield=true;
    c.harvested=0;ready+=c.remaining;
    if(s.waterCrises)recordWaterCrisisHarvest(s,b,c,'ready');
