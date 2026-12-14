@@ -4407,3 +4407,4 @@
 - 2026-12-14 · Replayed a loaded carrier at 26,44 · Mid-trip reload matched for 50 steps and 2,559 tests passed.
 - 2026-12-14 · Compared original, three and six yards · Thirst rose without yards, fell with yards, so refilling defaults to off.
 - 2026-12-15 · Completed three WebGL runs at 4× · 16.87–22.68 FPS, no starvation deaths, two extra repeats timed out.
+- 2026-12-15 · Verified 0232cb4e on GitHub Pages · All seven runtime files matched and the reserve trial records the performance shortfall.
