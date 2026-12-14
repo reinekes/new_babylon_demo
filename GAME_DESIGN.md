@@ -4389,3 +4389,5 @@
 - 2026-12-14 · Added optional granary threshing · One worker processes connected bordering crops with grain provenance and one batch of reserved space.
 - 2026-12-14 · Ran 2,553 tests and Courtyards trials · All passed, six yards raised two-year threshing 1.8% with more severe thirst and no starvation deaths.
 - 2026-12-14 · Opened six yards in WebGL at 4× · All produced grain, 1,006 to 1,009 people, reload passed.
+- 2026-12-14 · Verified 8ef0c372 on GitHub Pages · All 16 runtime files matched, isolated WebGL averaged 39.97 FPS and 2.39× effective speed at 4×.
+- 2026-12-14 · Recorded the granary trial · Proposed measuring travel, meals and thirst before expanding yard staffing.
