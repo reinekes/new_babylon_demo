@@ -4401,3 +4401,4 @@
 - 2026-12-14 · Added optional citywide neighbor aid at waterpoints · Off by default because thirst rose with zero and three yards.
 - 2026-12-14 · Replayed six yards for two years · Severe thirst fell 49.4%, trace reproduced byte for byte.
 - 2026-12-14 · Passed 2,556 tests and two WebGL years at 4× · Original jobs 34.62 FPS, six yards 32.53 FPS, no starvation deaths.
+- 2026-12-14 · Verified 32ad2958 on GitHub Pages · All six runtime files matched and both staffing profiles are documented.
