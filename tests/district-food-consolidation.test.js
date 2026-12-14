@@ -254,3 +254,41 @@ test('fresh field grain takes a single trip to a nearby pantry and respects pend
  assert.equal(pantry.pantry,0);
  assert.ok(validateDistricts(s));
 });
+
+function grainStores(nearFood,farFood){
+ const {s,source}=settlement('field');
+ for(const b of s.buildings.filter(b=>b.type==='house'))b.pantry=100;
+ const near=s.buildings.find(b=>b.type==='granary'),far=s.buildings.find(b=>b.type==='shrine');
+ near.stock.food=nearFood;far.stock.food=farFood;
+ s.resources.food=nearFood+farFood;
+ syncInventory(s);
+ assert.ok(putProductionOutput(s,source,{food:22}));
+ return {s,source};
+}
+test('field freight skips a nearly full store and preserves an existing reservation',()=>{
+ const {s,source}=grainStores(130,100);
+ const booked=requestTransfer(s,'9,8',to,'food',18);
+ assert.ok(booked.ok);
+ scan(s);
+ const q=s.district.jobs.find(j=>j.source===from);
+ assert.equal(q.target,'9,8');
+ assert.equal(q.remaining,22);
+ assert.equal(s.district.jobs.find(j=>j.id===booked.id).remaining,18);
+ assert.equal(source.workshopStock.output.food,22);
+ const c=s.citizens[0];
+ Object.assign(c,{districtJob:q.id,work:null,site:null,phase:'home'});
+ assert.equal(districtPickup(s,c),18.75);
+ assert.equal(source.workshopStock.output.food,3.25);
+ assert.equal(q.remaining,3.25);
+ assert.equal(s.resources.food,230);
+});
+test('field freight still uses partial room when every store is nearly full',()=>{
+ const {s}=grainStores(148,199);
+ scan(s);
+ assert.equal(routes(s)[0].remaining,2);
+});
+test('field freight retains the nearest store when both can receive the lot',()=>{
+ const {s}=grainStores(100,100);
+ scan(s);
+ assert.equal(routes(s)[0].remaining,22);
+});

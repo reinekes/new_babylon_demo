@@ -138,3 +138,21 @@ test('a cart and a porter finish the same transfer across shorter days',async()=
  assert.equal(storeStock(copy,'10,9','wood'),36);
  assert.ok(decode(encode(copy)));
 });
+
+test('automatic small field pickups skip the cart detour while full and manual orders keep it',async()=>{
+ const {useOneDayCalendar}=await import('../calendar.js');
+ const {putProductionOutput}=await import('../building-inventory.js');
+ for(const [amount,automatic,expected] of [[7,true,'toDistrictSupply'],[8,true,'toCollectCart'],[22,true,'toCollectCart'],[6,false,'toCollectCart']]){
+  const {s}=depotCity();
+  useOneDayCalendar(s);
+  for(const b of s.buildings.filter(b=>b.type==='house'))b.pantry=20;
+  const field=s.buildings.find(b=>b.type==='field');
+  assert.ok(putProductionOutput(s,field,{food:amount}));
+  const q=requestTransfer(s,'12,8','10,9','food',amount,{automatic});
+  assert.ok(q.ok);
+  const c=until(s,()=>s.citizens.find(p=>p.districtJob===q.id&&['toCollectCart','toDistrictSupply'].includes(p.phase)));
+  assert.equal(c.phase,expected);
+  assert.equal(field.workshopStock.output.food,amount);
+  assert.equal(c.freightCart,undefined);
+ }
+});

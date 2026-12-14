@@ -393,7 +393,11 @@ function startTrip(s,c,targetKey,phase,ctx,via=null,considerCart=true){
  }
  if(considerCart&&phase==='toDistrictSupply'&&!c.freightCart&&!freightCartCapacity(ctx.buildings.get(targetKey))){
   const order=districtJobById(s,c.districtJob);
-  if(order&&order.remaining>=MIN_CART_LOAD&&availableFreightCarts(s,ctx.buildings.get(order.target))){
+  // For a small automatic grain pickup, walk straight to the field
+  // instead of fetching an empty cart from the receiving store.
+  const lightGrain=order?.automatic&&!order.targetKind&&s.calendarDaysPerMonth===1&&order.resource==='food'&&
+   ctx.buildings.get(order.source)?.type==='field'&&order.remaining<=BUILDINGS.field.output.food;
+  if(order&&!lightGrain&&order.remaining>=MIN_CART_LOAD&&availableFreightCarts(s,ctx.buildings.get(order.target))){
    targetKey=order.target;phase='toCollectCart';
   }
  }

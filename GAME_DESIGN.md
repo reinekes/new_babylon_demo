@@ -4379,3 +4379,8 @@
 - 2026-12-14 · Replayed two years from 1,006 residents · severe thirst observations 28,060 to 8,357, 266 more grain threshed, 99 fewer sheaves, home 35,62 worse.
 - 2026-12-14 · Verified 2,544 tests, reproducible worker and field card · WebGL 4× averaged 40.13 FPS, 1,010 residents, zero starvation.
 - 2026-12-14 · Verified 5c24624a on GitHub Pages · five matching runtime assets, district report added, field congestion remains open.
+- 2026-12-14 · Checked [ETCSL](https://etcsl.orinst.ox.ac.uk/section5/tr563.htm) on grain handling · pickup sizes and cart thresholds are game assumptions.
+- 2026-12-14 · Measured 1,275 control grain pickups · 335 carried less than four, little unreserved grain remained at pickup.
+- 2026-12-14 · Preferred stores with room for a hand load and skipped empty cart detours for small automatic field orders · retained partial fallback and manual orders.
+- 2026-12-14 · Replayed two years with a Node pickup observer · 12.9% fewer trips and 13.1% higher mean load, 1.5% less total grain, 58 more sheaves.
+- 2026-12-14 · Passed 2,548 tests and worker build check · WebGL 4× year averaged 42.50 FPS, 1,012 residents, zero starvation and worker conflicts.
