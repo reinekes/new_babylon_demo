@@ -1,3 +1,4 @@
+import {fieldCalendar} from './crop-calendar.js';
 import {finishMemorialMove} from './life-analytics.js';
 import {workRate} from './wellbeing.js';
 import {toolWorkMultiplier,wearWorkTool} from './axe-kit.js';
@@ -358,6 +359,19 @@ export function advanceWater(s,dt){
   for(const c of s.citizens){
    const home=firstDeliveries.get(c.work);
    if(wanted(home)&&suppliedHomes.has(buildingKey(home))&&c.phase==='working'&&eligible(c)&&!mourning.has(c.id))dispatch(c,home,c.work);
+  }
+ }
+ // After urgent and project deliveries, let another adult fetch water
+ // before a reaper leaves. The regular pass still serves lone workers.
+ if(s.calendarDaysPerMonth===1&&day<9&&(s.season===0||s.season===2)){
+  const reaping=new Set(s.buildings.filter(b=>b.type==='field'&&isOperational(b)&&b.crop?.remaining>eps&&fieldCalendar(s,b).harvest===s.season).map(buildingKey));
+  if(reaping.size){
+   const homes=new Set(s.citizens.filter(c=>reaping.has(c.work)&&!c.floodShelter&&!c.fireShelter).map(c=>c.home));
+   for(const c of s.citizens){
+    if(c.phase!=='home'||!homes.has(c.home)||reaping.has(c.work))continue;
+    const home=houses.get(c.home);
+    if(wanted(home)&&!c.guardPost&&!c.manualGathering&&!c.floodShelter&&!c.fireShelter&&!mourning.has(c.id)&&eligible(c))dispatch(c,home);
+   }
   }
  }
  for(const c of s.citizens){if(!['home','working'].includes(c.phase)||!eligible(c)||mourning.has(c.id))continue;

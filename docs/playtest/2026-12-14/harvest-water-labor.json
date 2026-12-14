@@ -1,0 +1,31 @@
+{
+  "105": {
+    "samples": 4603,
+    "unassigned": 0,
+    "phases": {
+      "working": 4350,
+      "toWork": 2393,
+      "waterTrip": 615,
+      "home": 459,
+      "toPantryHome": 173,
+      "toHome": 508,
+      "toCommonMeal": 371,
+      "commonMeal": 25,
+      "returnWork": 274,
+      "toPantrySupply": 38
+    },
+    "cut": 1518.2612809360164,
+    "threshed": 11.200000000000728,
+    "repairs": 2,
+    "lost": 530.1118650374277
+  },
+  "106": {
+    "samples": 0,
+    "unassigned": 0,
+    "phases": {},
+    "cut": 0,
+    "threshed": 0,
+    "repairs": 0,
+    "lost": 0
+  }
+}

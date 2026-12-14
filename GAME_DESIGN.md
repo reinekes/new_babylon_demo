@@ -4366,3 +4366,8 @@
 - 2026-12-14 · Sampled 10,172 worker states on unfinished fields · 22.7% water trips and 21.3% travel to work, no yield or priority change.
 - 2026-12-14 · Passed 2,539 tests including mid-repair reload and worker build check · WebGL 4× card and year verified, 40.11 FPS, 1,009 residents, zero starvation.
 - 2026-12-14 · Verified release 56d79396 on GitHub Pages · seven matching runtime files, labor report added, earlier water refills proposed.
+- 2026-12-14 · Checked [ETCSL](https://etcsl.orinst.ox.ac.uk/section5/tr563.htm) on harvest work · morning household dispatch is a game assumption.
+- 2026-12-14 · Compared three morning windows and courier choices · any adult at 03:00 increased loss, selected non-reapers at 05:00–09:00.
+- 2026-12-14 · Prioritized other adults in reaper homes after emergency and project deliveries · normal routes, reserves and lone-worker fallback preserved.
+- 2026-12-14 · Verified two years on Courtyards · field losses down 35.3%, severe thirst up 40.5% in year one and down 7.3% over both years.
+- 2026-12-14 · Passed 2,542 tests and worker build check · WebGL 4× year averaged 33.35 FPS, zero starvation, two replays up to 574.5 ms.

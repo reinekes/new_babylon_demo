@@ -153,3 +153,51 @@ test('in a short calendar an unstaffed home fetches its half-day reserve before 
  assert.equal(s.citizens[0].waterTrip.load,0);
  assert.ok(s.buildings[0].water<.45);
 });
+
+function reaperHome(){
+ const s=city([{...home},{type:'field',x:10,y:8,level:1,crop:{remaining:42}}]);
+ Object.assign(s,{season:2,calendarDaysPerMonth:1,simTime:52.5});
+ const c=s.citizens[0];
+ s.citizens.push({...c,id:2},{...c,id:3});
+ c.work='10,8';
+ s.buildings[0].water=3;
+ return s;
+}
+test('a reaper household sends one other adult before the shift without creating water',()=>{
+ const s=reaperHome(),b=s.buildings[0];
+ advanceWater(s,.1);
+ assert.equal(s.citizens[0].waterTrip,undefined);
+ const couriers=s.citizens.filter(c=>c.waterTrip);
+ assert.equal(couriers.length,1);
+ assert.equal(couriers[0].waterTrip.load,0);
+ assert.equal(couriers[0].waterTrip.target,'8,8');
+ assert.ok(b.water<3);
+ advance(s,1);
+ assert.equal(s.citizens.filter(c=>c.waterTrip).length,1);
+ const delivered=b.waterDelivered;
+ for(let i=0;i<600&&b.waterDelivered===delivered;i++)advance(s,.1);
+ assert.ok(b.waterDelivered>delivered);
+});
+test('early pickup respects the harvest calendar, existing reserves and occupied hands',()=>{
+ for(const change of [
+  s=>s.season=1,s=>s.simTime=45,s=>s.calendarDaysPerMonth=3,
+  s=>s.buildings[1].crop.remaining=0,s=>s.buildings[0].water=5,
+  s=>s.citizens.slice(1).forEach(c=>c.work='10,8'),
+  s=>{s.citizens[1].age=12;s.citizens[2].cargo={clay:1};},
+  s=>{s.citizens[1].guardPost='11,8';s.citizens[2].manualGathering={};}
+ ]){
+  const s=reaperHome();change(s);advanceWater(s,.1);
+  assert.ok(!s.citizens.some(c=>c.waterTrip),String(change));
+ }
+});
+test('autumn sowing uses the spring harvest window and skips legacy spring crops',async()=>{
+ const {AUTUMN_CROPS}=await import('../crop-calendar.js');
+ const s=reaperHome();
+ s.cropCalendar=AUTUMN_CROPS;s.season=0;
+ s.buildings[1].crop.springCycle=true;
+ advanceWater(s,.1);
+ assert.ok(!s.citizens.some(c=>c.waterTrip));
+ delete s.buildings[1].crop.springCycle;
+ advanceWater(s,.1);
+ assert.equal(s.citizens[1].waterTrip?.target,'8,8');
+});
