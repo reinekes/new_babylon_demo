@@ -4365,3 +4365,4 @@
 - 2026-12-14 · Added field forecasts in both languages · shared yield and cutting formulas count tool wear, shift time and delivered repairs.
 - 2026-12-14 · Sampled 10,172 worker states on unfinished fields · 22.7% water trips and 21.3% travel to work, no yield or priority change.
 - 2026-12-14 · Passed 2,539 tests including mid-repair reload and worker build check · WebGL 4× card and year verified, 40.11 FPS, 1,009 residents, zero starvation.
+- 2026-12-14 · Verified release 56d79396 on GitHub Pages · seven matching runtime files, labor report added, earlier water refills proposed.

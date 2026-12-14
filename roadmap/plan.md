@@ -403,10 +403,10 @@ sources: roadmap/overview.md
 Estimate usable cutting capacity from remaining edges, available pottery, clay deliveries and time to repair. Show the deficit before harvest.
 
 ### Evidence
-The [supply comparison](reports/2026-12-14-abundance-supply.md) tracks real pottery use, cutting, threshing and field loss. Repairs can proceed with full grain storage.
+The [supply comparison](reports/2026-12-14-abundance-supply.md) tracks real pottery use, cutting, threshing and field loss. Repairs can proceed with full grain storage. Field cards now show cutting capacity before and during harvest. The mid-repair reload check passed.
 
 ### Next step
-Forecast cutting capacity before harvest and verify mid-repair reloads.
+Calibrate the [field forecast](reports/2026-12-14-harvest-readiness.md) against travel and water trips. Trace clay deliveries separately from available pottery.
 
 ### Acceptance criteria
 Compare fields with sharp and blunt sickles. Track pottery consumed, sheaves cut, grain threshed and lost crops. Reload mid-repair without extra charges.

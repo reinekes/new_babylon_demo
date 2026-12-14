@@ -8,7 +8,7 @@ A player should be able to follow a missing dinner from an empty household pantr
 
 [Courtyards](reports/2026-12-14-abundance.md) grew from 12 to 1,006 with zero starvation deaths. The [earlier settlement](reports/2026-12-02-settlement-playtest.md) recorded 119. Both cities used the same valley seed. The new run used paid miracles and different management decisions, so the improvement cannot be attributed to code changes alone.
 
-[The supply update](reports/2026-12-14-abundance-supply.md) passed a year in WebGL at 4×. In matched two-year simulations, repairs rose from 8 to 54 and severe thirst exposure fell by 85.8%. Standing barley losses rose from 853 to 919. Measure late harvest labor before changing yields.
+[The supply update](reports/2026-12-14-abundance-supply.md) passed a year in WebGL at 4×. In matched two-year simulations, repairs rose from 8 to 54 and severe thirst exposure fell by 85.8%. Standing barley losses rose from 853 to 919. On the [last harvest day](reports/2026-12-14-harvest-readiness.md), water trips accounted for 22.7% of worker observations on unfinished plots. Test earlier refills before changing yields.
 
 - Verify workshop recovery in both browser execution modes. Monitor the first missed dinner and test repair deliveries once urgent food is secured.
 - Test a shared starting granary. Before separating food from workshop stock, account for every starting material and delivery route.
