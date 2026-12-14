@@ -4371,3 +4371,4 @@
 - 2026-12-14 · Prioritized other adults in reaper homes after emergency and project deliveries · normal routes, reserves and lone-worker fallback preserved.
 - 2026-12-14 · Verified two years on Courtyards · field losses down 35.3%, severe thirst up 40.5% in year one and down 7.3% over both years.
 - 2026-12-14 · Passed 2,542 tests and worker build check · WebGL 4× year averaged 33.35 FPS, zero starvation, two replays up to 574.5 ms.
+- 2026-12-14 · Verified e44e1696 on GitHub Pages · four matching runtime files, first-year thirst remains open in the roadmap.
