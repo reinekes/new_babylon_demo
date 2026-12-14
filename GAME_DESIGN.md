@@ -4378,3 +4378,4 @@
 - 2026-12-14 · Added field storage and pickup diagnostics · discarded freight priority changes that caused missed dinners.
 - 2026-12-14 · Replayed two years from 1,006 residents · severe thirst observations 28,060 to 8,357, 266 more grain threshed, 99 fewer sheaves, home 35,62 worse.
 - 2026-12-14 · Verified 2,544 tests, reproducible worker and field card · WebGL 4× averaged 40.13 FPS, 1,010 residents, zero starvation.
+- 2026-12-14 · Verified 5c24624a on GitHub Pages · five matching runtime assets, district report added, field congestion remains open.

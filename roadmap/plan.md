@@ -37,7 +37,7 @@ Run ordinary, tool-equipped, inspiration-led and combined strategies from matche
 [Four paid strategies](reports/2026-12-14-abundance.md) ran for 12 seasons from the same 107 residents. Renewed inspiration increased clay by 16.7%. The combined approach delivered 1.15% more pantry food.
 
 ### Next step
-Separate cutting, threshing, spoilage and repair delays by district. Compare repair deliveries after urgent meals against current priorities.
+Use the [district observations](reports/2026-12-14-district-water.md) to check home 35,62 and test fuller pickups at fields 33,10 and 34,37. Separate cutting, spoilage and repair delays by district. Compare repair deliveries after urgent meals against current priorities.
 
 ### Acceptance criteria
 Report harvest, threshing, food delivered, spoilage, missed meals and starvation by district. Record actual bonus uptime, wear, health, mood, hunger, walking and waiting. Count sheaves only once. Publish the runs before changing base yields.
