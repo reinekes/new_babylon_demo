@@ -1,3 +1,4 @@
+import {createCityPulse,waterPressure} from './ui-city-pulse.js';
 import {createEnglishText,localizeEnglishDocument} from './ui-text-localization.js';
 import {gameClockLabels,divineNameLabel} from './ui-game-clock.js';
 import {hasEpilogueKey,requestEpilogue} from './settlement-epilogue.js';
@@ -748,7 +749,7 @@ function bindSupplyVow(root){
 function waterRequestCard(request,{city=false}={}){
  if(!request)return '';
  const price=Object.entries(request.cost).filter(([key,amount])=>RESOURCE_NAMES[key]&&amount>0).map(([key,amount])=>`${amount} ${({clay:'глины',reed:'тростника',wood:'дерева'})[key]||label(key)}`).join(', ');
- return `<section class="food-forecast" aria-label="Просьба о воде"><h3>Просьба о воде · двор ${esc(request.home)}</h3><p>${resident(request.requesterId)} просит помочь с водозабором. Дома не хватает ${foodAmount(request.shortage)} воды до суточного запаса.</p><p>Стройка · ${esc(price)} и труд жителей. После стройки понадобится водонос.</p>${city?`<button type="button" data-water-request-home="${esc(request.home)}">Открыть двор и выбрать организатора</button>`:'<small>Выбери организатора и место. Материалы резервируются после подтверждения.</small>'}</section>`;
+ return `<section class="food-forecast" data-water-appeal aria-label="Просьба о воде"><h3>Просьба о воде · двор ${esc(request.home)}</h3><p>${resident(request.requesterId)} просит помочь с водозабором. Дома не хватает ${foodAmount(request.shortage)} воды до суточного запаса.</p><p>Стройка · ${esc(price)} и труд жителей. После стройки понадобится водонос.</p>${city?`<button type="button" data-water-request-home="${esc(request.home)}">Открыть двор и выбрать организатора</button>`:'<small>Выбери организатора и место. Материалы резервируются после подтверждения.</small>'}</section>`;
 }
 function waterDreamPanel(home){
  const dream=state.waterProjectDream;
@@ -1127,8 +1128,8 @@ function confirmWaterProjectPlacement({x,y}){
  const helpers=state.citizens.filter(c=>c.id!==organizerId&&offer.reachableHomes.has(c.home)&&!waterProjectOrganizerReason(state,c));
  const stockPreview=Object.entries(offer.availableStock).map(([material,available])=>
   `<li>${esc(label(material))} · нужно ${foodAmount(offer.cost[material])}, доступно ${foodAmount(available)}</li>`).join('');
- const helperChoice=helpers.length?`<label>Помощники · до трёх, необязательно<select id="water-project-helpers" multiple size="4">${helpers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label><p>Помощники займутся доставкой и стройкой, когда закончат домашние дела. На это время они отложат другую свободную работу.</p>`:'<p>Свободных помощников пока нет. Организатор может начать стройку.</p>';
- openDialog('water-project',`<h2>Водозабор для двора</h2><p>${esc(organizer.name)} возглавит стройку на участке ${x}, ${y}. Материалы зарезервируют на доступных складах. После стройки назначь водоноса.</p><section data-water-project-stock><h3>Материалы на доступных складах</h3><ul>${stockPreview}</ul></section>${helperChoice}${helpers.length&&!state.waterProjectDream?`<p>Общий сон соберёт участников к рассвету. Цена — ${WATER_DREAM_COST} веры.</p><button type="button" id="send-water-project-dream">Послать общий сон</button>`: ''}<p id="water-project-error" role="alert"></p><button id="approve-water-project">Начать стройку</button> <button id="cancel-water-project">Выбрать другое место</button>`);
+ const helperChoice=helpers.length?`<label>Помощники · до трёх, необязательно<select id="water-project-helpers" multiple size="4">${helpers.map(c=>`<option value="${c.id}">${esc(displayName(state,c.id))}</option>`).join('')}</select></label><p>Помощники займутся доставкой и стройкой, когда закончат домашние дела. На это время они отложат другую свободную работу.</p>`:'<p>Свободных помощников пока нет. Организатор может начать стройку.</p>';
+ openDialog('water-project',`<h2>Водозабор для двора</h2><p>${esc(displayName(state,organizer.id))} возглавит стройку на участке ${x}, ${y}. Материалы зарезервируют на доступных складах. После стройки назначь водоноса.</p><section data-water-project-stock><h3>Материалы на доступных складах</h3><ul>${stockPreview}</ul></section>${helperChoice}${helpers.length&&!state.waterProjectDream?`<p>Общий сон соберёт участников к рассвету. Цена — ${WATER_DREAM_COST} веры.</p><button type="button" id="send-water-project-dream">Послать общий сон</button>`: ''}<p id="water-project-error" role="alert"></p><button id="approve-water-project">Начать стройку</button> <button id="cancel-water-project">Выбрать другое место</button>`);
  $('cancel-water-project').onclick=closeDialog;
  const selectedHelpers=()=>[...($('water-project-helpers')?.selectedOptions||[])].map(option=>Number(option.value));
  const sendDream=$('send-water-project-dream');
@@ -1185,7 +1186,7 @@ function waterProjectHousehold(b){
  if(state.buildings.some(site=>site.humanWaterProject&&site.construction?.kind==='new'))return card+'<p>Другой двор уже строит водозабор.</p>';
  const organizers=state.citizens.filter(c=>!waterProjectOrganizerReason(state,c));
  if(!organizers.length)return card+'<p>Для водозабора нужен свободный взрослый строитель с запасом воды дома.</p>';
- return card+`<label>Организатор водозабора <select data-water-organizer>${organizers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label> <button data-water-project>Выбрать место</button>`;
+ return card+`<label>Организатор водозабора <select data-water-organizer>${organizers.map(c=>`<option value="${c.id}">${esc(displayName(state,c.id))}</option>`).join('')}</select></label> <button data-water-project>Выбрать место</button>`;
 }
 function showHouseholdInitiative(b){
  const offer=householdInitiative(state,b);
@@ -1892,6 +1893,7 @@ function update(){
  $('test-resources').disabled=false;$('test-resources').title='Открыть вкладку тестирования: события, ресурсы, улучшения и похороны';
  document.body.classList.toggle('relic-control-active',relicControlActive(state));for(const el of document.querySelectorAll('.build-panel,#miracles,.time-controls [data-speed],#next-season,#day-cycle,#open-photo'))el.inert=relicControlActive(state);relicUI.refresh();
  const foodReport=renderFoodWarnings();
+ refreshPulse(state,foodReport);
  const r=state.resources,stats=citySimulation.enabled?readWorkforce(state):workforceStats(state),marketPorters=state.citizens.filter(c=>c.tradeJob||c.saleJob).length,quarterPorters=state.citizens.filter(c=>c.districtJob).length;
  const balance=seasonBalance(state);
  resourceBar.render(state,balance,storage(state),foodReport.forecast.reserve,foodReport);
@@ -2443,6 +2445,10 @@ urukUI=createUrukInterface({language,onLanguageChange:async next=>{
  paused=wasPaused;
  return false;
 },getState:()=>state,getEventAutoPause:eventAutoPause,onEventAutoPause:changeEventAutoPause,onResize:()=>renderer.resize()});
+const refreshPulse=createCityPulse($('city').parentElement,tr,()=>showSupply('all'),()=>{
+ const {home}=waterPressure(state.citizens);
+ if(!home||!showSupplyHome(home,'water'))showSupply('all');
+});
 const resourceBar=createResourceBar($('resources'));
 update();requestAnimationFrame(frame);
 if(!loaded)chooseNewMode();else{toast(legacyRaw?'Город обновлён: дворы, ремёсла, обзор кварталов и фоторежим. Прежние запасы, семьи, грузы и оплаченные стройки сохранены.':tr('Город и грузы восстановлены. Нажми ▶, когда будешь готов.','City and cargo restored. Press ▶ when ready.'));checkDialogs();}

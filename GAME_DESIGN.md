@@ -4408,3 +4408,8 @@
 - 2026-12-14 · Compared original, three and six yards · Thirst rose without yards, fell with yards, so refilling defaults to off.
 - 2026-12-15 · Completed three WebGL runs at 4× · 16.87–22.68 FPS, no starvation deaths, two extra repeats timed out.
 - 2026-12-15 · Verified 0232cb4e on GitHub Pages · All seven runtime files matched and the reserve trial records the performance shortfall.
+- 2026-12-15 · Reviewed Met grain accounts · Stock labels and interactive alerts are modern navigation aids.
+- 2026-12-15 · Added labeled stocks, dinner and thirst shortcuts and construction search · Verified RU and EN plus 390 px layout.
+- 2026-12-15 · Fixed missing water project names · Organizers and helpers use resident display names.
+- 2026-12-15 · Reused stable large-city shadows and corrected speed measurement · Count scene draws separately from animation callbacks and normalize by the 0.6 base rate.
+- 2026-12-15 · Passed 2,561 tests and one WebGL year · Overview 40.19 FPS at 3.95×, narrow household view 19.86 FPS.

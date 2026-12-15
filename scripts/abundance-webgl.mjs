@@ -94,6 +94,15 @@ const probe=`
  }
  let edge=fields.map(b=>b.sickle.edge);
  setSpeed(4);paused=false;last=lastUI=lastSave=performance.now();frameClock.reset();
+ const {simulationRate}=await import('./calendar.js');
+ const profile={};
+ for(const [object,key] of [[renderer.scene,'render'],[renderer.actors,'update'],[renderer.buildings,'sync'],[renderer,'draw'],[renderer,'drawOrbitFrame']]){
+  const original=object[key],stat=profile[key]={calls:0,ms:0};
+  object[key]=function(...args){
+   const t=performance.now();
+   try{return original.apply(this,args)}finally{stat.calls++;stat.ms+=performance.now()-t}
+  };
+ }
  const begin=await raf();let now=begin;
  while(state.simTime-start.time<${duration}&&now-begin<${duration*1800}){
   now=await raf();frames++;
@@ -114,7 +123,7 @@ const probe=`
  const yards=state.buildings.filter(b=>b.threshingYard).map(b=>({key:buildingKey(b),food:b.productionAnnual?.rows.reduce((n,r)=>n+(r.resources.food||0),0)||0}));
  if(aid&&!engine.decode(saved).neighborWaterAid)throw Error("Lost water aid");
  if(filling&&!engine.decode(saved).fillWaterReserves)throw Error('Lost reserve switch');
- const result={filling,added,used,stock:reserve(),aid,neighborCouriers:helpers.size,yardOrders,yardCards,yards,harvestCard,start,end,access,finalAccess:network(),samples,missedPeak,repairs,speed,frames,seconds:(now-begin)/1000,fps:1000*frames/(now-begin),status,
+ const result={filling,added,used,stock:reserve(),aid,neighborCouriers:helpers.size,yardOrders,yardCards,yards,harvestCard,start,end,access,finalAccess:network(),samples,missedPeak,repairs,speed,frames,seconds:(now-begin)/1000,rafHz:1000*frames/(now-begin),fps:1000*profile.render.calls/(now-begin),effectiveSpeed:1000*(end.time-start.time)/((now-begin)*simulationRate(1)),profile,status,
  webgl:gl.getParameter(gl.VERSION),gpu:gpu&&gl.getParameter(gpu.UNMASKED_RENDERER_WEBGL),
  size:[gl.drawingBufferWidth,gl.drawingBufferHeight],contextLost:gl.isContextLost(),dialog:dialog.open&&modalKind,
  reload:engine.encode(engine.decode(saved))===saved};

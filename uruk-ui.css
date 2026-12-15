@@ -810,3 +810,93 @@ details[open]>summary.production-total span::after{content:' −'}
 .uruk-deepseek-settings small{color:#d4bfa0;line-height:1.35}
 
 html:lang(en) .uruk-menu .game3d-orbit::before {content:'Camera'}
+
+/* City overview — lapis, copper and linen. Keep the centre clear for play. */
+body.uruk-ui{--city-rim:#cba36c;--city-blue:#142c3c;--city-surface:linear-gradient(112deg,#18374bf5,#102636f7 55%,#172e3ff5),var(--uruk-stone)}
+.uruk-ui .topbar,.uruk-ui .uruk-dock{background:var(--city-surface);background-size:auto,460px;border-color:var(--city-rim);box-shadow:0 2px 14px #120e0b42}
+.uruk-ui .uruk-dock{border-top-width:2px;box-shadow:0 -3px 14px #120e0b42}
+.uruk-ui .uruk-dock>button{color:#fff3d8;gap:10px;border-radius:6px;border:1px solid #e4c59221;background:#ffffff05;font:500 15px/1.2 'Golos Text',sans-serif}
+.uruk-ui .uruk-dock>button:hover,.uruk-ui .uruk-dock>button[aria-expanded=true]{background:#29516a;border-color:#deb880}
+.uruk-ui .uruk-dock>button:first-child,.uruk-ui .uruk-dock .time-controls button.active{background:linear-gradient(#ffe1a2,#e3b46e);color:#21252a;border-color:#ffe6ae;box-shadow:inset 0 0 0 2px #71461f20}
+.uruk-ui .uruk-dock>button:first-child:hover{background:#ffdf9a}
+.uruk-ui .uruk-dock>button:first-child img{filter:brightness(.18)}
+.uruk-ui .uruk-dock .time-controls button{border-radius:5px;font-weight:600}
+.uruk-ui .uruk-dock .time-controls button:hover:not(.active){background:#ffffff18}
+.uruk-ui .uruk-dock #next-season{font-size:0}
+.uruk-ui .brandmark img{outline:1px solid #d5ac71;outline-offset:2px;border-radius:3px}
+.uruk-ui .uruk-header-clock #date,.uruk-ui .uruk-header-population small{color:#e6cfaa}
+.uruk-ui .uruk-god,.uruk-ui .map-buttons button,.uruk-ui .city-pulse{background:var(--city-surface);color:#fff1d2;border:1px solid #caa575b8;border-radius:7px;box-shadow:0 4px 12px #160e0933}
+.uruk-ui .uruk-god{top:16px;right:18px;padding:10px 15px}
+.uruk-ui .uruk-god small{color:#e8c993;font-size:9px}
+.uruk-ui .uruk-god-name{font-size:16px}
+.uruk-ui .map-buttons button:hover,.uruk-ui .uruk-god:hover{background:#254961}
+.uruk-ui .city-pulse{position:absolute;top:16px;left:18px;display:flex;z-index:5;overflow:hidden}
+.uruk-ui .city-pulse button{display:flex;gap:10px;align-items:center;text-align:left;background:transparent;border:0;color:#e3ceb0;padding:9px 16px;font-size:12px;line-height:1.35}
+.uruk-ui .city-pulse button+button{border-left:1px solid #caa57570}
+.uruk-ui .city-pulse strong{display:block;color:#ffefcf;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.city-pulse svg{width:24px;fill:none;stroke:#e9bc78;stroke-linecap:round;stroke-width:1.65}
+.city-pulse [data-pulse=water] svg{stroke:#8ad6ec}
+.uruk-ui .city-pulse button.urgent{background:#67372e;color:#ffe0cc}
+.city-pulse button.urgent svg{stroke:#ffa980}
+.uruk-ui .city-pulse button:hover{background:#37607a}
+.uruk-ui .city-pulse button:focus-visible{outline-offset:-3px}
+.uruk-ui .food-warnings{top:84px;left:18px}
+.uruk-ui:is(.photo-mode,.map-only,.relic-control-active,.uruk-resources-open) .city-pulse,.uruk-ui:not([data-uruk-panel=""]) .city-pulse,.world:has(#tile-detail:not([hidden])) .city-pulse{display:none}
+.uruk-ui .city-build-search{width:100%;margin:12px 0 0;padding:10px 12px;border:1px solid #bf9c68;border-radius:5px;background:#141f27;color:#fff4db;font-size:15px;min-height:42px}
+.city-build-search::placeholder{color:#cdbfa9}
+.uruk-ui .build-panel .searching .search-miss,.uruk-ui .searching [data-craft-tabs],.uruk-ui .build-panel:has(.searching) [data-uruk-build-category]{display:none!important}
+.uruk-ui .searching .accordion-buildings:has(.building-choice:not(.search-miss)){display:grid!important}
+.uruk-ui .searching .accordion-buildings:not(:has(.building-choice:not(.search-miss))){display:none!important}
+@media(min-width:651px){
+ .uruk-ui:not(.uruk-resources-open) .resourcebar #resources .resource{display:grid!important;grid-template-columns:auto auto;gap:2px 6px;padding:5px 8px;min-height:46px}
+ .uruk-ui:not(.uruk-resources-open) .resourcebar #resources .resource:not(:is([data-resource=food],[data-resource=clay],[data-resource=reed],[data-resource=wood],[data-resource=brick],[data-resource=faith],[data-resource=pottery])){display:none!important}
+ .uruk-ui:not(.uruk-resources-open) .resourcebar #resources .resource small{display:block;grid-column:1/-1;max-width:none;font:500 11px/1.2 'Golos Text',sans-serif;color:#e3cda9;text-align:center}
+ .uruk-ui:not(.uruk-resources-open) .resourcebar #resources .resource strong{font:600 16px/1.2 'Golos Text',sans-serif!important;color:#fff6e2}
+ .uruk-ui:not(.uruk-resources-open) .resourcebar #resources .resource-icon{color:#efc586}
+ .uruk-ui:not(.uruk-resources-open) .resourcebar #resources .resource-icon svg{width:19px;height:19px}
+ .uruk-ui:not(.uruk-resources-open) .resourcebar #resources{flex:1;justify-content:space-evenly}
+ .uruk-ui:not(.uruk-resources-open) .uruk-resource-toggle{width:auto;display:flex;gap:5px;align-items:center;border:1px solid #ebc99061;border-radius:5px;padding:4px 8px}
+ .uruk-ui:not(.uruk-resources-open) .uruk-resource-toggle:after{content:'Все';font-size:12px}
+ html:lang(en) .uruk-ui:not(.uruk-resources-open) .uruk-resource-toggle:after{content:'All'}
+}
+@media(max-width:850px){
+ .uruk-ui .uruk-dock>button{font-size:12px;gap:4px}
+ .uruk-ui .city-pulse{top:9px;left:9px}
+ .uruk-ui .city-pulse button{padding:6px 9px;gap:5px;font-size:11px}
+ .uruk-ui .city-pulse strong{font-size:13px}
+ .uruk-ui .city-pulse svg{width:18px}
+ .uruk-ui .food-warnings{top:65px;left:9px}
+ .uruk-ui .uruk-god{top:9px;right:9px;padding:9px;max-width:42vw}
+}
+@media(max-width:650px){
+ .uruk-ui .uruk-god>span{display:none}
+ .uruk-ui .uruk-god>img{width:22px;height:22px}
+ .uruk-ui .uruk-dock>button{padding:3px;font-size:11px;min-width:0}
+}
+.uruk-ui :is(#tile-detail,.build-panel,.uruk-menu,.story-panel,.miraclebar){border-radius:9px;background:linear-gradient(150deg,#1d394bee,#102433f5 68%),var(--uruk-stone);border-color:#c49c64;box-shadow:0 12px 32px #120e0b52}
+.uruk-ui #tile-detail .house-tabs button{min-height:37px;border-radius:5px}
+.uruk-ui #tile-detail .house-tabs [aria-selected=true]{background:#29516a;border-color:#76acc5}
+.uruk-ui #tile-detail [data-water-appeal]{background:#183c50;border:1px solid #61879980;border-radius:6px;padding:12px}
+.uruk-ui #tile-detail [data-water-appeal] h3{font-size:17px;line-height:1.35;color:#ffdfaa}
+.uruk-ui #tile-detail [data-water-appeal] p{font-size:13px;color:#f5e4c5}
+.uruk-ui #tile-detail label:has([data-water-organizer]){display:grid;gap:6px;margin:12px 0}
+.uruk-ui #tile-detail [data-water-organizer]{width:100%;max-width:100%;min-height:38px}
+.uruk-ui #tile-detail [data-water-project]{background:#ebc480;color:#172d39;border:1px solid #ffe4ae;border-radius:5px;min-height:40px;width:100%;font-weight:600}
+@media(min-width:1001px){
+ .uruk-ui:not(.uruk-resources-open) .resourcebar{right:235px}
+}
+@media(max-width:650px){
+ .uruk-ui:not(.uruk-resources-open) .resourcebar{background:#142c3c;border-bottom:1px solid #cba36c}
+}
+@media(max-width:650px){
+ .uruk-ui:not(.uruk-resources-open) .resourcebar #resources .resource-pinned{flex-wrap:wrap;justify-content:center;min-width:44px;max-width:58px;gap:0;padding:2px}
+ .uruk-ui:not(.uruk-resources-open) .resourcebar #resources .resource-icon{display:none}
+ .uruk-ui:not(.uruk-resources-open) .resourcebar #resources .resource-frame+.resource-frame{padding-left:4px!important}
+ .uruk-ui:not(.uruk-resources-open) .resourcebar #resources .resource-pinned small{display:block;width:100%;text-align:center;color:#e3cda9;font-size:10px!important;line-height:14px;max-width:none}
+ .uruk-ui:not(.uruk-resources-open) .resourcebar #resources .resource-pinned strong{font:600 13px/1.3 'Golos Text',sans-serif!important}
+ .uruk-ui:not(.uruk-resources-open) .resourcebar #resources .resource-pinned .resource-value{justify-content:center;width:100%}
+ .uruk-ui #tile-detail [data-water-appeal]{padding:9px}
+ .uruk-ui #tile-detail [data-water-appeal] p{font-size:12px;line-height:1.35;margin:6px 0}
+ .uruk-ui #tile-detail label:has([data-water-organizer]){margin:8px 0}
+ .uruk-ui #tile-detail [data-water-appeal] small{line-height:1.25}
+}

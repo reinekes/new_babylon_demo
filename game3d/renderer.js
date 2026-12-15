@@ -290,9 +290,11 @@ export class GameRenderer3D{
   return withTerrainElevationIndex(state,()=>{
    const changedState=state!==this.state,dt=this.lastTime===null?0:Math.max(0,Math.min(.25,(now-this.lastTime)/1000)),simDelta=this.lastSim===null?0:state.simTime-this.lastSim;this.lastTime=now;this.lastSim=state.simTime;this.state=state;this.selection=selection;if(changedState)this.resize();if(changedState&&foundingCameraTarget(state))this.home();
    const paused=options.paused??simDelta<=0,shadowMap=this.shadow.getShadowMap();
-   const largeCityView=state.citizens.length>=450&&this.camera.radius>=45;
+   // Reuse the matching light projection and shadow map between full city
+   // updates. Close-up inspections and camera moves keep immediate refresh.
+   const largeCityView=state.citizens.length>=450&&this.camera.radius>=(options.speed>=4 ? 30 : 45);
    const overviewCadence=(this.mapOverview||largeCityView)&&!this.photoMode&&this.scene.shadowsEnabled&&state.citizens.length>=300&&!state.funeral&&!state.festival&&!state.miracleCelebration;
-   this.refreshShadow=this.renderOverviewShadow?.(state,this.lightMode,this.camera,overviewCadence,paused,dt,largeCityView ? .25 : undefined,largeCityView ? .15 : 0)??true;
+   this.refreshShadow=this.renderOverviewShadow?.(state,this.lightMode,this.camera,overviewCadence,paused,dt,largeCityView ? .25 : undefined,largeCityView ? (options.speed>=4 ? .25 : .15) : 0)??true;
    if(shadowMap.refreshRate!==0)shadowMap.refreshRate=0;
    if(this.refreshShadow)shadowMap.resetRefreshCounter();
    const weather=weatherAt(state);
