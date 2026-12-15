@@ -4441,3 +4441,4 @@
 - 2026-12-16 · Reviewed [Abu Salabikh courtyards](https://people.bu.edu/chamley/HSFref/Ur2012CompanionArchANE.pdf#page=10) · the family gestures and game are artistic interpretations.
 - 2026-12-16 · Added parent and child counter play and seated basket work · existing residents only, no cargo or save changes.
 - 2026-12-16 · Moved the seat clear of the post · 363 tests passed and both scenes appeared at 4× in the 1,006-person WebGL city.
+- 2026-12-16 · Verified family-evenings-20261216 on Pages · 34.73 FPS at 4× with 1,006 residents, no new deaths and successful reload.
