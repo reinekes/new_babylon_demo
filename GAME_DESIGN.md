@@ -4437,3 +4437,4 @@
 - 2026-12-16 · Added 17 five-second films, free previews and a return effect · casting retains existing costs and skips automatic playback with reduced motion.
 - 2026-12-16 · Passed 306 targeted checks and Chrome playback on the 1,006-person save · all previews preserved the save, Cat spent 12 faith and returned to WebGL.
 - 2026-12-16 · Encoded and checked the 85-second reel and 17 individual clips · 1280 × 720, 24 FPS and AAC audio.
+- 2026-12-16 · Verified 4dd3040d on GitHub Pages · all four runtime files matched and the full reel decoded without errors.

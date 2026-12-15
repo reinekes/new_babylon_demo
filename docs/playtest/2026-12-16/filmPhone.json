@@ -1,0 +1,83 @@
+{
+  "checks": [
+    {
+      "id": "inannaProtection",
+      "button": false
+    },
+    {
+      "id": "relicAwakening",
+      "button": false
+    },
+    {
+      "id": "earthMemory",
+      "button": false
+    },
+    {
+      "id": "cat",
+      "button": true
+    },
+    {
+      "id": "rain",
+      "button": true
+    },
+    {
+      "id": "abundance",
+      "button": true
+    },
+    {
+      "id": "bless",
+      "button": true
+    },
+    {
+      "id": "fertility",
+      "button": true
+    },
+    {
+      "id": "richCatch",
+      "button": false
+    },
+    {
+      "id": "inspiration",
+      "button": true
+    },
+    {
+      "id": "haste",
+      "button": true
+    },
+    {
+      "id": "revelation",
+      "button": true
+    },
+    {
+      "id": "peace",
+      "button": true
+    },
+    {
+      "id": "sunlight",
+      "button": true
+    },
+    {
+      "id": "healing",
+      "button": true
+    },
+    {
+      "id": "stars",
+      "button": true
+    },
+    {
+      "id": "shaping",
+      "button": true
+    }
+  ],
+  "was": 106220.21726789621,
+  "faith": 106208.21726789621,
+  "available": [
+    "miracle-cat",
+    "miracle-abundance",
+    "miracle-revelation",
+    "miracle-stars"
+  ],
+  "cast": "cat",
+  "closed": true,
+  "contextLost": false
+}
