@@ -4428,3 +4428,7 @@
 - 2026-12-15 · Passed 259 rendering and landscape checks and Chrome wheel playback · same-size WebGL street samples measured 26.00 then 27.02 FPS.
 - 2026-12-15 · Replayed 120 simulation seconds with 1,006 residents · 35.35 FPS at 1440×623, 3.999×, no missed dinners or reload failure.
 - 2026-12-15 · Verified 9fbe2cd2 on GitHub Pages · all three runtime files matched and street replay evidence was recorded.
+- 2026-12-15 · Checked [Abu Salabikh courtyard houses](https://people.bu.edu/chamley/HSFref/Ur2012CompanionArchANE.pdf#page=10) · exact roof and yard furnishings are artistic choices.
+- 2026-12-15 · Added six stable level I courtyard layouts · all 178 houses share the original shell with three plaster finishes.
+- 2026-12-15 · Corrected two-sided plaster lighting and inspected both street views · upgraded mats and household inventory stay independent.
+- 2026-12-15 · Passed 287 tests and 120 simulation seconds in WebGL · 1,006 residents, 33.72 render FPS at 4×, no missed dinners, deaths or reload errors.

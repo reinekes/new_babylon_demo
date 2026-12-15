@@ -6,6 +6,8 @@ import {organicHousePoint,organicHouseVariant} from './field-shore.js';
 // Starter beehives are an artistic opening, not a reconstruction of a typical
 // third-millennium Sumerian house. Levels II/III use mudbrick courtyard masses.
 export const houseVisualKind=(b,state)=>!isStrictSumer(state)&&b.starterHut&&Number(b.level||1)===1?'hut':`courtyard-${Math.max(1,Math.min(3,b.level||1))}`;
+// Two layouts for each finish. Use the lot, never the current family or stock.
+export const courtLayout=b=>organicHouseVariant(b)*2+((Math.imul(b.x,2654435761)^Math.imul(b.y,2246822519))>>>31);
 export function createHouseArchitecture(B,scene,b,m,state,{furnishingsOnly=false}={}){
  const groups=new Map(),variant=organicHouseVariant(b),kind=houseVisualKind(b,state);let serial=0;
  const add=(mesh,mat,name)=>{mesh.material=mat||m.plaster;mesh.metadata={housePart:name};if(!groups.has(mesh.material))groups.set(mesh.material,[]);groups.get(mesh.material).push(mesh);return mesh;};
@@ -73,7 +75,63 @@ export function createHouseArchitecture(B,scene,b,m,state,{furnishingsOnly=false
  if(kind!=='hut'){
   const roof=furnishingsOnly?({'courtyard-1':2.175,'courtyard-2':2.42,'courtyard-3':3.98})[kind]:kind==='courtyard-3'?4.08:kind==='courtyard-2'?2.26:1.95;
   if(!furnishingsOnly)for(let i=0;i<3;i++)block('roof-reed-ends',(kind==='courtyard-3'?-1.7:-.6)+i*.43,roof-.17,kind==='courtyard-3'?-.51:kind==='courtyard-2'?-.68:-.04,.1,.1,.18,m.wood);
-  if(variant===1){
+  if(furnishingsOnly&&kind==='courtyard-1'){
+   // The catalogue's ladder lands on the east edge. Keep that strip and the
+   // central doorway clear. These props never count as installed household mats.
+   const layout=courtLayout(b);
+   const weave=(name,x,y,z,w,h,d)=>{
+    block(name,x,y,z,w,h,d,m.linen||m.reed);
+    for(const edge of [-1,1])block(name+'-border',x+edge*w*.38,y,z,.058,h+.012,d+.012,m.terracotta);
+   };
+   const stand=(x,z)=>{
+    block('court-bench',x,.26,z,.47,.4,.83,m.trim);
+    block('court-seat',x,.49,z,.55,.09,.92,m.reed);
+    jar('household-bowl',x,z+.19,.34,.535);
+   };
+   if(layout===0||layout===3){
+    const x=layout===0?-.73:.19;
+    canopy('terrace-shade',x,-.97,layout===0?1.95:1.55,1.35,3.54,roof);
+    weave('shade-valance',x,3.34,-.36,layout===0?1.81:1.41,.31,.04);
+    if(layout===3)weave('shade-screen',x,2.85,-1.56,1.41,1.22,.04);
+    else jar('terrace-vessel',.73,-1.32,.68,roof);
+   }else if(layout===1||layout===4){
+    const x=layout===1?-.61:-.95;
+    for(const end of [-1,1])pole('drying-frame',x+end*.79,-1.32,roof,1.14);
+    block('drying-rail',x,roof+1.09,-1.32,1.81,.08,.08,m.wood);
+    weave('drying-weave',x-.28,roof+.66,-1.32,.78,.92,.07);
+    if(layout===4)weave('short-weave',x+.43,roof+.84,-1.32,.45,.57,.07);
+    else jar('terrace-vessel',.65,-.67,.54,roof);
+   }else{
+    weave('terrace-weave',-.55,roof+.026,-.8,1.85,.05,1.02);
+    const pots=layout===2?[[-1.11,-.84,.49],[-.57,-.84,.68],[-.03,-.84,.4]]:[[-.98,-1.03,.62],[-.6,-.61,.4]];
+    for(const [x,z,size] of pots)jar('roof-drying-pot',x,z,size,roof+.058);
+   }
+   const clearSide=!(b.householdStock?.mat>=2);
+   if(layout===0||layout===4){
+    weave('yard-hanging',-1.58,.36,2.31,.63,.43,.045);
+    block('folded-edge',-1.58,.565,2.18,.63,.06,.32,m.linen||m.reed);
+    jar('court-planter',-1.29,1.91,.54,.06,true);
+   }
+   if(layout===1||layout===3){
+    if(clearSide)stand(1.37,.68);
+    weave('court-screen',-1.06,1.21,1.54,.65,.72,.035);
+   }
+   if(layout===2||layout===5){
+    // A low rack outside the doorway, against the short western wall.
+    for(const z of [.57,1.73])pole('rack-post',-1.79,z,.08,1.18);
+    block('rack-shelf',-1.65,1.18,1.15,.42,.085,1.32,m.wood);
+    jar('shelf-pot',-1.63,.88,.36,1.22,layout===2);
+    jar('shelf-bowl',-1.63,1.38,.26,1.22);
+   }
+   if(clearSide&&layout===4){
+    block('clay-bin',1.47,.37,.71,.51,.6,.73,m.trim);
+    block('bin-cover',1.47,.69,.71,.56,.07,.78,m.reed);
+   }
+   if(clearSide&&layout===5){
+    canopy('side-shelter',1.19,.97,1.03,1.17,1.64,.06);
+    block('work-table',1.39,.31,.8,.48,.5,.75,m.trim);
+   }
+  }else if(variant===1){
    const upperCourt=furnishingsOnly&&kind!=='courtyard-1';
    const benchX=upperCourt?-1.67:furnishingsOnly?1.25:1.86,benchZ=upperCourt?1.77:furnishingsOnly ? .57 : 1.65;
    block('courtyard-storage-bench',benchX,.25,benchZ,.45,.5,.7,m.trim);

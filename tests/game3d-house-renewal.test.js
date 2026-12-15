@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {createHouseArchitecture,houseVisualKind} from '../game3d/house-architecture.js';
+import {createHouseArchitecture,houseVisualKind,courtLayout} from '../game3d/house-architecture.js';
 import {gameBuildingSignature} from '../game3d/buildings.js';
 const sandbox={module:{exports:{}},console,setTimeout,clearTimeout,performance,self:{}};
 vm.runInNewContext(readFileSync(new URL('../assets/vendor/babylon-9.31.0.js',import.meta.url),'utf8'),sandbox);
@@ -19,4 +19,37 @@ test('rounded hut has multiple shrinking shell rings, real open entrance and out
 });
 test('ordinary level I has a modest mudbrick courtyard and variants add physical details',()=>{
  const t=setup();try{const shapes=[];for(const x of [0,1,7]){const meshes=createHouseArchitecture(B,t.scene,{type:'house',level:1,x,y:0},t.m),parts=meshes.flatMap(m=>m.metadata.houseParts);assert.ok(parts.includes('modest-back-room'));assert.ok(parts.includes('modest-entrance-shade'));assert.ok(!parts.includes('terrace-upper-room'));shapes.push(meshes.reduce((n,m)=>n+m.getTotalVertices(),0));}assert.ok(new Set(shapes).size>1,'variants change furnishings/geometry, not merely color');}finally{t.dispose();}
+});
+
+test('six courtyard layouts use stable template keys, stay on the lot and keep mat upgrades distinct',()=>{
+ const t=setup(),lots=new Map(),signatures=new Set(),styles=new Set();
+ try{
+  for(let x=0;x<18;x++)for(let y=0;y<18;y++){
+   const home={type:'house',x,y,level:1};
+   lots.set(courtLayout(home),home);
+  }
+  assert.equal(lots.size,6);
+  for(const [layout,b] of lots){
+   const snapshot=JSON.stringify(b);
+   signatures.add(gameBuildingSignature(b));
+   const parts=home=>{
+    const meshes=createHouseArchitecture(B,t.scene,home,t.m,undefined,{furnishingsOnly:true});
+    for(const mesh of meshes){
+     const {minimum,maximum}=mesh.getBoundingInfo().boundingBox;
+     for(const axis of ['x','z'])assert.ok(minimum[axis]>=-3&&maximum[axis]<=3);
+    }
+    return meshes.flatMap(mesh=>mesh.metadata.houseParts).sort();
+   };
+   const details=parts(b);
+   styles.add(details.join('|'));
+   assert.ok(!details.includes('installed-mat'));
+   assert.equal(JSON.stringify(b),snapshot);
+   const supplied={...b,householdStock:{mat:2},rotation:3};
+   assert.equal(courtLayout(supplied),layout);
+   assert.ok(parts(supplied).includes('installed-reed-awning'));
+   assert.notEqual(gameBuildingSignature(b),gameBuildingSignature(supplied));
+  }
+  assert.equal(styles.size,6);
+  assert.equal(signatures.size,6);
+ }finally{t.dispose();}
 });

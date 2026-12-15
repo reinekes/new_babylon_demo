@@ -23,7 +23,7 @@ import {sheepfoldGateSide} from '../sheepfold-layout.js';
 import {createWatchHouseFire} from './watch-house-fire.js';
 import {createGateTorches,createImportedFortification,createSumerWatchTorches} from './fortification-models.js';
 import {createArchitecture} from './architecture.js';
-import {createHouseArchitecture,houseVisualKind} from './house-architecture.js';
+import {createHouseArchitecture,houseVisualKind,courtLayout} from './house-architecture.js';
 import {fieldBorderSignature,bankFieldLayout,clippedFieldGeometry,organicHousePoint,organicHouseVariant} from './field-shore.js';
 import {constructionProgress} from '../construction.js';
 import {buildingKey,capacityOf} from '../definitions.js';
@@ -49,7 +49,7 @@ export function gameBuildingSignature(b,state,shoreContext,fieldPatch=b.type==='
  const quarry=b.type==='clay'||b.type==='quarry'?`${b.x},${b.y},${rotationOf(b)}:${extractionSources(state,b).map(p=>p.x+','+p.y).join('/')}`:'';
  const crop=b.type==='field'&&withCrop?districtCropVisual(b).signature+':'+(usesBarleyCards(b)?fieldCropKind(b):'sprouts'):'bed';
  const field=b.type==='field'?`${rotationOf(b)}:${crop}:${fieldPatch?.signature||''}:${fieldBorderSignature(b,state,shoreContext?.occupied)}`:'';
- return [isStrictSumer(state)?'sumer-iii-v1':'legacy-v1',workstationBuilding(b,state,stationContext).workCorner?.join(',')||'',b.campSalvage?`reed-camp-salvage-${Number(b.campSalvage.reed>0)}`:b.reedCamp?'reed-camp':b.type,b.footprint||1,isExtractionCourt(b)?Object.values(extractionWorkArea(b,state)).join(','):'',Number(!!b.commonMeals),tier(b),b.construction?.kind||'complete',b.construction?.target||'',progress(b),field,quarry,b.type==='bridge'||b.type==='field'?`${b.x},${b.y}`:'',b.type==='field'||b.type==='bridge'?JSON.stringify([state?.world?.river,state?.world?.lakes||[]]):'',isHouse(b)?`${houseVisualKind(b,state)}:${organicHouseVariant(b)}:${Math.floor(b.householdStock?.mat||0)}:${Number(blessingCupAt(state,b))}`:'',foundationSignature(b,state,shoreContext),b.type==='sheepfold'?sheepfoldGateSide(b,state):'',leveeSignature(b,state,shoreContext),fortificationSignature(b,state),cultSign(state,b).map(mark=>mark.id).join(',')].join('|');
+ return [isStrictSumer(state)?'sumer-iii-v1':'legacy-v1',workstationBuilding(b,state,stationContext).workCorner?.join(',')||'',b.campSalvage?`reed-camp-salvage-${Number(b.campSalvage.reed>0)}`:b.reedCamp?'reed-camp':b.type,b.footprint||1,isExtractionCourt(b)?Object.values(extractionWorkArea(b,state)).join(','):'',Number(!!b.commonMeals),tier(b),b.construction?.kind||'complete',b.construction?.target||'',progress(b),field,quarry,b.type==='bridge'||b.type==='field'?`${b.x},${b.y}`:'',b.type==='field'||b.type==='bridge'?JSON.stringify([state?.world?.river,state?.world?.lakes||[]]):'',isHouse(b)?`${houseVisualKind(b,state)}:${houseVisualKind(b,state)==='courtyard-1'?courtLayout(b):organicHouseVariant(b)}:${Math.floor(b.householdStock?.mat||0)}:${Number(blessingCupAt(state,b))}`:'',foundationSignature(b,state,shoreContext),b.type==='sheepfold'?sheepfoldGateSide(b,state):'',leveeSignature(b,state,shoreContext),fortificationSignature(b,state),cultSign(state,b).map(mark=>mark.id).join(',')].join('|');
 }
 
 // glTF's handedness conversion is a reflected root. MergeMeshes bakes its negative
@@ -115,6 +115,7 @@ export async function createGameBuildings(B,scene,materials,options={}){
  let lampSources;
  const trim=finish('plaster-trim','#d9c4a1',materials.plaster);
  const houseFinishes=[1,2,3].map(level=>['#dfc8a1','#cab18c','#ead6b5'].map((color,variant)=>finish(`house-${level}-finish-${variant}`,color,materials.plaster)));
+ const courtyardFinishes=new Map();
  const homeShade=finish('home-interior-shadow','#100c08');
  const homePlasters=houseFinishes.map((variants,level)=>variants.map((base,variant)=>{const mat=finish(`home-plaster-${level+1}-${variant}`,['#ceb18a','#d8c29e','#e0cdaa'][variant],materials.plaster);mat.albedoTexture=null;mat.albedoColor=mat.albedoColor.toLinearSpace();return mat;}));
  const materialSet={...materials,raw,fired,shade,trim,warm};
@@ -185,6 +186,17 @@ export async function createGameBuildings(B,scene,materials,options={}){
    for(const source of houseAsset||[]){
     const mesh=source.clone('game-house-earth-'+(houseVisualKind(b,state)==='hut'?'hut':tier(b))+'-'+source.material.name,root,true);
     mesh.position.y=.018;
+    if(houseVisualKind(b,state)==='courtyard-1'&&source.material.name==='Straw-tempered mud plaster'){
+     const variant=organicHouseVariant(b);
+     if(!courtyardFinishes.has(variant)){
+      // Retain glTF two-sided lighting, tangent space and authored surface maps.
+      const mat=source.material.clone('courtyard-plaster-'+variant);
+      ownedMaterials.push(mat);
+      mat.albedoColor=new B.Color3(...[[1.28,1.2,1.04],[1.04,.78,.64],[.9,.94,.97]][variant]);
+      courtyardFinishes.set(variant,mat);
+     }
+     mesh.material=courtyardFinishes.get(variant);
+    }
     mesh.overrideMaterialSideOrientation=source.overrideMaterialSideOrientation;
     sources.push(mesh);
    }
