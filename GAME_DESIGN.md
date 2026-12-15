@@ -4413,3 +4413,4 @@
 - 2026-12-15 · Fixed missing water project names · Organizers and helpers use resident display names.
 - 2026-12-15 · Reused stable large-city shadows and corrected speed measurement · Count scene draws separately from animation callbacks and normalize by the 0.6 base rate.
 - 2026-12-15 · Passed 2,561 tests and one WebGL year · Overview 40.19 FPS at 3.95×, narrow household view 19.86 FPS.
+- 2026-12-15 · Verified c0baa0b7 on GitHub Pages · All six runtime files matched and narrow-view performance remains open.

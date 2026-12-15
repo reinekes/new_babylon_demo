@@ -1,8 +1,10 @@
 # New Babylon development roadmap
 
-14 December 2026 · Progress and proposed milestones
+15 December 2026 · Progress and proposed milestones
 
 A player should be able to follow a missing dinner from an empty household pantry back to a delayed delivery, a blunt sickle or a flooded field. The first two milestones give players the evidence and tools to act. Later milestones make those decisions visible in the streets and memorable across generations.
+
+The [city overview](reports/2026-12-15-city-pulse.md) links dinner and thirst to household actions. The report corrects earlier speed measurements. A full year averaged 40.19 render FPS at 3.95×. Household zoom still needs work.
 
 ## 1. Abundance
 

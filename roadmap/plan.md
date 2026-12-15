@@ -69,12 +69,14 @@ sources: roadmap/reports/2026-12-04-camera-orbit.md; roadmap/reports/2026-12-04-
 Test crowded streets and moves between districts with the HUD and autosave active at 4×.
 
 ### Evidence
+[City overview and corrected speed measurements](reports/2026-12-15-city-pulse.md) recorded 40.19 render FPS at 3.95× over one year with 1,006 starting residents. The narrow household view averaged 19.86 FPS.
+
 One-minute orbit and stationary runs averaged 43.10 and 45.02 FPS at 500 residents and 260 buildings, then 31.22 and 34.14 at 1,004 and 520. The 3D worker starts at 500. Distant residents move between steps. [Camera runs](reports/2026-12-04-camera-orbit.md).
 
 Earlier tests covered [commands, saving and switching cities](reports/2026-12-04-worker-commands.md), [90 worker comparisons](reports/2026-12-04-evening-experiments.md), [evening frames](reports/2026-12-04-evening-city.md), [live versus playback](reports/2026-12-04-city-playback.md) and [92 freight operations](reports/2026-12-04-porter-assignments.md).
 
 ### Next step
-Investigate full WebGL updates. Frame time p95 was 82.2 ms in orbit and 77.5 ms at rest.
+Profile actor updates at household zoom and repeat camera moves with the new render counter. Frame time p95 was 82.2 ms in orbit and 77.5 ms at rest.
 
 ### Acceptance criteria
 Repeat both moves twice at 30 FPS or better with about 2.4 game seconds per real second. Check long frames, resident selection, assignments and freight.
