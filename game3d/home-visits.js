@@ -32,7 +32,7 @@ function layoutFor(kind,catalogue){
   benchHeight=earth?.105:.075;
  }else if(kind===1){
   gate=-.27;door=point(earth?-.23:-.58,earth?-.13:-.12);
-  bench=point(earth?-1.46:-1.45,earth?1.50:1.60,ground);benchYaw=Math.PI/2;benchHeight=earth?.38:.45;
+  bench=point(earth?-1.43:-1.45,earth?.91:1.60,ground);benchYaw=Math.PI/2;benchHeight=earth?.38:.45;
   const deck=earth?2.175:1.965,z=earth?-.78:-1.18;
   roof=[point(gate,2.70),point(2.57,2.70),point(2.56,z),point(earth?2.46:2.30,z),point(earth?1.93:1.96,z,deck+.18),point(1.39,z,deck),point(.56,-.98,deck)];
  }else if(kind===2){
@@ -51,6 +51,12 @@ function layoutFor(kind,catalogue){
  const inner=point(door.x,door.z-.48,ground),court=point(door.x,Math.min(1.06,door.z+1.32),ground);
  const sill=point(door.x,door.z+.46,earth?.14:ground),benchWay=[inner,door,sill,court,point(bench.x+Math.sin(benchYaw)*.40,bench.z+Math.cos(benchYaw)*.40,ground),bench];
  const result={gate:point(gate,2.74),inner,door,sill,court,bench:benchWay,benchYaw,benchHeight,roof:roof.length?[inner,door,sill,court,...roof]:null,ground};
+ if(kind===1){
+  // The child sits on the west edge of the mat, facing the adult on the bench.
+  result.covered=earth;
+  result.companions=[benchWay,
+   [inner,door,sill,court,point(-.43,1.15,ground+.025)]];
+ }
  layouts.set(key,result);return result;
 }
 // Route lengths are metres. Walks and ladder climbs use the travel clock,
@@ -127,11 +133,11 @@ function followVisit(out,back,elapsed,hold,seat){
  if(t<back.duration)return {...follow(back,t),stage:'in',returnPoints:back.points.slice(Math.max(1,back.ends.findIndex(end=>end>=t)))};
  return null;
 }
-function visitAt(l,clock,b,id,drySince,s,secondsPerHour){
+function visitAt(l,clock,b,id,drySince,s,secondsPerHour,wet){
  const offset=houseOffset(b),cycle=Math.floor((clock+offset)/117),elapsed=clock+offset-cycle*117,start=(s.simTime||0)-elapsed*DAY_SECONDS/(24*secondsPerHour);
  const startHour=workHourAt(start),endHour=b.type==='communalHouse'?communalDusk:19;
  if(startHour<6.15||startHour>=endHour||clock-elapsed<drySince||!canDepartForWork(undefined,id,start,s)||(startHour-residentDepartureHour(undefined,id,s))*secondsPerHour<morningWindow)return null;
- const roof=!!l.roof&&((cycle+id+b.x+b.y)&1)===1,{out,back}=excursion(l,roof),available=(endHour-startHour)*secondsPerHour-out.duration-back.duration;
+ const roof=!wet&&!!l.roof&&((cycle+id+b.x+b.y)&1)===1,{out,back}=excursion(l,roof),available=(endHour-startHour)*secondsPerHour-out.duration-back.duration;
  const hold=Math.min(7+(hash(id+cycle)%6),available);
  if(hold<2)return null;
  return followVisit(out,back,elapsed,hold,{yaw:roof?.12:l.benchYaw,stage:roof?'roof':l.roof?'bench':'mat',seatHeight:roof?.13:l.benchHeight-out.points.at(-1).height+.085});
@@ -181,7 +187,41 @@ function socialRoute(layout,index){
 function eveningVisit(layout,slot,clock){
  const {out,back}=socialRoute(layout,slot.index),roof=slot.index===2;
  const hold=slot.finish-slot.start-out.duration-back.duration;
- return followVisit(out,back,clock-slot.start,hold,{stage:roof?'roof':'bench',yaw:roof?.40:layout.benchYaw+(slot.index===0?.76:-.76),seatHeight:roof?.13:layout.benchHeight-out.points.at(-1).height+.085,companion:roof?undefined:slot.index});
+ if(slot.family&&slot.index===1)return followVisit(out,back,clock-slot.start,hold,{stage:'mat',yaw:-Math.PI/2,seatHeight:.11,companion:1,activity:'counters'});
+ return followVisit(out,back,clock-slot.start,hold,{stage:roof?'roof':'bench',yaw:slot.family?layout.benchYaw:roof?.40:layout.benchYaw+(slot.index===0?.76:-.76),seatHeight:roof?.13:layout.benchHeight-out.points.at(-1).height+.085,companion:roof?undefined:slot.index});
+}
+// One shared outing per home after dinner. Never borrow a participant from
+// the simulated evening game, a delivery or a household with an infant to tend.
+function familyOutings(s,homes,shown,transits,carers,evenings,social,layoutOf,clock,hour,secondsPerHour,drySince,reset,wet){
+ const day=Math.floor(((s.simTime||0)+DAY_SECONDS/3)/DAY_SECONDS);
+ const eligible=new Map();
+ for(const c of s.citizens){
+  if(!homePhase(c.phase)||ineligible(c)||loaded(c)||c.guardPost||c.recovering||c.health<65||c.hunger>=25||c.thirst>=30||
+    c.diningUntil>s.simTime||c.waterTrip||c.pantryTrip||c.districtJob||c.tradeJob||c.saleJob||
+    shown.has(c.id)||transits.has(c.id)||carers.get(c.home)?.carer===c.id)continue;
+  const b=homes.get(c.home);
+  if(!b||kindOf(b,s)!==1||b.floodDamage||wet&&!layoutOf(b).covered||b.eveningGame?.players?.includes(c.id)&&['playing','waiting'].includes(b.eveningGame.status))continue;
+  eligible.set(c.id,c);
+ }
+ for(const child of eligible.values()){
+  if(child.age<4||child.age>12||!child.parents?.length)continue;
+  const key=child.home,b=homes.get(key);
+  let group=evenings.get(key);
+  if(group?.day===day){
+   if(group.slots.size&&[...group.slots.keys()].every(id=>eligible.get(id)?.home===key))social.set(key,group);
+   else group.slots.clear();
+   continue;
+  }
+  const parent=child.parents.map(id=>eligible.get(id)).find(p=>p?.home===key&&p.age>=16);
+  if(!parent)continue;
+  const offset=hash(child.id+day)%9/10;
+  const start=Math.max(layoutOf(b).covered?-Infinity:drySince,clock-(hour-21-offset)*secondsPerHour,reset?-Infinity:clock);
+  const finish=Math.min(start+10,clock+(23.98-hour)*secondsPerHour);
+  const route=socialRoute(layoutOf(b),0);
+  if(finish-start<route.out.duration+route.back.duration+1.6)continue;
+  const slots=new Map([[parent.id,{index:0,start,finish,family:true}],[child.id,{index:1,start:start+.85,finish:finish-.85,family:true}]]);
+  group={day,slots};evenings.set(key,group);social.set(key,group);
+ }
 }
 export function createHomeVisits(homeAsset=()=>true,homePlatform=()=>null){
  let previous=new Map(),transits=new Map(),seats=new Map(),evenings=new Map(),lastState=null,lastClock=-Infinity,wasWet=false,drySince=-Infinity,wetSince=-Infinity;
@@ -223,11 +263,12 @@ export function createHomeVisits(homeAsset=()=>true,homePlatform=()=>null){
   let carers=morning?homeCaregivers(residents):null;
   // On short days, leave enough time for the round trip to the communal roof.
   const gatheringOpens=secondsPerHour<hourSeconds?communalDusk-1.5:communalDusk;
-  if(!wet&&hour>=gatheringOpens&&hour<communalClose&&(!s.funeral||s.funeral.scope==='family')){
+  if(hour>=gatheringOpens&&hour<communalClose&&(!s.funeral||s.funeral.scope==='family')){
    const dusk=clock-(hour-communalDusk)*secondsPerHour;
    const day=Math.floor(((s.simTime||0)+DAY_SECONDS/3)/DAY_SECONDS);
    for(const [key,b] of homes){
     if(b.type!=='communalHouse')continue;
+    if(wet){evenings.delete(key);continue;}
     let group=evenings.get(key);
     if(!group||group.day!==day){group={day,slots:new Map()};evenings.set(key,group);}
     social.set(key,group);
@@ -256,9 +297,14 @@ export function createHomeVisits(homeAsset=()=>true,homePlatform=()=>null){
      }
     }
    }
+   if(hour>=21&&!s.funeral&&!s.festival&&!s.event&&!s.miracleCelebration){
+    carers??=homeCaregivers(residents);
+    familyOutings(s,homes,shown,transits,carers,evenings,social,houseLayout,clock,hour,secondsPerHour,drySince,reset,wet);
+   }
   }else evenings.clear();
   for(const c of residents){
    const b=homes.get(c.home),real=shown.get(c.id),prior=previous.get(c.id),wasHome=prior?.home===c.home&&homePhase(prior.phase);
+   if(real?.carrying&&prior?.p?.family){transits.delete(c.id);continue;}
    if(b&&real?.playing&&!ineligible(c)){next.set(c.id,{home:c.home,phase:'playing',port:{x:real.x,y:real.y}});transits.delete(c.id);continue;}
    if(!b||ineligible(c)||real&&(real.eventContact||real.miracleContact||real.funeralContact||real.festivalContact||real.peaceRelief||real.phase==='copyingLaw')||s.funeral?.scope==='city'){transits.delete(c.id);continue;}
    const atHome=homePhase(c.phase),given=transits.get(c.id);
@@ -268,7 +314,8 @@ export function createHomeVisits(homeAsset=()=>true,homePlatform=()=>null){
    if(!atHome&&!wasHome&&!given){if(returning(c.phase))next.set(c.id,{home:c.home,phase:c.phase,parcel:real?.carrying?{...real.cargo}:null});continue;}
    let transit=given,p;
    let indoorsUntil=prior?.indoorsUntil||0;
-   if((wet&&!prior?.p?.sheltered||prior?.p?.morning&&!canStepOut)&&atHome&&prior?.p&&!given&&prior.p.returnPoints?.length){
+   const slot=social.get(c.home)?.slots.get(c.id);
+   if((prior?.p?.family&&!slot||wet&&!prior?.p?.sheltered||prior?.p?.morning&&!canStepOut)&&atHome&&prior?.p&&!given&&prior.p.returnPoints?.length){
     const route=track([prior.p,...prior.p.returnPoints]);
     transit={route,start:clock,entry:true,home:c.home};transits.set(c.id,transit);
    }else if(atHome&&(returning(prior?.phase)||prior?.phase==='playing')&&prior.home===c.home){
@@ -297,19 +344,29 @@ export function createHomeVisits(homeAsset=()=>true,homePlatform=()=>null){
     }
     if(!p){transits.delete(c.id);if(transit.entry)transit=null;}
    }else if(atHome&&!real&&!loaded(c)){
-    const slot=social.get(c.home)?.slots.get(c.id);
     if(morning&&canStepOut&&clock>=indoorsUntil){
      const elapsed=(hour-residentDepartureHour(undefined,c.id,s))*secondsPerHour;
      const sheltered=wet||prior?.p?.sheltered;
      if(elapsed>=0&&elapsed<morningWindow&&(prior?.p?.sheltered||clock-elapsed>=(wet?wetSince:drySince)))p=morningVisit(houseLayout(b),c.id,elapsed,sheltered);
     }
-    if(slot)p=eveningVisit(houseLayout(b),slot,clock);
-    else if(!p&&!wet&&canStepOut&&clock>=indoorsUntil&&seats.get(c.home)?.id===c.id)p=visitAt(houseLayout(b),clock,b,c.id,drySince,s,secondsPerHour);
+    if(slot){
+     p=eveningVisit(houseLayout(b),slot,clock);
+     if(p&&slot.family){p.family=true;p.sheltered=houseLayout(b).covered;}
+    }
+    else if(!p&&canStepOut&&clock>=indoorsUntil&&seats.get(c.home)?.id===c.id){
+     const layout=houseLayout(b);
+     if(!wet||layout.covered){
+      p=visitAt(layout,clock,b,c.id,wet?wetSince:drySince,s,secondsPerHour,wet);
+      if(p&&wet)p.sheltered=true;
+     }
+    }
    }
    if(atHome||returning(c.phase)||p)next.set(c.id,{phase:c.phase,home:c.home,port:{x:c.x,y:c.y},indoorsUntil,p});
    if(!p)continue;
+   if(p.stage==='bench'&&p.companion===undefined&&b.type==='house'&&
+     (['weaver','tailor','basketry'].includes(c.calling)||c.id%2===0))p.activity='weave';
    const platform=homePlatform(b),at=world(b,p),parcel=transit?.entry&&transit.parcel,view={...(real||c),...at,...(parcel?{cargo:parcel}:{}),kind:'person',walking:p.walking,playing:false,carrying:!!(parcel||real?.carrying||loaded(c)),activity:null,
-    homeVisit:{house:c.home,depth:b.x+b.y+.012,stage:p.stage,...(p.morning?{morning:true}:{}),height:p.height,deck:platform&&Math.max(Math.abs(p.x),Math.abs(p.z))<=platform.half?platform.lift:undefined,yaw:p.yaw+quarter(b),climbing:!!p.climbing,seatHeight:p.seatHeight,companion:p.companion}};
+    homeVisit:{house:c.home,depth:b.x+b.y+.012,stage:p.stage,...(p.morning?{morning:true}:{}),height:p.height,deck:platform&&Math.max(Math.abs(p.x),Math.abs(p.z))<=platform.half?platform.lift:undefined,yaw:p.yaw+quarter(b),climbing:!!p.climbing,seatHeight:p.seatHeight,companion:p.companion,...(p.activity?{activity:p.activity}:{}),...(p.family?{family:true}:{})}};
    shown.set(c.id,view);
   }
   for(const id of transits.keys())if(!next.has(id))transits.delete(id);

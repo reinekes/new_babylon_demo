@@ -289,3 +289,61 @@ test('the short day keeps metre-per-second doorway travel and leaves time to rea
  }
  assert.ok(conversations>8&&roof);
 });
+
+test('a real parent and child share a covered court, then yield to a delivery',()=>{
+ const s=city(),adult=s.citizens[0],view=createHomeVisits();
+ const child={...adult,id:11,age:8,parents:[adult.id]};
+ s.citizens.push(child,{...child,id:12,parents:[99]});
+ let shared=false;
+ for(let t=260;t<310;t+=.1){
+  s.simTime=t*simulationSecondsPerVisitSecond;
+  const snapshot=JSON.stringify(s),people=view(s,[],'rain');
+  assert.equal(JSON.stringify(s),snapshot);
+  const player=people.find(c=>c.homeVisit?.activity==='counters');
+  if(!player)continue;
+  const parent=people.find(c=>c.id===adult.id);
+  if(parent?.homeVisit.stage!=='bench')continue;
+  assert.equal(player.id,child.id);
+  assert.equal(people.length,2);
+  assert.ok(distance(player,parent)>.8);
+  assert.notEqual(player.homeVisit.speaking,parent.homeVisit.speaking);
+  assert.deepEqual(view(s,[],'rain'),people);
+  adult.cargo={food:1};
+  const real={...adult,carrying:true};
+  const interrupted=view(s,[real],'rain');
+  assert.equal(interrupted.find(p=>p.id===adult.id),real);
+  assert.equal(interrupted.find(p=>p.id===child.id)?.homeVisit.stage,'enter');
+  shared=true;break;
+ }
+ assert.ok(shared);
+});
+
+test('illness, outside duties, active games and missing shelter prevent a family outing',()=>{
+ for(const condition of ['ill','cargo','away','game','fallback']){
+  const s=city(),adult=s.citizens[0],view=createHomeVisits(()=>condition!=='fallback');
+  const child={...adult,id:11,age:8,parents:[7]};
+  s.citizens.push(child);
+  if(condition==='ill')child.health=50;
+  if(condition==='cargo')adult.cargo={food:2};
+  if(condition==='away')adult.phase='working';
+  if(condition==='game')s.buildings[0].eveningGame={players:[7,99],status:'playing'};
+  for(let t=260;t<310;t+=.5){
+   s.simTime=t*simulationSecondsPerVisitSecond;
+   assert.ok(!view(s,[],'rain').some(c=>c.homeVisit?.family),condition);
+  }
+ }
+});
+
+test('an idle craftsperson can weave on the bench without receiving inventory',()=>{
+ const s=city(),view=createHomeVisits();s.citizens[0].calling='weaver';
+ for(let t=0;t<1000;t+=.5){
+  const [actor]=seen(s,view,t);
+  if(actor?.homeVisit?.activity==='weave'){
+   assert.equal(actor.homeVisit.stage,'bench');
+   assert.equal(actor.carrying,false);
+   assert.deepEqual(s.citizens[0].cargo,{});
+   return;
+  }
+ }
+ assert.fail('no bench visit');
+});

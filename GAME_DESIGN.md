@@ -4438,3 +4438,6 @@
 - 2026-12-16 · Passed 306 targeted checks and Chrome playback on the 1,006-person save · all previews preserved the save, Cat spent 12 faith and returned to WebGL.
 - 2026-12-16 · Encoded and checked the 85-second reel and 17 individual clips · 1280 × 720, 24 FPS and AAC audio.
 - 2026-12-16 · Verified 4dd3040d on GitHub Pages · all four runtime files matched and the full reel decoded without errors.
+- 2026-12-16 · Reviewed [Abu Salabikh courtyards](https://people.bu.edu/chamley/HSFref/Ur2012CompanionArchANE.pdf#page=10) · the family gestures and game are artistic interpretations.
+- 2026-12-16 · Added parent and child counter play and seated basket work · existing residents only, no cargo or save changes.
+- 2026-12-16 · Moved the seat clear of the post · 363 tests passed and both scenes appeared at 4× in the 1,006-person WebGL city.

@@ -460,8 +460,17 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
   const fromHunt=!!source&&buildingTypes.get(source)==='hunting';
   const activity=c.activity?.task;
   const goods=c.carrying?Object.entries(c.cargo||{}).filter(([,n])=>n>0):[],key=goods.map(([k,n])=>`${k}:${n}`).sort().join('|')+`:${a.look?.work||''}:${!!c.relic}:${c.relicId||''}:${activity==='haul-game'||activity==='dress-game'?activity:''}:${!!fromHunt}:${fromRack}:${c.freightCart||''}`;
-  if(a.cargoKey===key)return;a.cargoKey=key;prune(a.load);for(const m of a.load.getChildMeshes())m.dispose();
+  const weaving=c.homeVisit?.activity==='weave'&&!c.carrying;
+  const displayKey=weaving?'home-weave':key;
+  if(a.cargoKey===displayKey)return;a.cargoKey=displayKey;prune(a.load);for(const m of a.load.getChildMeshes())m.dispose();
   a.towLine=null;
+  if(weaving){
+   // A lap-sized prop belongs to the rig, never the household inventory.
+   a.load.position.set(0,c.homeVisit.seatHeight/a.root.scaling.y+.10,.33);
+   const basket=catchBasket(B,scene,willow);
+   basket.parent=a.load;basket.scaling.setAll(.59);meshes.push(basket);
+   return;
+  }
   if(c.freightCart){
    const resource=goods[0]?.[0];
    a.load.position.set(0,.63,1.23);
@@ -677,11 +686,12 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
   a.plough=plough;
   a.paused=paused;
   if(!paused)a.unloadTime=a.pose==='unload'?Math.min(1,(a.unloadTime||0)+dt*speed):0;
-  if(!paused||!a.hasModelPose){
-   const playing=c.playing&&c.age<16,keepsake=a.pose==='peaceRelief'&&c.peaceKeepsake;
+  if(!paused||!a.hasModelPose||a.homePoseChanged){
+   const counters=c.homeVisit?.activity==='counters';
+   const playing=(c.playing||counters)&&c.age<16,keepsake=a.pose==='peaceRelief'&&c.peaceKeepsake;
    if(a.playProps){a.playProps.setEnabled(!!playing);a.playBoard.setEnabled(!!playing&&!c.walking);}
    if(keepsake&&!a.playAnimal){a.playAnimal=clayAnimal(a.root.name,a.hands.r||a.root,'peace');if(!a.hands.r)a.playAnimal.position.set(.25,.05,.3);}
-   a.playAnimal?.setEnabled(!!(playing||keepsake));
+   a.playAnimal?.setEnabled(!!(playing&&!counters||keepsake));
   }
   if(a.tool&&carryingTaper)workerTool(a,'kiln-taper');
   else if(a.tool&&(plough||a.cart))workerTool(a,null);
@@ -761,8 +771,18 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
     const floor=a.c.homeVisit.stage!=='bench',height=a.c.homeVisit.seatHeight/a.root.scaling.y+(floor?.13:.11);
     const gesture=a.c.homeVisit.speaking?(reducedMotion?.11:.19+.11*Math.sin(a.time*3.4)):0;
     const left=a.c.homeVisit.companion===1?gesture:0,right=gesture-left;
-    poseArm(a,'l',vec(-(floor?.31:.19)-left*.35,height+left,.32+left*.5));
-    poseArm(a,'r',vec((floor?.31:.19)+right*.35,height+right,.32+right*.5));
+    if(a.c.homeVisit.activity==='counters'){
+     const reach=reducedMotion?0:(1+Math.sin(a.time*3.1))*.5;
+     poseArm(a,'l',vec(-.22,height,.26));
+     poseArm(a,'r',vec(.14-.11*reach,height*(1-reach)+.09*reach,.27+.16*reach));
+    }else if(a.c.homeVisit.activity==='weave'){
+     const stitch=reducedMotion?0:Math.sin(a.time*4.2);
+     poseArm(a,'l',vec(-.19,height+.17,.32));
+     poseArm(a,'r',vec(.14+.05*stitch,height+.24+.06*stitch,.32+.08*stitch));
+    }else{
+     poseArm(a,'l',vec(-(floor?.31:.19)-left*.35,height+left,.32+left*.5));
+     poseArm(a,'r',vec((floor?.31:.19)+right*.35,height+right,.32+right*.5));
+    }
    }else if(a.c.homeVisit?.climbing){
     // Both directions face the wall. Grip alternates with rung height so a pause
     // keeps each hand on the same rung, even at a high simulation speed.
