@@ -8,14 +8,15 @@
           "id": "house",
           "name": "Дом I · рабочий двор",
           "status": "ready",
-          "image": "evidence/2026-11-18/building-models/house.webp",
+          "previous": "../docs/playtest/2026-12-15/streetAfter.png",
+          "image": "../docs/playtest/2026-12-15/courtsFinal-street.png",
           "model": "../assets/3d/sumer-buildings/house.glb",
-          "checked": "evidence/2026-11-18/earth-house-level-one.webp",
-          "release": "../docs/versions/2026-11-18.md",
+          "checked": "../docs/playtest/2026-12-15/courtsFinal-front.png",
+          "release": "../docs/versions/2026-12-15-05.md",
           "baselineGlb": true,
           "reference": "../docs/model-prototypes/sumer-building-set/house.webp",
-          "note": "Одобренный дом I сохранён как образец материалов и масштаба.",
-          "previousCommit": "33be6d398621b38c23abac32bf6ee599529ec672"
+          "note": "Six layouts share the same house shell. The game adds tinted plaster, terrace shades, textiles, pots and workbenches.",
+          "previousCommit": "a44eccbee259992dc61121e0b33cd77a0363a553"
         },
         {
           "id": "house-2",

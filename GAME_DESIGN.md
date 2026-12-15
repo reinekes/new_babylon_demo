@@ -4432,3 +4432,4 @@
 - 2026-12-15 · Added six stable level I courtyard layouts · all 178 houses share the original shell with three plaster finishes.
 - 2026-12-15 · Corrected two-sided plaster lighting and inspected both street views · upgraded mats and household inventory stay independent.
 - 2026-12-15 · Passed 287 tests and 120 simulation seconds in WebGL · 1,006 residents, 33.72 render FPS at 4×, no missed dinners, deaths or reload errors.
+- 2026-12-15 · Verified b42c0539 on GitHub Pages · all runtime files matched and the model register retained the former street view.
