@@ -4420,3 +4420,5 @@
 - 2026-12-15 · Corrected exhausted mineral deposits · five sites moved out of the vacancy list in the 1,006-person city.
 - 2026-12-15 · Checked 2,564 tests and repeated 30 targeted checks including depletion · passed.
 - 2026-12-15 · Measured 120 simulation seconds in WebGL at 4× · 38.76 render FPS, 4.004×, no missed dinner or reload failure.
+- 2026-12-15 · Checked desktop and 390 px WebGL navigation · water and job links restored their map layers and resident history opened.
+- 2026-12-15 · Verified f7512c82 on GitHub Pages · six runtime files matched and release evidence was recorded.

@@ -1,0 +1,158 @@
+{
+  "filling": false,
+  "added": 0,
+  "used": 0,
+  "stock": 0,
+  "aid": false,
+  "neighborCouriers": 0,
+  "yardOrders": [],
+  "yardCards": [],
+  "yards": [],
+  "harvestCard": "Harvest forecast\nAssigned workers · 2\nCan cut · 167.1 / 167.1\nAt risk · 0\nRepairs · 0\nPottery ordered / in transit · 0 / 0\n\nAt current rates, before travel and threshing. Only delivered pottery counts.\nThreshing\nSheaves · 816.5\nFree grain space · 3.2\nGrain awaiting pickup · 44.8",
+  "start": {
+    "time": 74893.5,
+    "pop": 1006,
+    "deaths": 950,
+    "natural": 950,
+    "missed": 0,
+    "thirsty": 60,
+    "severe": 16,
+    "thirst": 4593,
+    "water": 400396,
+    "blunt": 74,
+    "spares": 11,
+    "threshed": 256969.29,
+    "sheaves": 35828.31,
+    "cut": 921.52,
+    "fieldFood": 1845.5,
+    "food": 3372
+  },
+  "end": {
+    "time": 75013.61520000019,
+    "pop": 1006,
+    "deaths": 950,
+    "natural": 950,
+    "missed": 0,
+    "thirsty": 29,
+    "severe": 2,
+    "thirst": 1773,
+    "water": 402565,
+    "blunt": 78,
+    "spares": 4,
+    "threshed": 257825.69,
+    "sheaves": 40570.88,
+    "cut": 6520.5,
+    "fieldFood": 1587.79,
+    "food": 3221
+  },
+  "access": {
+    "homesOffNetwork": 0,
+    "storesOffNetwork": 0,
+    "jobsOffNetwork": 0
+  },
+  "finalAccess": {
+    "homesOffNetwork": 0,
+    "storesOffNetwork": 0,
+    "jobsOffNetwork": 0
+  },
+  "samples": [
+    {
+      "time": 74953.89816000016,
+      "pop": 1006,
+      "deaths": 950,
+      "natural": 950,
+      "missed": 0,
+      "thirsty": 65,
+      "severe": 10,
+      "thirst": 4972,
+      "water": 401573,
+      "blunt": 78,
+      "spares": 5,
+      "threshed": 257128.01,
+      "sheaves": 38990.03,
+      "cut": 4241.97,
+      "fieldFood": 1519.61,
+      "food": 3180,
+      "northSevere": 0,
+      "repairs": 9,
+      "frames": 879,
+      "seconds": 25.615700000000004
+    },
+    {
+      "time": 75013.61520000019,
+      "pop": 1006,
+      "deaths": 950,
+      "natural": 950,
+      "missed": 0,
+      "thirsty": 29,
+      "severe": 2,
+      "thirst": 1773,
+      "water": 402565,
+      "blunt": 78,
+      "spares": 4,
+      "threshed": 257825.69,
+      "sheaves": 40570.88,
+      "cut": 6520.5,
+      "fieldFood": 1587.79,
+      "food": 3221,
+      "northSevere": 0,
+      "repairs": 13,
+      "frames": 2018,
+      "seconds": 49.998000000000005
+    }
+  ],
+  "missedPeak": 0,
+  "repairs": 13,
+  "speed": 4,
+  "frames": 2018,
+  "seconds": 49.998000000000005,
+  "rafHz": 40.36161446457858,
+  "fps": 38.76155046201848,
+  "effectiveSpeed": 4.004000160012712,
+  "profile": {
+    "render": {
+      "calls": 1938,
+      "ms": 22053.59999898076
+    },
+    "update": {
+      "calls": 368,
+      "ms": 5861.0999999940395
+    },
+    "sync": {
+      "calls": 368,
+      "ms": 837.6999998092651
+    },
+    "draw": {
+      "calls": 368,
+      "ms": 20917.99999976158
+    },
+    "drawOrbitFrame": {
+      "calls": 1664,
+      "ms": 16254.999999850988
+    }
+  },
+  "status": {
+    "enabled": true,
+    "ready": true,
+    "pending": true,
+    "applied": 368,
+    "discarded": 0,
+    "fallbacks": 0,
+    "conflicts": 0,
+    "replays": 0,
+    "maxReplayMs": 0,
+    "conflictSections": {},
+    "conflictPaths": [],
+    "generation": 1,
+    "lastError": ""
+  },
+  "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+  "size": [
+    1440,
+    623
+  ],
+  "contextLost": false,
+  "dialog": false,
+  "reload": true
+}

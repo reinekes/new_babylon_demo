@@ -1,6 +1,6 @@
 # New Babylon development plan
 
-updated: 2026-12-14
+updated: 2026-12-15
 
 Open work only. P0 covers immediate risks, P1 the next milestone, P2 further development and P3 long-term options. See the [five milestones](overview.md) for the proposed sequence. Targets are provisional until measured.
 
@@ -69,6 +69,8 @@ sources: roadmap/reports/2026-12-04-camera-orbit.md; roadmap/reports/2026-12-04-
 Test crowded streets and moves between districts with the HUD and autosave active at 4×.
 
 ### Evidence
+The [city ledger check](reports/2026-12-15-city-ledger.md) measured 38.76 render FPS over 50 seconds at 4.004× with the dialog closed. Close-up camera performance remains open.
+
 [City overview and corrected speed measurements](reports/2026-12-15-city-pulse.md) recorded 40.19 render FPS at 3.95× over one year with 1,006 starting residents. The narrow household view averaged 19.86 FPS.
 
 One-minute orbit and stationary runs averaged 43.10 and 45.02 FPS at 500 residents and 260 buildings, then 31.22 and 34.14 at 1,004 and 520. The 3D worker starts at 500. Distant residents move between steps. [Camera runs](reports/2026-12-04-camera-orbit.md).

@@ -6,6 +6,8 @@ A player should be able to follow a missing dinner from an empty household pantr
 
 The [city overview](reports/2026-12-15-city-pulse.md) links dinner and thirst to household actions. The report corrects earlier speed measurements. A full year averaged 40.19 render FPS at 3.95×. Household zoom still needs work.
 
+The [city ledger](reports/2026-12-15-city-ledger.md) connects food, water, vacancies and bottlenecks to individual homes and workshops. Resident cards link relatives and memories.
+
 ## 1. Abundance
 
 [Courtyards](reports/2026-12-14-abundance.md) grew from 12 to 1,006 with zero starvation deaths. The [earlier settlement](reports/2026-12-02-settlement-playtest.md) recorded 119. Both cities used the same valley seed. The new run used paid miracles and different management decisions, so the improvement cannot be attributed to code changes alone.
