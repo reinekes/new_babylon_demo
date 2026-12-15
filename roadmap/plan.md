@@ -69,6 +69,8 @@ sources: roadmap/reports/2026-12-04-camera-orbit.md; roadmap/reports/2026-12-04-
 Test crowded streets and moves between districts with the HUD and autosave active at 4×.
 
 ### Evidence
+A [street replay](reports/2026-12-15-street-light.md) at home 35,59 measured 26.00 and 27.02 FPS at matching resolution. The longer 35.35 FPS sample used a smaller buffer.
+
 The [city ledger check](reports/2026-12-15-city-ledger.md) measured 38.76 render FPS over 50 seconds at 4.004× with the dialog closed. Close-up camera performance remains open.
 
 [City overview and corrected speed measurements](reports/2026-12-15-city-pulse.md) recorded 40.19 render FPS at 3.95× over one year with 1,006 starting residents. The narrow household view averaged 19.86 FPS.
