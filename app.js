@@ -1,3 +1,4 @@
+import {createMiracleCinema,miracleWake} from './miracle-films.js';
 import {workplaceCard,kinCard} from './ui-city-ledger.js';
 import {createCityPulse,waterPressure} from './ui-city-pulse.js';
 import {createEnglishText,localizeEnglishDocument} from './ui-text-localization.js';
@@ -1710,6 +1711,7 @@ function updateDepthTargetPreview(card){
  const message=kind==='canal'?'Дождь и +1 доля воды в выбранной сети до конца сезона.':kind==='intake'?`Дождь и пополнение запаса водозабора до ${WATERPOINT_CAPACITY}. Воду доставят водоносы.`:'Выбери канал с водой для подпора или водозабор для пополнения запаса. Без цели пойдёт дождь.';
  if(preview.textContent!==message)preview.textContent=message;
 }
+const cinema=createMiracleCinema(document,tr,()=>cityAudio.enabled);
 function makeMiracleCard(id,m){
  const details=document.createElement('details');details.className='miracle-disclosure'+(m.unlockBuilding||m.unlockQuest?' is-sacred':'');details.dataset.miracle=id;
  details.innerHTML=`<summary class="miracle-card" aria-label="${m.name} · описание и применение"><span class="miracle-symbol">${uiIcon(id)}</span><span><strong>${m.name}</strong><small class="miracle-summary-status"></small></span></summary><section class="miracle-explanation" aria-label="${m.name}"><button class="miracle-close" aria-label="Закрыть описание способности">×</button><h3>${m.name}</h3><p class="miracle-description">${m.desc}</p><div class="miracle-facts"><span>${m.cost} веры</span><span>${DOMAIN_NAMES[m.domain]}</span><span>Отдых: ${m.cooldown} сез.</span></div><p class="miracle-unavailable" hidden></p><p data-miracle-history hidden></p>${id==='abundance'?'<p class="abundance-quote" aria-live="polite" hidden></p>':''}${id==='richCatch'?'<p data-rich-catch-quote aria-live="polite" hidden></p>':''}${id==='peace'?'<p data-peace-quote hidden></p>':''}${id==='relicAwakening'?'<p data-depth-quote hidden></p>':''}${id==='earthMemory'?'<p data-land-cast hidden></p>':''}<button class="miracle-cast" id="miracle-${id}">Применить · ${m.cost} веры</button></section>`;
@@ -1717,6 +1719,11 @@ function makeMiracleCard(id,m){
  details.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();details.open=false;details.querySelector('summary').focus();}});
  details.querySelector('.miracle-close').onclick=()=>{details.open=false;details.querySelector('summary').focus();};
  const el=details.querySelector('.miracle-cast');
+ const previewFilm=document.createElement('button');
+ previewFilm.type='button';previewFilm.className='film-preview';
+ previewFilm.textContent=tr('▷ Смотреть ролик бесплатно','▷ Preview film for free');
+ previewFilm.onclick=()=>cinema.play(id,m.name,true);
+ el.after(previewFilm);
  if(id==='revelation'){
   const choice=document.createElement('label');
   choice.dataset.revelationBranch='';
@@ -1743,7 +1750,11 @@ function makeMiracleCard(id,m){
   if(id==='relicAwakening'&&quotedDepthTarget!==undefined)target={...target,expectedDepthTarget:quotedDepthTarget};
   const result=miracle(state,id,id==='revelation'&&state.revelationEvidence?{branch}:id==='healing'&&state.arrivalHospitality?{count:Number(el.dataset.arrivalCount),home:el.dataset.arrivalHome,homeRef:quotedArrivalHome,custom:el.dataset.arrivalCustom}:id==='peace'&&state.peaceDiscovery?{...lastMiracleTarget,ids:JSON.parse(el.dataset.peaceIds||'[]')}:target,{
    previousCast:Number(el.dataset.castNumber),price:Number(el.dataset.castPrice)
-  });if(result.ok){details.open=false;blessingPresentation.skip();inannaPresentation.skip();landPresentation.skip();depthPresentation.skip();starPresentation.skip();peacePresentation.skip();arrivalPresentation.skip();windPresentation.skip();abundancePresentation.skip();sunlightPresentation.skip();revelationPresentation.skip();shapingPresentation.skip();if(id==='rain'){creatorPresentation.skip();catchPresentation.skip();rainPresentation.cast(state,lastMiracleTarget,performance.now());}
+  });if(result.ok){details.open=false;
+   save();
+   cinema.play(id,m.name,false,()=>{
+   miracleWake($('city').parentNode,id);
+   blessingPresentation.skip();inannaPresentation.skip();landPresentation.skip();depthPresentation.skip();starPresentation.skip();peacePresentation.skip();arrivalPresentation.skip();windPresentation.skip();abundancePresentation.skip();sunlightPresentation.skip();revelationPresentation.skip();shapingPresentation.skip();if(id==='rain'){creatorPresentation.skip();catchPresentation.skip();rainPresentation.cast(state,lastMiracleTarget,performance.now());}
  else if(id==='richCatch'){creatorPresentation.skip();rainPresentation.skip();earthPresentation.skip();catchPresentation.cast(state,richCatchQuote(state,result.receipt.fishing).yard);}
  else if(id==='inannaProtection'&&state.inannaDiscovery){
   rainPresentation.skip();earthPresentation.skip();catchPresentation.skip();creatorPresentation.skip();
@@ -1776,7 +1787,9 @@ function makeMiracleCard(id,m){
  else if(id==='abundance'&&state.abundanceGift){rainPresentation.skip();earthPresentation.skip();catchPresentation.skip();creatorPresentation.skip();abundancePresentation.cast(state);}
  else if(id==='haste'&&state.windDelivery){rainPresentation.skip();earthPresentation.skip();catchPresentation.skip();creatorPresentation.skip();windPresentation.cast(state,lastMiracleTarget);}
  else if(id==='inspiration'&&state.creatorMaterials){rainPresentation.skip();earthPresentation.skip();catchPresentation.skip();creatorPresentation.cast(state);}
- else {if(id==='fertility'){creatorPresentation.skip();catchPresentation.skip();}renderer.addEffect(id,state.miracleCelebration?.center||lastMiracleTarget);}if(id==='bless')blessingPresentation.cast(state,result.receipt.population);toast(`${m.name} · ${state.name}`);save();update();checkDialogs();}else toast(result.reason);};$('miracles').append(details);return el;
+ else {if(id==='fertility'){creatorPresentation.skip();catchPresentation.skip();}renderer.addEffect(id,state.miracleCelebration?.center||lastMiracleTarget);}if(id==='bless')blessingPresentation.cast(state,result.receipt.population);toast(`${m.name} · ${state.name}`);update();checkDialogs();
+   });
+  }else toast(result.reason);};$('miracles').append(details);return el;
 }
 for(const [id,m]of Object.entries(MIRACLES))if(shouldShowMiracle(state,id))makeMiracleCard(id,m);
 const civicOutcomes={help:'Помощь дошла',theft:'Кража зерна',closed:'Просьба закрыта',reconciled:'Стороны разошлись',assault:'Ранение у амбара',killing:'Гибель у амбара'};
@@ -2378,6 +2391,7 @@ function ceremonyPresentation(){
  if(ceremonyNotice.textContent!==action)ceremonyNotice.textContent=action;
 }
 function frame(now){
+ if(cinema.active){last=now;requestAnimationFrame(frame);return;}
  if(startLargeCitySimulation())syncCitizens(state);
  // Keep camera input responsive while a worker owns the next simulation interval.
  // The next full frame accounts for the complete elapsed time, exactly once.

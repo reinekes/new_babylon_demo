@@ -1,0 +1,16 @@
+.uruk-ui #miracle-cinema[open]{
+ position:fixed;inset:0;display:grid;place-items:center;box-sizing:border-box;
+ width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;
+ background:radial-gradient(ellipse at center,var(--film-color),#080611 76%)!important;border:0;overflow:hidden;border-radius:0;
+}
+#miracle-cinema::backdrop{background:#080611}
+#miracle-cinema canvas{display:block;width:min(100vw,177.77778dvh);height:auto;aspect-ratio:16/9}
+#miracle-cinema button{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));right:18px;padding:10px 18px;font-size:14px;color:#ffe9be;border:1px solid #efc67888;background:#100e1ccc!important;border-radius:30px}
+.uruk-ui .miracle-explanation .film-preview{display:block;width:100%;margin-top:7px;min-height:36px;color:#ffe1a5;border:1px solid #bc975b80;background:#211e22}
+.uruk-ui .miracle-explanation .film-preview:hover{background:#493622}
+@media(max-aspect-ratio:1/1){
+ #miracle-cinema canvas{width:min(145vw,175dvh);max-width:none;justify-self:center}
+ #miracle-cinema[open]{grid-template-columns:100%}
+}
+.miracle-wake{position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none}
+.miracle-wake i{position:absolute;left:50%;top:50%;width:9px;height:13px;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}

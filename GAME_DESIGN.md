@@ -4433,3 +4433,7 @@
 - 2026-12-15 · Corrected two-sided plaster lighting and inspected both street views · upgraded mats and household inventory stay independent.
 - 2026-12-15 · Passed 287 tests and 120 simulation seconds in WebGL · 1,006 residents, 33.72 render FPS at 4×, no missed dinners, deaths or reload errors.
 - 2026-12-15 · Verified b42c0539 on GitHub Pages · all runtime files matched and the model register retained the former street view.
+- 2026-12-16 · Reviewed [Ur's ziggurat](https://www.metmuseum.org/essays/ur-the-ziggurat) · miracle imagery and music are original interpretations.
+- 2026-12-16 · Added 17 five-second films, free previews and a return effect · casting retains existing costs and skips automatic playback with reduced motion.
+- 2026-12-16 · Passed 306 targeted checks and Chrome playback on the 1,006-person save · all previews preserved the save, Cat spent 12 faith and returned to WebGL.
+- 2026-12-16 · Encoded and checked the 85-second reel and 17 individual clips · 1280 × 720, 24 FPS and AAC audio.
