@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {GameRenderer3D,worldCell,valleyFogDensity} from '../game3d/renderer.js';
+import {GameRenderer3D,worldCell,valleyFogDensity,cityShadowInterval} from '../game3d/renderer.js';
 import {createGame} from '../engine.js';
 import {resourcePlacementSites,landscapeSignature} from '../game3d/landscape.js';
 const world={width:64,height:64,generationVersion:2,seed:17,river:{axis:'x',flowSign:-1,offset:44,slope:0,amplitude:0,frequency:.1,phase:0},lakes:[]};
@@ -37,4 +37,12 @@ test('saved city replacement refreshes actual Babylon camera limits in both dire
    camera.dispose();
   }
  }finally{scene.dispose();engine.dispose();}
+});
+
+test('street shadows reuse projections only in accelerated large cities',()=>{
+ assert.equal(cityShadowInterval(449,23,4),0);
+ assert.equal(cityShadowInterval(1006,23,1),0);
+ assert.equal(cityShadowInterval(1006,23,4),.14);
+ assert.equal(cityShadowInterval(1006,30,4),.25);
+ assert.equal(cityShadowInterval(1006,45,1),.15);
 });

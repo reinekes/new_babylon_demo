@@ -4422,3 +4422,8 @@
 - 2026-12-15 · Measured 120 simulation seconds in WebGL at 4× · 38.76 render FPS, 4.004×, no missed dinner or reload failure.
 - 2026-12-15 · Checked desktop and 390 px WebGL navigation · water and job links restored their map layers and resident history opened.
 - 2026-12-15 · Verified f7512c82 on GitHub Pages · six runtime files matched and release evidence was recorded.
+- 2026-12-15 · Checked [Ur III brickwork](https://www.metmuseum.org/art/collection/search/324915) · lighting colors are an artistic choice.
+- 2026-12-15 · Adjusted daylight, zoom damping and grass distribution · existing plant budgets and simulation rules retained.
+- 2026-12-15 · Reused street shadows at 4× and added STREET_VIEW replay · discarded a delay experiment with similar update counts.
+- 2026-12-15 · Passed 259 rendering and landscape checks and Chrome wheel playback · same-size WebGL street samples measured 26.00 then 27.02 FPS.
+- 2026-12-15 · Replayed 120 simulation seconds with 1,006 residents · 35.35 FPS at 1440×623, 3.999×, no missed dinners or reload failure.

@@ -110,3 +110,16 @@ test('actual dry-grass upward canopy normals stay up on both faces, while real r
   const box=B.MeshBuilder.CreateBox('native-reference',{},scene);for(const m of [...reed,...palm,...birch]){assert.equal(windingDot(m),windingDot(box),'actual merged reed/palm/birch normals/winding agree with native LH geometry');assert.equal(m.overrideMaterialSideOrientation,box.overrideMaterialSideOrientation,'baked geometry uses native orientation after removal of reflected root');}assert.equal(box.overrideMaterialSideOrientation,B.Material.CounterClockWiseSideOrientation);box.dispose();
  }finally{B.SceneLoader.LoadAssetContainerAsync=original;for(const m of meshes)m.dispose();for(const c of containers)c.dispose();scene.dispose();engine.dispose();}
 });
+
+test('large districts share colony placement independently of house construction order',()=>{
+ const s=createGame({start:'established',seed:137});
+ const homes=Array.from({length:42},(_,i)=>({type:'house',x:2+i%7*3,y:2+Math.floor(i/7)*3}));
+ s.buildings=homes.slice();
+ const plants=()=>valleyVegetationPlan(s,[],'low');
+ const original=plants();
+ assert.deepEqual(s.buildings,homes);
+ s.buildings.reverse();
+ assert.deepEqual(plants(),original);
+ const patches=[...original.grass,...original.greenGrass].filter(p=>p.settlement);
+ assert.ok(patches.some(p=>p.y<8)&&patches.some(p=>p.y>12));
+});

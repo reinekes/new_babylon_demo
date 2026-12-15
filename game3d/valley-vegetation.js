@@ -38,7 +38,13 @@ export function valleyVegetationPlan(s,roads=[],tier='balanced'){
  const nearCanal=p=>canals.some(c=>Math.hypot(c.x-p.x,c.y-p.y)<1.85);
  const districtLimits={grass:54,greenGrass:28};
  const districtGround=(p,bank)=>bank>.55&&(bank<6||surfaceElevation(p.x,p.y,s)<.35);
- for(const b of [...homes,...canals]){
+ // Spread the fixed colony budget beyond the earliest houses in a long city.
+ const sites=[...homes,...canals];
+ if(sites.length>32){
+  const rank=b=>random(b.x+17,b.y+43);
+  sites.sort((a,b)=>rank(a)-rank(b)||a.y-b.y||a.x-b.x);
+ }
+ for(const b of sites){
   if(plan.grass.length>=districtLimits.grass&&plan.greenGrass.length>=districtLimits.greenGrass)break;
   const seed=b.x*101+b.y*37+(s.world?.seed||0),half=(footprintSize(b)-1)/2;
   for(let j=0;j<9;j++){
@@ -61,6 +67,7 @@ export function valleyVegetationPlan(s,roads=[],tier='balanced'){
      put(kind,p,n);const plant=plan[kind].at(-1);plant.scale*=1.22;plant.scaleY=plant.scale*.69;
     }else put(kind,p,n);
    }
+   if(sites.length>32)break;
   }
  }
  const spacing=5,dryWidth=Math.ceil(WIDTH/spacing),dryCells=dryWidth*Math.ceil(HEIGHT/spacing);

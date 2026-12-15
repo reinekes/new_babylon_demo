@@ -55,6 +55,13 @@ const probe=`
   return text;
  };
  const harvestCard=inspectForecast();
+ const streetView=${process.env.STREET_VIEW==='1'};
+ if(streetView){
+  renderer.focusOn(35,59);
+  renderer.camera.radius=23;
+  renderer.camera.beta=1.15;
+  for(let i=0;i<10;i++)await raf();
+ }
  const yardOrders=${JSON.stringify(orders)},yardCards=[];
  for(const {key,worker} of yardOrders){
   const yard=state.buildings.find(b=>buildingKey(b)===key);
@@ -123,7 +130,7 @@ const probe=`
  const yards=state.buildings.filter(b=>b.threshingYard).map(b=>({key:buildingKey(b),food:b.productionAnnual?.rows.reduce((n,r)=>n+(r.resources.food||0),0)||0}));
  if(aid&&!engine.decode(saved).neighborWaterAid)throw Error("Lost water aid");
  if(filling&&!engine.decode(saved).fillWaterReserves)throw Error('Lost reserve switch');
- const result={filling,added,used,stock:reserve(),aid,neighborCouriers:helpers.size,yardOrders,yardCards,yards,harvestCard,start,end,access,finalAccess:network(),samples,missedPeak,repairs,speed,frames,seconds:(now-begin)/1000,rafHz:1000*frames/(now-begin),fps:1000*profile.render.calls/(now-begin),effectiveSpeed:1000*(end.time-start.time)/((now-begin)*simulationRate(1)),profile,status,
+ const result={streetView,filling,added,used,stock:reserve(),aid,neighborCouriers:helpers.size,yardOrders,yardCards,yards,harvestCard,start,end,access,finalAccess:network(),samples,missedPeak,repairs,speed,frames,seconds:(now-begin)/1000,rafHz:1000*frames/(now-begin),fps:1000*profile.render.calls/(now-begin),effectiveSpeed:1000*(end.time-start.time)/((now-begin)*simulationRate(1)),profile,status,
  webgl:gl.getParameter(gl.VERSION),gpu:gpu&&gl.getParameter(gpu.UNMASKED_RENDERER_WEBGL),
  size:[gl.drawingBufferWidth,gl.drawingBufferHeight],contextLost:gl.isContextLost(),dialog:dialog.open&&modalKind,
  reload:engine.encode(engine.decode(saved))===saved};

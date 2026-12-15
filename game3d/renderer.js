@@ -32,6 +32,12 @@ export {roadNear};
 export const GAME3D_RELEASE='city-render-lod-bundle-20261109-1';
 // Keep atmospheric visibility comparable when viewing an enlarged valley.
 export const valleyFogDensity=radius=>.0018*Math.min(1,240/Math.max(1,radius));
+// At street level keep moving shadows closer to the simulation update rate.
+export function cityShadowInterval(population,radius,speed){
+ if(population<450)return 0;
+ if(speed>=4)return radius>=30 ? .25 : .14;
+ return radius>=45 ? .15 : 0;
+}
 export function worldCell(point,state){if(!Number.isFinite(point?.x)||!Number.isFinite(point?.z))return null;const x=Math.floor(point.x/6+.5),y=Math.floor(point.z/6+.5);return x>=0&&y>=0&&x<worldWidth(state)&&y<worldHeight(state)?{x,y}:null;}
 export function pickedEntity(mesh,thinIndex){
  const ids=mesh?.metadata?.thinResidentIds;
@@ -65,7 +71,7 @@ export class GameRenderer3D{
   // dirtiness across the whole city. Sun, sky, fog and windows carry twilight.
   // .26 is the midpoint of the old .17–.35 environment range.
   this.scene.environmentIntensity=.26;
-  this.camera=new B.ArcRotateCamera('city-camera',Math.PI/3,.96,62,new B.Vector3(53,0,55),this.scene);this.camera.attachControl(canvas,true);this.camera.inputs.removeByType('ArcRotateCameraPointersInput');this.camera.minZ=.1;this.camera.maxZ=20000;this.camera.lowerRadiusLimit=8;this.camera.upperRadiusLimit=360;this.camera.lowerBetaLimit=.18;this.camera.upperBetaLimit=1.48;this.camera.wheelDeltaPercentage=.025;this.camera.panningSensibility=70;this.camera.inertia=0;
+  this.camera=new B.ArcRotateCamera('city-camera',Math.PI/3,.96,62,new B.Vector3(53,0,55),this.scene);this.camera.attachControl(canvas,true);this.camera.inputs.removeByType('ArcRotateCameraPointersInput');this.camera.minZ=.1;this.camera.maxZ=20000;this.camera.lowerRadiusLimit=8;this.camera.upperRadiusLimit=360;this.camera.lowerBetaLimit=.18;this.camera.upperBetaLimit=1.48;this.camera.panningSensibility=70;this.camera.inertia=.58;this.camera.wheelDeltaPercentage=.0105;
   this.sun=new B.DirectionalLight('city-sun',new B.Vector3(-.6,-.85,-.5),this.scene);this.sun.shadowMinZ=.1;this.sun.shadowMaxZ=350;this.sun.shadowFrustumSize=90;
   this.fill=new B.HemisphericLight('city-sky',new B.Vector3(0,1,0),this.scene);this.fill.intensity=.35;
   this.shadow=new B.ShadowGenerator(2048,this.sun);this.shadow.usePercentageCloserFiltering=true;this.shadow.filteringQuality=B.ShadowGenerator.QUALITY_MEDIUM;this.shadow.bias=.0004;this.shadow.normalBias=.025;
@@ -193,7 +199,13 @@ export class GameRenderer3D{
   this.scene.fogDensity=valleyFogDensity(this.camera.radius);
   const cloud=weather.type==='rain'?.7:weather.type==='clouds'?.85:1;
   if(refreshShadow){this.sun.direction.set(clock.light.direction.x,clock.light.direction.y,clock.light.direction.z);this.sun.position=this.camera.target.subtract(this.sun.direction.normalizeToNew().scale(140));this.sun.shadowFrustumSize=Math.max(42,Math.min(260,this.camera.radius*1.5));}
-  this.sun.intensity=clock.light.intensity*cloud;this.sun.diffuse=B.Color3.Lerp(B.Color3.Lerp(B.Color3.FromHexString('#fff0da'),B.Color3.FromHexString('#ffb16b'),clock.warm*.65).toLinearSpace(),B.Color3.FromHexString('#a3b2d8').toLinearSpace(),n);this.fill.intensity=.4-.17*n;this.fill.diffuse=B.Color3.Lerp(new B.Color3(.9,.9,.85),new B.Color3(.35,.46,.65),n);this.fill.groundColor=new B.Color3(.38,.30,.19);this.scene.fogColor=B.Color3.Lerp(B.Color3.FromHexString('#c7bfa5'),B.Color3.FromHexString('#252f42'),n);this.scene.clearColor=new B.Color4(this.scene.fogColor.r,this.scene.fogColor.g,this.scene.fogColor.b,1);this.landscape.light(n);this.buildings.light?.(n,(this.lastTime??0)/1000,this.camera.position);
+  this.sun.intensity=clock.light.intensity*cloud;this.sun.diffuse=B.Color3.Lerp(B.Color3.Lerp(B.Color3.FromHexString('#fff0da'),B.Color3.FromHexString('#ffb16b'),clock.warm*.65).toLinearSpace(),B.Color3.FromHexString('#a3b2d8').toLinearSpace(),n);
+  // Cool skylight separates shaded facades from the warm soil bounce.
+  this.fill.intensity=.56-.33*n;
+  this.fill.diffuse=B.Color3.Lerp(new B.Color3(.81,.91,1),new B.Color3(.35,.46,.65),n);
+  this.fill.groundColor=B.Color3.Lerp(new B.Color3(.55,.38,.24),new B.Color3(.38,.30,.19),n);
+  this.scene.fogColor=B.Color3.Lerp(B.Color3.FromHexString('#d7c6a9'),B.Color3.FromHexString('#252f42'),n);
+  this.scene.clearColor=new B.Color4(this.scene.fogColor.r,this.scene.fogColor.g,this.scene.fogColor.b,1);this.landscape.light(n);this.buildings.light?.(n,(this.lastTime??0)/1000,this.camera.position);
   this.skyHorizon?.update(state,this.camera,this.lightMode,this.landscape?.waterMaterial);
   this.houseLights??=createHouseLights(B,this.scene,{lamps:this.lamps});this.houseLights.update(state,n,this.camera.target);
  }
@@ -291,10 +303,10 @@ export class GameRenderer3D{
    const changedState=state!==this.state,dt=this.lastTime===null?0:Math.max(0,Math.min(.25,(now-this.lastTime)/1000)),simDelta=this.lastSim===null?0:state.simTime-this.lastSim;this.lastTime=now;this.lastSim=state.simTime;this.state=state;this.selection=selection;if(changedState)this.resize();if(changedState&&foundingCameraTarget(state))this.home();
    const paused=options.paused??simDelta<=0,shadowMap=this.shadow.getShadowMap();
    // Reuse the matching light projection and shadow map between full city
-   // updates. Close-up inspections and camera moves keep immediate refresh.
-   const largeCityView=state.citizens.length>=450&&this.camera.radius>=(options.speed>=4 ? 30 : 45);
+   // updates. Moving the target or zooming invalidates the projection.
+   const interval=cityShadowInterval(state.citizens.length,this.camera.radius,options.speed),largeCityView=interval>0;
    const overviewCadence=(this.mapOverview||largeCityView)&&!this.photoMode&&this.scene.shadowsEnabled&&state.citizens.length>=300&&!state.funeral&&!state.festival&&!state.miracleCelebration;
-   this.refreshShadow=this.renderOverviewShadow?.(state,this.lightMode,this.camera,overviewCadence,paused,dt,largeCityView ? .25 : undefined,largeCityView ? (options.speed>=4 ? .25 : .15) : 0)??true;
+   this.refreshShadow=this.renderOverviewShadow?.(state,this.lightMode,this.camera,overviewCadence,paused,dt,largeCityView ? .25 : undefined,interval)??true;
    if(shadowMap.refreshRate!==0)shadowMap.refreshRate=0;
    if(this.refreshShadow)shadowMap.resetRefreshCounter();
    const weather=weatherAt(state);
