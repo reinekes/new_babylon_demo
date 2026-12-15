@@ -1,0 +1,51 @@
+@media(min-width:1050px){
+ .uruk-ui .city-tools[data-city-view] .city-tools-tabs{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
+.city-ledger{--ink:#f2e7d2;--honey:#f6cb80;--signal:#ff9775;display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);gap:14px;color:var(--ink);font-size:14px}
+.city-ledger[data-layer=water]{--signal:#74e3f7}
+.city-ledger[data-layer=labor]{--signal:#f7ca79}
+.city-ledger>section,#tile-detail .ledger-work,#tile-detail .ledger-kin{border:1px solid #c9a46461;border-radius:12px;background:linear-gradient(145deg,#193449,#0c202e);padding:16px;min-width:0;color:#f5e8cd}
+#city-tools-root .city-ledger h3{margin:0 0 12px;color:var(--honey);font:600 22px Georgia,serif}
+.city-ledger h4{margin:14px 0 6px}
+.city-ledger small,.ledger-kin small,.ledger-work small{display:block;color:#b8cdd8;font-size:12px;line-height:1.45}
+.ledger-filters{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#city-tools-root .ledger-filters button{padding:6px 2px;font-size:13px;min-width:0}
+.ledger-filters b{display:block;font-size:17px}
+#city-tools-root .ledger-filters button[aria-pressed=true] b{color:#102334!important}
+.ledger-map{display:grid;place-items:center;margin:10px 0 6px;padding:14px;background:radial-gradient(ellipse,#16374b,#071925);border-radius:8px;color:var(--signal)}
+.ledger-map>div{position:relative;height:clamp(195px,30vh,310px);max-width:100%}
+.ledger-map svg{display:block;width:100%;height:100%}
+#city-tools-root .ledger-map button{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;min-width:0;min-height:0;padding:0;border-radius:50%;border:2px solid #0e2230;color:#0b1c28;background:var(--signal);font:bold 12px system-ui;box-shadow:0 1px 5px #0009;text-shadow:none}
+#city-tools-root .ledger-map button:is(:hover,:focus-visible){background:white;z-index:1;scale:1.1}
+.ledger-list{max-height:180px;overflow:auto;display:grid;gap:4px}
+#city-tools-root .ledger-list button{display:grid;grid-template-columns:26px 1fr auto;align-items:center;text-align:left;padding:9px;font-size:13px}
+.ledger-list b{color:var(--signal)}
+.ledger-row{display:grid;grid-template-columns:1.3fr .8fr 1.15fr;align-items:center;gap:8px;padding:15px 0;border-top:1px solid #c9ae7536;font-variant-numeric:tabular-nums;text-align:right}
+.ledger-row:first-of-type{color:#bdcfda;font-size:12px}
+.ledger-row span:first-child{display:flex;align-items:center;gap:6px;text-align:left}
+.ledger-row span:first-child svg{width:20px;height:20px}
+.ledger-row span:last-child{position:relative}
+.ledger-row i{position:absolute;left:0;bottom:-8px;height:4px;background:linear-gradient(90deg,#bd8543,#ffdc90);border-radius:3px}
+.ledger-more{width:100%;margin-top:16px}
+#tile-detail .ledger-work,#tile-detail .ledger-kin{margin:8px 0;padding:10px;font-size:13px}
+.ledger-work strong{color:#86e2d0}
+.ledger-work[data-blocked=true] strong{color:#ffb28a}
+#tile-detail .ledger-work p{margin:4px 0 8px;line-height:1.35;color:#e3eaf0}
+.ledger-work>div>div,.ledger-kin{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.ledger-work b{text-align:right;max-width:60%}
+.ledger-kin>div{flex:1}
+#tile-detail .ledger-kin button{width:auto;padding:6px;font-size:12px}
+@media(max-width:850px){
+ .city-ledger{grid-template-columns:minmax(0,1fr);font-size:13px}
+ .city-ledger>section{padding:10px}
+ .uruk-ui .city-tools[data-city-view] .city-tools-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .uruk-ui .city-tools[data-city-view] .city-tools-tabs button{font-size:11px;padding:4px 1px;overflow-wrap:anywhere}
+ #city-tools-root .ledger-filters button{font-size:11px}
+ .ledger-kin{flex-wrap:wrap}
+}
+/* Override the shared textured dialog buttons for map symbols. */
+#city-tools-root .ledger-map button,#city-tools-root .ledger-filters button[aria-pressed=true]{color:#102334!important;background:var(--signal)!important;text-shadow:none!important;border-color:#102334!important}
+#city-tools-root .ledger-map button{border-radius:50%!important;padding:0!important;min-height:0!important;min-width:0!important}
+#city-tools-root .ledger-map button:is(:hover,:focus-visible){background:white!important}
+#tile-detail .ledger-kin button{border:1px solid #ba965e;border-radius:6px;color:#ffdea0;background:#173650}
+#tile-detail .ledger-kin button:hover{background:#275477}

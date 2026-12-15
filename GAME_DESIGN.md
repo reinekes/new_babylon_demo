@@ -4414,3 +4414,9 @@
 - 2026-12-15 · Reused stable large-city shadows and corrected speed measurement · Count scene draws separately from animation callbacks and normalize by the 0.6 base rate.
 - 2026-12-15 · Passed 2,561 tests and one WebGL year · Overview 40.19 FPS at 3.95×, narrow household view 19.86 FPS.
 - 2026-12-15 · Verified c0baa0b7 on GitHub Pages · All six runtime files matched and narrow-view performance remains open.
+- 2026-12-15 · Checked [Ur III food accounts](https://www.metmuseum.org/art/collection/search/327069) · charts and map pins are modern player aids.
+- 2026-12-15 · Added the city ledger and four map layers · households and workplaces link back to the selected layer.
+- 2026-12-15 · Connected workshop and resident cards · production, blockers, relatives and memories are accessible from the map.
+- 2026-12-15 · Corrected exhausted mineral deposits · five sites moved out of the vacancy list in the 1,006-person city.
+- 2026-12-15 · Checked 2,564 tests and repeated 30 targeted checks including depletion · passed.
+- 2026-12-15 · Measured 120 simulation seconds in WebGL at 4× · 38.76 render FPS, 4.004×, no missed dinner or reload failure.

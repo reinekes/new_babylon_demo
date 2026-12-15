@@ -1,3 +1,5 @@
+import {availableExtractionSources} from './extraction-stock.js';
+import {isStrictSumer} from './scenario-profiles.js';
 import {yardSource,yardRoom} from './threshing-yard.js';
 import {kilnNeedsRepair} from './kilns.js';
 import {sickleBlunt,sickleRepairReady} from './agriculture.js';
@@ -55,6 +57,8 @@ function productionReason(s,b,workers,connected,hasHomes,isDay,same){
  if(b.kilnBanked)return reason('kilnBanked','Обжиг остановлен','Возобнови обжиг в обзоре кварталов',key);
  if(b.firing?.hot)return reason('firing',b.firing.time<20?'Обжиг':'Остывание','Загруженная печь продолжает цикл ночью',key);
  if(artisan&&['drying','firing','cooling'].includes(artisan.stage))return reason(artisan.stage==='drying'?'drying':'firing',{drying:'Сушка керамики',firing:'Обжиг керамики',cooling:'Остывание керамики'}[artisan.stage],artisan.stage==='drying'?'Дождь приостанавливает сушку':'Загруженная партия продолжает цикл ночью',key);
+ if((b.type==='clay'||b.type==='quarry')&&isStrictSumer(s)&&!availableExtractionSources(s,b).length)
+  return reason('depleted','Залежи исчерпаны','Переведи работников на другой участок',key);
  if(!isDay)return reason('night','Ночной отдых','Рабочий день с 06:00 до 19:00',key);
  if(!connected.length||!hasHomes)return reason('path','Нет пути','Нужна общая дорожная сеть с населённым домом и складом',key);
  if(b.type==='field'){
@@ -94,6 +98,19 @@ function productionReason(s,b,workers,connected,hasHomes,isDay,same){
 /** Read-only snapshot. Neighbourhoods group homes by nearest same-component store
  * (geometric distance for the overview, not a promise of actual carrier routing).
  * Shared stores are counted once; pantry, stock and in-transit are separate. */
+export function workplaceInsight(s,b){
+ if(!isOperational(b)||!hasWorkplace(b.type)||b.construction)return null;
+ const {components}=topology(s),key=buildingKey(b);
+ const same=(a,k)=>components.get(a)!==undefined&&components.get(a)===components.get(k);
+ const workers=s.citizens.filter(c=>adult(c)&&c.work===key&&(b.type!=='granary'||(b.threshingYard||c.calling==='scribe')&&c.workplace===key));
+ const assigned=s.citizens.filter(c=>adult(c)&&(c.workplace===key||c.work===key&&!c.workplace&&b.type!=='granary')).length;
+ const connected=stockStores(s).filter(st=>same(key,buildingKey(st)));
+ const hour=((8+amount(s.simTime)*24/DAY_SECONDS)%24+24)%24;
+ const homes=new Set(s.citizens.map(c=>c.home));
+ const hasHomes=s.buildings.some(h=>isResidence(h)&&isOperational(h)&&homes.has(buildingKey(h))&&same(key,buildingKey(h)));
+ return {why:productionReason(s,b,workers,connected,hasHomes,hour>=6&&hour<19,same),working:workers.filter(c=>c.phase==='working').length,assigned};
+}
+
 export function cityDiagnostics(s){
  const citizens=s.citizens||[],buildings=s.buildings||[],{components}=topology(s),stores=stockStores(s),food=localFood(s,stores),byHome=new Map(),byWork=new Map(),bySite=new Map(),byPantryTarget=new Map();
  const same=(a,b)=>components.has(a)&&components.get(a)!==undefined&&components.get(a)===components.get(b);

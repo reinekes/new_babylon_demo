@@ -1,3 +1,4 @@
+import {ledgerHTML} from './ui-city-ledger.js';
 import {buildingLabel} from './ui-game-terms.js';
 import {productionChainsHTML} from './ui-production-chains.js';
 import {mountProductionGraph} from './ui-production-graph.js';
@@ -519,17 +520,18 @@ function annualProductionHTML(s,{year,resource='all',expanded=new Set()}={}){
 }
 
 const cityTabs=[
+ ['ledger','Сводка','Сводка города'],
  ['districts','Кварталы','Кварталы'],['citizens','Жители','Реестр жителей'],
  ['professions','Профессии','Профессии и рабочие места'],['workshops','Здания','Здания города'],
- ['production','Производство','Производство за год'],['chains','Цепочки','Цепочки производства'],
- ['testing','Тестирование','Тестирование']
+ ['production','Выпуск','Производство за год'],['chains','Цепочки','Цепочки производства'],
+ ['testing','Тесты','Тестирование']
 ];
 
 export function cityToolsHTML(s,{tab='districts',filter={},page=0,selectedId=null,buildingFilter={},group=null,model,desiredInspirations=new Map(),expandedBuildings=new Set(),expandedCitizens=new Set(),testOptions={},production={},language,translateText}={}){
  const tr=(ru,en)=>language==='en'?en:ru;
  const reference=tab==='chains';
  if(!reference) model??=cityDiagnostics(s);
- const englishTabs={districts:['Districts','Districts'],citizens:['Residents','Resident register'],professions:['Professions','Professions and jobs'],workshops:['Buildings','City buildings'],production:['Production','Annual production'],chains:['Chains','Production chains'],testing:['Testing','Testing']};
+ const englishTabs={ledger:['Overview','City overview'],districts:['Districts','Districts'],citizens:['Residents','Resident register'],professions:['Professions','Professions and jobs'],workshops:['Buildings','City buildings'],production:['Output','Annual production'],chains:['Chains','Production chains'],testing:['Testing','Testing']};
  const title=language==='en'?(englishTabs[tab]?.[1]||'Districts'):cityTabs.find(([id])=>id===tab)?.[2]??'Кварталы';
  const tabs=cityTabs.map(([id,label])=>{
   const count=reference?null:id==='citizens'?model.totals.population:id==='workshops'?s.buildings.length:null;
@@ -549,6 +551,7 @@ export function cityToolsHTML(s,{tab='districts',filter={},page=0,selectedId=nul
  }
  let content;
  switch(tab){
+  case 'ledger': content=ledgerHTML(s,model,typeof group==='string'&&group.startsWith('ledger:')?group.slice(7):undefined,tr);break;
   case 'chains': content=productionChainsHTML(s);break;
   case 'testing': content=renderTestTools(s,{...testOptions,language,showHeading:false});break;
   case 'production': content=annualProductionHTML(s,production);break;
@@ -579,7 +582,7 @@ export function renderCityTools(root,s,options={}){
   ctl.draw=({resetScroll=false}={})=>{
    if(ctl.tab!=='chains'&&!ctl.model)ctl.model=cityDiagnostics(ctl.s);
    const active=root.ownerDocument?.activeElement,inside=active&&root.contains(active);
-   const attributes=['data-city-search','data-city-filter','data-city-role','data-city-inspiration','data-city-assign','data-city-inspect','data-vital-tab','data-city-citizen','data-city-work-category','data-city-building-attention','data-city-tab','data-city-page','data-production-year','data-production-resource'];
+   const attributes=['data-ledger-layer','data-city-search','data-city-filter','data-city-role','data-city-inspiration','data-city-assign','data-city-inspect','data-vital-tab','data-city-citizen','data-city-work-category','data-city-building-attention','data-city-tab','data-city-page','data-production-year','data-production-resource'];
    const attribute=inside?attributes.find(key=>active.hasAttribute(key)):null,value=attribute?active.getAttribute(attribute):null;
    const caret=attribute==='data-city-search'?[active.selectionStart,active.selectionEnd]:null;
    const summary=inside&&active.matches('summary')?active.parentElement:null;
@@ -643,6 +646,12 @@ export function renderCityTools(root,s,options={}){
   });
   root.addEventListener('click',event=>{
    const button=event.target.closest?.('button');if(!button||!root.contains(button))return;
+   if(button.dataset.ledgerLayer){ctl.group='ledger:'+button.dataset.ledgerLayer;ctl.draw();return;}
+   if(button.dataset.ledgerSite){
+    const layer=button.dataset.layer;
+    ctl.options.onDistrictBuilding?.(button.dataset.ledgerSite,['food','water'].includes(layer)?layer:null,'ledger:'+layer);
+    return;
+   }
    if(button.hasAttribute('data-production-pan')){
     const viewport=root.querySelector?.('.production-viewport');
     if(viewport)viewport.scrollBy({left:Math.max(180,viewport.clientWidth-180)*Number(button.dataset.productionPan)});
