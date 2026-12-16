@@ -1,0 +1,338 @@
+[
+  {
+    "case": "before",
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "detailsWaitMs": 12133,
+    "events": [
+      [
+        7372,
+        "City ready · loading details"
+      ],
+      [
+        12311,
+        "Detailed city is ready"
+      ]
+    ],
+    "resourceEntries": 46,
+    "resourceBodyBytes": 83461560,
+    "speed": 4,
+    "simulatedSecondsAfterStartup": 60.397440000408096,
+    "reload": true,
+    "fallbacks": 0,
+    "conflicts": 0
+  },
+  {
+    "case": "after EN",
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "detailsWaitMs": 4943,
+    "events": [
+      [
+        654,
+        "Models 5/8 · 62% · Preparing"
+      ],
+      [
+        822,
+        "Models 10/36 · 27% · Preparing"
+      ],
+      [
+        1239,
+        "Models 18/37 · 48% · Preparing"
+      ],
+      [
+        1554,
+        "Models 26/37 · 70% · Preparing"
+      ],
+      [
+        2001,
+        "Models 36/41 · 87% · Preparing"
+      ],
+      [
+        2425,
+        "Models 44/45 · 97% · Preparing"
+      ],
+      [
+        5153,
+        "Models 47/49 · 95%"
+      ],
+      [
+        5267,
+        "Models 48/49 · 97%"
+      ],
+      [
+        5448,
+        "Models 49/49 · 100%"
+      ],
+      [
+        8857,
+        "Models 49/49 · 100%Loading 0   ·   Queued 0"
+      ]
+    ],
+    "resourceEntries": 46,
+    "resourceBodyBytes": 83461560,
+    "loading": {
+      "total": 49,
+      "loaded": 49,
+      "failed": [],
+      "queued": 0,
+      "percent": 100,
+      "slow": [
+        {
+          "name": "house.glb",
+          "ms": 1354,
+          "wait": 0
+        },
+        {
+          "name": "barley-tillers.glb",
+          "ms": 1234,
+          "wait": 0
+        },
+        {
+          "name": "valley-reed-1.glb",
+          "ms": 688,
+          "wait": 10
+        }
+      ],
+      "active": [],
+      "applyMs": {
+        "actors": 492,
+        "landscape": 2
+      },
+      "layers": true,
+      "photos": true,
+      "shadersReady": true,
+      "shaderErrors": 0,
+      "layerErrors": 0
+    },
+    "speed": 4,
+    "simulatedSecondsAfterStartup": 60.03672000001825,
+    "reload": true,
+    "fallbacks": 0,
+    "conflicts": 0
+  },
+  {
+    "case": "after RU",
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "detailsWaitMs": 4937,
+    "events": [
+      [
+        649,
+        "Модели 3/3 · 100% · Сборка"
+      ],
+      [
+        817,
+        "Модели 8/34 · 23% · Сборка"
+      ],
+      [
+        1121,
+        "Модели 15/37 · 40% · Сборка"
+      ],
+      [
+        1573,
+        "Модели 25/37 · 67% · Сборка"
+      ],
+      [
+        2006,
+        "Модели 36/41 · 87% · Сборка"
+      ],
+      [
+        2117,
+        "Модели 39/42 · 92% · Сборка"
+      ],
+      [
+        5116,
+        "Модели 47/49 · 95%"
+      ],
+      [
+        5261,
+        "Модели 48/49 · 97% · Шейдеры"
+      ],
+      [
+        5708,
+        "Модели 49/49 · 100%"
+      ],
+      [
+        8708,
+        "Модели 49/49 · 100%Загружается 0   ·   В очереди 0"
+      ]
+    ],
+    "resourceEntries": 46,
+    "resourceBodyBytes": 83461560,
+    "loading": {
+      "total": 49,
+      "loaded": 49,
+      "failed": [],
+      "queued": 0,
+      "percent": 100,
+      "slow": [
+        {
+          "name": "house.glb",
+          "ms": 1508,
+          "wait": 0
+        },
+        {
+          "name": "barley-tillers.glb",
+          "ms": 1253,
+          "wait": 0
+        },
+        {
+          "name": "valley-reed-1.glb",
+          "ms": 687,
+          "wait": 12
+        }
+      ],
+      "active": [],
+      "applyMs": {
+        "actors": 491,
+        "landscape": 2
+      },
+      "layerMs": {
+        "actors": 1945,
+        "landscape": 5713
+      },
+      "layers": true,
+      "photos": true,
+      "shadersReady": true,
+      "shaderErrors": 0,
+      "layerErrors": 0
+    },
+    "speed": 4,
+    "simulatedSecondsAfterStartup": 60.316800000015064,
+    "reload": true,
+    "fallbacks": 0,
+    "conflicts": 0
+  },
+  {
+    "case": "forced 404 RU",
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "detailsWaitMs": 11009,
+    "events": [
+      [
+        173,
+        "Модели 3/8 · 37% · Сборка"
+      ],
+      [
+        1641,
+        "Модели 8/12 · 66% · Сборка"
+      ],
+      [
+        1664,
+        "Модели 10/36 · 27% · Сборка"
+      ],
+      [
+        1867,
+        "Модели 13/37 · 35% · Сборка"
+      ],
+      [
+        2164,
+        "Модели 16/37 · 43% · Сборка"
+      ],
+      [
+        2703,
+        "Модели 20/37 · 54% · Сборка"
+      ],
+      [
+        2935,
+        "Модели 23/37 · 62% · Сборка"
+      ],
+      [
+        3303,
+        "Модели 27/39 · 69% · Сборка"
+      ],
+      [
+        3706,
+        "Модели 32/39 · 82% · Сборка"
+      ],
+      [
+        3962,
+        "Модели 38/42 · 90% · Сборка"
+      ],
+      [
+        5146,
+        "Модели 43/45 · 95% · Сборка · Ошибки 1"
+      ],
+      [
+        5278,
+        "Модели 45/47 · 95% · Сборка · Ошибки 1"
+      ],
+      [
+        11572,
+        "Модели 46/49 · 93% · Ошибки 1"
+      ],
+      [
+        11954,
+        "Модели 47/49 · 95% · Ошибки 1"
+      ],
+      [
+        12483,
+        "Модели 48/49 · 97% · Ошибки 1"
+      ],
+      [
+        15672,
+        "Модели 48/49 · 97% · Ошибки 1Загружается 0   ·   В очереди 0"
+      ],
+      [
+        23627,
+        "Модели 48/49 · 97% · Шейдеры · Ошибки 1Загружается 0   ·   В очереди 0"
+      ],
+      [
+        24097,
+        "Модели 48/49 · 97% · Ошибки 1Загружается 0   ·   В очереди 0"
+      ],
+      [
+        48548,
+        "Модели 48/49 · 97% · Шейдеры · Ошибки 1Загружается 0   ·   В очереди 0"
+      ],
+      [
+        49378,
+        "Модели 48/49 · 97% · Ошибки 1Загружается 0   ·   В очереди 0"
+      ]
+    ],
+    "resourceEntries": 46,
+    "resourceBodyBytes": 82406276,
+    "loading": {
+      "total": 49,
+      "loaded": 48,
+      "failed": [
+        "valley-reed-3.glb"
+      ],
+      "queued": 0,
+      "percent": 97,
+      "slow": [
+        {
+          "name": "house.glb",
+          "ms": 2667,
+          "wait": 0
+        },
+        {
+          "name": "barley-tillers.glb",
+          "ms": 2072,
+          "wait": 0
+        },
+        {
+          "name": "valley-reed-1.glb",
+          "ms": 1434,
+          "wait": 15
+        }
+      ],
+      "active": [],
+      "applyMs": {
+        "actors": 1065,
+        "landscape": 3
+      },
+      "layerMs": {
+        "actors": 3696,
+        "landscape": 11831
+      },
+      "layers": true,
+      "photos": true,
+      "shadersReady": true,
+      "shaderErrors": 0,
+      "layerErrors": 0
+    },
+    "speed": 4,
+    "simulatedSecondsAfterStartup": 60.000000000567525,
+    "reload": true,
+    "fallbacks": 0,
+    "conflicts": 0
+  }
+]

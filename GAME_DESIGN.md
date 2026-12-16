@@ -4549,3 +4549,4 @@
 - 2026-12-16 · Added persistent model progress and expandable diagnostics · Queue, shader state, slow requests and failed files stay visible.
 - 2026-12-16 · Applied camera LOD on the first actor update and overlapped vegetation groups · Local detail wait fell to 4.94 s.
 - 2026-12-16 · Verified 294 tests and WebGL 4× desktop and mobile layouts · 49/49 loaded normally and a forced 404 showed 48/49 with the missing filename.
+- 2026-12-16 · Published models-20261216 · All six runtime files matched 55053ca5 on GitHub Pages.
