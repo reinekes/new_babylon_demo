@@ -26,3 +26,15 @@ test('the inlet water fades inside the natural sheet while retaining opaque vert
  }
  assert.ok(openMouth&&channel);
 });
+
+test('incremental canal excavation matches fresh geometry across tile boundaries',()=>{
+ const s=world(),channels=plan(s);
+ channels.push({x:15,y:12,arms:[[1,0],[0,1]],progress:0,wet:false});
+ for(const progress of [0,.15,.46,.95,1]){
+  const branch=channels.at(-1);
+  branch.progress=progress;
+  branch.wet=progress===1;
+  const incremental=canalNetworkGeometry(s,channels);
+  assert.deepEqual(incremental,canalNetworkGeometry(structuredClone(s),structuredClone(channels)));
+ }
+});

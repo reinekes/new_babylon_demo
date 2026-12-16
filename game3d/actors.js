@@ -1064,7 +1064,12 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
    // Household gestures, ladders and carried parcels still need articulated props.
    const keepRig=important||c.freightCart||view.plough||c.mourningTorch||c.nightWatch||home&&(!doorway||home.climbing||c.carrying)||c.activity?.kind==='fishing';
    const wasDistant=distantResidents.people.has(c.id);
-   const small=useDistantResident(pixels,wasDistant,keepRig,null,0,0,0,crowd);
+   // Do not pose tools, household props and carts far outside a wide city
+   // view. Keep the resident's position and shadow, and restore the rig
+   // before entry. Selected people and ceremonial actors always keep theirs.
+   const offscreenRig=keepRig&&!important&&crowd&&speed>=4&&camera?.radius>=45&&planes&&
+    useDistantResident(Infinity,wasDistant,false,planes,view.x*6,1,view.y*6,crowd);
+   const small=offscreenRig||useDistantResident(pixels,wasDistant,keepRig,null,0,0,0,crowd);
    const ground=!small&&!keepRig&&planes?surfaceElevation(view.x,view.y,state):null;
    if(small||ground!==null&&useDistantResident(pixels,wasDistant,false,planes,view.x*6,ground+1,view.y*6,crowd)){
     if(a&&!a.sleepingRig)storeSleepingRig(a);

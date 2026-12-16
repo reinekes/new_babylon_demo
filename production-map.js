@@ -15,6 +15,8 @@ import {buildingLabel,englishResources} from './ui-game-terms.js';
 
 import {productionHistory} from './building-production-history.js';
 import {MONTH_SECONDS} from './calendar.js';
+import {constructionProgress} from './construction.js';
+import {isStrictSumer} from './scenario-profiles.js';
 import {artisanSummary} from './artisan.js';
 import {weatherAt} from './environment.js';
 
@@ -52,7 +54,7 @@ function potteryStatus(s,b,info,t){
  const v=artisanSummary(b);
  if(!v)return null;
  const names={forming:t('Формовка','Shaping'),drying:t('Сушка','Drying'),firing:t('Обжиг','Firing'),cooling:t('Остывание','Cooling'),ready:t('Ждёт вывоза','Awaiting pickup')};
- const rain=v.stage==='drying'&&weatherAt(s).type==='rain';
+ const rain=!b.coveredDryer&&v.stage==='drying'&&weatherAt(s).type==='rain';
  const full=['idle','forming'].includes(v.stage)&&!productionOutputFits(s,b);
  const active=['cooling','firing'].includes(v.stage)||v.stage==='drying'&&!rain||v.stage==='forming'&&info.working>0&&!full;
  const needs=missing(b);
@@ -62,7 +64,7 @@ function potteryStatus(s,b,info,t){
   t(info.why.label,english[info.why.code]||'Inspect building');
  const progress=v.duration?' · '+Math.floor(100*v.elapsed/v.duration)+'%':'';
  const stage=names[v.stage]||t('Ожидание','Waiting');
- const text=stage+progress+(active||v.stage==='ready'?'':' · '+reason);
+ const text=stage+progress+(b.coveredDryer?t(' · под навесом',' · covered'):'')+(active||v.stage==='ready'?'':' · '+reason);
  return {text,active,issue,urgent:blockers.has(issue),stage:v.stage,working:info.working,assigned:info.assigned};
 }
 
@@ -74,7 +76,7 @@ function productionLoad(s,group,row,t){
    t('До истощения ','Until depleted ')+clayDays(f.days,t)+' · '+(f.rate<.1?'<0.1':fmt(f.rate))+t(' в день',' per day');
   return `<div class="prod-load">${label}</div>`;
  }
- if(group.k!=='pottery'||!row?.stage)return '';
+ if(group.k!=='pottery'||!row)return '';
  const counts=new Map();
  for(const r of group.rows)if(!r.active){
   const label=({rain:t('Дождь','Rain'),storage:t('Вывоз','Pickup'),input:t('Сырьё','Inputs'),water:t('Вода','Water'),worker:t('Работники','Staff'),delivery:t('В пути','Travel'),path:t('Дорога','Road')})[r.issue]||t('Прочее','Other');
@@ -146,6 +148,7 @@ function status(s,b,k,lookup,t){
  if(k==='clothing'||k==='beer')return row(t('Дома · ','At home · ')+fmt(b.householdStock[k]));
  if(k==='reserve'||k==='racks')return row(t('Сухая рыба · ','Dried fish · ')+fmt(dryFishAmount(b))+(b.fishRack?.batch?t(' · сушится ',' · drying ')+fmt(b.fishRack.batch.amount):''));
  if(k==='market')return row(t('Медь к выдаче · ','Copper awaiting pickup · ')+fmt((s.trade?.deliveries||[]).filter(q=>q.market===buildingKey(b)&&q.resource==='copper').reduce((n,q)=>n+q.remaining,0)));
+ if(k==='pottery'&&b.construction?.kind==='dryer')return row(t('Строим навес','Building shelter')+' · '+Math.floor(100*constructionProgress(b).ratio)+'%');
  const info=lookup(b),why=info?.why;
  if(!why)return row(t('Проверь карточку здания','Inspect building'));
  if(k==='pottery'){
@@ -303,7 +306,7 @@ export function createProductionMap(world,renderer,t){
   ${preview||`
   ${row?`<div class="grain-step">${btn('prev','‹',false,'aria-label="'+t('Назад','Previous')+'"')}${btn('focus',name(row)+' '+row.key+' · '+(rows.indexOf(row)+1)+'/'+rows.length)}${btn('next','›',false,'aria-label="'+t('Далее','Next')+'"')}</div>
   <div class="prod-note ${row.urgent?'issue':''}">${row.text}</div>`:''}
-  <small>${row?.stage?t('На месте ','Working ')+row.working+t(' · назначено ',' · assigned ')+row.assigned+' · '+t('к вывозу ','for pickup ')+fmt((row.b.workshopStock?.output?.pottery||0)+row.b.artisan.ready):notice}</small>${deliveries?'<small>'+deliveries+'</small>':''}<div class="atlas-options">${search}${group.alerts?btn('alert',t('! Проверить · ','! Check · ')+group.alerts):''}${row?btn('inspect',t('Открыть ↗','Inspect ↗')):''}</div>
+  <small>${row?.stage?t('На месте ','Working ')+row.working+t(' · назначено ',' · assigned ')+row.assigned+' · '+t('к вывозу ','for pickup ')+fmt((row.b.workshopStock?.output?.pottery||0)+row.b.artisan.ready):notice}</small>${deliveries?'<small>'+deliveries+'</small>':''}<div class="atlas-options">${search}${row?.stage&&isStrictSumer(s)&&!row.b.coveredDryer&&!row.b.construction?btn('dryer',t('Навес · 4 дерева + 8 тростника','Cover · 4 wood + 8 reeds')):''}${group.alerts?btn('alert',t('! Проверить · ','! Check · ')+group.alerts):''}${row?btn('inspect',t('Открыть ↗','Inspect ↗')):''}</div>
   `}
   <small>${t('Золотые линии · рейсы с грузом','Gold lines · loaded trips')} · ${cargo.length}</small></div>`;
  }

@@ -1,3 +1,4 @@
+import {orderDryer} from './engine.js';
 import {clayPolicy} from './clay-policy.js';
 import {clayForecast,clayDays,productionLineFor} from './production-map.js';
 import {createCouncil} from './ui-council.js';
@@ -1231,6 +1232,11 @@ function updateDetail(){
   const reason=canUpgrade(state,b,{joinery:true});
   $('building-controls').insertAdjacentHTML('beforeend',`<section class="staffing-panel"><h4>Улучшение с готовыми деталями</h4>${costs(joineryUpgradeCost(b))}<p>Детали сокращают строительный труд на четверть.${['granary','depot'].includes(b.type)?' Плотные двери уменьшают потери при разливе.':''}</p><button type="button" id="upgrade-with-joinery" ${reason?'disabled':''}>Улучшить с деталями</button>${reason?`<small>${esc(reason)}</small>`:''}</section>`);
   $('upgrade-with-joinery').onclick=()=>{if(mutate(upgrade(state,b.x,b.y,{joinery:true}),'Детали зарезервированы для улучшения'))detail(b.type,false,b);};
+ }
+ if(b.type==='pottery'&&isStrictSumer(state)){
+  const controls=$('building-controls');
+  controls.insertAdjacentHTML('afterbegin',`<p>${tr('Крытая сушильня · сушка в дождь на 50% скорости','Covered drying · half speed in rain')}</p>${b.coveredDryer?tr('Навес установлен','Shelter installed'):q?'':'<button id="order-dryer" class="management-button">'+tr('Построить · 4 дерева + 8 тростника','Build · 4 wood + 8 reeds')+'</button>'}`);
+  if($('order-dryer'))$('order-dryer').onclick=()=>{if(mutate(orderDryer(state,b),tr('Навес заказан','Shelter ordered')))detail(b.type,false,b);};
  }
  if(!q&&b.floodDamage)$('building-controls').insertAdjacentHTML('afterbegin',floodRepairControl(b));bindManagement($('building-controls'));bindFloodRepair(b);if($('upgrade-building'))$('upgrade-building').onclick=()=>{if(mutate(upgrade(state,b.x,b.y),'Заказ на улучшение создан'))detail(b.type,false,b);};if($('demolish-building'))$('demolish-building').onclick=()=>confirmRemoval(b,true);
 }
@@ -2631,6 +2637,7 @@ clayAlert.onclick=()=>{
 };
 $('city').parentElement.querySelector('.city-pulse').append(clayAlert);
 const refreshCouncil=createCouncil($('city').parentElement,tr,()=>state,(key,ward)=>{
+ if(key==='prod-dryer')return mutate(orderDryer(state,state.buildings.find(b=>buildingKey(b)===ward)),tr('Материалы для сушильни зарезервированы','Drying shelter materials reserved'));
  if(key==='prod-build')return mutate(build(state,'clay',ward.x,ward.y),tr('Карьер заложен. Материалы зарезервированы.','Pit planned. Materials reserved.'));
  if(key==='prod-gather')return mutate(orderManualGathering(state,ward.x,ward.y),tr('Назначен ручной сбор глины','Manual clay gathering ordered'));
  if(key==='aid'){

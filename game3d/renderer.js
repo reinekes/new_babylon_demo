@@ -36,6 +36,7 @@ export const valleyFogDensity=radius=>.0018*Math.min(1,240/Math.max(1,radius));
 // At street level keep moving shadows closer to the simulation update rate.
 export function cityShadowInterval(population,radius,speed){
  if(population<450)return 0;
+ if(population>=750&&radius>=45&&speed>=4)return .48;
  if(speed>=4)return radius>=30 ? .25 : .14;
  return radius>=45 ? .15 : 0;
 }
@@ -66,7 +67,7 @@ export class GameRenderer3D{
   this.B=B;this.canvas=canvas;this.onSelect=onSelect;this.mode='3d';this.quality='high';this.effects=[];this.lightMode='auto';this.pan={x:0,y:0};this._zoom=2.5;this.hover=null;this.selected=null;this.ambient=0;this.mapOverview=false;this.state=null;this.lastTime=null;this.lastSim=null;this.layersReady=false;this.lamps=new Map();this.effectViews=[];
   this.engine=new B.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true,powerPreference:'high-performance'});
   this.engine.setHardwareScalingLevel(1/Math.min(globalThis.devicePixelRatio||1,1.5));
-  this.scene=new B.Scene(this.engine);this.scene.getActiveMeshCandidates=createRenderableMeshCandidates(this.scene);this.scene.skipPointerMovePicking=true;this.scene.clearColor=B.Color4.FromHexString('#d0c8aeff');this.scene.fogMode=B.Scene.FOGMODE_EXP2;this.scene.fogDensity=.0018;
+  this.scene=new B.Scene(this.engine);this.scene.getActiveMeshCandidates=createRenderableMeshCandidates(this.scene,()=>this.interpolating);this.scene.skipPointerMovePicking=true;this.scene.clearColor=B.Color4.FromHexString('#d0c8aeff');this.scene.fogMode=B.Scene.FOGMODE_EXP2;this.scene.fogDensity=.0018;
   const ip=this.scene.imageProcessingConfiguration;ip.toneMappingEnabled=true;ip.toneMappingType=B.ImageProcessingConfiguration.TONEMAPPING_ACES;ip.exposure=1.1;ip.contrast=1.1;
   // Keep shared image processing fixed: changing exposure broadcasts PBR
   // dirtiness across the whole city. Sun, sky, fog and windows carry twilight.
@@ -81,7 +82,9 @@ export class GameRenderer3D{
    const map=this.shadow.getShadowMap();
    if(!this.refreshShadow||!this.scene.shadowsEnabled||!map?.renderList?.length)return;
    const planes=B.Frustum.GetPlanes(this.shadow.getTransformMatrix());
-   map.renderList=map.renderList.filter(mesh=>shadowCasterInside(mesh,planes));
+   const minimum=this.fastOverview?this.sun.shadowFrustumSize/640:0;
+   map.renderList=map.renderList.filter(mesh=>shadowCasterInside(mesh,planes)&&
+    (!minimum||!mesh.isWorldMatrixFrozen||mesh.hasThinInstances||mesh.getBoundingInfo().boundingSphere.radiusWorld>=minimum));
   });
   // Environment and photographic textures are optional detail, never a first-frame barrier.
   this.materials=createDistrictMaterials(B,this.scene,{deferPhotos:true});this.skyHorizon=createSkyHorizon(B,this.scene,{soil:this.materials.soil});this.reach=createBuildingReach(B,this.scene);
@@ -296,6 +299,7 @@ export class GameRenderer3D{
   // interval so doors, jobs and footsteps continue to change during a drag.
   const cameraCost=this.orbitCost??16,worldCost=this.worldFrameCost??65;
   const available=Math.max(.15,1-cameraCost/(1000/32));
+  if(this.fastOverview)return Math.min(215,Math.max(198,(worldCost-cameraCost)/available));
   return Math.min(165,Math.max(108,(worldCost-cameraCost)/available));
  }
  rememberOrbit(){
@@ -313,7 +317,8 @@ export class GameRenderer3D{
   const changed=epoch!==undefined&&epoch===this.interpolationEpoch&&this.actors.interpolate?.(now,this.scene.frustumPlanes);
   if(sameOrbit&&!changed)return;
   this.refreshShadow=false;
-  this.scene.render(true,true);
+  this.interpolating=sameOrbit;
+  try{this.scene.render(true,true);}finally{this.interpolating=false;}
   const cost=performance.now()-start;
   this.orbitCost=(this.orbitCost??cost)*.85+cost*.15;
   this.rememberOrbit();
@@ -333,6 +338,13 @@ export class GameRenderer3D{
    // Reuse the matching light projection and shadow map between full city
    // updates. Moving the target or zooming invalidates the projection.
    const interval=cityShadowInterval(state.citizens.length,this.camera.radius,options.speed),largeCityView=interval>0;
+   this.fastOverview=state.citizens.length>=750&&options.speed>=4&&this.camera.radius>=45&&!this.photoMode&&!paused&&!selection&&!this.inspected;
+   this.scene.metadata??={};
+   this.scene.metadata.fastOverview=this.fastOverview;
+   // The HUD and overlays keep their CSS resolution. Restore the selected
+   // render scale on inspection, at normal speed and for photography.
+   const pixelRatio=this.fastOverview?Math.max(.75,Math.min(1,900/this.w)):Math.min(globalThis.devicePixelRatio||1,this.quality==='low'?1:1.5);
+   if(this.engine.getHardwareScalingLevel()!==1/pixelRatio)this.engine.setHardwareScalingLevel(1/pixelRatio);
    const overviewCadence=(this.mapOverview||largeCityView)&&!this.photoMode&&this.scene.shadowsEnabled&&state.citizens.length>=300&&!state.funeral&&!state.festival&&!state.miracleCelebration;
    this.refreshShadow=this.renderOverviewShadow?.(state,this.lightMode,this.camera,overviewCadence,paused,dt,largeCityView ? .25 : undefined,interval)??true;
    if(shadowMap.refreshRate!==0)shadowMap.refreshRate=0;

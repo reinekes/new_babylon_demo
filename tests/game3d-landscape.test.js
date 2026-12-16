@@ -519,3 +519,16 @@ test('an exhausted clay outcrop releases actual entrance bricks in the open land
   assert.ok(before.isDisposed()&&after.getTotalIndices()>indices);
  }finally{B.SceneLoader.LoadAssetContainerAsync=original;view?.dispose();scene.dispose();engine.dispose();}
 });
+
+test('shelter work leaves terrain unchanged while growing canals still reshape it',()=>{
+ const s=createGame({start:'established'});
+ const site={type:'pottery',x:10,y:9,level:1,construction:{kind:'dryer',target:1,required:{reed:8},delivered:{reed:8},work:0}};
+ s.buildings.push(site);
+ const initial=landscapeSignature(s);
+ site.construction.work=3;
+ assert.equal(landscapeSignature(s),initial);
+ site.type='canal';site.construction.kind='new';
+ const digging=landscapeSignature(s);
+ site.construction.work++;
+ assert.notEqual(landscapeSignature(s),digging);
+});

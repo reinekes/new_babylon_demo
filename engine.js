@@ -112,7 +112,7 @@ import {marketAccess,initializeTrade,advanceTrade,validateTrade} from './trading
 import {classifyLegacyRoads,roadUpgradeCost,roadKey} from './roads.js';
 import {validateFootpaths} from './footpaths.js';
 import {validateFreightCarts} from './freight-carts.js';
-import {createOrder,isComplete,nextOrder,MAX_CONSTRUCTION_ORDER,constructionEntities,workRequired,finishConstruction,floodRepairCost,boatRepairCost,boatTenderCost,joineryBoatCost,joineryUpgradeTypes,joineryUpgradeCost} from './construction.js';
+import {dryerCost,createOrder,isComplete,nextOrder,MAX_CONSTRUCTION_ORDER,constructionEntities,workRequired,finishConstruction,floodRepairCost,boatRepairCost,boatTenderCost,joineryBoatCost,joineryUpgradeTypes,joineryUpgradeCost} from './construction.js';
 import {WIDTH,HEIGHT,worldWidth,worldHeight,bridgeSpanAt,riverLocal,signedRiverDistance,terrain,river,bridgeSpan,initializeWorld,initializeGeneratedWorld,depositAt,isShore,validateWorld,isDryPoint,ensureResourceSites} from './world.js';
 import {isResidence,BUILDINGS,MIRACLES,RESOURCE_NAMES,MATERIALS,levelOf,capacityOf,outputMultiplier,buildingKey,storageOf,housingOf,citizenName,guardCapacity,isCityFortification} from './definitions.js';
 import {networkFor,syncCitizens,advanceWorkers,workforceStats,recoverCitizenCargo} from './workforce.js';
@@ -205,6 +205,11 @@ function orderHarborWork(s,b,kind,cost,joinery){
  const stores=new Set(network.ports.filter(p=>network.components.get(p.key)===group).map(p=>buildingKey(p.building)));
  return orderSiteWork(s,b,kind,cost,stores,joinery);
 }
+export function orderDryer(s,b){
+ if(!isStrictSumer(s)||!s.buildings.includes(b)||b.type!=='pottery'||b.coveredDryer)return {ok:false,reason:'Выбери гончарный двор без сушильни'};
+ if(s.godhood?.namelessEndingAt!==undefined)return {ok:false,reason:cityCommandReason(s)};
+ return orderSiteWork(s,b,'dryer',dryerCost);
+}
 function orderSiteWork(s,b,kind,cost,eligibleStores,joinery=false){
  if(s.miracleCelebration||relicControlActive(s)||s.event||s.lost||s.funeral&&s.funeral.scope!=='family')return {ok:false,reason:'Сначала заверши текущее событие'};
  if(b.construction)return {ok:false,reason:'Работы уже идут'};
@@ -229,7 +234,7 @@ export function yieldSummary(s,b){
  if(b.type==='watchHouse')return BUILDINGS.watchHouse.effect;
  if(b.type==='levee')return 'Земляной вал · замкни разрывы вдоль берега';
  if(b.type==='canal')return !Number.isInteger(b.x)?'Соединяй участки от реки или озера · полив соседних полей':b.construction?'Вода появится после завершения связного пути от реки или озера':b.silt>=.95?'Русло перекрыто илом · закажи расчистку':irrigationFor(s).wet.has(`${b.x},${b.y}`)?'Канал наполнен · полив по доступным долям':'Сухое русло · проверь источник и участки выше по течению';
- if(b.type==='pottery')return `4 глины + 2 воды + 2 тростника → 2 керамики · формовка ${(5/outputMultiplier(b)).toFixed(1)} с · труд ×${outputMultiplier(b)} · сушка 12 с · обжиг 12 с · остывание 6 с`;
+ if(b.type==='pottery')return `4 глины + 2 воды + 2 тростника → 2 керамики · формовка ${(5/outputMultiplier(b)).toFixed(1)} с · труд ×${outputMultiplier(b)} · сушка 12 с ${b.coveredDryer?'под навесом, в дождь 24 с':'на солнце'} · обжиг 12 с · остывание 6 с`;
  if(b.type==='bakery')return '4 еды + 2 воды + 2 тростника → 5 еды · помол и выпечка · семенной резерв защищён';
  if(b.type==='brewery')return `4 еды + 3 воды → 3 напитка · ${(15/outputMultiplier(b)).toFixed(1)} с труда · труд ×${outputMultiplier(b)} · 1 сосуд на 4 партии · семенной резерв защищён`;
  if(b.type==='kiln')return `4 сырца + 3 тростника → 4 обожжённых · обжиг ${(20/outputMultiplier(b)).toFixed(1)} с + остывание ${(8/outputMultiplier(b)).toFixed(1)} с`;
@@ -783,6 +788,7 @@ export function decode(raw){
   if(s.nextConstructionOrder!==undefined&&!integer(s.nextConstructionOrder,1,MAX_CONSTRUCTION_ORDER+1))return null;
   const constructionOrders=new Set();
   for(const b of constructionEntities(s)){
+   if(b.coveredDryer!==undefined&&(b.coveredDryer!==true||!isStrictSumer(s)||b.type!=='pottery'||!isComplete(b)))return null;
    if(b.boatTender!==undefined&&(b.boatTender!==true||!isStrictSumer(s)||b.type!=='harbor'||!isComplete(b)))return null;
    if(b.boatWear!==undefined&&(b.boatWear!==true||!isStrictSumer(s)||b.type!=='harbor'||!isComplete(b)))return null;
    if(b.floodDamage!==undefined&&(b.floodDamage!==true||!isStrictSumer(s)||!['road','house','communalHouse'].includes(b.type)||!isComplete(b)))return null;
@@ -790,16 +796,17 @@ export function decode(raw){
    if(q.order>=s.nextConstructionOrder||q.routeOrder>=s.nextConstructionOrder)return null;
    if(!validateRevelationTraining(s,b))return null;
    if(q.joinery!==undefined&&(q.joinery!==true||!isStrictSumer(s)||q.kind==='upgrade'&&(!joineryUpgradeTypes.includes(b.type)||q.legacyMasonry||q.legacyFiring||q.legacyBricks||q.legacyPrice)||q.kind!=='upgrade'&&(!['boat','repair'].includes(q.kind)||b.type!=='harbor')))return null;
+   if(q.kind==='dryer'&&(!isStrictSumer(s)||b.type!=='pottery'||b.coveredDryer))return null;
    if(q.kind==='boat'&&(!isStrictSumer(s)||b.type!=='harbor'||b.boatTender))return null;
-   if(['repair','boat'].includes(q.kind)&&(q.kind==='repair'&&!(b.floodDamage||b.boatWear)||['routeOrder','legacyMasonry','legacyFiring','legacyBricks','legacyPrice'].some(k=>q[k]!==undefined)))return null;
-   if(!['new','upgrade','repair','boat'].includes(q.kind)||!integer(q.target,1,3)||q.target!==(q.kind==='new'?1:q.kind==='upgrade'?b.level+1:b.level)||q.kind==='new'&&b.level!==1||!finite(q.work,0,workRequired(b)))return null;
+   if(['repair','boat','dryer'].includes(q.kind)&&(q.kind==='repair'&&!(b.floodDamage||b.boatWear)||['routeOrder','legacyMasonry','legacyFiring','legacyBricks','legacyPrice'].some(k=>q[k]!==undefined)))return null;
+   if(!['new','upgrade','repair','boat','dryer'].includes(q.kind)||!integer(q.target,1,3)||q.target!==(q.kind==='new'?1:q.kind==='upgrade'?b.level+1:b.level)||q.kind==='new'&&b.level!==1||!finite(q.work,0,workRequired(b)))return null;
    if(q.routeOrder!==undefined&&(b.type!=='road'||!integer(q.routeOrder,0,1e9)))return null;
    if(q.priority!==undefined&&!integer(q.priority,0,2)||q.order!==undefined&&!integer(q.order,0,1e9))return null;
    if(s.nextConstructionOrder!==undefined&&q.order!==undefined){
     if(constructionOrders.has(q.order))return null;
     constructionOrders.add(q.order);
    }
-   const cost=q.joinery?(q.kind==='upgrade'?joineryUpgradeCost(b):joineryBoatCost(q.kind)):q.kind==='boat'?boatTenderCost:q.kind==='repair'?(b.type==='harbor'?boatRepairCost:floodRepairCost(b)):b.type==='road'?roadUpgradeCost(b):q.kind==='new'?BUILDINGS[b.type]:q.legacyMasonry?legacyUpgradeCost(b):upgradeCost(b);
+   const cost=q.joinery?(q.kind==='upgrade'?joineryUpgradeCost(b):joineryBoatCost(q.kind)):q.kind==='dryer'?dryerCost:q.kind==='boat'?boatTenderCost:q.kind==='repair'?(b.type==='harbor'?boatRepairCost:floodRepairCost(b)):b.type==='road'?roadUpgradeCost(b):q.kind==='new'?BUILDINGS[b.type]:q.legacyMasonry?legacyUpgradeCost(b):upgradeCost(b);
    if(!q.required||!q.remaining||!q.delivered||[q.required,q.remaining,q.delivered].some(v=>Object.keys(v).some(k=>!MATERIALS.includes(k))))return null;
    if([q.remaining,q.delivered].some(v=>Object.keys(v).length!==Object.keys(q.required).length||Object.keys(v).some(k=>!(k in q.required))))return null;
    const expected=q.legacyPrice?{clay:cost.clay||0,reed:cost.reed||0}:{...cost,...q.legacyBricks?{brick:0}:{},...q.legacyFiring?{firedBrick:0}:{}};

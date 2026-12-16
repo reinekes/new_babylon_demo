@@ -149,6 +149,7 @@ export function createCouncil(world,tr,state,command,inspect,overview,renderer){
    if(site&&command(id,site))production.action(state(),'back');
    render();return;
   }
+  if(id==='prod-dryer'){command(id,production.key());render();return;}
   if(id==='prod-inspect'){
    const k=production.key();close();inspect(k,null,'production');return;
   }

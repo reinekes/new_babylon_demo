@@ -73,12 +73,13 @@ export function workArtisan(b,seconds,s=null){
  if(v.stage==='preparingFiber'&&v.elapsed>=durations.preparingFiber){v.elapsed-=durations.preparingFiber;v.stage='weavingLinen';}
  if(v.elapsed>=durations[v.stage]){v.elapsed=0;if(v.stage==='forming')v.stage='drying';else{const output=artisanOutput(b);v.stage='ready';v.ready=BUILDINGS[b.type].output[output];if(s){recordBuildingProduction(s,b,output,v.ready);if(output==='beer')noteFirstBeer(s,b);}}}
 }
+export const potteryDryingRate=(b,weather)=>Math.max(b.coveredDryer ? .5 : 0,({sunny:1,cloudy:.6,wind:.85,rain:0})[weather]??0);
 export function advanceArtisans(s,seconds){
  if(!Number.isFinite(seconds)||seconds<=0)return;
- const rate={sunny:1,cloudy:.6,wind:.85,rain:0}[weatherAt(s).type]??0;
+ const weather=weatherAt(s).type;
  for(const b of s.buildings||[]){if(b.type!=='pottery'||!isOperational(b)||!valid(b))continue;const v=b.artisan;let remaining=seconds;
   for(let i=0;i<3&&remaining>0&&['drying','firing','cooling'].includes(v.stage);i++){
-   const speed=v.stage==='drying'?rate:1;if(!speed)break;
+   const speed=v.stage==='drying'?potteryDryingRate(b,weather):1;if(!speed)break;
    const used=Math.min(remaining,(durations[v.stage]-v.elapsed)/speed);v.elapsed+=used*speed;remaining-=used;
    if(v.elapsed+1e-8>=durations[v.stage]){v.elapsed=0;v.stage={drying:'firing',firing:'cooling',cooling:'ready'}[v.stage];if(v.stage==='ready'){v.ready=2;recordBuildingProduction(s,b,'pottery',2);}}
   }

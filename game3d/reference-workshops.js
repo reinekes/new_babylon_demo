@@ -251,6 +251,7 @@ export function createReferenceWorkshop(b, kit) {
  case 'pottery': {
   room(-1.29,-1.51,2.12,1.65,2.03,-1.50);
   bound(.47,0,.43);roofMat(-1.29,-.40,2.18,1.04,2.12);
+  if(b.coveredDryer)roofMat(-1.29,.82,2.24,1.57,1.95,.23);
   shelf(-1.19,.43,1.91,.12,1.01);
   craftVessel('jar',-1.82,.43,.44,.562);
   for(let i=0;i<3;i++)craftVessel('bowl',-1.20,.43,.53,.562+i*.065);

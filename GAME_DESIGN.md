@@ -4531,3 +4531,8 @@
 - 2026-12-16 · Passed 269 tests and checked 11 yards in WebGL 2 at 4× · Nine rain pauses and two input shortages, reload passed.
 - 2026-12-16 · Published pit-days-20261216 · All four game files matched 99a1c381 on GitHub Pages.
 - 2026-12-16 · Compared WebGL 2 at 4× · 9.29 FPS in long trial, paired 160-second trials measured 16.00 before and 18.33 after.
+- 2026-12-16 · Reviewed [Sumerian pottery](https://www.metmuseum.org/art/collection/search/324073) · Shelter design and drying rates are gameplay assumptions.
+- 2026-12-16 · Added paid pottery shelters · Builders use four wood and eight reeds for half-speed drying in rain.
+- 2026-12-16 · Cached shore and canal geometry and reduced distant detail · Large 4× panoramas use 75% linear resolution.
+- 2026-12-16 · Verified worker and 524 tests · Paid WebGL build at 28,34 survived reload and paired rain probe advanced 6 vs 0 seconds.
+- 2026-12-16 · Timed 1,006-resident WebGL city at 4× · 33.78 FPS average and 8.3 worst five-second FPS still miss stable 30.

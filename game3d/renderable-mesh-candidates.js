@@ -2,7 +2,8 @@
 // A city owns many disabled clothing/tools and hidden source GLBs. Omit those
 // before the expensive material check, while preserving live camera masks and
 // invisible intersection-action meshes. Shadow render lists remain independent.
-export function createRenderableMeshCandidates(scene){
+export function createRenderableMeshCandidates(scene,reusePresentation=()=>false){
+ let lastRevision=-1,meshCount=-1,lastMask;
  const candidates={data:[],length:0},owners=new WeakMap(),visibleOwners=new WeakMap();
  const frozenResults=new WeakMap(),lastTransform=[],lastFrustum=[];
  // A small frozen building part fits inside its centre's 12-unit cell plus
@@ -29,7 +30,7 @@ export function createRenderableMeshCandidates(scene){
  }
  let frame=0,cameraRevision=0,lastCamera,lastProjection;
  function cameraChanged(camera,transform,planes,height){
-  const projection=[height,camera?.mode,camera?.fovMode,camera?.fov,scene.skipFrustumClipping,Boolean(scene.frustumPlanes),Boolean(scene.metadata?.nightWindows)].join('|');
+  const projection=[height,camera?.mode,camera?.fovMode,camera?.fov,scene.skipFrustumClipping,Boolean(scene.frustumPlanes),Boolean(scene.metadata?.nightWindows),Boolean(scene.metadata?.fastOverview)].join('|');
   let changed=camera!==lastCamera||projection!==lastProjection||transform.length!==lastTransform.length||planes.length*4!==lastFrustum.length;
   for(let i=0;i<transform.length;i++){
    if(transform[i]!==lastTransform[i])changed=true;
@@ -86,7 +87,7 @@ export function createRenderableMeshCandidates(scene){
    if(!mesh.actionManager&&!mesh.alwaysSelectAsActiveMesh&&!mesh.billboardMode&&halfFovTangent){
     if(!matrixReady)mesh.computeWorldMatrix?.();const sphere=mesh.getBoundingInfo?.()?.boundingSphere;
     if(sphere){const p=sphere.centerWorld,depth=view?Math.abs(p.x*view[2]+p.y*view[6]+p.z*view[10]+view[14]):Math.hypot(p.x-eye.x,p.y-eye.y,p.z-eye.z)*.7,pixels=sphere.radiusWorld*height/(halfFovTangent*Math.max(.01,depth));
-     if(pixels<1&&mesh.metadata?.distantResident!=='robe'&&!(scene.metadata?.nightWindows&&mesh.metadata?.litHomeLamp))return false;
+     if(pixels<(scene.metadata?.fastOverview?2:1)&&mesh.metadata?.distantResident!=='robe'&&!(scene.metadata?.nightWindows&&mesh.metadata?.litHomeLamp))return false;
     }
    }
   return true;
@@ -98,6 +99,10 @@ export function createRenderableMeshCandidates(scene){
   const depthScale=view?Math.hypot(view[2],view[6],view[10]):0;
   const planes=scene.frustumPlanes||[],transform=scene.getTransformMatrix?.()?.m;
   if(transform)cameraChanged(camera,transform,planes,height);
+  // Only confirmed thin-instance positions move between full world frames.
+  // Babylon still evaluates the candidate bounds and draws the scene each time.
+  if(transform&&reusePresentation()&&lastRevision===cameraRevision&&lastMask===mask&&meshCount===scene.meshes.length)return candidates;
+  lastRevision=transform?cameraRevision:-1;lastMask=mask;meshCount=scene.meshes.length;
   let count=0;frame++;
   for(const mesh of scene.meshes){
    if(mesh.isBlocked||!mesh.isEnabled())continue;

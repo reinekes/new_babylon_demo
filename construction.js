@@ -18,9 +18,11 @@ export const boatTenderCost={wood:8,reed:6};
 export const joineryBoatCost=kind=>kind==='boat'?{joinery:2,reed:6}:{joinery:1,reed:3};
 export const joineryUpgradeTypes=['granary','depot','shrine','ziggurat'];
 export const joineryUpgradeCost=b=>({...upgradeCost(b),joinery:2});
+export const dryerCost=Object.freeze({wood:4,reed:8});
 export const constructionEntities=s=>[...s.buildings,...s.roads||[]];
 export function workRequired(b){
  const q=b.construction;
+ if(q.kind==='dryer')return 8;
  if(q.kind==='boat')return q.joinery?8:12;
  if(q.kind==='repair')return q.joinery?5:b.type==='road'?6:8;
  return (q.joinery?9:b.type==='road'?6:12)*q.target;
@@ -30,7 +32,7 @@ export const materialsReady=q=>Object.keys(q.required).every(k=>(q.delivered[k]|
 export function constructionProgress(b){
  const q=b.construction;if(!q)return {ratio:1,stage:'Готово',work:1,materials:1};
  const total=Object.values(q.required).reduce((a,b)=>a+b,0),materials=total?Object.values(q.delivered).reduce((a,b)=>a+b,0)/total:1,work=Math.min(1,q.work/(workRequired(b)));
- return {ratio:materials*.4+work*.6,materials,work,stage:!materialsReady(q)?'Доставка материалов':q.kind==='boat'?'Сборка перегрузочной лодки':q.kind==='repair'?'Ремонт':b.type==='road'?'Укладка покрытия':b.type==='canal'?(work<.7?'Выкапывание русла':'Укрепление берегов'):work<.3?'Фундамент':work<.75?'Возведение стен':'Крыша и отделка'};
+ return {ratio:materials*.4+work*.6,materials,work,stage:!materialsReady(q)?'Доставка материалов':q.kind==='dryer'?'Установка навеса':q.kind==='boat'?'Сборка перегрузочной лодки':q.kind==='repair'?'Ремонт':b.type==='road'?'Укладка покрытия':b.type==='canal'?(work<.7?'Выкапывание русла':'Укрепление берегов'):work<.3?'Фундамент':work<.75?'Возведение стен':'Крыша и отделка'};
 }
 export function finishConstruction(s,{only=null,instant=false}={}){
  let changed=false;
@@ -45,6 +47,7 @@ export function finishConstruction(s,{only=null,instant=false}={}){
    if(b.type==='kiln'&&isStrictSumer(s))b.kilnWear=0;
    if(b.type==='cowshed'&&isStrictSumer(s))startManagedDairy(b);
   }
+  if(q.kind==='dryer')b.coveredDryer=true;
   if(q.kind==='boat')b.boatTender=true;
   if(q.kind==='upgrade'&&q.joinery)(b.joineryLevels??=[]).push(q.target);
   if(q.kind==='repair'){
@@ -52,7 +55,7 @@ export function finishConstruction(s,{only=null,instant=false}={}){
   }
   recordRevelationApprenticeship(s,b);
   recordBuilderCompletion(s,b);b.level=q.target;if(b.type==='road')markRoadTopologyChanged(s);if(q.legacyMasonry&&b.type!=='road')b.legacyMasonryLevel=q.target;if(q.legacyFiring&&b.type!=='road')b.legacyFiringLevel=q.target;delete b.construction;changed=true;
-  s.news.unshift({title:q.kind==='boat'?'Готова перегрузочная лодка':q.kind==='repair'?`Отремонтировано: ${buildingDefinition(s,b.type)?.name||'Дорога'}`:q.kind==='upgrade'?`${(buildingDefinition(s,b.type)?.name||'Дорога')} · уровень ${b.level}`:`Построено: ${(buildingDefinition(s,b.type)?.name||'Дорога')}`,text:instant?'Завершено в режиме быстрого строительства.':'Жители доставили материалы и завершили работы.',kind:'build',year:s.year,season:s.season,tick:s.tick});s.news=s.news.slice(0,80);
+  s.news.unshift({title:q.kind==='dryer'?'Готова крытая сушильня':q.kind==='boat'?'Готова перегрузочная лодка':q.kind==='repair'?`Отремонтировано: ${buildingDefinition(s,b.type)?.name||'Дорога'}`:q.kind==='upgrade'?`${(buildingDefinition(s,b.type)?.name||'Дорога')} · уровень ${b.level}`:`Построено: ${(buildingDefinition(s,b.type)?.name||'Дорога')}`,text:instant?'Завершено в режиме быстрого строительства.':'Жители доставили материалы и завершили работы.',kind:'build',year:s.year,season:s.season,tick:s.tick});s.news=s.news.slice(0,80);
   // Workforce synchronization sees the old site and routes builders home.
  }
  if(changed){s.capacity=housingOf(s);initializeProductionAccounting(s);}return changed;

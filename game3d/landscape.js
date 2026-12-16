@@ -90,7 +90,9 @@ function landscapeRoadRevision(s){
  if(changed)previous.revision=++nextRoadRevision;
  return previous.revision;
 }
-export function landscapeSignature(s){return JSON.stringify([isStrictSumer(s),worldWidth(s),worldHeight(s),s.world?.seed,s.world?.river,s.world?.lakes,depositGeometry(s),sceneryObstacleKey(s),s.gathering?.features?.map(f=>[f.id,f.kind,f.x,f.y]),s.buildings?.map(b=>[b.type,b.x,b.y,b.footprint||1,b.construction?.kind,progress(b),b.type==='garden'?[b.rotation||0,orchardMaturity(s,b).growth]:hasCivicApron(b)?[b.rotation||0,b.level||1]:b.type==='cityGate'?b.rotation||0:0]),s.roadAnchors,landscapeRoadRevision(s)]);}
+// Only canal work changes terrain between placement and completion.
+const channelShape=b=>b.type==='canal'?[progress(b),!!b.drain]:null;
+export function landscapeSignature(s){return JSON.stringify([isStrictSumer(s),worldWidth(s),worldHeight(s),s.world?.seed,s.world?.river,s.world?.lakes,depositGeometry(s),sceneryObstacleKey(s),s.gathering?.features?.map(f=>[f.id,f.kind,f.x,f.y]),s.buildings?.map(b=>[b.type,b.x,b.y,b.footprint||1,b.construction?.kind,channelShape(b),b.type==='garden'?[b.rotation||0,orchardMaturity(s,b).growth]:hasCivicApron(b)?[b.rotation||0,b.level||1]:b.type==='cityGate'?b.rotation||0:0]),s.roadAnchors,landscapeRoadRevision(s)]);}
 export function landscapeFallbackTufts(s,roads=[],sources={}){
  if(sources.grass?.length&&sources.reed?.length)return [];
  return floodplainTufts(s,roads).filter(p=>!sources[p.kind]?.length);
@@ -208,7 +210,7 @@ export async function createGameLandscape(B,scene,initialState,materials,options
  }
  const remove=collection=>{for(const m of collection){const i=meshes.indexOf(m);if(i>=0)meshes.splice(i,1);m.dispose();}collection.length=0;};
  function box(name,x,y,z,width,height,depth,mat,collection=staticMeshes){const m=B.MeshBuilder.CreateBox(name,{width,height,depth},scene);m.position.set(x,y,z);m.material=mat;return add(m,collection);}
- function strip(name,a,b,width,height,mat){const length=Math.hypot(b.x-a.x,b.y-a.y)*TILE;if(!length)return;const m=box(name,(a.x+b.x)*TILE/2,height,(a.y+b.y)*TILE/2,width,.035,length,mat);m.rotation.y=Math.atan2(b.x-a.x,b.y-a.y);m.freezeWorldMatrix();return m;}
+ function strip(name,a,b,width,height,mat,collection){const length=Math.hypot(b.x-a.x,b.y-a.y)*TILE;if(!length)return;const m=box(name,(a.x+b.x)*TILE/2,height,(a.y+b.y)*TILE/2,width,.035,length,mat,collection);m.rotation.y=Math.atan2(b.x-a.x,b.y-a.y);m.freezeWorldMatrix();return m;}
  function rebuildBase(s){
   // Imported palms/scenery have their own road-aware plans. An anchor-only
   // change needs a new grass mask, not a new valley, lake and horizon mesh.
@@ -321,8 +323,38 @@ export async function createGameLandscape(B,scene,initialState,materials,options
     if(!sameIndices)m.setVerticesData(B.VertexBuffer.NormalKind,deformedTerrainNormals(B,original,previous.positions,indices),true);
     terrainCuts.set(m,{...previous,colors:original.colors,indices});continue;
    }
-   const positions=original.positions.slice(),colors=original.colors?.slice(),contours=lakeContours(s),alphaClips=colors&&m.name==='soft-riparian-grass'?{zero:[],indices:[],factors:[]}:null;
-   for(let i=0;i<positions.length;i+=3){const X=positions[i],Z=positions[i+2],p={x:X/TILE,y:Z/TILE};if(colors&&m.name==='soft-riparian-grass'&&!sceneryClear(s,p,.12)){colors[i/3*4+3]=0;alphaClips.zero.push(i/3*4+3);}const lakeD=lakeDistance(p.x,p.y,s,contours);if(lakeD<.6){positions[i+1]=visualSurfaceElevation(p.x,p.y,s,contours)+(m.name==='soft-riparian-grass'?.025:0);if(colors&&m.name==='soft-riparian-grass'){const factor=clamp((lakeD-.09)/.26);colors[i/3*4+3]*=factor;alphaClips.indices.push(i/3*4+3);alphaClips.factors.push(factor);}else if(colors){const wet=1-clamp((lakeD+.02)/.4),fleck=Math.sin(X*3+Z)*.015,blend=clamp((.6-lakeD)/.2),offset=i/3*4;for(const [k,tone]of [.88-wet*.24+fleck,.80-wet*.21+fleck,.62-wet*.19+fleck].entries())colors[offset+k]=colors[offset+k]*(1-blend)+tone*blend;}}for(const arm of arms){const dx=arm.b.x-arm.a.x,dy=arm.b.y-arm.a.y,t=clamp(((p.x-arm.a.x)*dx+(p.y-arm.a.y)*dy)/(dx*dx+dy*dy||1)),dist=Math.hypot(p.x-arm.a.x-dx*t,p.y-arm.a.y-dy*t)*TILE,width=1.85;
+   let positions,colors;const alphaClips=original.colors&&m.name==='soft-riparian-grass'?{zero:[],indices:[],factors:[]}:null;
+   // The base owns immutable lake heights and vegetation exclusions.
+   // Road-mask replacements supply new colors, so never reuse those clips blindly.
+   if(original.shore?.source===original.colors&&original.shore){
+    positions=original.shore.positions.slice();colors=original.shore.colors?.slice();
+    if(alphaClips)for(const k of ['zero','indices','factors'])alphaClips[k]=original.shore[k].slice();
+   }else{
+    positions=original.positions.slice();colors=original.colors?.slice();
+    const contours=lakeContours(s);
+    for(let i=0;i<positions.length;i+=3){const X=positions[i],Z=positions[i+2],p={x:X/TILE,y:Z/TILE};if(colors&&m.name==='soft-riparian-grass'&&!sceneryClear(s,p,.12)){colors[i/3*4+3]=0;alphaClips.zero.push(i/3*4+3);}const lakeD=lakeDistance(p.x,p.y,s,contours);if(lakeD<.6){positions[i+1]=visualSurfaceElevation(p.x,p.y,s,contours)+(m.name==='soft-riparian-grass'?.025:0);if(colors&&m.name==='soft-riparian-grass'){const factor=clamp((lakeD-.09)/.26);colors[i/3*4+3]*=factor;alphaClips.indices.push(i/3*4+3);alphaClips.factors.push(factor);}else if(colors){const wet=1-clamp((lakeD+.02)/.4),fleck=Math.sin(X*3+Z)*.015,blend=clamp((.6-lakeD)/.2),offset=i/3*4;for(const [k,tone]of [.88-wet*.24+fleck,.80-wet*.21+fleck,.62-wet*.19+fleck].entries())colors[offset+k]=colors[offset+k]*(1-blend)+tone*blend;}}
+    }
+    original.shore={source:original.colors,positions:positions.slice(),colors:colors?.slice()};
+    if(alphaClips)for(const k of ['zero','indices','factors'])original.shore[k]=alphaClips[k].slice();
+   }
+   // Preserve the arm order at junctions. Only vertices inside a padded
+   // segment bounding box can be affected by its 1.85 world-unit cut.
+   const cells=new Map();
+   for(const arm of arms){
+    const a=arm.a,b=arm.b,pad=1.85/TILE;
+    for(let y=Math.floor(Math.min(a.y,b.y)-pad);y<=Math.floor(Math.max(a.y,b.y)+pad);y++)
+     for(let x=Math.floor(Math.min(a.x,b.x)-pad);x<=Math.floor(Math.max(a.x,b.x)+pad);x++){
+      const key=y*65536+x;
+      if(!cells.has(key))cells.set(key,[]);
+      cells.get(key).push(arm);
+     }
+   }
+   for(let i=0;i<positions.length;i+=3){
+    const x=positions[i]/TILE,y=positions[i+2]/TILE;
+    const nearby=cells.get(Math.floor(y)*65536+Math.floor(x));
+    if(!nearby)continue;
+    const p={x,y};
+    for(const arm of nearby){const dx=arm.b.x-arm.a.x,dy=arm.b.y-arm.a.y,t=clamp(((p.x-arm.a.x)*dx+(p.y-arm.a.y)*dy)/(dx*dx+dy*dy||1)),dist=Math.hypot(p.x-arm.a.x-dx*t,p.y-arm.a.y-dy*t)*TILE,width=1.85;
      if(dist>width)continue;const h=arm.startHeight+(arm.endHeight-arm.startHeight)*t,cut=h-.2,inner=.85,weight=1-clamp((dist-inner)/(width-inner));positions[i+1]=Math.min(positions[i+1],original.positions[i+1]*(1-weight)+cut*weight);if(colors&&m.name==='soft-riparian-grass'){const factor=1-Math.min(1,weight*2);colors[i/3*4+3]*=factor;alphaClips.indices.push(i/3*4+3);alphaClips.factors.push(factor);}
     }}
    m.setVerticesData(B.VertexBuffer.PositionKind,positions,true);if(colors)m.setVerticesData(B.VertexBuffer.ColorKind,colors,true);m.setVerticesData(B.VertexBuffer.NormalKind,deformedTerrainNormals(B,original,positions,m.getIndices()),true);m.refreshBoundingInfo();
@@ -377,23 +409,34 @@ export async function createGameLandscape(B,scene,initialState,materials,options
    add(mesh,trailMeshes);mesh.freezeWorldMatrix();
   }
  }
+ const channelMeshes=[];
+ let channelSignature='',pavingSignature='';
  function rebuildGeometry(s,plan){catGroundHeights.clear();
-  roadObstacles=obstacleIndex(s.buildings||[]);trailGeometry.clear();
-  pavedRoads=plan.roads.filter(r=>(r.built||r.target)&&shoreDistance((r.a.x+r.b.x)/2,(r.a.y+r.b.y)/2,s)>=.08);trailState=null;trailSignature='';stockSignature='';remove(trailMeshes);
   const worldKey=JSON.stringify([worldWidth(s),worldHeight(s),s.world?.seed,s.world?.river,s.world?.lakes,s.buildings.map(b=>[b.type,b.x,b.y,b.footprint||1,b.type==='cityGate'?b.rotation||0:0,b.type==='cityGate'||b.type==='bridge'?b.construction?.kind:null])]);
   if(roadWorldKey!==worldKey){roadWorldKey=worldKey;roadWorldRevision++;}
   // Natural placement follows occupied footprints and path endpoints, not work
   // counters, paving level or resource quantities. Weather still advances below.
   natureGeometrySignature=JSON.stringify([worldKey,s.buildings.map(b=>[b.type,b.footprint||1]),depositGeometry(s),plan.roads.map(r=>[r.a,r.b])]);
+  const nextPaving=JSON.stringify([worldKey,plan.roads]);
+  if(pavingSignature!==nextPaving){
+   pavingSignature=nextPaving;
+  roadObstacles=obstacleIndex(s.buildings||[]);trailGeometry.clear();
+  pavedRoads=plan.roads.filter(r=>(r.built||r.target)&&shoreDistance((r.a.x+r.b.x)/2,(r.a.y+r.b.y)/2,s)>=.08);trailState=null;trailSignature='';stockSignature='';remove(trailMeshes);
+  }
   const channels=canalNetworkGeometry(s,plan.canals),arms=channels.arms;
-  // Road work changes paving only. Static scenery uses footprints/endpoints,
-  // while canal progress remains part of its exact geometry dependency key.
-  const nextScenery=JSON.stringify([isStrictSumer(s),sceneryObstacleKey(s),worldWidth(s),worldHeight(s),s.world?.seed,s.world?.river,s.world?.lakes,s.buildings.map(b=>[b.type,b.x,b.y,b.footprint||1,hasCivicApron(b)?[b.rotation||0,b.construction?.kind==='new',b.level||1]:0]),plan.canals,plan.roads.map(r=>[r.a,r.b])]);
+  // Local channel changes do not replace every reed, brick and shoreline.
+  const nextChannels=JSON.stringify([natureGeometrySignature,plan.canals]);
+  if(channelSignature!==nextChannels){
+  channelSignature=nextChannels;
+  remove(channelMeshes);
+  for(const [name,g,mat]of [['actual-canal-bank',channels.wetBed,wetMud],['actual-dry-canal-bank',channels.dryBed,bank],['actual-canal-water',channels.water,waterView.material]]){const m=meshData(name,g,mat,channelMeshes);if(m){m.metadata={canalArms:arms,canalArm:arms[0]};m.receiveShadows=name!=='actual-canal-water';m.freezeWorldMatrix();}}
+  for(const c of plan.canals)for(const [dx,dy]of c.arms.length?c.arms:[[1,0],[-1,0]]){const mid={x:c.x+dx*.5,y:c.y+dy*.5};if(plan.roads.some(r=>pointDistance(mid,r.a,r.b)<.09))for(const offset of [-.22,0,.22]){const center={x:mid.x+dx*offset/TILE,y:mid.y+dy*offset/TILE};strip('canal-road-crossing',{x:center.x-dy*.13,y:center.y+dx*.13},{x:center.x+dy*.13,y:center.y-dx*.13},.19,.18,materials.wood,channelMeshes);}}
+  }
+  // Fractional construction progress does not change a visible bank.
+  const nextScenery=JSON.stringify([isStrictSumer(s),sceneryObstacleKey(s),worldWidth(s),worldHeight(s),s.world?.seed,s.world?.river,s.world?.lakes,s.buildings.map(b=>[b.type,b.x,b.y,b.footprint||1,hasCivicApron(b)?[b.rotation||0,b.construction?.kind==='new',b.level||1]:0]),arms.filter(a=>a.mouth).map(a=>[a.a,a.b,a.startHeight,a.endHeight]),plan.roads.map(r=>[r.a,r.b])]);
   if(nextScenery!==staticScenerySignature){remove(staticMeshes);
   const bricks=civicEntranceBricks(s);
   if(bricks.length){const mesh=meshData('civic-entrance-bricks',civicBrickGeometry(bricks,s,base.roadGround),apronMaterial);mesh.freezeWorldMatrix();}
-  for(const [name,g,mat]of [['actual-canal-bank',channels.wetBed,wetMud],['actual-dry-canal-bank',channels.dryBed,bank],['actual-canal-water',channels.water,waterView.material]]){const m=meshData(name,g,mat);if(m){m.metadata={canalArms:arms,canalArm:arms[0]};m.receiveShadows=name!=='actual-canal-water';m.freezeWorldMatrix();}}
-  for(const c of plan.canals)for(const [dx,dy]of c.arms.length?c.arms:[[1,0],[-1,0]]){const mid={x:c.x+dx*.5,y:c.y+dy*.5};if(plan.roads.some(r=>pointDistance(mid,r.a,r.b)<.09))for(const offset of [-.22,0,.22]){const center={x:mid.x+dx*offset/TILE,y:mid.y+dy*offset/TILE};strip('canal-road-crossing',{x:center.x-dy*.13,y:center.y+dx*.13},{x:center.x+dy*.13,y:center.y-dx*.13},.19,.18,materials.wood);}}
   const tufts=landscapeFallbackTufts(s,plan.roads,valleyVegetation.sources),grass=meshData('volumetric-riparian-colonies',tuftGeometry(s,tufts),meadow);if(grass){grass.metadata={natureTufts:tufts};grass.freezeWorldMatrix();}
   const margin=meshData('irregular-physical-riverbanks',openCanalMouths(riverbankGeometry(s),arms),shore);if(margin){margin.hasVertexAlpha=true;margin.freezeWorldMatrix();}
   siltSurface=meshData('laminated-flood-silt-bars',openCanalMouths(siltLensesGeometry(s,plan.roads),arms),shore);if(siltSurface){siltSurface.hasVertexAlpha=true;siltSurface.freezeWorldMatrix();}

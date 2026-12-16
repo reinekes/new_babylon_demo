@@ -35,18 +35,49 @@ function append(g,poly,sample,arms,water){if(poly.length<3)return;const index=g.
 export function canalNetworkGeometry(s,canals){
  // Ground dunes depend on building positions, but never on their work counters.
  // Keep only one result per state; drawing and foreign construction remain pure.
- const signature=JSON.stringify([canals.map(c=>[c.x,c.y,c.wet,c.progress,c.arms,c.flowWidth||1,!!c.drain]),s.world?.river,s.world?.lakes,(s.buildings||[]).map(b=>[b.x,b.y])]),cached=geometryCache.get(s);
- if(cached?.signature===signature)return cached.result;
+ const groundKey=JSON.stringify([s.world?.seed,s.world?.width,s.world?.height,s.world?.river,s.world?.lakes,(s.buildings||[]).map(b=>[b.x,b.y])]);
+ const signature=JSON.stringify(canals.map(c=>[c.x,c.y,c.wet,c.progress,c.arms,c.flowWidth||1,!!c.drain])),cached=geometryCache.get(s);
+ const previous=cached?.groundKey===groundKey?cached.chunks:null;
+ if(previous&&cached.signature===signature)return cached.result;
  const sample=surfaceSampler(s);
- const arms=canalArms(s,canals).filter(a=>a.progress>0),cells=new Map(),water=empty(),wetBed=empty(),dryBed=empty();
- for(const a of arms){const minX=Math.floor((Math.min(a.a.x,a.b.x)*TILE-OUTER)/STEP),maxX=Math.ceil((Math.max(a.a.x,a.b.x)*TILE+OUTER)/STEP),minZ=Math.floor((Math.min(a.a.y,a.b.y)*TILE-OUTER)/STEP),maxZ=Math.ceil((Math.max(a.a.y,a.b.y)*TILE+OUTER)/STEP);for(let x=minX;x<maxX;x++)for(let z=minZ;z<maxZ;z++){const key=`${x},${z}`,cell=cells.get(key)||{x,z,arms:[]};cell.arms.push(a);cells.set(key,cell);}}
+ const arms=canalArms(s,canals).filter(a=>a.progress>0),chunks=new Map();
+ // Each grid cell belongs to one chunk. Include every overlapping arm so
+ // junctions remain a single surface even at chunk boundaries.
+ const span=24;
+ for(const a of arms){const minX=Math.floor((Math.min(a.a.x,a.b.x)*TILE-OUTER)/STEP),maxX=Math.ceil((Math.max(a.a.x,a.b.x)*TILE+OUTER)/STEP),minZ=Math.floor((Math.min(a.a.y,a.b.y)*TILE-OUTER)/STEP),maxZ=Math.ceil((Math.max(a.a.y,a.b.y)*TILE+OUTER)/STEP);for(let x=Math.floor(minX/span);x*span<maxX;x++)for(let z=Math.floor(minZ/span);z*span<maxZ;z++){
+   const key=x+','+z;
+   if(!chunks.has(key))chunks.set(key,{regions:[]});
+   chunks.get(key).regions.push({arm:a,x0:Math.max(minX,x*span),x1:Math.min(maxX,(x+1)*span),z0:Math.max(minZ,z*span),z1:Math.min(maxZ,(z+1)*span)});
+  }
+ }
+ const result={water:empty(),wetBed:empty(),dryBed:empty(),arms};
+ for(const [key,chunk]of chunks){
+  const old=previous?.get(key);
+  chunk.key=JSON.stringify(chunk.regions);
+  chunk.parts=old?.key===chunk.key?old.parts:tessellate(chunk.regions,sample);
+  delete chunk.regions;
+  for(const name of ['water','wetBed','dryBed']){
+   const target=result[name],part=chunk.parts[name],offset=target.positions.length/3;
+   for(const k of ['positions','colors','uvs'])for(let i=0;i<part[k].length;i++)target[k].push(part[k][i]);
+   for(const i of part.indices)target.indices.push(i+offset);
+  }
+ }
+ geometryCache.set(s,{signature,groundKey,chunks,result});return result;
+}
+function tessellate(regions,sample){
+ const cells=new Map(),water=empty(),wetBed=empty(),dryBed=empty();
+ for(const {arm,x0,x1,z0,z1}of regions)for(let x=x0;x<x1;x++)for(let z=z0;z<z1;z++){
+  const key=x+','+z;
+  if(!cells.has(key))cells.set(key,{x,z,arms:[]});
+  cells.get(key).arms.push(arm);
+ }
  for(const {x,z,arms:local}of cells.values()){
   const p=[[x,z],[x,z+1],[x+1,z],[x+1,z+1]].map(([i,j])=>({x:i*STEP,z:j*STEP}));
   for(const ids of [[0,1,2],[2,1,3]]){const tri=ids.map(i=>({...p[i],d:canalDistance(p[i].x,p[i].z,local).distance})),poly=clip(tri,OUTER),center=poly.length&&canalDistance(poly[0].x,poly[0].z,local);if(poly.length)append(center.arm?.wet?wetBed:dryBed,poly,sample,local,false);
    const wet=ids.map(i=>({...p[i],d:canalDistance(p[i].x,p[i].z,local,true).distance}));append(water,clip(wet,INNER),sample,local,true);
   }
  }
- const result={water,wetBed,dryBed,arms};geometryCache.set(s,{signature,result});return result;
+ return {water,wetBed,dryBed};
 }
 // Shore dressing must open too, otherwise its decorative rim seals a real inlet.
 export function openCanalMouths(g,arms){const mouths=arms.filter(a=>a.mouth);for(let i=0;i<g.positions.length;i+=3){const p=g.positions,d=canalDistance(p[i],p[i+2],mouths);if(d.distance>1.5)continue;const blend=clamp((1.5-d.distance)/.6),h=(d.arm?.endHeight??WATER_HEIGHT)-.24;p[i+1]=Math.min(p[i+1],p[i+1]*(1-blend)+h*blend);if(g.colors)g.colors[i/3*4+3]*=1-blend;}return g;}

@@ -56,7 +56,7 @@ function productionReason(s,b,workers,connected,hasHomes,isDay,same){
  if(b.kilnBanked&&kilnNeedsRepair(b))return reason('kilnRepair','Печь требует ремонта','Печник использует один сырцовый кирпич',key);
  if(b.kilnBanked)return reason('kilnBanked','Обжиг остановлен','Возобнови обжиг в обзоре кварталов',key);
  if(b.firing?.hot)return reason('firing',b.firing.time<20?'Обжиг':'Остывание','Загруженная печь продолжает цикл ночью',key);
- if(artisan&&['drying','firing','cooling'].includes(artisan.stage))return reason(artisan.stage==='drying'?'drying':'firing',{drying:'Сушка керамики',firing:'Обжиг керамики',cooling:'Остывание керамики'}[artisan.stage],artisan.stage==='drying'?'Дождь приостанавливает сушку':'Загруженная партия продолжает цикл ночью',key);
+ if(artisan&&['drying','firing','cooling'].includes(artisan.stage))return reason(artisan.stage==='drying'?'drying':'firing',{drying:'Сушка керамики',firing:'Обжиг керамики',cooling:'Остывание керамики'}[artisan.stage],artisan.stage==='drying'?(b.coveredDryer?'Под навесом в дождь сушка идёт вдвое медленнее':'Дождь приостанавливает сушку'):'Загруженная партия продолжает цикл ночью',key);
  if((b.type==='clay'||b.type==='quarry')&&isStrictSumer(s)&&!availableExtractionSources(s,b).length)
   return reason('depleted','Залежи исчерпаны','Переведи работников на другой участок',key);
  if(!isDay)return reason('night','Ночной отдых','Рабочий день с 06:00 до 19:00',key);

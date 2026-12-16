@@ -65,7 +65,7 @@ export const MIRACLES={
 };
 export const RESOURCE_NAMES={timber:'привозной лес',joinery:'столярные детали',blade:'медный нож',chisel:'медное долото',copper:'медь',axe:'медный топор',mat:'циновка',basket:'корзина',flax:'лён',milk:'молоко',pottery:'керамика',beer:'напиток',food:'еда',clay:'глина',reed:'тростник',wood:'дерево',stone:'камень',hides:'шкуры',wool:'шерсть',cloth:'ткань',clothing:'одежда',brick:'сырцовый кирпич',firedBrick:'обожжённый кирпич',faith:'вера',prestige:'престиж'};
 export const levelOf=b=>b.level||1;
-export const isOperational=b=>!b.construction||b.construction.kind==='upgrade'||b.construction.kind==='repair'||b.construction.kind==='boat';
+export const isOperational=b=>!b.construction||b.construction.kind==='upgrade'||b.construction.kind==='repair'||b.construction.kind==='boat'||b.construction.kind==='dryer';
 export const COMMUNAL_CAPACITY=24;
 export const COMMUNAL_MOOD_PENALTY=8;
 export const isResidence=b=>b?.type==='house'||b?.type==='communalHouse';

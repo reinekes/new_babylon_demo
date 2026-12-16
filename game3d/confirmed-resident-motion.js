@@ -9,7 +9,7 @@ export function createConfirmedMotion(){
   const interval=now-wall;
   live=state===city&&city.simTime>simTime&&interval>0&&interval<=300;
   overflow=!!(city.riverFlood||city.funeral||city.festival||city.miracleCelebration);
-  duration=Math.min(140,Math.max(32,interval));wall=now;state=city;simTime=city.simTime;
+  duration=Math.min(225,Math.max(32,interval));wall=now;state=city;simTime=city.simTime;
  }
  function prepare(p,c,x,y,z){
   const route=c.waterTrip?.route||c.route,index=c.waterTrip?.index??c.routeIndex,a=route?.[index-1],b=route?.[index];

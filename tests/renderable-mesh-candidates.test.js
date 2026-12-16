@@ -99,3 +99,17 @@ test('frozen building cells follow the rotating frustum, use exact border tests 
  assert.deepEqual(read().data,[edge]);
  scene.skipFrustumClipping=true;assert.deepEqual(read().data,[outside,edge,inside]);
 });
+
+test('only interpolation with an unchanged camera can reuse the previous world candidates',()=>{
+ let moving=false,scans=0;
+ const a=mesh({isEnabled:()=>{scans++;return true;}}),matrix=[1,0,0,1];
+ const scene={meshes:[a],activeCamera:{layerMask:1},getTransformMatrix:()=>({m:matrix})};
+ const read=createRenderableMeshCandidates(scene,()=>moving);
+ assert.equal(read().length,1);
+ moving=true;read();assert.equal(scans,1);
+ matrix[0]=2;read();assert.equal(scans,2);
+ scene.meshes.push(mesh());assert.equal(read().length,2);
+ scene.activeCamera.layerMask=2;assert.equal(read().length,0);
+ moving=false;scene.activeCamera.layerMask=1;a.isVisible=false;
+ assert.equal(read().length,1);
+});
