@@ -1,3 +1,4 @@
+import {availableExtractionSources} from './extraction-stock.js';
 import {extractionSources} from './extraction-courts.js';
 import {appendGrain,takeGrain} from './grain-origin.js';
 import {archiveBuildingProduction} from './building-production-history.js';
@@ -449,6 +450,7 @@ export function setCanalDrain(s,key,drain){
 export function assignWorkplace(s,id,key){
  const reason=workforceBlocked(s,id);if(reason)return {ok:false,reason};const c=s.citizens.find(c=>c.id===id);if(!c||!canWork(c))return {ok:false,reason:'Нужен взрослый работник'};
  if(key){const b=s.buildings.find(b=>buildingKey(b)===key);if(!b||!isComplete(b)||!hasWorkplace(b.type))return {ok:false,reason:'Нужна готовая производственная постройка'};
+  if(b.type==='clay'&&!availableExtractionSources(s,b).length)return {ok:false,reason:'Глина исчерпана. Выбери карьер на другой залежи.'};
   if(!canStaffBuilding(c,b))return {ok:false,reason:'Не подходит профессия: сначала вдохнови жителя'};
   if(s.citizens.filter(v=>v.id!==id&&v.workplace===key).length>=workplaceCapacity(b.type))return {ok:false,reason:'Все постоянные места заняты'};
   const {net,map}=ports(s),home=map.get(c.home),target=map.get(key);if(!home||!target||net.components.get(home.key)!==net.components.get(target.key))return {ok:false,reason:'Нет дороги от дома к работе'};

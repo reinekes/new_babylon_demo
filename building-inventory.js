@@ -1,3 +1,4 @@
+import {availableExtractionSources,extractionStock} from './extraction-stock.js';
 import {foodYieldMultiplier} from './rich-catch.js';
 import {orchardMaturity} from './orchard-layout.js';
 import {sickleRepairReady,shouldThresh} from './agriculture.js';
@@ -66,7 +67,14 @@ export function productionOutputFits(s,b){
   if(!artisan&&key==='food')multiplier*=foodYieldMultiplier(s,b);
   if(!artisan&&b.type==='garden')multiplier*=orchardMaturity(s,b).yield;
   if(!artisan&&['clay','reed'].includes(key)&&s.buffs?.inspiration)multiplier*=1.75;
-  if(outputRoom(b,key)+eps<amount*multiplier)return false;
+  const room=outputRoom(b,key);
+  if(room+eps<amount*multiplier){
+   if(b.type!=='clay'||key!=='clay')return false;
+   // The final partial load can fit even when an inspired full batch cannot.
+   // Any active cell may be chosen at a multi-cell court.
+   const sources=availableExtractionSources(s,b);
+   if(!sources.length||sources.some(site=>extractionStock(s,site,'clay').stock>room+eps))return false;
+  }
  }
  return true;
 }

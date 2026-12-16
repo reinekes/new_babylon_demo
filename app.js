@@ -2611,6 +2611,8 @@ const refreshPulse=createCityPulse($('city').parentElement,tr,()=>showSupply('al
  if(!home||!showSupplyHome(home,'water'))showSupply('all');
 });
 const refreshCouncil=createCouncil($('city').parentElement,tr,()=>state,(key,ward)=>{
+ if(key==='prod-build')return mutate(build(state,'clay',ward.x,ward.y),tr('Карьер заложен. Материалы зарезервированы.','Pit planned. Materials reserved.'));
+ if(key==='prod-gather')return mutate(orderManualGathering(state,ward.x,ward.y),tr('Назначен ручной сбор глины','Manual clay gathering ordered'));
  if(key==='aid'){
   const r=setNeighborWaterAid(state,!state.neighborWaterAid);
   mutate(r,state.neighborWaterAid?tr('Соседи помогут с водой','Neighbour aid enabled'):tr('Помощь соседей отключена','Neighbour aid off'));

@@ -464,6 +464,13 @@ function districtDispatcher(s,ctx,reserved,districtAssignments){
    const queues=s.calendarDaysPerMonth===1?[[],[],[]]:[s.district.jobs];
    if(queues.length===3){
     for(const q of s.district.jobs)queues[transferPriority(q)].push(q);
+    // A full field can generate hundreds of grain jobs before the first
+    // repair vessel leaves a yard. Keep dinner first, then repair inputs
+    // before reserve grain, preserving FIFO within each group.
+    if(s.resources.food>=2*dinner){
+     const isGrain=q=>q.resource==='food'||q.resource==='milk';
+     queues[1].sort((a,b)=>Number(isGrain(a))-Number(isGrain(b)));
+    }
     // First serve houses with the fewest portions per diner. Break ties
     // by dispatching the longest loaded leg first, before evening.
     const ranks=new Map();
@@ -759,7 +766,10 @@ export function syncCitizens(s){
   }
  }
  for(const c of citizens)if(c.school&&(!['shrine','ziggurat'].includes(ctx.buildings.get(c.school)?.type)||!isComplete(ctx.buildings.get(c.school))||c.role!=='healer'||medicalLevel(c)>0)){delete c.school;startTrip(s,c,c.home,'toHome',ctx);}
- for(const c of citizens)if(c.workplace&&(!ctx.buildings.has(c.workplace)||!isComplete(ctx.buildings.get(c.workplace))||!canStaffBuilding(c,ctx.buildings.get(c.workplace))))delete c.workplace;
+ // A depleted clay court cannot recover. Release only its permanent seat.
+ // Existing trips, cargo, profession and resident identity are reconciled normally.
+ const depletedClay=new Set(s.buildings.filter(b=>b.type==='clay'&&isComplete(b)&&!availableExtractionSources(s,b).length).map(buildingKey));
+ for(const c of citizens)if(c.workplace&&(depletedClay.has(c.workplace)||!ctx.buildings.has(c.workplace)||!isComplete(ctx.buildings.get(c.workplace))||!canStaffBuilding(c,ctx.buildings.get(c.workplace))))delete c.workplace;
  for(const c of citizens)if(c.guardPost){const b=ctx.buildings.get(c.guardPost);if(!guardCapacity(b?.type)||!isComplete(b)||!canWork(c)||!['auto','production'].includes(c.role))delete c.guardPost;}
  const reserved=new Set(citizens.filter(c=>c.workplace||c.guardPost).map(c=>c.id));
  const assignments=new Map(),locked=new Set(citizens.filter(c=>['templeLesson','templeVisit','festival','relic','relicGuest','awakening'].includes(c.phase)||c.floodShelter||c.fireShelter||c.commonMealTarget||c.memorialMove||!canWork(c)||c.manualGathering||c.pantryTrip||c.clinic||c.school||unloadingAtMarket(s,c)).map(c=>c.id));

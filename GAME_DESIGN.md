@@ -4513,3 +4513,7 @@
 - 2026-12-16 · Moved narrow camera focus above the panel · Rechecked all 20 stages in WebGL, 176 targeted tests passed.
 - 2026-12-16 · Measured the open production map with 1,006 residents · 33.98 FPS at effective 3.94× over 67.71 seconds, reload passed.
 - 2026-12-16 · Published production-map-20261216 · All six updated game files matched 876a19ac on GitHub Pages.
+- 2026-12-16 · Reviewed the [Ur sickle](https://collections.penn.museum/collections/object/336648) · Vessel-based repairs remain a game abstraction.
+- 2026-12-16 · Fixed exhausted clay assignments and partial loads · Added deposit search, manual gathering and paid construction to Chains.
+- 2026-12-16 · Prioritized repair inputs after meals · Matched 360-second trials improved from 20 to 23 repairs.
+- 2026-12-16 · Passed 242 tests and worker check · WebGL 2 at 4× built a replacement pit, 41 repairs in 900 seconds, 32.59 FPS, no hunger deaths.

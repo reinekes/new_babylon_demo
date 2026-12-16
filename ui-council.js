@@ -144,6 +144,11 @@ export function createCouncil(world,tr,state,command,inspect,overview,renderer){
   const id=e.target.closest('button')?.dataset.order;
   if(!id)return;
   if(id==='production'){openProduction();return;}
+  if(id==='prod-build'||id==='prod-gather'){
+   const site=production.site();
+   if(site&&command(id,site))production.action(state(),'back');
+   render();return;
+  }
   if(id==='prod-inspect'){
    const k=production.key();close();inspect(k,null,'production');return;
   }
