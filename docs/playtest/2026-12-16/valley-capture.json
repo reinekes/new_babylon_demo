@@ -1,0 +1,251 @@
+{
+  "checks": [
+    {
+      "id": "rain",
+      "mode": "auto",
+      "weather": null,
+      "stats": {
+        "birds": 5,
+        "butterflies": 0,
+        "fish": 1,
+        "rings": 38,
+        "rain": 480,
+        "dust": 0,
+        "mist": 0,
+        "flash": 0.38618240396230463,
+        "amber": 0,
+        "brightness": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "method": "function"
+      },
+      "ms": 4516.199999988079,
+      "seconds": 0.00009999996423721313,
+      "frames": 15
+    },
+    {
+      "id": "sunset",
+      "mode": "sunset",
+      "weather": "sunny",
+      "stats": {
+        "birds": 5,
+        "butterflies": 18,
+        "fish": 1,
+        "rings": 5,
+        "rain": 0,
+        "dust": 0,
+        "mist": 0,
+        "lamps": 4,
+        "flash": 0,
+        "amber": 0.8607110689142367,
+        "brightness": [
+          0.6416289672742655,
+          0.6416289672742655,
+          0.6416289672742655,
+          0.6416289672742655
+        ],
+        "method": "function"
+      },
+      "ms": 4441.800000011921,
+      "seconds": 4.516299999952317,
+      "frames": 126
+    },
+    {
+      "id": "night",
+      "mode": "night",
+      "weather": "sunny",
+      "stats": {
+        "birds": 0,
+        "butterflies": 0,
+        "fish": 1,
+        "rings": 5,
+        "rain": 0,
+        "dust": 0,
+        "mist": 0,
+        "lamps": 4,
+        "flash": 0,
+        "amber": 0,
+        "brightness": [
+          1.35,
+          1.35,
+          1.35,
+          1.35
+        ],
+        "method": "function"
+      },
+      "ms": 4439,
+      "seconds": 8.958099999964237,
+      "frames": 167
+    },
+    {
+      "id": "river",
+      "mode": "day",
+      "weather": "sunny",
+      "stats": {
+        "birds": 5,
+        "butterflies": 18,
+        "fish": 1,
+        "rings": 7,
+        "rain": 0,
+        "dust": 0,
+        "mist": 0,
+        "flash": 0,
+        "amber": 0,
+        "brightness": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "method": "function"
+      },
+      "ms": 4404.300000011921,
+      "seconds": 13.397199999988079,
+      "frames": 204
+    },
+    {
+      "id": "roof",
+      "mode": "day",
+      "weather": "sunny",
+      "stats": {
+        "birds": 5,
+        "butterflies": 18,
+        "fish": 0,
+        "rings": 0,
+        "rain": 0,
+        "dust": 0,
+        "mist": 0,
+        "flash": 0,
+        "amber": 0,
+        "brightness": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "method": "function"
+      },
+      "ms": 4498.400000035763,
+      "seconds": 17.80159999996424,
+      "frames": 37
+    },
+    {
+      "id": "garden",
+      "mode": "day",
+      "weather": "sunny",
+      "stats": {
+        "birds": 5,
+        "butterflies": 18,
+        "fish": 3,
+        "rings": 7,
+        "rain": 0,
+        "dust": 0,
+        "mist": 0,
+        "flash": 0,
+        "amber": 0,
+        "brightness": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "method": "function"
+      },
+      "ms": 4441.899999976158,
+      "seconds": 22.3,
+      "frames": 27
+    },
+    {
+      "id": "wind",
+      "mode": "day",
+      "weather": "wind",
+      "stats": {
+        "birds": 5,
+        "butterflies": 18,
+        "fish": 2,
+        "rings": 6,
+        "rain": 0,
+        "dust": 135,
+        "mist": 0,
+        "flash": 0,
+        "amber": 0,
+        "brightness": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "method": "function"
+      },
+      "ms": 4408.5,
+      "seconds": 26.74189999997616,
+      "frames": 115
+    },
+    {
+      "id": "storm",
+      "mode": "auto",
+      "weather": null,
+      "stats": {
+        "birds": 0,
+        "butterflies": 0,
+        "fish": 3,
+        "rings": 37,
+        "rain": 480,
+        "dust": 0,
+        "mist": 0,
+        "lamps": 4,
+        "flash": 0.5281536197232599,
+        "amber": 0,
+        "brightness": [
+          1.35,
+          1.35,
+          1.35,
+          1.35
+        ],
+        "method": "function"
+      },
+      "ms": 4442.099999964237,
+      "seconds": 31.81269999998808,
+      "frames": 167
+    },
+    {
+      "id": "dawn",
+      "mode": "auto",
+      "weather": null,
+      "stats": {
+        "birds": 0,
+        "butterflies": 0,
+        "fish": 3,
+        "rings": 37,
+        "rain": 480,
+        "dust": 0,
+        "mist": 24,
+        "lamps": 4,
+        "flash": 0.3209665908838877,
+        "amber": 0.05706986568547851,
+        "brightness": [
+          1.3220570974753907,
+          1.3220570974753907,
+          1.3220570974753907,
+          1.3220570974753907
+        ],
+        "method": "function"
+      },
+      "ms": 4460.099999964237,
+      "seconds": 41.52719999998808,
+      "frames": 194
+    }
+  ],
+  "seconds": 45.98729999995231,
+  "speed": 4,
+  "effective": 4.013995168241266,
+  "fps": 28.529615785257246,
+  "delta": 110.7556800001621,
+  "pop": 1006,
+  "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "reload": true,
+  "leaks": 0
+}

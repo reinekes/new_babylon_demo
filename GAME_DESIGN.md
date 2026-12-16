@@ -4455,3 +4455,4 @@
 - 2026-12-16 · Added rooftop birds, fish, ripples, butterflies, breezes, dust, rain, mist and lightning · two near-view geometry batches.
 - 2026-12-16 · Fixed the sunset preset and verified warm water and lamp reflections with the shipping Babylon runtime · nine WebGL views recorded.
 - 2026-12-16 · Passed 325 tests and matched 4× street runs · 35.70 to 34.32 FPS at 1,006 residents with no deaths or worker fallbacks.
+- 2026-12-16 · Verified living-valley-20261216 on Pages · all nine runtime files matched fff8e56a and the 27-second reel decoded successfully.
