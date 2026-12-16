@@ -1,0 +1,20 @@
+{
+  "checks": [
+    "cat",
+    "rain",
+    "abundance",
+    "bless",
+    "fertility",
+    "inspiration",
+    "haste",
+    "revelation",
+    "peace",
+    "sunlight",
+    "healing",
+    "stars",
+    "shaping"
+  ],
+  "unchanged": true,
+  "cast": "cat",
+  "leaks": 0
+}
