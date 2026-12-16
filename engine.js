@@ -1,3 +1,4 @@
+import {validCouncil} from './council-policies.js';
 import {validSchool} from './temple-school.js';
 import {validMentor} from './temple-mentor.js';
 import {validateResidentReactions} from './resident-reactions.js';
@@ -836,7 +837,7 @@ export function decode(raw){
   if(getCityEvent(s)?.id==='festival')getCityEvent(s).text=festivalInvitation();
   expireCityEvent(s);
   if(oldLifeAnalytics)initializeLifeAnalytics(s);
-  if(!validMentor(s)||!validSchool(s))return null;
+  if(!validCouncil(s)||!validMentor(s)||!validSchool(s))return null;
   recoverGrainOffsets(s);
   if(!validateFishRacks(s)||!validateRiverStores(s)||!validateCivicOrder(s)||!validateLifeAnalytics(s)||!validateSupplyVows(s)||!validateHumanProjects(s)||!validateHouseholdInitiatives(s)||!validateCausalFacts(s)||!validateRevelationEvidence(s)||!validateStarObservations(s)||!validateDepthSupply(s)||!validateLandMemory(s)||!validateInannaDiscovery(s)||!validateBlessingDiscovery(s)||!validatePeaceDiscovery(s)||!validateResidentReactions(s)||!validateWaterCrises(s)||!validateGrainOrigin(s)||!validateFieldGrain(s)||!validateFishProvenance(s)||!validateRichCatch(s)||!validateCreatorMaterials(s)||!validateShapingProjects(s)||!validateShapingModel(s)||!validateShapingBatches(s)||!validateWindDelivery(s)||!validateAbundanceGift(s)||!validateAbundanceOrigin(s)||!validateAbundanceDiscovery(s))return null;
   initializeRelicQuest(s,{reconcileUnusedSite:true});initializeSacredUnlocks(s);if(!validateCampaignChapter(s)||!validateHearthEnding(s)||!validateWaterEnding(s)||!validateCraftEnding(s)||!validateCityEnding(s)||!validateMonumentLife(s)||!validateForeignName(s)||!validateGodhood(s)||!validateExternalGuest(s)||!validateArrivalHospitality(s)||!validateRelicQuest(s)||!validateSacredUnlocks(s)||!validateMusic(s)||!validateCatFishing(s)||!validateCatDiscovery(s))return null;

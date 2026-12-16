@@ -1,3 +1,4 @@
+import {ordered} from './council-policies.js';
 import {AUTUMN_CROPS,fieldCalendar} from './crop-calendar.js';
 import {DAY_SECONDS} from './city-life.js';
 import {buildingKey,isOperational} from './definitions.js';
@@ -14,7 +15,10 @@ export function harvestCallActive(state){
 
 export function activeLaborKind(state){
  const policy=state.cityLabor;
- if(!policy||policy.year!==state.year||state.simTime>=policy.started+DAY_SECONDS)return null;
+ if(!policy||policy.year!==state.year||state.simTime>=policy.started+DAY_SECONDS){
+  if(ordered(state,'harvest')&&state.buildings.some(b=>harvestNeedsHands(b)&&fieldCalendar(state,b).harvest===state.season))return 'harvest';
+  return null;
+ }
  if(policy.kind==='unload'||policy.kind==='repair')return policy.kind;
  return policy.kind==='harvest'&&(state.cropCalendar===AUTUMN_CROPS?state.buildings.some(b=>b.type==='field'&&fieldCalendar(state,b).harvest===state.season):state.season===2)?'harvest':null;
 }

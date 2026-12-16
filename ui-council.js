@@ -1,0 +1,109 @@
+import {uiIcon} from './ui-icons.js';
+import {buildingKey} from './definitions.js';
+import {councilReport} from './council-report.js';
+import {ordered,policies} from './council-policies.js';
+
+const seal='<svg class="council-seal" viewBox="0 0 64 64" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="32" cy="32" r="30"/><circle cx="32" cy="32" r="26" stroke-dasharray="2 3"/>'+Array.from({length:8},(_,i)=>'<path transform="rotate('+45*i+' 32 32)" d="M32 9 Q41 20 32 27 Q23 20 32 9Z" fill="currentColor"/>').join('')+'<circle cx="32" cy="32" r="4"/></svg>';
+const icons=['granary','rain','field','pottery','depot','house'];
+
+export function createCouncil(world,tr,state,command,inspect,overview){
+ const launcher=document.createElement('button'),panel=document.createElement('aside');
+ launcher.id='council-open';launcher.innerHTML=seal+tr('Совет','Council');
+ launcher.setAttribute('aria-controls','city-council');launcher.setAttribute('aria-expanded','false');
+ world.querySelector('.city-pulse').append(launcher);
+ panel.id='city-council';panel.hidden=true;panel.setAttribute('aria-label',tr('Городской совет','City Council'));
+ world.append(panel);
+ let tab=0,selected=-1,last=-Infinity,owner,report,base,watch;
+ const number=n=>Number(n||0).toLocaleString(tr('ru','en'),{maximumFractionDigits:1});
+ const button=(id,label,cls='')=>`<button class="${cls}" data-order="${id}">${label}</button>`;
+ const close=()=>{panel.hidden=true;launcher.setAttribute('aria-expanded','false');};
+ const key=b=>b&&buildingKey(b);
+ function render(food){
+  const s=state(),r=report=councilReport(s,food),t=tr;
+  last=performance.now();
+  if(owner!==s){owner=s;base=null;selected=-1;watch=null;}
+  if(!base||s.simTime<base.time)base={time:s.simTime,ready:r.ready,daily:r.daily,short:r.short,wet:r.wet};
+  const elapsed=(s.simTime-base.time)/60;
+  const delta=r.ready-(base.ready-elapsed*base.daily);
+  const rows=[
+   [t('Еда','Food'),r.days==null?'—':number(r.days)+t(' дн.',' days'),r.short?t('Без ужина · ','Short · ')+r.short:t('На ужин хватает','Dinner covered'),r.short||r.days<1,r.foodKey,
+    t('Доступно ','Ready ')+number(r.ready)+t(' при расходе ',' at ')+number(r.daily)+t(' в сутки. Семена отдельно · ',' per day. Seeds held · ')+number(r.seeds)+'. '+(r.short?t('Дому не хватает ','Home short by ')+number(r.missing)+t('. На доступных складах ','. Reachable stores ')+number(r.local)+t(', в пути ',', in transit ')+number(r.foodLoad)+'.':t('Дома с полным запасом на ужин · ','Homes stocked for dinner · ')+r.covered+'/'+r.total+'.')],
+   [t('Вода','Water'),r.total?Math.floor(r.wet/r.total*100)+'%':'—',t('Жажда · ','Thirsty · ')+r.thirsty,r.thirsty||r.wet<r.total,r.water?.key,
+    t('На сутки обеспечено домов · ','Homes with one day in stock · ')+r.wet+'/'+r.total+'. '+(r.water?t('У выбранной семьи ','Selected family has ')+number(r.water.stock)+t(' из ',' of ')+number(r.water.need)+t(' на сутки. Жажда до ',' needed daily. Peak thirst ')+Math.round(r.water.thirst)+'%.':'')],
+   [t('Жатва','Harvest'),r.crop?number(100*r.risk/r.crop)+'%':'—',r.crop?t('Риск потерь','At risk'):t('Вне сезона','Off season'),r.risk>0,r.field?.key,
+    r.field?t('Под риском ','At risk ')+number(r.risk)+t(' из ',' of ')+number(r.crop)+t('. На худшем поле успеют срезать ','. Worst field can cut ')+number(r.field.cut)+' / '+number(r.field.crop)+t('. Работников · ','. Crew · ')+r.field.workers+t('. Без учёта дороги.','. Travel excluded.'):t('Нет созревающих посевов.','No maturing crops.')],
+   [t('Серпы','Sickles'),r.blunt,t('Затупились','Blunt'),r.blunt,key(r.tool),
+    t('На исходе · ','Worn · ')+r.worn+t('. На ремонт нужны один сосуд и рабочий цикл. ','. A repair takes one vessel and a work cycle. ')+(r.tool?(r.tool.sickle.pottery>=1?t('Сосуд на поле.','Vessel on site.'):t('На поле нет запасного сосуда.','No spare vessel on site.')):'')],
+   [t('Перевозки','Freight'),r.jobs,t('Ждут погрузки · ','Awaiting pickup · ')+r.waiting,0,r.freight?.target,
+    r.freight?t('Заказ №','Order #')+r.freight.id+' · '+r.freight.source+' → '+r.freight.target+t('. Доставлено ','. Delivered ')+number(r.freight.delivered)+' / '+number(r.freight.amount)+t('. Только районные заказы.','. District jobs only.'):t('Нет открытых районных заказов.','No open district jobs.')],
+   [t('Жильё','Housing'),r.vacancies,t('Свободных мест','Free beds'),!r.vacancies,key(r.house),
+    t('Жителей ','Residents ')+s.population+' / '+r.beds+'. '+(r.house?t('В выбранном доме свободно · ','Free in this home · ')+r.empty:t('Свободного жилья нет.','No vacancies.'))]
+  ];
+  if(selected<0)selected=r.thirsty?1:Math.max(0,rows.findIndex(x=>x[3]));
+  const row=rows[selected];
+  const cards=rows.map(([label,value,note,warn],i)=>`<button data-order="row-${i}" aria-pressed="${selected===i}" class="cc-cell ${warn?'warn':''}">${uiIcon(icons[i])}<span>${label}</span><b>${value}</b><small>${note}</small></button>`).join('');
+  const watched=watch&&s.buildings.find(b=>key(b)===watch.key);
+  const delivery=watched?Math.max(0,(watched.waterDelivered||0)-watch.delivered):0;
+  const follow=watched?`<p class="cc-trace">${t('Дом','Home')} ${watch.key} · ${t('Получено воды','Water received')} ${number(delivery)} · ${t('Жажда','Thirst')} ${Math.round(watch.thirst)} → ${Math.round(Math.max(0,...s.citizens.filter(c=>c.home===watch.key).map(c=>c.thirst||0)))}</p>`:'';
+  const change=elapsed>.01?`<p class="cc-compare">${t('С открытия · ','Since opened · ')}${number(elapsed)} ${t('сут.','days')} · ${t('Вода','Water')} ${base.wet} → ${r.wet} · ${t('Нехватка ужина','Short dinners')} ${base.short} → ${r.short}</p>`:'';
+  const actions=row[4]?button('inspect',t('Показать','Inspect')+' · '+row[4]+' ↗','cc-main'):button('overview',t('Открыть сводку','City ledger'),'cc-main');
+  const quickIndex=[1,null,0,4,null,null][selected];
+  const quickName=[t('Приоритет семей','Families first'),'',t('Помощь на жатве','Harvest help'),t('Ранний ремонт','Early repair')][selected];
+  const quick=quickIndex==null?button('policies',t('Распоряжения','Orders')):button('rule-'+quickIndex,
+   (ordered(s,policies[quickIndex])?'✓ ':'')+quickName,ordered(s,policies[quickIndex])?'cc-active':'');
+  const focus=`<section class="cc-focus"><strong>${row[0]} · ${row[3]?t('Нужно внимание','Needs attention'):t('Сводка','Details')}</strong><p>${row[5]}</p>
+   ${selected===0&&elapsed>.01?'<p>'+t('Разница с прогнозом без пополнения · ','Stock vs. constant consumption · ')+(delta>0?'+':'')+number(delta)+t('. Поставки, потери и время ужина меняют остаток.','. Deliveries, losses and meal timing affect stock.')+'</p>':''}
+   ${quickIndex!=null?'<small>'+t('До конца сезона · ','Until season end · ')+[t('Сначала семьи с пропущенными ужинами','Missed dinners first'),'',t('Сейчас можно привлечь до ','Up to ')+r.helpers+t(' чел.',' workers now'),t('Один сосуд на замену кромки','One vessel per repair')][selected]+'</small>':''}
+   <div>${actions}${selected===1&&s.calendarDaysPerMonth===1?button('aid',s.neighborWaterAid?t('Отключить помощь соседей','Stop neighbour aid'):t('Включить помощь соседей','Enable neighbour aid')):quick}</div></section>`;
+  const rules=[
+   [t('Свободные руки на жатву','Seasonal harvest crew'),r.helpers?t('До ','Up to ')+r.helpers+t(' чел. сейчас. Другие работы замедлятся.',' now. Other work may slow.'):t('Сейчас нет свободных рук или мест на жатве.','No spare hands or open harvest slots right now.')],
+   [t('Сначала голодные семьи','Hungry households first'),t('Пропустили ужин и ждут еду · ','Missed meals and waiting · ')+r.missed+t('. Остальные подождут.','. Others wait longer.')],
+   [t('Резерв на ужин','Dinner reserve'),t('Не продавать последние ','Keep the last ')+number(r.daily)+t(' ед. еды сверх семян.',' food beyond seeds off the market.')],
+   [t('Ограничить вывоз','Restrict exports'),t('Сохранить еду и молоко на два ужина. Меньше серебра.','Keep food and milk for two dinners. Less silver.')],
+   [t('Ранний ремонт серпов','Repair sickles early'),t('Изношено · ','Worn · ')+r.worn+t('. Заменять кромку перед последним срезом.','. Use a vessel before the final cut.')],
+   [t('Отложить новые стройки','Defer optional construction'),t('Обычных площадок · ','Optional sites · ')+r.sites+t('. Жильё и снабжение продолжат работу.','. Housing and supply continue.')]
+  ];
+  const orders=rules.map(([name,detail],i)=>`<button class="cc-rule" data-order="rule-${i}" role="switch" aria-checked="${ordered(s,policies[i])}"><span><b>${name}</b><small>${detail}</small></span><i></i></button>`).join('');
+  const active=policies.filter(k=>ordered(s,k)).length;
+  const html=`<header>${seal}<div><small>${t('Год','Year')} ${s.year} · ${t(['Весна','Лето','Осень','Зима'],['Spring','Summer','Autumn','Winter'])[s.season]} · ${s.population} ${t('жителей','residents')}</small><h2>${t('Городской совет','City Council')}</h2></div><button data-order="close" aria-label="${t('Закрыть','Close')}">×</button></header>
+   <nav>${button('report',t('Положение дел','City report'),!tab?'current':'')}${button('policies',t('Распоряжения','Orders')+(active?' · '+active:''),tab?'current':'')}</nav>
+   <div class="cc-body">${tab?'<p>'+t('До конца сезона. Нажми ещё раз для отмены. Грузы в пути сохраняются.','Until season end. Tap again to cancel. Active shipments continue.')+'</p>'+orders:'<div class="cc-grid">'+cards+'</div>'+focus+follow+change}</div>`;
+  if(html!==panel.source){
+   const focusId=panel.contains(document.activeElement)&&document.activeElement.dataset.order;
+   const top=panel.querySelector('.cc-body')?.scrollTop||0;
+   panel.innerHTML=html;panel.source=html;panel.querySelector('.cc-body').scrollTop=top;
+   if(focusId)panel.querySelector('[data-order="'+focusId+'"]')?.focus({preventScroll:true});
+  }
+ }
+ launcher.onclick=()=>{
+  if(!panel.hidden){close();return;}
+  panel.hidden=false;launcher.setAttribute('aria-expanded','true');tab=0;render();
+  panel.querySelector('[data-order=close]').focus({preventScroll:true});
+ };
+ panel.onclick=e=>{
+  const id=e.target.closest('button')?.dataset.order;
+  if(!id)return;
+  if(id==='report'||id==='policies')panel.querySelector('.cc-body').scrollTop=0;
+  if(id==='close'){close();launcher.focus();return;}
+  if(id==='report'||id==='policies')tab=Number(id==='policies');
+  if(id.startsWith('row-'))selected=Number(id.slice(4));
+  if(id.startsWith('rule-'))command(policies[Number(id.slice(5))]);
+  if(id==='aid'){
+   if(!state().neighborWaterAid&&report.water)watch={...report.water,delivered:state().buildings.find(b=>key(b)===report.water.key)?.waterDelivered||0};
+   command('aid');
+  }
+  if(id==='overview'){close();overview();return;}
+  if(id==='inspect'){
+   const r=report,k=[r.foodKey,r.water?.key,r.field?.key,key(r.tool),r.freight?.target,key(r.house)][selected];
+   close();inspect(k,['food','water'][selected]);return;
+  }
+  render();
+  if(id.startsWith('row-'))panel.querySelector('.cc-focus').scrollIntoView({block:'nearest'});
+ };
+ document.addEventListener('keydown',e=>{if(!panel.hidden&&e.key==='Escape'){e.stopPropagation();close();launcher.focus();}},true);
+ return food=>{
+  if(panel.hidden)return;
+  if(owner!==state()||!launcher.getClientRects().length||document.querySelector('dialog[open]')){close();return;}
+  if(performance.now()-last>2200&&!panel.matches(':active'))render(food);
+ };
+}

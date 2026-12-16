@@ -4481,3 +4481,9 @@
 - 2026-12-16 · Verified WebGL at selected 4× · Teacher 1803 and pupil 1616 completed brickmaking after a mid-trip reload.
 - 2026-12-16 · Verified temple-school-20261216 on GitHub Pages · All twelve runtime files matched 43be079b.
 - 2026-12-16 · Documented the school release · Added lesson and graduation screenshots with the WebGL results.
+- 2026-12-16 · Reviewed Ur III ration accounts from Umma · Forecasts and council orders are gameplay abstractions.
+- 2026-12-16 · Implemented the City Council tablet · Six live indicators link to affected records and actions.
+- 2026-12-16 · Added six opt-in seasonal orders · Harvest helpers, family priority, two sale safeguards, early sickle repairs and optional construction deferral.
+- 2026-12-16 · Checked desktop and mobile WebGL · All six links matched their targets. Water reached home 37,60 and peak thirst dropped from 100 to zero.
+- 2026-12-16 · Tested the council · 487 tests passed, including a matched food shortage, save validation and seasonal expiry.
+- 2026-12-16 · Benchmarked the open tablet on the school city · 42.80 FPS at effective 4.00× over 50.10 seconds with no hunger deaths.

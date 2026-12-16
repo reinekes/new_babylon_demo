@@ -1,3 +1,4 @@
+import {ordered} from './council-policies.js';
 import {standingYield,cutSize,SICKLE_EDGE} from './agriculture.js';
 import {toolWorkMultiplier,wearWorkTool} from './axe-kit.js';
 import {fieldCalendar} from './crop-calendar.js';
@@ -5,7 +6,7 @@ import {calendarRateFor} from './calendar.js';
 import {DAY_SECONDS} from './city-life.js';
 import {workplaceHours,workHourAt,residentDepartureHour,residentReturnHour} from './work-schedule.js';
 import {workRate} from './wellbeing.js';
-import {BUILDINGS,buildingKey,isOperational} from './definitions.js';
+import {BUILDINGS,buildingKey,isOperational,outputMultiplier} from './definitions.js';
 import {fieldWater} from './irrigation.js';
 
 // Potential cutting time if the current crew stays assigned. Travel, urgent
@@ -22,7 +23,7 @@ function shiftSeconds(s,c,start,end){
  return seconds;
 }
 
-export function harvestForecast(s,b){
+export function harvestForecast(s,b,index){
  if(b.type!=='field'||!b.crop||!isOperational(b))return null;
  const {grow,harvest}=fieldCalendar(s,b);
  const growing=s.season===grow;
@@ -37,10 +38,10 @@ export function harvestForecast(s,b){
  }
  if(!(crop>1e-8))return null;
  const key=buildingKey(b),people=s.citizens||[];
- const jobs=(s.district?.jobs||[]).filter(j=>j.resource==='pottery'&&j.target===key);
- const cargo=people.reduce((n,c)=>n+(c.districtJob&&jobs.some(j=>j.id===c.districtJob)?c.cargo?.pottery||0:0),0);
- const crew=people.filter(c=>c.work===key).map(c=>({
-  budget:shiftSeconds(s,c,start,end)*workRate(c,'field',s.buildings.find(h=>buildingKey(h)===c.home),s),
+ const jobs=index?[]:(s.district?.jobs||[]).filter(j=>j.resource==='pottery'&&j.target===key);
+ const cargo=index?0:people.reduce((n,c)=>n+(c.districtJob&&jobs.some(j=>j.id===c.districtJob)?c.cargo?.pottery||0:0),0);
+ const crew=(index?(index.workers.get(key)||[]):people.filter(c=>c.work===key)).map(c=>({
+  budget:shiftSeconds(s,c,start,end)*workRate(c,'field',index?index.sites.get(c.home):s.buildings.find(h=>buildingKey(h)===c.home),s),
   progress:!growing&&c.phase==='working'?c.workElapsed||0:0
  }));
  const tools={type:'field',toolKit:{...b.toolKit}};
@@ -53,7 +54,7 @@ export function harvestForecast(s,b){
   if(!hand)break;
   hand.budget-=(BUILDINGS.field.workTime-hand.progress)/speed;
   hand.progress=0;
-  if(edge===0&&spare){edge=SICKLE_EDGE;spare=false;repairs++;continue;}
+  if(spare&&(edge===0||ordered(s,'sickles')&&edge<=7*outputMultiplier(b))){edge=SICKLE_EDGE;spare=false;repairs++;continue;}
   const amount=Math.min(crop-cut,cutSize(b,edge));
   cut+=amount;
   if(edge!=null)edge=Math.max(0,edge-amount);

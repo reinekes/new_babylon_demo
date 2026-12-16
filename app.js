@@ -1,3 +1,5 @@
+import {createCouncil} from './ui-council.js';
+import {ordered,setCouncilPolicy} from './council-policies.js';
 import {toggleSchool,lessonDuration} from './temple-school.js';
 import {advancedTemple,mentorTrainee,trainMentor,mentorDecision} from './temple-mentor.js';
 import {startLandscape} from './game3d/miracle-landscape.js';
@@ -18,7 +20,7 @@ import {cityCommandReason} from './city-command-lock.js';
 import {blessingCupAt} from './blessing-discovery.js';
 import {cultSign} from './cult-sign.js';
 import {artisanOutput,COPPER_PRODUCTS,setCopperProduct} from './artisan.js';
-import {evacuateFireHome} from './workforce.js';
+import {evacuateFireHome,invalidateAssignments} from './workforce.js';
 import {extinguishKilnFire} from './fire-forecast.js';
 import {setKilnBanked} from './kilns.js';
 import {campaignChapterView,hearthEndingOffer,recordHearthEnding,waterEndingOffer,recordWaterEnding,craftEndingOffer,recordCraftEnding,cityEndingOffer,recordCityEnding,monumentLifeView,foreignEndingOffer,recordForeignEnding} from './campaign.js';
@@ -2032,6 +2034,7 @@ function update(){
  document.body.classList.toggle('relic-control-active',relicControlActive(state));for(const el of document.querySelectorAll('.build-panel,#miracles,.time-controls [data-speed],#next-season,#day-cycle,#open-photo'))el.inert=relicControlActive(state);relicUI.refresh();
  const foodReport=renderFoodWarnings();
  refreshPulse(state,foodReport);
+ refreshCouncil(foodReport);
  const r=state.resources,stats=citySimulation.enabled?readWorkforce(state):workforceStats(state),marketPorters=state.citizens.filter(c=>c.tradeJob||c.saleJob).length,quarterPorters=state.citizens.filter(c=>c.districtJob).length;
  const balance=seasonBalance(state);
  resourceBar.render(state,balance,storage(state),foodReport.forecast.reserve,foodReport);
@@ -2588,6 +2591,16 @@ const refreshPulse=createCityPulse($('city').parentElement,tr,()=>showSupply('al
  const {home}=waterPressure(state.citizens);
  if(!home||!showSupplyHome(home,'water'))showSupply('all');
 });
+const refreshCouncil=createCouncil($('city').parentElement,tr,()=>state,key=>{
+ if(key==='aid'){
+  const r=setNeighborWaterAid(state,!state.neighborWaterAid);
+  mutate(r,state.neighborWaterAid?tr('Соседи помогут с водой','Neighbour aid enabled'):tr('Помощь соседей отключена','Neighbour aid off'));
+  return;
+ }
+ const result=setCouncilPolicy(state,key,!ordered(state,key));
+ if(!result.ok){toast(result.reason);return;}
+ invalidateAssignments(state);save();update();
+},openDistrictBuilding,()=>showCityOverview('ledger'));
 const resourceBar=createResourceBar($('resources'));
 update();requestAnimationFrame(frame);
 if(!loaded)chooseNewMode();else{toast(legacyRaw?'Город обновлён: дворы, ремёсла, обзор кварталов и фоторежим. Прежние запасы, семьи, грузы и оплаченные стройки сохранены.':tr('Город и грузы восстановлены. Нажми ▶, когда будешь готов.','City and cargo restored. Press ▶ when ready.'));checkDialogs();}

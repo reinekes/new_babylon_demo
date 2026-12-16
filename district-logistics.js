@@ -1,3 +1,4 @@
+import {ordered} from './council-policies.js';
 import {yardSource,yardBatch} from './threshing-yard.js';
 import {dryFishLotStock,dryFishRoom,collectDryFishLot} from './fish-drying.js';
 import {appendGrain,takeGrain} from './grain-origin.js';
@@ -333,13 +334,18 @@ export function syncDistrictJobs(s){
   if(!reroutable.has(q.source))reroutable.set(q.source,[]);
   reroutable.get(q.source).push(q);
  }
- if(emergency){
+ if(emergency||ordered(s,'families')){
   const coverage=b=>{
    const key=buildingKey(b),dinner=(pass.mealHouseholds.get(key)||[]).reduce((n,c)=>n+mealRation(c),0);
    return dinner?(homeMealFood(b)+pending(s,key,'food',pass)+(pass.extra.get(entry(key,'food'))||0))/dinner:Infinity;
   };
   const priorities=new Map(homes.map(b=>[b,coverage(b)]));
-  homes.sort((a,b)=>priorities.get(a)-priorities.get(b));
+  const missed=new Map();
+  if(ordered(s,'families'))for(const b of homes){
+   const key=buildingKey(b);
+   if(unreservedDinner(key)>eps)missed.set(b,Math.max(0,...(pass.mealHouseholds.get(key)||[]).map(c=>c.missedMeals||0)));
+  }
+  homes.sort((a,b)=>(missed.get(b)||0)-(missed.get(a)||0)||priorities.get(a)-priorities.get(b));
  }
  const supplyFromProducers=(b,target,dinner)=>{
   if(!freshFood.length)return;

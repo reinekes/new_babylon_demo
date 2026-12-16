@@ -57,7 +57,7 @@ export function productionOutputFits(s,b){
  if(b.type==='field'&&s.calendarDaysPerMonth===1){
   const room=outputRoom(b,'food');
   // A partial load may use the remaining space. Avoid grinding dust-sized lots.
-  return sickleRepairReady(b)||room>=Math.min(b.crop?.sheaves||0,1)||!shouldThresh(s,b,room);
+  return sickleRepairReady(b,s)||room>=Math.min(b.crop?.sheaves||0,1)||!shouldThresh(s,b,room);
  }
  const artisan=isArtisan(b),selected=b.type==='coppersmith'?artisanOutput(b):null;
  for(const [key,amount] of Object.entries(BUILDINGS[b.type].output)){

@@ -1,3 +1,4 @@
+import {ordered,optionalSite} from './council-policies.js';
 import {advanceSchool} from './temple-school.js';
 import {advanceMentor} from './temple-mentor.js';
 import {motionRateFor,motionTimeFor} from './calendar.js';
@@ -635,7 +636,7 @@ export function syncCitizens(s){
  if(s.funeral&&s.funeral.scope!=='family')return;
  initializeBricks(s);initializeArtisans(s);initializeBuildingInventory(s);syncInventory(s);initializeDistricts(s);syncPestSites(s);s.simTime??=s.tick*45;s.citizens??=[];s.deliveries??=0;s.delivered??={food:0,clay:0,reed:0,wood:0,stone:0,hides:0,faith:0,prestige:0};
  const familyHomes=s.population>s.citizens.length?s.buildings.filter(b=>householdAwaitingFamily(s,b)).map(buildingKey):[];
- const ctx=context(s),cache=caches.get(s),laborKind=isWorkday(s.simTime)?activeLaborKind(s):null,signature=`${cache.signature}/${laborKind||''}/${s.population}/${s.calendarDaysPerMonth===1&&s.resources.food<.8*s.population}/${Number(isWorkday(s.simTime))}/${s.season}:${s.arrivalGroup?.home||''}:${s.arrivalGroup?.count||0}:${familyHomes.join('|')}:${s.buildings.filter(b=>b.type==='field').map(b=>Number(fieldActive(s,b))).join('')}/${constructionEntities(s).map(b=>`${b.level||1}:${b.construction?.priority??1}:${b.construction?.order??0}:${b.construction?materialsReady(b.construction):0}:${b.canalCleaning?1:0}`).join(',')}/${s.district.jobs.map(q=>`${q.id}:${q.remaining}`).join(',')}/${(s.trade?.sales||[]).map(q=>`${q.id}:${q.remaining}`).join(',')}/${(s.trade?.deliveries||[]).map(q=>`${q.id}:${q.remaining}`).join(',')}/${s.citizens.map(c=>`${c.id}:${c.home}:${shelterHome(c)||''}:${canWork(c)}:${c.role||'auto'}:${c.pendingRole||''}:${c.workplace||''}:${c.guardPost||''}`).join(',')}`;
+ const ctx=context(s),cache=caches.get(s),laborKind=isWorkday(s.simTime)?activeLaborKind(s):null,signature=`${cache.signature}/${ordered(s,'building')}/${laborKind||''}/${s.population}/${s.calendarDaysPerMonth===1&&s.resources.food<.8*s.population}/${Number(isWorkday(s.simTime))}/${s.season}:${s.arrivalGroup?.home||''}:${s.arrivalGroup?.count||0}:${familyHomes.join('|')}:${s.buildings.filter(b=>b.type==='field').map(b=>Number(fieldActive(s,b))).join('')}/${constructionEntities(s).map(b=>`${b.level||1}:${b.construction?.priority??1}:${b.construction?.order??0}:${b.construction?materialsReady(b.construction):0}:${b.canalCleaning?1:0}`).join(',')}/${s.district.jobs.map(q=>`${q.id}:${q.remaining}`).join(',')}/${(s.trade?.sales||[]).map(q=>`${q.id}:${q.remaining}`).join(',')}/${(s.trade?.deliveries||[]).map(q=>`${q.id}:${q.remaining}`).join(',')}/${s.citizens.map(c=>`${c.id}:${c.home}:${shelterHome(c)||''}:${canWork(c)}:${c.role||'auto'}:${c.pendingRole||''}:${c.workplace||''}:${c.guardPost||''}`).join(',')}`;
  for(const c of s.citizens)reconcileManualGathering(s,c,ctx);
  const released=cache.releasedPorters;
  cache.releasedPorters=null;
@@ -840,6 +841,7 @@ export function syncCitizens(s){
  if(s.calendarDaysPerMonth===1&&s.resources.food<.8*citizens.length)assignDistrictFreight(true);
  cache.openConstruction=[];
  for(const b of orderedSites(s)){
+  if(ordered(s,'building')&&optionalSite(b))continue;
   const key=buildingKey(b),q=b.construction;
   const project=q.kind==='new'?b.humanWaterProject:null;
   const family=q.kind==='new'?b.householdInitiative:null;
@@ -1902,7 +1904,7 @@ function advanceCitizen(s,c,dt,ctx,constructionWork,fishingTimerRate){
    }
    // Seed collection and sowing use the seed buffer, not the grain output.
    if(!productionOutputFits(s,b))return;
-   if(!sickleRepairReady(b)&&crop.sheaves<=1e-8&&(s.season!==calendar.harvest||crop.remaining<=0))return;
+   if(!sickleRepairReady(b,s)&&crop.sheaves<=1e-8&&(s.season!==calendar.harvest||crop.remaining<=0))return;
    }
    if(b.type==='healer'){
     const patients=(ctx.care?.get(c.work)?.patients||[]).filter(p=>p.phase==='treatment'&&p.health<(p.careGoal||85)&&!s.funeral?.actors.some(a=>a.id===p.id));
