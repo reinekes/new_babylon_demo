@@ -4524,3 +4524,5 @@
 - 2026-12-16 · Routed surplus pit output to potters for blunt sickles · Matched 360-second run retained 10 clay and repaired 24 sickles versus 23.
 - 2026-12-16 · Released the reserve after global depletion · 266 tests and worker check passed.
 - 2026-12-16 · Verified WebGL 2 at 4× on 1,006 residents · Direct four-clay delivery confirmed, paid pit order cleared the alert in a separate trial.
+- 2026-12-16 · Published clay-buffer-20261216 · All nine runtime files matched 72347873 on GitHub Pages.
+- 2026-12-16 · Replayed 480 seconds at 4× · 22 clay delivered to potters, 29 repairs, 31.28 FPS at effective 3.94×, no hunger deaths.
