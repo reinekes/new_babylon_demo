@@ -17,6 +17,7 @@ await createSaveLibrary().writeAutosave(await(await fetch('/${key}/save')).text(
 localStorage.setItem('new-babylon-v1','@indexeddb');location.replace('/');
 </script>`;
 const orders=JSON.parse(process.env.YARD_ORDERS||'{}').orders||[];
+const landscapeProbe=process.env.MIRACLE_LANDSCAPE==='1'?await readFile(join(root,'scripts/miracle-landscape-probe.js'),'utf8'):'';
 const probe=`
 ;(async()=>{
  const send=result=>fetch('/${key}/result',{method:'POST',body:JSON.stringify(result)});
@@ -30,6 +31,7 @@ const probe=`
  const raf=()=>new Promise(resolve=>requestAnimationFrame(resolve));
  for(let i=0;i<15;i++)await raf();
  if(dialog.open)throw Error('Open dialog '+modalKind);
+ ${landscapeProbe?landscapeProbe+'return await verifyLandscape();':''}
  const {createDistrictPass}=await import('./district-logistics.js');
  const network=()=>{
   const {components,stores}=createDistrictPass(state);

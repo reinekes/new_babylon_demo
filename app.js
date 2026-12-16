@@ -1,4 +1,4 @@
-import {showSign} from './game3d/miracle-signs.js';
+import {startLandscape} from './game3d/miracle-landscape.js';
 import {createMiracleCinema,miracleWake} from './miracle-films.js';
 import {workplaceCard,kinCard} from './ui-city-ledger.js';
 import {createCityPulse,waterPressure} from './ui-city-pulse.js';
@@ -219,36 +219,40 @@ document.addEventListener('click',event=>{if(seasonJumping){event.preventDefault
 document.addEventListener('keydown',event=>{if(seasonJumping){event.preventDefault();event.stopImmediatePropagation();}},true);
 let photoWasPaused=true;
 const cityAudio=createCityAudio(text=>toast(text));
+// Older story beats can change focus again once the terrain animation ends.
+function focusStory(point){
+ if(!renderer.landGift)renderer.focusOn(point.x,point.y);
+}
 const rainPresentation=createRainPresentation($('city').parentNode,{
- focus:point=>renderer.focusOn(point.x,point.y),cue:phase=>cityAudio.cueRain?.(phase)
+ focus:focusStory,cue:phase=>cityAudio.cueRain?.(phase)
 });
 rainPresentation.reset(state);
 const earthPresentation=createEarthPresentation($('city').parentNode,{
- focus:point=>renderer.focusOn(point.x,point.y),cue:phase=>cityAudio.cueEarth(phase)
+ focus:focusStory,cue:phase=>cityAudio.cueEarth(phase)
 });
 earthPresentation.reset(state);
 const catchPresentation=createRichCatchPresentation($('city').parentNode,{
- focus:point=>renderer.focusOn(point.x,point.y),cue:phase=>cityAudio.cueCatch(phase),
+ focus:focusStory,cue:phase=>cityAudio.cueCatch(phase),
  project:point=>renderer.ctx?renderer.point(point.x,point.y,0):renderer.projectWindPoint?.(point)
 });
 catchPresentation.reset(state);
 const creatorPresentation=createCreatorPresentation($('city').parentNode,{
- focus:point=>renderer.focusOn(point.x,point.y),cue:phase=>cityAudio.cueEarth(phase==='echo'?'bow':'sheaf')
+ focus:focusStory,cue:phase=>cityAudio.cueEarth(phase==='echo'?'bow':'sheaf')
 });
 creatorPresentation.reset(state);
 const windPresentation=createWindPresentation($('city').parentNode,{
- focus:point=>renderer.focusOn(point.x,point.y),
+ focus:focusStory,
  project:point=>renderer.ctx?renderer.point(point.x,point.y,5):renderer.projectWindPoint?.(point),
  cue:phase=>cityAudio.cueEarth(phase==='receive'?'bow':'breath')
 });
 windPresentation.reset(state);
 const abundancePresentation=createAbundancePresentation($('city').parentNode,{
- focus:point=>renderer.focusOn(point.x,point.y),
+ focus:focusStory,
  cue:phase=>cityAudio.cueEarth(phase==='grain'?'bow':'sheaf')
 });
 abundancePresentation.reset(state);
 const sunlightPresentation=createSunlightPresentation($('city').parentNode,{
- focus:point=>renderer.focusOn(point.x,point.y),
+ focus:focusStory,
  project:point=>{
   const p=renderer.ctx?renderer.point(point.x,point.y,5):renderer.projectWindPoint?.(point);
   return p&&p.x>=0&&p.x<=renderer.w&&p.y>=0&&p.y<=renderer.h?p:null;
@@ -257,13 +261,13 @@ const sunlightPresentation=createSunlightPresentation($('city').parentNode,{
 });
 sunlightPresentation.reset(state);
 const revelationPresentation=createRevelationPresentation($('city').parentNode,{
- focus:point=>renderer.focusOn(point.x,point.y),
+ focus:focusStory,
  cue:phase=>cityAudio.cueEarth(({first:'sheaf',second:'breath',third:'bow',shadow:'bow',grooves:'breath'})[phase]),
  onAdvice:()=>{if(!dialog.open&&!photo.active&&!relicControlActive(state))showCityOverview();}
 });
 revelationPresentation.reset(state);
 const shapingPresentation=createShapingPresentation($('city').parentNode,{
- focus:point=>renderer.focusOn(point.x,point.y),
+ focus:focusStory,
  project:point=>{
   const p=renderer.ctx?renderer.point(point.x,point.y,0):renderer.projectWindPoint?.(point);
   return p&&p.x>=0&&p.x<=renderer.w&&p.y>=0&&p.y<=renderer.h?p:null;
@@ -282,7 +286,7 @@ const arrivalPresentation=createArrivalPresentation($('city').parentNode,{
 });
 const blessingPresentation=createBlessingPresentation($('city').parentNode,{
  approachNetwork:networkFor,
- cue:phase=>cityAudio.cueEarth(phase),focus:home=>renderer.focusOn(home.x,home.y),
+ cue:phase=>cityAudio.cueEarth(phase),focus:focusStory,
  onOpening:s=>{if(s.blessingDiscovery?.openingPending){delete s.blessingDiscovery.openingPending;save();}}
 });
 blessingPresentation.reset(state);
@@ -1726,7 +1730,7 @@ function makeMiracleCard(id,m){
  previewFilm.onclick=()=>cinema.play(id,m.name,true,()=>{
   if(renderer.scene){
    details.open=false;
-   showSign(renderer,id);
+   startLandscape(renderer,id,null,{preview:true});
   }
  });
  el.after(previewFilm);
@@ -1761,29 +1765,29 @@ function makeMiracleCard(id,m){
    cinema.play(id,m.name,false,()=>{
    miracleWake($('city').parentNode,id);
    const oldTarget=renderer.camera?.target?.clone?.();
-   let signPoint=state.miracleCelebration?.center||lastMiracleTarget;
+   let effectPoint=state.miracleCelebration?.center||lastMiracleTarget;
    blessingPresentation.skip();inannaPresentation.skip();landPresentation.skip();depthPresentation.skip();starPresentation.skip();peacePresentation.skip();arrivalPresentation.skip();windPresentation.skip();abundancePresentation.skip();sunlightPresentation.skip();revelationPresentation.skip();shapingPresentation.skip();if(id==='rain'){creatorPresentation.skip();catchPresentation.skip();rainPresentation.cast(state,lastMiracleTarget,performance.now());}
- else if(id==='richCatch'){creatorPresentation.skip();rainPresentation.skip();earthPresentation.skip();signPoint=richCatchQuote(state,result.receipt.fishing).yard;catchPresentation.cast(state,signPoint);}
+ else if(id==='richCatch'){creatorPresentation.skip();rainPresentation.skip();earthPresentation.skip();effectPoint=richCatchQuote(state,result.receipt.fishing).yard;catchPresentation.cast(state,effectPoint);}
  else if(id==='inannaProtection'&&state.inannaDiscovery){
   rainPresentation.skip();earthPresentation.skip();catchPresentation.skip();creatorPresentation.skip();
   const gate=inannaGateFor(state),stores=state.buildings.filter(isPestStore);
   if(gate)stores.sort((a,b)=>Math.hypot(a.x-gate.x,a.y-gate.y)-Math.hypot(b.x-gate.x,b.y-gate.y));
   const point=stores[0]||gate;
-  if(point){signPoint=point;renderer.focusOn(point.x,point.y);}
+  if(point){effectPoint=point;renderer.focusOn(point.x,point.y);}
   inannaPresentation.cast({gate,stores});
  }
  else if(id==='earthMemory'&&state.landMemoryCast){
   rainPresentation.skip();earthPresentation.skip();catchPresentation.skip();creatorPresentation.skip();
   const rows=landSceneRows(state,state.landMemoryCast.stories);
   const place=rows.find(row=>row.place)?.place;
-  if(place){signPoint=place;renderer.focusOn(place.x,place.y);}
+  if(place){effectPoint=place;renderer.focusOn(place.x,place.y);}
   landPresentation.cast(rows);
  }
  else if(id==='relicAwakening'&&state.depthSupply){
   rainPresentation.skip();earthPresentation.skip();catchPresentation.skip();creatorPresentation.skip();
   const depth=result.receipt.depth;
   const wave=depth.kind==='intake'?{point:depth}:depth.kind==='canal'?irrigationFor(state).depthWave:null;
-  if(wave){signPoint=wave.point;renderer.focusOn(wave.point.x,wave.point.y);}
+  if(wave){effectPoint=wave.point;renderer.focusOn(wave.point.x,wave.point.y);}
   depthPresentation.cast(wave);
  }
  else if(id==='stars'&&state.starObservations){rainPresentation.skip();earthPresentation.skip();catchPresentation.skip();creatorPresentation.skip();starPresentation.cast();}
@@ -1795,15 +1799,11 @@ function makeMiracleCard(id,m){
  else if(id==='abundance'&&state.abundanceGift){rainPresentation.skip();earthPresentation.skip();catchPresentation.skip();creatorPresentation.skip();abundancePresentation.cast(state);}
  else if(id==='haste'&&state.windDelivery){rainPresentation.skip();earthPresentation.skip();catchPresentation.skip();creatorPresentation.skip();windPresentation.cast(state,lastMiracleTarget);}
  else if(id==='inspiration'&&state.creatorMaterials){rainPresentation.skip();earthPresentation.skip();catchPresentation.skip();creatorPresentation.cast(state);}
- else {if(id==='fertility'){creatorPresentation.skip();catchPresentation.skip();}renderer.addEffect(id,state.miracleCelebration?.center||lastMiracleTarget);}
+ else {if(id==='fertility'){creatorPresentation.skip();catchPresentation.skip();}if(!renderer.scene)renderer.addEffect(id,state.miracleCelebration?.center||lastMiracleTarget);}
    if(id==='bless')blessingPresentation.cast(state,result.receipt.population);
    const targetNow=renderer.camera?.target;
-   if(oldTarget&&!oldTarget.equals(targetNow))signPoint={x:targetNow.x/6,y:targetNow.z/6};
-   if(signPoint&&renderer.projectWindPoint){
-    const p=renderer.projectWindPoint(signPoint);
-    if(!p||p.x<0||p.y<0||p.x>renderer.w||p.y>renderer.h)renderer.focusOn(signPoint.x,signPoint.y);
-   }
-   showSign(renderer,id,signPoint);
+   if(oldTarget&&!oldTarget.equals(targetNow))effectPoint={x:targetNow.x/6,y:targetNow.z/6};
+   startLandscape(renderer,id,effectPoint);
    toast(`${m.name} · ${state.name}`);update();checkDialogs();
    });
   }else toast(result.reason);};$('miracles').append(details);return el;
@@ -2390,7 +2390,7 @@ skipCatScene.onclick=()=>{
  syncCeremonySpeed();ceremonyPresentation();save();update();
 };
 function ceremonyPresentation(){
- const miracleScene=state.miracleCelebration;if(miracleScene&&shownMiracle!==miracleScene){shownMiracle=miracleScene;if(miracleScene.kind!=='cat'||!usesCatDiscovery(state))renderer.focusOn(miracleScene.center.x,miracleScene.center.y);toast(miracleScene.kind==='cat'?(miracleScene.duration===8?'Кошка идёт к новому хранилищу.':'Неожиданный гость: жители встречают кошку!'):'Дыхание земли: жители собираются у чудесного сада!');}if(!miracleScene)shownMiracle=null;
+ const miracleScene=state.miracleCelebration;if(miracleScene&&shownMiracle!==miracleScene){shownMiracle=miracleScene;if(!renderer.landGift&&(miracleScene.kind!=='cat'||!usesCatDiscovery(state)))renderer.focusOn(miracleScene.center.x,miracleScene.center.y);toast(miracleScene.kind==='cat'?(miracleScene.duration===8?'Кошка идёт к новому хранилищу.':'Неожиданный гость: жители встречают кошку!'):'Дыхание земли: жители собираются у чудесного сада!');}if(!miracleScene)shownMiracle=null;
  const currentEvent=getCityEvent(state);
  if(currentEvent!==shownEvent){shownEvent=currentEvent;if(shownEvent)renderer.addEffect(cityEventDefinition(shownEvent.id)?.effectId||'blessing');}
  const q=state.festival;if(q?.stage==='celebrating'&&q!==shownFeast){shownFeast=q;const view=festivalView(state),p=view?.court||view;if(p){renderer.addEffect('festival',{x:p.x,y:p.y});renderer.focusOn(p.x,p.y);}toast(q.occasion==='firstBeer'?'Первая партия пива выпущена! Начался пир у пивоварни.':'Ночь огней началась: жители пируют и танцуют.');}

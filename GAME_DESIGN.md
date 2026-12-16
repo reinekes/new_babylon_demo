@@ -4446,3 +4446,7 @@
 - 2026-12-16 · Added 17 WebGL signs with tile-bound trails and free previews · capped animation steps after a missed wind capture.
 - 2026-12-16 · Verified 17 visual replays at 4× and 13 preview buttons · 97 tests passed, 32.45 FPS average, effective 3.94×.
 - 2026-12-16 · Verified map-signs-20261216 on GitHub Pages · all four runtime files matched commit 3893235a.
+- 2026-12-16 · Reviewed [the Standard of Ur](https://www.britishmuseum.org/sites/default/files/2019-09/Visit_Mesopotamia_KS2b.pdf#page=14) · processions inspired the caravan, miraculous transformations are artistic.
+- 2026-12-16 · Replaced floating emblems with 17 world-space animations · fields, river, residents and workshops now host the effects.
+- 2026-12-16 · Fixed transparent bounds and occupied plots after WebGL inspection · all 17 animations moved, 13 previews preserved save bytes.
+- 2026-12-16 · Ran 100 tests and a 1,006-person 4× replay · 33.48 FPS, effective 3.95×, zero leaked effect resources.
