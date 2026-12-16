@@ -4506,3 +4506,4 @@
 - 2026-12-16 · Limited overview links to large lots · All tagged destinations remain selectable.
 - 2026-12-16 · Verified 119 tests and all 86 fields in desktop and mobile WebGL layouts · Read-only reports preserved the school save.
 - 2026-12-16 · Measured 1,006 residents with Grain Trail open · 35.39 FPS at effective 3.96× for 67.41 seconds, reload passed.
+- 2026-12-16 · Published grain-map-20261216 · All five updated game files matched 670abf0f on GitHub Pages.
