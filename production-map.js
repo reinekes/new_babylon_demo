@@ -1,3 +1,4 @@
+import {clayPolicy} from './clay-policy.js';
 import {buildingPlacement} from './engine.js';
 import {mineralRemaining} from './mineral-stock.js';
 import {availableExtractionSources,extractionStock} from './extraction-stock.js';
@@ -199,6 +200,7 @@ export function createProductionMap(world,renderer,t){
   const deficit=row&&group.k==='sickles'&&row.urgent&&row.b.sickle.pottery<1?'pottery':
    row?.issue==='input'?missing(row.b).find(([k])=>k!=='water')?.[0]:null;
   const stock=deficit?resources(deficit,t)+t(' на связанных складах · ',' at connected stores · ')+fmt(connectedStock(s,row.b,deficit)):'';
+  const risk=line===0&&clayPolicy(s);
   const clay=group.k==='clay';
   const notice=clay&&row&&row.issue!=='depleted'?t('В залежи · ','In deposit · ')+fmt(availableExtractionSources(s,row.b).reduce((n,d)=>n+extractionStock(s,d,'clay').stock,0)):stock||advice(row,group.k,t);
   const sites=clay?claySites(s):[];
@@ -219,6 +221,7 @@ export function createProductionMap(world,renderer,t){
   return `<div class="cc-body prod-card"><div class="atlas-title"><strong>${t('Производство','Production')}</strong><button data-order="wards">${t('Районы','Districts')}</button><button data-order="close" aria-label="${t('Закрыть','Close')}">×</button></div>
   <div class="prod-lines">${lines.map(([ru,en],i)=>btn('line-'+i,resourceIcon(icons[i],{decorative:true})+t(ru,en),line===i)).join('')}</div>
   <div class="prod-steps">${report.map((g,i)=>btn('step-'+i,t(...labels[g.k])+'<b>'+g.rows.length+(g.alerts?' <em>! '+g.alerts+'</em>':'')+'</b>',stage===i,'title="'+t('Всего · ','Total · ')+g.rows.length+t(' · требуют внимания · ',' · need attention · ')+g.alerts+'"')).join('')}</div>
+  ${risk&&!risk.reserve?`<div class="prod-note issue">${t('Свободных залежей нет. Проверь торговлю.','No spare deposits. Check trade.')}</div>`:risk?`<div class="prod-note issue">${t('В карьерах','In pits')} · ${fmt(risk.remaining)} &nbsp; ${t('Запас на карьер','Pit reserve')} · ${fmt(Math.min(risk.reserve,s.resources.clay))}/${risk.reserve}</div><small>${t('Излишки идут гончарам для ремонта серпов.','Surplus goes to potters for sickle repairs.')}</small>`:''}
   ${preview||`
   ${row?`<div class="grain-step">${btn('prev','‹',false,'aria-label="'+t('Назад','Previous')+'"')}${btn('focus',name(row)+' '+row.key+' · '+(rows.indexOf(row)+1)+'/'+rows.length)}${btn('next','›',false,'aria-label="'+t('Далее','Next')+'"')}</div>
   <div class="prod-note ${row.urgent?'issue':''}">${row.text}</div>`:''}

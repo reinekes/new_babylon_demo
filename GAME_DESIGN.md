@@ -4519,3 +4519,8 @@
 - 2026-12-16 · Passed 242 tests and worker check · WebGL 2 at 4× built a replacement pit, 41 repairs in 900 seconds, 32.59 FPS, no hunger deaths.
 - 2026-12-16 · Published clay-repair-20261216 · All ten runtime files matched 5853acb6 on GitHub Pages.
 - 2026-12-16 · Replayed paid construction in WebGL 2 at 4× · First extraction at 906.6 seconds reduced stock from 480 to 474.
+- 2026-12-16 · Reviewed the [Ur sickle](https://collections.penn.museum/collections/object/336648) · The supply policy is a gameplay choice.
+- 2026-12-16 · Added a clickable low-clay warning at 60 and a 10-clay replacement reserve · Manual spending remains available.
+- 2026-12-16 · Routed surplus pit output to potters for blunt sickles · Matched 360-second run retained 10 clay and repaired 24 sickles versus 23.
+- 2026-12-16 · Released the reserve after global depletion · 266 tests and worker check passed.
+- 2026-12-16 · Verified WebGL 2 at 4× on 1,006 residents · Direct four-clay delivery confirmed, paid pit order cleared the alert in a separate trial.

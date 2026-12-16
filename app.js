@@ -1,3 +1,4 @@
+import {clayPolicy} from './clay-policy.js';
 import {productionLineFor} from './production-map.js';
 import {createCouncil} from './ui-council.js';
 import {ordered,setCouncilPolicy,setWardOrder} from './council-policies.js';
@@ -2052,6 +2053,12 @@ function update(){
  document.body.classList.toggle('relic-control-active',relicControlActive(state));for(const el of document.querySelectorAll('.build-panel,#miracles,.time-controls [data-speed],#next-season,#day-cycle,#open-photo'))el.inert=relicControlActive(state);relicUI.refresh();
  const foodReport=renderFoodWarnings();
  refreshPulse(state,foodReport);
+ const clayRisk=clayPolicy(state);
+ clayAlert.hidden=!clayRisk;
+ if(clayRisk){
+  const label=clayRisk.remaining?tr('Осталось ','Left ')+Math.ceil(clayRisk.remaining):tr('Исчерпана','Depleted');
+  if(clayAlert.firstChild.lastChild.textContent!==label)clayAlert.firstChild.lastChild.textContent=label;
+ }
  refreshCouncil(foodReport);
  const r=state.resources,stats=citySimulation.enabled?readWorkforce(state):workforceStats(state),marketPorters=state.citizens.filter(c=>c.tradeJob||c.saleJob).length,quarterPorters=state.citizens.filter(c=>c.districtJob).length;
  const balance=seasonBalance(state);
@@ -2610,6 +2617,18 @@ const refreshPulse=createCityPulse($('city').parentElement,tr,()=>showSupply('al
  const {home}=waterPressure(state.citizens);
  if(!home||!showSupplyHome(home,'water'))showSupply('all');
 });
+const clayAlert=document.createElement('button');
+clayAlert.type='button';
+clayAlert.dataset.pulse='clay';
+clayAlert.className='urgent';
+clayAlert.hidden=true;
+clayAlert.innerHTML='<span>'+tr('Мало глины','Low clay')+'<strong></strong></span>';
+clayAlert.title=tr('Открыть карьеры и найти новую залежь','Inspect pits and find a new deposit');
+clayAlert.onclick=()=>{
+ const alert=clayPolicy(state);
+ if(alert)refreshCouncil.openProduction(0,buildingKey(alert.pit));
+};
+$('city').parentElement.querySelector('.city-pulse').append(clayAlert);
 const refreshCouncil=createCouncil($('city').parentElement,tr,()=>state,(key,ward)=>{
  if(key==='prod-build')return mutate(build(state,'clay',ward.x,ward.y),tr('Карьер заложен. Материалы зарезервированы.','Pit planned. Materials reserved.'));
  if(key==='prod-gather')return mutate(orderManualGathering(state,ward.x,ward.y),tr('Назначен ручной сбор глины','Manual clay gathering ordered'));

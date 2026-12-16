@@ -70,6 +70,7 @@ import {initializeWater,advanceWater,waterBusy,recoverWater,resumeWaterAtHome} f
 import {initializeTextiles,advanceTextiles,gatherWool,weaveCloth,weavingBatch,makeClothing,craftResource,craftState,craftLoad,craftBatch} from './textiles.js';
 import {initializeClothing,advanceClothing,equipClothing,REPLACE_CLOTHING_AT} from './clothing.js';
 import {stockStores,storeStock,storeCapacity,syncInventory,putStock,putRecoveryStock,takeStock,foodAvailableAt,foodAvailability,warehouseSeedTarget,takeReserved} from './inventory.js';
+import {workshopClay} from './clay-policy.js';
 import {initializeDistricts,syncDistrictJobs,handLoad,districtPickup,districtExportable,exportable,districtReceiptRoom,connectedStores,logisticsDeposit,logisticsRoom,createDistrictPass,districtJobById} from './district-logistics.js';
 import {initializeBuildingInventory,collectReadyOutputs,isProductionStore,putProductionOutput,productionOutputFits,outputCapacity,outputRoom} from './building-inventory.js';
 import {SEED_COST,seedTarget} from './food-planning.js';
@@ -349,6 +350,7 @@ function closestStore(s,ctx,work){
  ctx.closestStores.set(work,best);return best;
 }
 function closestStock(s,ctx,origin,k,{seed=false,sources=null,receiving=false}={}){
+ if(k==='clay'&&!sources&&!receiving&&workshopClay(s)<=1e-8)return null;
  const p=ctx.ports.get(origin);if(!p)return null;
  const normalFood=k==='food'&&!seed&&!sources&&!receiving,pass=ctx.citizenPass;
  // A warehouse cannot issue meals when the whole city stock is reserved.
@@ -447,7 +449,7 @@ function districtDispatcher(s,ctx,reserved,districtAssignments){
      // Once two dinners are stored, keep the repair chain ahead of pantry top-ups.
      if(s.resources.food>=2*dinner&&q.automatic){
       const target=ctx.buildings.get(q.target);
-      if(q.resource==='clay'&&ctx.buildings.get(q.source)?.type==='clay'&&s.resources.clay<4)return 1;
+      if(q.resource==='clay'&&ctx.buildings.get(q.source)?.type==='clay'&&s.resources.clay<BUILDINGS.clay.clay)return 1;
       if(q.resource==='pottery'&&(target?.type==='field'||ctx.buildings.get(q.source)?.type==='pottery')||
          target?.type==='pottery'&&['clay','reed'].includes(q.resource))return 1;
      }
@@ -1183,7 +1185,7 @@ function arrival(s,c,ctx){
   const target=s.citizens.find(p=>p.id===c.clothingTarget&&p.home===c.home);if(target&&c.clothingLoad===1)equipClothing(target);else if(c.clothingLoad)putStock(s,c.store,'clothing',c.clothingLoad,{overflow:true});delete c.clothingTarget;delete c.clothingLoad;invalidateAssignments(s);c.phase='home';return;
  }
  if(c.phase==='toCraftSupply'){
-  const b=ctx.buildings.get(c.craftSite),k=c.craftMaterial||craftResource(b),buffer=craftState(b),incoming=s.citizens.filter(p=>p.id!==c.id&&p.craftSite===c.craftSite&&(!c.craftMaterial||p.craftMaterial===k)).reduce((n,p)=>n+craftLoad(p),0)+workshopIncoming(s,c.craftSite,k),need=b?.type==='kiln'?Math.max(0,(kilnNeeds(b)[k]||0)-incoming):isArtisan(b)?Math.max(0,(artisanNeeds(b)[k]||0)-incoming):buffer?Math.max(0,(b.type==='brickyard'?BRICK_RECIPE[k]:craftBatch(b))-buffer[k]-incoming):0,amount=takeStock(s,c.store,k,Math.min(3,need,k==='food'?foodAvailableAt(s,c.store):Infinity),{giftTo:c,giftKey:'giftCraft'});
+  const b=ctx.buildings.get(c.craftSite),k=c.craftMaterial||craftResource(b),buffer=craftState(b),incoming=s.citizens.filter(p=>p.id!==c.id&&p.craftSite===c.craftSite&&(!c.craftMaterial||p.craftMaterial===k)).reduce((n,p)=>n+craftLoad(p),0)+workshopIncoming(s,c.craftSite,k),need=b?.type==='kiln'?Math.max(0,(kilnNeeds(b)[k]||0)-incoming):isArtisan(b)?Math.max(0,(artisanNeeds(b)[k]||0)-incoming):buffer?Math.max(0,(b.type==='brickyard'?BRICK_RECIPE[k]:craftBatch(b))-buffer[k]-incoming):0,amount=takeStock(s,c.store,k,Math.min(3,need,k==='food'?foodAvailableAt(s,c.store):k==='clay'?workshopClay(s):Infinity),{giftTo:c,giftKey:'giftCraft'});
   if(amount>1e-8){if(['brickyard','kiln'].includes(b.type)||isArtisan(b))c.craftAmount=amount;else if(b.type==='tailor')c.craftCloth=amount;else c.craftWool=amount;startTrip(s,c,c.craftSite,'toWork',ctx);}else{delete c.craftSite;delete c.craftWool;delete c.craftCloth;delete c.craftMaterial;delete c.craftAmount;invalidateAssignments(s);startTrip(s,c,c.home,'toHome',ctx);}return;
  }
  if(c.craftSite&&c.phase==='toWork'){const b=ctx.buildings.get(c.craftSite),k=c.craftMaterial||(c.craftCloth!==undefined?'cloth':'wool');const buffer=craftState(b),load=craftLoad(c);if(buffer){moveGiftFood(c,'giftCraft',b,'giftInput',load,load,buffer[k]);buffer[k]+=load;}else putStock(s,c.store,k,load,{overflow:true,gift:c.giftCraft});delete c.giftCraft;delete c.craftSite;delete c.craftWool;delete c.craftCloth;delete c.craftMaterial;delete c.craftAmount;invalidateAssignments(s);}

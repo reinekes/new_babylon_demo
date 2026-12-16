@@ -1,3 +1,4 @@
+import {clayPolicy} from './clay-policy.js';
 import {ordered,wardOrder} from './council-policies.js';
 import {yardSource,yardBatch} from './threshing-yard.js';
 import {dryFishLotStock,dryFishRoom,collectDryFishLot} from './fish-drying.js';
@@ -284,10 +285,15 @@ export function syncDistrictJobs(s){
   dinnerNeeds.set(key,family.reduce((n,c)=>n+mealRation(c),0)-homeMealFood(b));
  }
  const unreservedDinner=key=>Math.max(0,dinnerNeeds.get(key)-pending(s,key,'food',pass)-(pass.extra.get(entry(key,'food'))||0));
+ const reserve=clayPolicy(s)?.reserve||0;
+ let surplus=s.resources.clay-reserve;
+ if(reserve)for(const a of stores)surplus-=pass.queued.get(entry(buildingKey(a),'clay'))||0;
  const inbound=(b,k,need)=>{
+
   const target=buildingKey(b);
   let wanted=need-pending(s,target,k,pass)-(pass.extra.get(entry(target,k))||0);
   if(wanted<=eps)return;
+  if(reserve&&k==='clay')wanted=Math.min(wanted,surplus);
   const householdFood=k==='food'&&dinnerNeeds.has(target);
   const dinner=householdFood?unreservedDinner(target):0;
   const donors=nearest(b);
@@ -307,6 +313,7 @@ export function syncDistrictJobs(s){
    const amount=Math.min(wanted,free);
    if(amount<=eps||dinner<=eps&&amount<.01)continue;
    if(requestTransfer(s,source,target,k,amount,{automatic:true,targetKind:'input'},pass).ok){
+    if(reserve&&k==='clay')surplus-=amount;
     wanted-=amount;
     if(dinner<=eps||wanted<=eps)break;
    }
@@ -432,6 +439,26 @@ export function syncDistrictJobs(s){
  // the unreserved surplus to storage. Use the same physical transfer ledger.
  if(s.calendarDaysPerMonth===1){
   const fields=destinations.filter(b=>b.type==='field'&&b.sickle?.edge===0&&b.sickle.pottery<1-eps);
+  if(fields.length){
+   // Leave enough unbooked output for the replacement pit. Only a
+   // successful order can consume the remainder of this scan's budget.
+   const pits=destinations.filter(b=>b.type==='clay'&&!b.recoveryOnly);
+   const free=b=>Math.max(0,exportable(s,buildingKey(b),'clay',pass)-(pass.queued.get(entry(buildingKey(b),'clay'))||0));
+   let direct=pits.reduce((n,b)=>n+free(b),0)-Math.max(0,-surplus);
+   const yards=destinations.filter(b=>b.type==='pottery'&&isOperational(b)&&!b.recoveryOnly);
+   for(const yard of yards){
+    const target=buildingKey(yard);
+    let need=(inputNeeds(yard).clay||0)-pending(s,target,'clay',pass)-(pass.extra.get(entry(target,'clay'))||0);
+    const distance=b=>Math.hypot(b.x-yard.x,b.y-yard.y);
+    if(need>eps&&direct>eps)for(const pit of pits.sort((a,b)=>distance(a)-distance(b))){
+     const n=Math.min(need,direct,free(pit));
+     if(n>=.01&&requestTransfer(s,buildingKey(pit),target,'clay',n,{automatic:true,targetKind:'input'},pass).ok){
+      direct-=n;need-=n;
+     }
+    }
+    for(const k of ['clay','reed'])inbound(yard,k,inputNeeds(yard)[k]||0);
+   }
+  }
   for(const yard of destinations){
    if(yard.type!=='pottery'||yard.recoveryOnly)continue;
    const source=buildingKey(yard);

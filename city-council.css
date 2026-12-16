@@ -147,3 +147,8 @@
 #city-council .prod-steps em{font-size:12px;padding:1px 5px;background:#763716;border-radius:8px;color:#ffebc1}
 @media(max-width:385px){#city-council .prod-lines button{font-size:11px;gap:2px}}
 #city-council .prod-card button:disabled{opacity:.55;cursor:default}
+.uruk-ui .city-pulse button[data-pulse=clay][hidden]{display:none}
+@media(max-width:600px){
+ .uruk-ui .city-pulse:has([data-pulse=clay]:not([hidden])){flex-wrap:wrap;max-width:calc(100% - 18px)}
+ .uruk-ui .city-pulse:has([data-pulse=clay]:not([hidden])) button{padding:5px 6px}
+}
