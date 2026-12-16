@@ -450,7 +450,7 @@ export async function createGameLandscape(B,scene,initialState,materials,options
  }
  const drops=[];for(let i=0;i<90;i++){const m=box('weather-rain',0,0,0,.018,.8,.018,rainMaterial, drops);m.receiveShadows=false;m.setEnabled(false);}
  function updatePalmWind(time,wind){palmRenderGroups.updateWind(time,wind,currentState?.citizens?.length>=450?scene.activeCamera:null);
-  for(let i=0;i<palmInstances.length;i++){const m=palmInstances[i];if(!m.isEnabled()||!wind&&m.rotation.z===0)continue;m.unfreezeWorldMatrix();m.rotation.z=wind?Math.sin(time*1.7+Math.floor(i/palmSources.length))*.008:0;m.computeWorldMatrix(true);if(!wind)m.freezeWorldMatrix();}
+  for(let i=0;i<palmInstances.length;i++){const m=palmInstances[i];if(!m.isEnabled()||!wind&&m.rotation.z===0)continue;m.unfreezeWorldMatrix();m.rotation.z=wind?Math.sin(time*1.7+Math.floor(i/palmSources.length))*.008*Number(wind):0;m.computeWorldMatrix(true);if(!wind)m.freezeWorldMatrix();}
  }
  let weatherSignature='',landscapePlanRoads=[];
  function updateWeather(s,time){const weather=weatherAt(s),rain=weather.type==='rain',wind=weather.type==='wind',key=`${s.season}|${!!s.drought}|${rain}`;
@@ -473,7 +473,9 @@ export async function createGameLandscape(B,scene,initialState,materials,options
   registerMeshes(natureDetails.meshes);
   for(let i=0;i<drops.length;i++){const m=drops[i];m.setEnabled(rain);if(rain){const h=((i*.618+time*1.6)%1)*20;m.position.set(((i*53.71+time*3)% (worldWidth(s)*TILE)),20-h,((i*37.29)% (worldHeight(s)*TILE)));m.rotation.z=.16;}}
   // Wind moves only shared source foliage instances, with no allocation or save edits.
-  updatePalmWind(time,wind);
+  // Calm breezes use fewer matrix uploads than strong gusts.
+  const breeze=wind?1:rain?.68:.33;
+  updatePalmWind(wind?time:Math.floor(time*6)/6,breeze);
  }
  const floodMeshes=[];
  let previousFlood=null,floodMaterial=null;

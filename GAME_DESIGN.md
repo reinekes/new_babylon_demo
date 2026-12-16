@@ -4451,3 +4451,7 @@
 - 2026-12-16 · Fixed transparent bounds and occupied plots after WebGL inspection · all 17 animations moved, 13 previews preserved save bytes.
 - 2026-12-16 · Ran 100 tests and a 1,006-person 4× replay · 33.48 FPS, effective 3.95×, zero leaked effect resources.
 - 2026-12-16 · Verified land-gifts-20261216 on Pages · all runtime files matched 769f4a45 and the 51-second reel decoded successfully.
+- 2026-12-16 · Reviewed [the Ahwar and southern Mesopotamian cities](https://whc.unesco.org/en/list/1481/) · local animal behaviour and weather timing are artistic choices.
+- 2026-12-16 · Added rooftop birds, fish, ripples, butterflies, breezes, dust, rain, mist and lightning · two near-view geometry batches.
+- 2026-12-16 · Fixed the sunset preset and verified warm water and lamp reflections with the shipping Babylon runtime · nine WebGL views recorded.
+- 2026-12-16 · Passed 325 tests and matched 4× street runs · 35.70 to 34.32 FPS at 1,006 residents with no deaths or worker fallbacks.

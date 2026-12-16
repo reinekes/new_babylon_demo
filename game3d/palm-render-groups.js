@@ -38,7 +38,7 @@ export function createPalmRenderGroups(B,scene,meshes,{regionSize=Infinity}={}){
   if(disposed)return;
   const changed=wind!==lastWind||wind&&time!==lastTime;
   lastWind=wind;lastTime=time;
-  if(changed)for(const pose of poses.values()){B.Quaternion.RotationYawPitchRollToRef(pose.yaw,pose.pitch,wind?Math.sin(time*1.7+pose.phase)*ROLL:0,quaternion);B.Matrix.ComposeToRef(pose.scale,quaternion,pose.position,pose.matrix);}
+  if(changed)for(const pose of poses.values()){B.Quaternion.RotationYawPitchRollToRef(pose.yaw,pose.pitch,wind?Math.sin(time*1.7+pose.phase)*ROLL*Number(wind):0,quaternion);B.Matrix.ComposeToRef(pose.scale,quaternion,pose.position,pose.matrix);}
   for(const {mesh,parts,detail}of batches){
    if(detail){detail.update(camera,changed);continue;}
    if(changed){for(const [i,{pose}]of parts.entries())mesh.thinInstanceSetMatrixAt(i,pose.matrix,false);mesh.thinInstanceBufferUpdated('matrix');}

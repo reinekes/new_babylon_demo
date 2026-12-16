@@ -34,7 +34,15 @@ varying vec4 vWater;
 varying vec2 vStream;
 uniform vec3 cameraPosition,sunLightDirection;
 uniform vec2 riverFlow;
-uniform float time,night;
+uniform float time,night,amberSky;
+uniform vec4 bankLamp0,bankLamp1,bankLamp2,bankLamp3;
+float lampTrail(vec4 lamp,vec3 reflection,vec2 ripples){
+ vec3 delta=lamp.xyz-vWorld;
+ float range2=dot(delta,delta);
+ vec3 lightRay=normalize(delta+vec3(ripples.x,0.,ripples.y)*1.4);
+ float shine=pow(max(0.,dot(lightRay,reflection)),8.);
+ return lamp.w*shine/(1.+range2*.006);
+}
 uniform sampler2D waveSlopes;
 #ifdef ALLUVIAL_HDR_SKY
 uniform samplerCube reflectedSky;
@@ -84,6 +92,13 @@ void main(){
  float roughGlow=pow(max(dot(normal,halfSun),0.0),16.0);
  vec3 color=mix(body,sky,fresnel)+vec3(.95,.88,.71)*(.16*sparkle+.028*roughGlow);
  color=mix(color,color*vec3(.28,.38,.52),night*.89);
+ float copper=pow(max(0.,dot(reflected,-normalize(sunLightDirection))),6.);
+ color=mix(color,vec3(.97,.47,.21),amberSky*(.19+.45*copper));
+ if(night>.025){
+  float glimmer=lampTrail(bankLamp0,reflected,slopes)+lampTrail(bankLamp1,reflected,slopes)
+               +lampTrail(bankLamp2,reflected,slopes)+lampTrail(bankLamp3,reflected,slopes);
+  color+=vec3(1.,.52,.17)*min(.72,glimmer*(.36+.7*large.x));
+ }
  float coverage=extinction+(1.0-extinction)*(fresnel+.2*sparkle);
  coverage*=smoothstep(0.0,.045,depth);
  // An inlet overlaps the river sheet to avoid geometric cracks. Only its
@@ -97,7 +112,7 @@ export function createAlluvialWaterMaterial(B,scene,name){
  B.Effect.ShadersStore.alluvialWaterFragmentShader=fragmentShader;
  const material=new B.ShaderMaterial(name,scene,{vertex:'alluvialWater',fragment:'alluvialWater'},{
   attributes:['position','color'],samplers:['waveSlopes','reflectedSky'],needAlphaBlending:true,
-  uniforms:['world','worldViewProjection','cameraPosition','sunLightDirection','riverFlow','riverGrade','riverCurve','time','night',...atmosphereUniforms],
+  uniforms:['world','worldViewProjection','cameraPosition','sunLightDirection','riverFlow','riverGrade','riverCurve','time','night','amberSky','bankLamp0','bankLamp1','bankLamp2','bankLamp3',...atmosphereUniforms],
   defines:atmosphereDefines(scene)
  });
  const waves=new B.Texture(new URL('../assets/3d/textures/alluvial-water-slopes.webp',import.meta.url).href,scene,false,false,B.Texture.TRILINEAR_SAMPLINGMODE);

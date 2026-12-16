@@ -1,3 +1,4 @@
+import {livingValley,valleyAir} from './living-valley.js';
 import {createRenderableMeshCandidates} from './renderable-mesh-candidates.js';
 import {createOverviewShadowCadence,shadowCasterInside} from './shadow-casters.js?v=city500-fauna-courts-20261113';
 import {pickResourceDeposit} from './deposit-picking.js';
@@ -196,18 +197,44 @@ export class GameRenderer3D{
  updateLight(state,refreshShadow=true,weather=weatherAt(state)){
   const B=this.B,clock=celestialAt(state.simTime,this.lightMode),n=clock.night;
   this.scene.metadata??={};this.scene.metadata.nightWindows=n>.01;
-  this.scene.fogDensity=valleyFogDensity(this.camera.radius);
+  const air=valleyAir(clock,weather,state.simTime);
+  this.motionPreference??=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+  if(this.motionPreference?.matches)air.storm=0;
+  const close=1-Math.min(1,this.camera.radius/130);
+  this.scene.fogDensity=valleyFogDensity(this.camera.radius)*(1+close*(air.mist*2.35+air.dust*1.25+air.rain*.48));
   const cloud=weather.type==='rain'?.7:weather.type==='clouds'?.85:1;
   if(refreshShadow){this.sun.direction.set(clock.light.direction.x,clock.light.direction.y,clock.light.direction.z);this.sun.position=this.camera.target.subtract(this.sun.direction.normalizeToNew().scale(140));this.sun.shadowFrustumSize=Math.max(42,Math.min(260,this.camera.radius*1.5));}
   this.sun.intensity=clock.light.intensity*cloud;this.sun.diffuse=B.Color3.Lerp(B.Color3.Lerp(B.Color3.FromHexString('#fff0da'),B.Color3.FromHexString('#ffb16b'),clock.warm*.65).toLinearSpace(),B.Color3.FromHexString('#a3b2d8').toLinearSpace(),n);
   // Cool skylight separates shaded facades from the warm soil bounce.
-  this.fill.intensity=.56-.33*n;
+  this.fill.intensity=.56-.33*n+air.storm*.17;
   this.fill.diffuse=B.Color3.Lerp(new B.Color3(.81,.91,1),new B.Color3(.35,.46,.65),n);
   this.fill.groundColor=B.Color3.Lerp(new B.Color3(.55,.38,.24),new B.Color3(.38,.30,.19),n);
   this.scene.fogColor=B.Color3.Lerp(B.Color3.FromHexString('#d7c6a9'),B.Color3.FromHexString('#252f42'),n);
+  this.scene.fogColor=B.Color3.Lerp(this.scene.fogColor,new B.Color3(.99,.52,.33),air.sunset*.52);
+  this.scene.fogColor=B.Color3.Lerp(this.scene.fogColor,new B.Color3(.82,.83,.82),air.mist*.44);
+  this.scene.fogColor=B.Color3.Lerp(this.scene.fogColor,new B.Color3(.89,.68,.44),air.dust*.48);
   this.scene.clearColor=new B.Color4(this.scene.fogColor.r,this.scene.fogColor.g,this.scene.fogColor.b,1);this.landscape.light(n);this.buildings.light?.(n,(this.lastTime??0)/1000,this.camera.position);
-  this.skyHorizon?.update(state,this.camera,this.lightMode,this.landscape?.waterMaterial);
+  this.skyHorizon?.update(state,this.camera,this.lightMode,this.landscape?.waterMaterial,air);
   this.houseLights??=createHouseLights(B,this.scene,{lamps:this.lamps});this.houseLights.update(state,n,this.camera.target);
+  this.valleyLife??=livingValley(B,this.scene);
+  this.valleyLife.update(state,this.camera,clock,air,!!this.landGift||this.mapOverview,!!this.motionPreference?.matches);
+  const water=this.landscape.waterMaterial;
+  if(water?.setColor4){
+   this.bankLamps??=Array.from({length:4},()=>new B.Color4());
+   water.setFloat('amberSky',air.sunset);
+   let i=0;
+   if(n>.1)for(const p of this.valleyLife.wharves){
+    this.bankLamps[i].set(p.x,p.y,p.z,n*1.35);
+    if(++i===4)break;
+   }
+   if(i<4)for(const lamp of this.lamps.values()){
+    const p=lamp.position;
+    this.bankLamps[i].set(p.x,p.y,p.z,Math.min(1,lamp.intensity/4));
+    if(++i===4)break;
+   }
+   for(;i<4;i++)this.bankLamps[i].set(0,0,0,0);
+   for(let j=0;j<4;j++)water.setColor4('bankLamp'+j,this.bankLamps[j]);
+  }
  }
  setSupplyRoute(points){
   this.supplyLine?.dispose();this.supplyLine=null;
@@ -319,5 +346,5 @@ export class GameRenderer3D{
    this.rememberOrbit();this.recordFrame(now,start,state,paused);
   });
  }
- dispose(){this.landGift?.dispose();this.disposed=true;this.detailQueue?.dispose();this.detailNote?.remove();this.unbindMap?.();this.observer?.disconnect();for(const [name,fn]of this.inputHandlers||[])this.canvas.removeEventListener(name,fn);this.controls?.remove();this.metrics?.remove();this.reachNote?.remove();this.reach?.dispose();this.buildings?.dispose();this.actors?.dispose();this.landscape?.dispose();this.miracleGarden?.dispose();this.relicScene?.dispose();this.sacredEffects?.dispose();this.houseLights?.dispose();this.skyHorizon?.dispose();this.scene?.dispose();this.engine?.dispose();}
+ dispose(){this.valleyLife?.dispose();this.landGift?.dispose();this.disposed=true;this.detailQueue?.dispose();this.detailNote?.remove();this.unbindMap?.();this.observer?.disconnect();for(const [name,fn]of this.inputHandlers||[])this.canvas.removeEventListener(name,fn);this.controls?.remove();this.metrics?.remove();this.reachNote?.remove();this.reach?.dispose();this.buildings?.dispose();this.actors?.dispose();this.landscape?.dispose();this.miracleGarden?.dispose();this.relicScene?.dispose();this.sacredEffects?.dispose();this.houseLights?.dispose();this.skyHorizon?.dispose();this.scene?.dispose();this.engine?.dispose();}
 }
