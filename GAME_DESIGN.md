@@ -4500,3 +4500,4 @@
 - 2026-12-16 · Verified 128 tests and school save · 178 homes and 97 loaded trips, original city unchanged.
 - 2026-12-16 · Checked WebGL desktop and phone layouts · Camera return, layer switches and family inspection passed.
 - 2026-12-16 · Measured 1,006 residents with routes enabled · 37.10 FPS at effective 3.95× over 67.55 seconds, no starvation.
+- 2026-12-16 · Published atlas-20261216 · All five updated game files matched eba8a302 on GitHub Pages.
