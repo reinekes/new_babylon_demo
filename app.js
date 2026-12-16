@@ -1011,6 +1011,13 @@ function updateDetail(){
   const summary=$('field-group-summary');
   setHTML(summary,grouped?fieldGroupDetail(patch,b):'');
   $('building-controls').insertAdjacentHTML('afterbegin',`<p>Посадка участка · ${esc(CROP_NAMES[fieldCropKind(b)])}. Семена привозят со склада. Снопы обмолачивают на току. Зерно доставляют в общий запас.</p><button data-open-food-plan>Прогноз еды и семена</button>`);
+  if(isOperational(b)){
+   const trail=document.createElement('button');
+   trail.className='management-button';trail.dataset.grainTrail='';
+   trail.textContent=tr('Путь зерна на карте ↗','Trace grain on map ↗');
+   trail.onclick=()=>{$('tile-detail').querySelector('.detail-close').click();refreshCouncil.openChain(buildingKey(b));};
+   $('building-controls').prepend(trail);
+  }
   for(const button of summary.querySelectorAll('[data-field-plot]'))button.onclick=()=>{
    const plot=patch.plots.find(plot=>buildingKey(plot)===button.dataset.fieldPlot);
    if(!plot)return;

@@ -4501,3 +4501,8 @@
 - 2026-12-16 · Checked WebGL desktop and phone layouts · Camera return, layer switches and family inspection passed.
 - 2026-12-16 · Measured 1,006 residents with routes enabled · 37.10 FPS at effective 3.95× over 67.55 seconds, no starvation.
 - 2026-12-16 · Published atlas-20261216 · All five updated game files matched eba8a302 on GitHub Pages.
+- 2026-12-16 · Reviewed [Ur III barley shipment](https://resources.metmuseum.org/resources/metpublications/pdf/Cuneiform_Texts_in_The_Metropolitan_Museum_of_Art_Volume_I_Tablets_Cones_and_Bricks_of_the_Third_.pdf#page=106) · Field tracking is a game abstraction.
+- 2026-12-16 · Added Grain Trail from fields and Council · Tagged stocks, live freight, homes and dinner are separate.
+- 2026-12-16 · Limited overview links to large lots · All tagged destinations remain selectable.
+- 2026-12-16 · Verified 119 tests and all 86 fields in desktop and mobile WebGL layouts · Read-only reports preserved the school save.
+- 2026-12-16 · Measured 1,006 residents with Grain Trail open · 35.39 FPS at effective 3.96× for 67.41 seconds, reload passed.
