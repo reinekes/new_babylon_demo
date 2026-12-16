@@ -1,5 +1,5 @@
 import {createCouncil} from './ui-council.js';
-import {ordered,setCouncilPolicy} from './council-policies.js';
+import {ordered,setCouncilPolicy,setWardOrder} from './council-policies.js';
 import {toggleSchool,lessonDuration} from './temple-school.js';
 import {advancedTemple,mentorTrainee,trainMentor,mentorDecision} from './temple-mentor.js';
 import {startLandscape} from './game3d/miracle-landscape.js';
@@ -2591,13 +2591,13 @@ const refreshPulse=createCityPulse($('city').parentElement,tr,()=>showSupply('al
  const {home}=waterPressure(state.citizens);
  if(!home||!showSupplyHome(home,'water'))showSupply('all');
 });
-const refreshCouncil=createCouncil($('city').parentElement,tr,()=>state,key=>{
+const refreshCouncil=createCouncil($('city').parentElement,tr,()=>state,(key,ward)=>{
  if(key==='aid'){
   const r=setNeighborWaterAid(state,!state.neighborWaterAid);
   mutate(r,state.neighborWaterAid?tr('Соседи помогут с водой','Neighbour aid enabled'):tr('Помощь соседей отключена','Neighbour aid off'));
   return;
  }
- const result=setCouncilPolicy(state,key,!ordered(state,key));
+ const result=ward!==undefined?setWardOrder(state,key,ward):setCouncilPolicy(state,key,!ordered(state,key));
  if(!result.ok){toast(result.reason);return;}
  invalidateAssignments(state);save();update();
 },openDistrictBuilding,()=>showCityOverview('ledger'));

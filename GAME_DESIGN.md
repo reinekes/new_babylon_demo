@@ -4489,3 +4489,8 @@
 - 2026-12-16 · Benchmarked the open tablet on the school city · 42.80 FPS at effective 4.00× over 50.10 seconds with no hunger deaths.
 - 2026-12-16 · Verified city-council-20261216 on GitHub Pages · All 18 runtime files matched 333eaa43.
 - 2026-12-16 · Closed the council tablet roadmap item · Added four screenshots, food forecast comparison and remaining policy checks.
+- 2026-12-16 · Reviewed [Ur III barley shipments](https://resources.metmuseum.org/resources/metpublications/pdf/Cuneiform_Texts_in_The_Metropolitan_Museum_of_Art_Volume_I_Tablets_Cones_and_Bricks_of_the_Third_.pdf#page=27) · Seasonal district priorities are a game abstraction.
+- 2026-12-16 · Added Council districts · Sort homes by food and water coverage, visit families and prioritize new trips separately.
+- 2026-12-16 · Checked seasonal dispatch · 125 targeted and 7 migration tests passed, school save unchanged except orders.
+- 2026-12-16 · Checked desktop and phone layouts in WebGL · 38 districts covered 178 homes and 1,006 residents.
+- 2026-12-16 · Skipped unrelated reports on the district tab · Street view at selected 4× measured 36.06 FPS and effective 3.91×, no starvation.

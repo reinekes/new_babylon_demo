@@ -1,3 +1,4 @@
+import {wardOrder} from './council-policies.js';
 import {fieldCalendar} from './crop-calendar.js';
 import {finishMemorialMove} from './life-analytics.js';
 import {workRate} from './wellbeing.js';
@@ -359,6 +360,8 @@ export function advanceWater(s,dt){
   }
   if(supplyingWater(c))assigned.add(c.waterTrip.target);
  }
+ const waterWard=wardOrder(s,"waterWard");
+ const preferred=waterWard&&new Set(waterWard.homes);
  const targets=s.buildings.filter(b=>isOperational(b)&&(isResidence(b)?(daily.get(buildingKey(b))||0)>0&&b.water<(daily.get(buildingKey(b))||0)*refillDays(s):b.type==='cowshed'?dairyNeeds(b).water>eps:isArtisan(b)?(artisanNeeds(b).water||0)>eps:b.type==='brickyard'&&b.brickmaking&&!b.brickmaking.wet&&!b.brickmaking.ready&&b.brickmaking.water<2-eps));
  const needy=new Set(targets.map(buildingKey)),orphans=targets.filter(b=>isResidence(b)&&!adults.has(buildingKey(b)));
  const wanted=b=>b&&needy.has(buildingKey(b))&&!assigned.has(buildingKey(b));
@@ -404,7 +407,8 @@ export function advanceWater(s,dt){
     if(s.calendarDaysPerMonth===1&&route.length>18&&selfSupply.has(id)&&isResidence(target)&&bankRoute(s,nav,id))continue;
     // Trade one day of reserve against twelve road segments on the short calendar.
     const stock=targetStock(target),days=stock/(daily.get(id)||1);
-    const cost=s.calendarDaysPerMonth===1?days*12+route.length:stock;
+    const bonus=days<1&&preferred?.has(id) ? .25 : 0;
+    const cost=s.calendarDaysPerMonth===1?(days-bonus)*12+route.length:stock-bonus*(daily.get(id)||1);
     const distance=Math.hypot(target.x-work.x,target.y-work.y);
     if(cost<score||cost===score&&distance<nearest){score=cost;nearest=distance;best=target;}
    }

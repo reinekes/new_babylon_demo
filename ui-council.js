@@ -1,3 +1,6 @@
+import {wardReport,wardTablet} from './council-wards.js';
+import {foodWarnings} from './food-planning.js';
+import {wardOrder} from './council-policies.js';
 import {uiIcon} from './ui-icons.js';
 import {buildingKey} from './definitions.js';
 import {councilReport} from './council-report.js';
@@ -13,15 +16,34 @@ export function createCouncil(world,tr,state,command,inspect,overview){
  world.querySelector('.city-pulse').append(launcher);
  panel.id='city-council';panel.hidden=true;panel.setAttribute('aria-label',tr('Городской совет','City Council'));
  world.append(panel);
- let tab=0,selected=-1,last=-Infinity,owner,report,base,watch;
+ let groups=[],chosen,sort='risk',tab=0,selected=-1,last=-Infinity,owner,report,base,watch;
  const number=n=>Number(n||0).toLocaleString(tr('ru','en'),{maximumFractionDigits:1});
  const button=(id,label,cls='')=>`<button class="${cls}" data-order="${id}">${label}</button>`;
  const close=()=>{panel.hidden=true;launcher.setAttribute('aria-expanded','false');};
  const key=b=>b&&buildingKey(b);
  function render(food){
-  const s=state(),r=report=councilReport(s,food),t=tr;
+  const s=state();
+  food??=foodWarnings(s);
   last=performance.now();
-  if(owner!==s){owner=s;base=null;selected=-1;watch=null;}
+  if(owner!==s){owner=s;chosen=null;base=null;selected=-1;watch=null;}
+  const t=tr;
+  const active=policies.filter(k=>ordered(s,k)).length;
+  if(tab===2){
+   groups=wardReport(s,food.houses);
+   chosen=groups.find(g=>g.focus===chosen?.focus)||groups[0];
+  }
+  const html=`<header>${seal}<div><small>${t('Год','Year')} ${s.year} · ${t(['Весна','Лето','Осень','Зима'],['Spring','Summer','Autumn','Winter'])[s.season]} · ${s.population} ${t('жителей','residents')}</small><h2>${t('Городской совет','City Council')}</h2></div><button data-order="close" aria-label="${t('Закрыть','Close')}">×</button></header>
+   <nav>${button('report',t('Положение дел','City report'),!tab?'current':'')}${button('policies',t('Распоряжения','Orders')+(active?' · '+active:''),tab===1?'current':'')}${button('wards',t('Районы','Districts'),tab===2?'current':'')}</nav>
+   <div class="cc-body">${tab===2?wardTablet(s,groups,chosen,t,button,sort):cityContent(s,food)}</div>`;
+  if(html!==panel.source){
+   const focusId=panel.contains(document.activeElement)&&document.activeElement.dataset.order;
+   const top=panel.querySelector('.cc-body')?.scrollTop||0;
+   panel.innerHTML=html;panel.source=html;panel.querySelector('.cc-body').scrollTop=top;
+   if(focusId)panel.querySelector('[data-order="'+focusId+'"]')?.focus({preventScroll:true});
+  }
+ }
+ function cityContent(s,food){
+  const r=report=councilReport(s,food),t=tr;
   if(!base||s.simTime<base.time)base={time:s.simTime,ready:r.ready,daily:r.daily,short:r.short,wet:r.wet};
   const elapsed=(s.simTime-base.time)/60;
   const delta=r.ready-(base.ready-elapsed*base.daily);
@@ -64,16 +86,7 @@ export function createCouncil(world,tr,state,command,inspect,overview){
    [t('Отложить новые стройки','Defer optional construction'),t('Обычных площадок · ','Optional sites · ')+r.sites+t('. Жильё и снабжение продолжат работу.','. Housing and supply continue.')]
   ];
   const orders=rules.map(([name,detail],i)=>`<button class="cc-rule" data-order="rule-${i}" role="switch" aria-checked="${ordered(s,policies[i])}"><span><b>${name}</b><small>${detail}</small></span><i></i></button>`).join('');
-  const active=policies.filter(k=>ordered(s,k)).length;
-  const html=`<header>${seal}<div><small>${t('Год','Year')} ${s.year} · ${t(['Весна','Лето','Осень','Зима'],['Spring','Summer','Autumn','Winter'])[s.season]} · ${s.population} ${t('жителей','residents')}</small><h2>${t('Городской совет','City Council')}</h2></div><button data-order="close" aria-label="${t('Закрыть','Close')}">×</button></header>
-   <nav>${button('report',t('Положение дел','City report'),!tab?'current':'')}${button('policies',t('Распоряжения','Orders')+(active?' · '+active:''),tab?'current':'')}</nav>
-   <div class="cc-body">${tab?'<p>'+t('До конца сезона. Нажми ещё раз для отмены. Грузы в пути сохраняются.','Until season end. Tap again to cancel. Active shipments continue.')+'</p>'+orders:'<div class="cc-grid">'+cards+'</div>'+focus+follow+change}</div>`;
-  if(html!==panel.source){
-   const focusId=panel.contains(document.activeElement)&&document.activeElement.dataset.order;
-   const top=panel.querySelector('.cc-body')?.scrollTop||0;
-   panel.innerHTML=html;panel.source=html;panel.querySelector('.cc-body').scrollTop=top;
-   if(focusId)panel.querySelector('[data-order="'+focusId+'"]')?.focus({preventScroll:true});
-  }
+  return tab?'<p>'+t('До конца сезона. Нажми ещё раз для отмены. Грузы в пути сохраняются.','Until season end. Tap again to cancel. Active shipments continue.')+'</p>'+orders:'<div class="cc-grid">'+cards+'</div>'+focus+follow+change;
  }
  launcher.onclick=()=>{
   if(!panel.hidden){close();return;}
@@ -83,7 +96,17 @@ export function createCouncil(world,tr,state,command,inspect,overview){
  panel.onclick=e=>{
   const id=e.target.closest('button')?.dataset.order;
   if(!id)return;
-  if(id==='report'||id==='policies')panel.querySelector('.cc-body').scrollTop=0;
+  if(id==='wards')tab=2;
+  if(id.startsWith('sort-')){sort=id.slice(5);panel.querySelector('.cc-body').scrollTop=0;}
+  if(id.startsWith('ward-'))chosen=groups.find(g=>g.focus===id.slice(5));
+  if(id.startsWith('visit-')&&chosen){
+   const kind=id.slice(6);close();inspect(chosen[kind+'Home'],kind);return;
+  }
+  if(id.startsWith('send-')||id.startsWith('stop-')){
+   const key=id.slice(5)+'Ward';
+   command(key,id.startsWith('stop-')||wardOrder(state(),key)?.focus===chosen.focus?null:chosen);
+  }
+  if(id==='report'||id==='policies'||id==='wards'||id.startsWith('ward-'))panel.querySelector('.cc-body').scrollTop=0;
   if(id==='close'){close();launcher.focus();return;}
   if(id==='report'||id==='policies')tab=Number(id==='policies');
   if(id.startsWith('row-'))selected=Number(id.slice(4));

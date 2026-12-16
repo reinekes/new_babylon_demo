@@ -112,6 +112,20 @@ export function workplaceInsight(s,b){
  return {why:productionReason(s,b,workers,connected,hasHomes,hour>=6&&hour<19,same),working:workers.filter(c=>c.phase==='working').length,assigned};
 }
 
+function closestStore(h,stores,components){
+ const component=components.get(h.key);
+ if(component===undefined)return;
+ let near,distance=Infinity;
+ for(const st of stores)if(components.get(buildingKey(st))===component){
+  const d=Math.hypot(st.x-h.x,st.y-h.y);
+  if(d<distance){near=st;distance=d;}
+ }
+ return near;
+}
+export function neighborhoodLookup(s){
+ const {components}=topology(s),stores=stockStores(s);
+ return h=>closestStore(h,stores,components);
+}
 export function cityDiagnostics(s){
  const citizens=s.citizens||[],buildings=s.buildings||[],{components}=topology(s),stores=stockStores(s),food=localFood(s,stores),byHome=new Map(),byWork=new Map(),bySite=new Map(),byPantryTarget=new Map();
  const same=(a,b)=>components.has(a)&&components.get(a)!==undefined&&components.get(a)===components.get(b);
@@ -146,7 +160,7 @@ export function cityDiagnostics(s){
  const neighborhoods=new Map();
  const groupFor=(id,label,focus)=>{if(!neighborhoods.has(id))neighborhoods.set(id,{key:id,label,focus,homeKeys:[],storeKeys:[],population:0,workers:0,cargo:0,food:0,homeFood:0,foodInTransit:0,water:0,waterInTransit:0,waterDemand:0,troubled:0,reasons:[]});return neighborhoods.get(id);};
  for(const st of stores){const key=buildingKey(st),n=groupFor(`store:${key}`,`${buildingDefinition(s,st.type)?.name||'Склад'} · ${st.x}, ${st.y}`,key);n.type=st.type;n.storeKeys.push(key);n.food+=food.get(key)||0;}
- for(const h of homes){const near=stores.filter(st=>same(h.key,buildingKey(st))).sort((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y))[0],component=components.get(h.key),n=near?neighborhoods.get(`store:${buildingKey(near)}`):groupFor(`isolated:${component??h.key}`,'Без местного склада',h.key);
+ for(const h of homes){const near=closestStore(h,stores,components),component=components.get(h.key),n=near?neighborhoods.get(`store:${buildingKey(near)}`):groupFor(`isolated:${component??h.key}`,'Без местного склада',h.key);
   n.homeKeys.push(h.key);n.population+=h.population;n.workers+=h.workers;n.homeFood+=h.food;n.foodInTransit+=h.foodInTransit;n.water+=h.water;n.waterInTransit+=h.waterInTransit;n.waterDemand+=h.waterDemand;n.troubled+=Number(h.reasons.length>0);for(const r of h.reasons)if(!n.reasons.some(v=>v.code===r.code))n.reasons.push(r);
  }
  for(const c of citizens){const n=[...neighborhoods.values()].find(n=>n.homeKeys.includes(c.home));if(n&&cargoAmount(c)>0)n.cargo++;}

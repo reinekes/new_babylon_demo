@@ -1,4 +1,4 @@
-import {ordered} from './council-policies.js';
+import {ordered,wardOrder} from './council-policies.js';
 import {yardSource,yardBatch} from './threshing-yard.js';
 import {dryFishLotStock,dryFishRoom,collectDryFishLot} from './fish-drying.js';
 import {appendGrain,takeGrain} from './grain-origin.js';
@@ -334,7 +334,8 @@ export function syncDistrictJobs(s){
   if(!reroutable.has(q.source))reroutable.set(q.source,[]);
   reroutable.get(q.source).push(q);
  }
- if(emergency||ordered(s,'families')){
+ const ward=wardOrder(s,'foodWard');
+ if(emergency||ward||ordered(s,'families')){
   const coverage=b=>{
    const key=buildingKey(b),dinner=(pass.mealHouseholds.get(key)||[]).reduce((n,c)=>n+mealRation(c),0);
    return dinner?(homeMealFood(b)+pending(s,key,'food',pass)+(pass.extra.get(entry(key,'food'))||0))/dinner:Infinity;
@@ -345,6 +346,10 @@ export function syncDistrictJobs(s){
    const key=buildingKey(b);
    if(unreservedDinner(key)>eps)missed.set(b,Math.max(0,...(pass.mealHouseholds.get(key)||[]).map(c=>c.missedMeals||0)));
   }
+  const priority=new Set(ward?.homes);
+  // A quarter of a dinner breaks close calls. Empty homes beat stocked ones.
+  for(const b of homes)if(priority.has(buildingKey(b))&&priorities.get(b)<1)
+   priorities.set(b,priorities.get(b)-.25);
   homes.sort((a,b)=>(missed.get(b)||0)-(missed.get(a)||0)||priorities.get(a)-priorities.get(b));
  }
  const supplyFromProducers=(b,target,dinner)=>{
