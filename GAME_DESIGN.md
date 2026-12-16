@@ -4471,3 +4471,5 @@
 - 2026-12-16 · Rebuilt the browser simulation worker after training stalled · Chrome completed the invitation and a mid-meeting reload.
 - 2026-12-16 · Verified the decision on a 1,006-resident copy with a staged shrine upgrade · Deferral was free, confirmation spent two faith, 171 tests passed.
 - 2026-12-16 · Measured WebGL at selected 4× · 32.00 FPS, effective 3.93×, seven natural deaths and zero hunger deaths.
+- 2026-12-16 · Verified temple-mentor-20261216 on GitHub Pages · All eight runtime files matched 39db05e5.
+- 2026-12-16 · Closed the temple mentor roadmap item · Added the WebGL report and three screenshots.
