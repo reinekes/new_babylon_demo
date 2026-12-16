@@ -4517,3 +4517,5 @@
 - 2026-12-16 · Fixed exhausted clay assignments and partial loads · Added deposit search, manual gathering and paid construction to Chains.
 - 2026-12-16 · Prioritized repair inputs after meals · Matched 360-second trials improved from 20 to 23 repairs.
 - 2026-12-16 · Passed 242 tests and worker check · WebGL 2 at 4× built a replacement pit, 41 repairs in 900 seconds, 32.59 FPS, no hunger deaths.
+- 2026-12-16 · Published clay-repair-20261216 · All ten runtime files matched 5853acb6 on GitHub Pages.
+- 2026-12-16 · Replayed paid construction in WebGL 2 at 4× · First extraction at 906.6 seconds reduced stock from 480 to 474.
