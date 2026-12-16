@@ -1,0 +1,250 @@
+{
+  "start": {
+    "time": 74893.5,
+    "pop": 1006,
+    "deaths": 950,
+    "natural": 950,
+    "missed": 0,
+    "thirsty": 60,
+    "severe": 16,
+    "thirst": 4593,
+    "water": 400396,
+    "blunt": 74,
+    "spares": 11,
+    "threshed": 256969.29,
+    "sheaves": 35828.31,
+    "cut": 921.52,
+    "fieldFood": 1845.5,
+    "food": 3372
+  },
+  "end": {
+    "time": 75229.24752000069,
+    "pop": 1007,
+    "deaths": 957,
+    "natural": 957,
+    "missed": 0,
+    "thirsty": 18,
+    "severe": 0,
+    "thirst": 1551,
+    "water": 405572,
+    "blunt": 70,
+    "spares": 8,
+    "threshed": 260275.98,
+    "sheaves": 38907.32,
+    "cut": 7307.23,
+    "fieldFood": 2260.84,
+    "food": 3416
+  },
+  "checks": [
+    {
+      "id": "inannaProtection",
+      "location": {
+        "x": 33,
+        "y": 16
+      },
+      "moved": true,
+      "frames": 210,
+      "ms": 9026.899999976158
+    },
+    {
+      "id": "relicAwakening",
+      "location": {
+        "x": 36.0397495648104,
+        "y": 25
+      },
+      "moved": true,
+      "frames": 339,
+      "ms": 7374.300000011921
+    },
+    {
+      "id": "earthMemory",
+      "location": {
+        "x": 27,
+        "y": 27
+      },
+      "moved": true,
+      "frames": 238,
+      "ms": 9834.800000011921
+    },
+    {
+      "id": "cat",
+      "location": {
+        "x": 33,
+        "y": 16
+      },
+      "moved": true,
+      "frames": 180,
+      "ms": 8194.799999952316
+    },
+    {
+      "id": "rain",
+      "location": {
+        "x": 32,
+        "y": 26
+      },
+      "moved": true,
+      "frames": 304,
+      "ms": 7086
+    },
+    {
+      "id": "abundance",
+      "location": {
+        "x": 32,
+        "y": 26
+      },
+      "moved": true,
+      "frames": 248,
+      "ms": 7023
+    },
+    {
+      "id": "bless",
+      "location": {
+        "x": 29,
+        "y": 26
+      },
+      "moved": true,
+      "frames": 242,
+      "ms": 14446.800000011921
+    },
+    {
+      "id": "fertility",
+      "location": {
+        "x": 32,
+        "y": 26
+      },
+      "moved": true,
+      "frames": 299,
+      "ms": 7067.300000011921
+    },
+    {
+      "id": "richCatch",
+      "location": {
+        "x": 36.03776059707135,
+        "y": 28
+      },
+      "moved": true,
+      "frames": 233,
+      "ms": 9852.300000011921
+    },
+    {
+      "id": "inspiration",
+      "location": {
+        "x": 27,
+        "y": 26
+      },
+      "moved": true,
+      "frames": 297,
+      "ms": 7067.899999976158
+    },
+    {
+      "id": "haste",
+      "location": {
+        "x": 32,
+        "y": 26
+      },
+      "moved": true,
+      "frames": 317,
+      "ms": 7058.900000035763
+    },
+    {
+      "id": "revelation",
+      "location": {
+        "x": 28,
+        "y": 27
+      },
+      "moved": true,
+      "frames": 287,
+      "ms": 7417.099999964237
+    },
+    {
+      "id": "peace",
+      "location": {
+        "x": 33,
+        "y": 34
+      },
+      "moved": true,
+      "frames": 286,
+      "ms": 7054.699999988079
+    },
+    {
+      "id": "sunlight",
+      "location": {
+        "x": 28,
+        "y": 27
+      },
+      "moved": true,
+      "frames": 335,
+      "ms": 7036.200000047684
+    },
+    {
+      "id": "healing",
+      "location": {
+        "x": 29,
+        "y": 51
+      },
+      "moved": true,
+      "frames": 303,
+      "ms": 12048.599999964237
+    },
+    {
+      "id": "stars",
+      "location": {
+        "x": 36.0437886426846,
+        "y": 27
+      },
+      "moved": true,
+      "frames": 292,
+      "ms": 7068.699999988079
+    },
+    {
+      "id": "shaping",
+      "location": {
+        "x": 29,
+        "y": 20
+      },
+      "moved": true,
+      "frames": 334,
+      "ms": 7044.100000023842
+    }
+  ],
+  "preview": [
+    "cat",
+    "rain",
+    "abundance",
+    "bless",
+    "fertility",
+    "inspiration",
+    "haste",
+    "revelation",
+    "peace",
+    "sunlight",
+    "healing",
+    "stars",
+    "shaping"
+  ],
+  "previewSaveEqual": true,
+  "seconds": 141.70280000001193,
+  "frames": 4744,
+  "speed": 4,
+  "fps": 33.478519831644824,
+  "effectiveSpeed": 3.948963605525792,
+  "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "contextLost": false,
+  "status": {
+    "enabled": true,
+    "ready": true,
+    "pending": true,
+    "applied": 1067,
+    "discarded": 0,
+    "fallbacks": 0,
+    "conflicts": 0,
+    "replays": 0,
+    "maxReplayMs": 0,
+    "conflictSections": {},
+    "conflictPaths": [],
+    "generation": 1,
+    "lastError": ""
+  },
+  "reload": true,
+  "leaks": 0
+}

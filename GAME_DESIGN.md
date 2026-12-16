@@ -4450,3 +4450,4 @@
 - 2026-12-16 · Replaced floating emblems with 17 world-space animations · fields, river, residents and workshops now host the effects.
 - 2026-12-16 · Fixed transparent bounds and occupied plots after WebGL inspection · all 17 animations moved, 13 previews preserved save bytes.
 - 2026-12-16 · Ran 100 tests and a 1,006-person 4× replay · 33.48 FPS, effective 3.95×, zero leaked effect resources.
+- 2026-12-16 · Verified land-gifts-20261216 on Pages · all runtime files matched 769f4a45 and the 51-second reel decoded successfully.
