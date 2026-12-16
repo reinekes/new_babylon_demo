@@ -4456,3 +4456,9 @@
 - 2026-12-16 · Fixed the sunset preset and verified warm water and lamp reflections with the shipping Babylon runtime · nine WebGL views recorded.
 - 2026-12-16 · Passed 325 tests and matched 4× street runs · 35.70 to 34.32 FPS at 1,006 residents with no deaths or worker fallbacks.
 - 2026-12-16 · Verified living-valley-20261216 on Pages · all nine runtime files matched fff8e56a and the 27-second reel decoded successfully.
+- 2026-12-16 · Reviewed scenes from Ur · Street gestures and games are artistic interpretations.
+- 2026-12-16 · Added living streets · Existing residents and a visiting merchant gesture without changing jobs or cargo.
+- 2026-12-16 · Reproduced a rejected save without WebGL · Tiny deductions left a grain label beyond the shrine stock.
+- 2026-12-16 · Corrected grain offsets and bounded legacy repair · Recovered 1,006 residents and confirmed a byte-stable reload.
+- 2026-12-16 · Checked street scenes · 339 tests passed and four gestures appeared in WebGL at 4×. Rain kept morning stretches indoors.
+- 2026-12-16 · Measured 1,006 residents without capture · 33.25 FPS at 4× over 50.10 seconds with no new deaths.

@@ -1,3 +1,5 @@
+import {armSolver} from './arm-solver.js';
+import {streetLife} from './street-life.js';
 import {createDistantResidents,useDistantResident,residentRobeColor,scaleResident,skinTones} from './distant-residents.js';
 import {prepareResidentClip,reuseSampledResidentPose} from './resident-constant-tracks.js';
 import {cartHeading} from '../porter-cart-art.js';
@@ -322,25 +324,7 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
   }
   return a;
  }
- // Solve the authored y-axis upper/lower arm bones toward a palm target in world space.
- // This uses the real glTF joints, keeping skin, hands and attached tools connected.
- function aimJoint(node,child,end){
-  const origin=node.getAbsolutePosition(),inverse=node.parent.getWorldMatrix().clone().invert();
-  const vector=B.Vector3.TransformNormal(end.subtract(origin),inverse).normalize(),base=node.rotationQuaternion||B.Quaternion.FromEulerVector(node.rotation),axis=vec();child.position.normalizeToNew().rotateByQuaternionToRef(base,axis);node.rotationQuaternion=B.Quaternion.FromUnitVectorsToRef(axis,vector,new B.Quaternion()).multiply(base);node.computeWorldMatrix();
- }
- function poseArm(a,side,local){
-  const {upper,lower}=a.arms[side],hand=a.hands[side];if(!upper||!lower||!hand)return;
-  // Forcing the palm updates the full GLB ancestry, including helper/twist nodes.
-  // The changed joint itself is dirty; only refresh the chain again at the elbow.
-  hand.computeWorldMatrix(true);
-  const shoulder=upper.getAbsolutePosition(),elbow=lower.getAbsolutePosition(),palm=hand.getAbsolutePosition();
-  const l1=B.Vector3.Distance(shoulder,elbow),l2=B.Vector3.Distance(elbow,palm),goal=B.Vector3.TransformCoordinates(local,a.root.getWorldMatrix());
-  const ray=goal.subtract(shoulder),length=Math.max(.001,Math.max(Math.abs(l1-l2)+.005,Math.min(ray.length(),l1+l2-.005))),direction=ray.normalize();
-  const along=(l1*l1-l2*l2+length*length)/(2*length),height=Math.sqrt(Math.max(0,l1*l1-along*along));
-  let bend=B.Vector3.TransformNormal(vec(side==='l'?-1:1,-.7,-.35),a.root.getWorldMatrix());bend=bend.subtract(direction.scale(B.Vector3.Dot(bend,direction))).normalize();
-  const joint=shoulder.add(direction.scale(along)).add(bend.scale(height));
-  aimJoint(upper,lower,joint);lower.computeWorldMatrix(true);aimJoint(lower,hand,shoulder.add(direction.scale(length)));
- }
+ const {aimJoint,poseArm}=armSolver(B);
  function milkingSeat(a,enabled){
   if(enabled&&!a.milkingSeat){a.milkingSeat=new B.TransformNode(`${a.root.name}-milking-seat`,scene);a.milkingSeat.parent=a.root;box('milking-stool-seat',a.milkingSeat,wood,0,.173,-.025,.30,.045,.26);for(const x of [-.11,.11])for(const z of [-.12,.07])box('milking-stool-leg',a.milkingSeat,wood,x,.078,z,.035,.156,.035);}
   a.milkingSeat?.setEnabled(!!enabled);
@@ -663,7 +647,9 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
     if(firstFacing)a.root.rotation.y=a.yaw;
    }
    if(c.freightHandoff&&(!paused||a.yaw===null)){const point=c.freightHandoff.target,first=a.yaw===null;a.yaw=Math.atan2(point.x-shownX,point.y-shownY);if(first)a.root.rotation.y=a.yaw;}
-   if(distance>.00001&&!paused&&!c.festivalContact){if(!c.freightHandoff)a.yaw=Math.atan2(dx,dz);const angle=Math.atan2(Math.sin(a.yaw-a.root.rotation.y),Math.cos(a.yaw-a.root.rotation.y));a.root.rotation.y+=angle*(1-Math.exp(-dt*10));}
+   const peer=!c.walking&&a.streetLife?.peer;
+   if(peer&&!paused)a.yaw=Math.atan2(peer.x-shownX,peer.y-shownY);
+   if(distance>.00001&&!paused&&!c.festivalContact){if(!peer&&!c.freightHandoff)a.yaw=Math.atan2(dx,dz);const angle=Math.atan2(Math.sin(a.yaw-a.root.rotation.y),Math.cos(a.yaw-a.root.rotation.y));a.root.rotation.y+=angle*(1-Math.exp(-dt*10));}
    else if(a.yaw!==null&&!paused){const angle=Math.atan2(Math.sin(a.yaw-a.root.rotation.y),Math.cos(a.yaw-a.root.rotation.y));a.root.rotation.y+=angle*(1-Math.exp(-dt*10));}
   }
   a.cartChanged=!!c.freightCart!==!!a.cart;
@@ -688,7 +674,7 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
   if(!paused)a.unloadTime=a.pose==='unload'?Math.min(1,(a.unloadTime||0)+dt*speed):0;
   if(!paused||!a.hasModelPose||a.homePoseChanged){
    const counters=c.homeVisit?.activity==='counters';
-   const playing=(c.playing||counters)&&c.age<16,keepsake=a.pose==='peaceRelief'&&c.peaceKeepsake;
+   const playing=(c.playing||counters)&&c.age<16&&a.streetLife?.kind!=='clap',keepsake=a.pose==='peaceRelief'&&c.peaceKeepsake;
    if(a.playProps){a.playProps.setEnabled(!!playing);a.playBoard.setEnabled(!!playing&&!c.walking);}
    if(keepsake&&!a.playAnimal){a.playAnimal=clayAnimal(a.root.name,a.hands.r||a.root,'peace');if(!a.hands.r)a.playAnimal.position.set(.25,.05,.3);}
    a.playAnimal?.setEnabled(!!(playing&&!counters||keepsake));
@@ -771,7 +757,11 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
     const floor=a.c.homeVisit.stage!=='bench',height=a.c.homeVisit.seatHeight/a.root.scaling.y+(floor?.13:.11);
     const gesture=a.c.homeVisit.speaking?(reducedMotion?.11:.19+.11*Math.sin(a.time*3.4)):0;
     const left=a.c.homeVisit.companion===1?gesture:0,right=gesture-left;
-    if(a.c.homeVisit.activity==='counters'){
+    if(a.streetLife?.kind==='rest'){
+     const lift=reducedMotion?0:Math.max(0,Math.sin(poseClock*1.6))**2;
+     poseArm(a,'l',vec(-.2,height,.33));
+     poseArm(a,'r',vec(.22-.16*lift,height+.89*lift,.33-.13*lift));
+    }else if(a.c.homeVisit.activity==='counters'){
      const reach=reducedMotion?0:(1+Math.sin(a.time*3.1))*.5;
      poseArm(a,'l',vec(-.22,height,.26));
      poseArm(a,'r',vec(.14-.11*reach,height*(1-reach)+.09*reach,.27+.16*reach));
@@ -870,12 +860,24 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
     // keeps a stable place; no animation displacement enters the simulation.
     const opening=(1-Math.cos(a.time*3.5))*.5,spread=.045+.38*opening,lift=1.16+Math.sin(a.time*3.5)*.12;
     for(let solve=0;solve<4;solve++){poseArm(a,'l',vec(-spread,lift,.46));poseArm(a,'r',vec(spread,lift,.46));}
+   }else if(a.streetLife?.kind==='stretch'){
+    const reach=reducedMotion?.6:.5-.5*Math.cos(poseClock*2.7);
+    for(const sign of [-1,1])poseArm(a,sign<0?'l':'r',vec(sign*(.65-.36*reach),1.25+.71*reach,.12));
+   }else if(a.streetLife?.kind==='clap'){
+    const beat=reducedMotion?.5:(1-Math.cos(poseClock*6))*.5;
+    const spread=.044+.32*beat,lift=1.16+.2*beat;
+    for(const sign of [-1,1])poseArm(a,sign<0?'l':'r',vec(sign*spread,lift,.42));
+   }else if(a.streetLife){
+    const trade=a.streetLife.kind==='trade';
+    const turn=reducedMotion?.5:.5+.5*Math.sin(poseClock*3+(a.streetLife.second?Math.PI:0));
+    poseArm(a,'r',vec(.23+.09*turn,.83+.57*turn,.13+.29*turn));
+    poseArm(a,'l',trade?vec(-.18,1.08,.42):vec(-.26,.82,.08));
    }else if(a.pose==='play'&&!a.c.walking){
     const lift=Math.sin(a.time*3.5)*.06;poseArm(a,'r',vec(.13,.86+lift,.43));poseArm(a,'l',vec(-.06,.87+lift,.43));
    }
    if(a.toolKind==='water-vessel')dipWaterVessel(B,a,WATER_HEIGHT);
    musicianMallets(a,music?a.workContact:null);
-   if(!a.c.homeVisit?.climbing&&!Number.isFinite(a.c.homeVisit?.seatHeight)&&!a.rainReaction&&!a.c.herding&&!plough&&!swimming&&!a.sourceWalk&&!carry&&!work&&!play&&!a.c.funeralContact?.hands&&!a.c.mourningTorch&&!a.c.festivalTorch&&!a.c.nightWatch&&a.pose!=='petting'){
+   if(!a.streetLife&&!a.c.homeVisit?.climbing&&!Number.isFinite(a.c.homeVisit?.seatHeight)&&!a.rainReaction&&!a.c.herding&&!plough&&!swimming&&!a.sourceWalk&&!carry&&!work&&!play&&!a.c.funeralContact?.hands&&!a.c.mourningTorch&&!a.c.festivalTorch&&!a.c.nightWatch&&a.pose!=='petting'){
     // The source idle/walk gesture was too broad for a close city crowd. Keep
     // the authored legs, and solve relaxed palms below their actual shoulders.
     const inverse=a.root.computeWorldMatrix(true).clone().invert(),swing=a.clip==='Walk_Loop'?Math.sin(a.walkPhase*Math.PI*4)*.075:Math.sin(a.time*1.2)*.008;
@@ -1038,6 +1040,7 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
   for(const c of visible)if(c.homeVisit)positions.set(c.id,{x:c.x,y:c.y,homeVisit:c.homeVisit});
   const teams=ambient?.hasPloughTeams?ploughTeams(state,visible):[];
   for(const team of teams)positions.set(team.driverId,{...team.driver,plough:team});
+  const streets=streetLife(visible,positions,camera?.radius>42?null:camera?.target,state.trade?.caravan,rainReaction?.id);
   // Match residentAppearance's first array.find, including falsy-ID fallback.
   // Rebuild each update: a building may keep its ID while changing its type.
   const buildingTypes=new Map();bridges.length=0;for(const b of state.buildings||[]){if(b.type==='bridge'&&b.construction?.kind!=='new')bridges.push(b);const key=b.id||`${b.x},${b.y}`;if(!buildingTypes.has(key))buildingTypes.set(key,b.type);}
@@ -1092,10 +1095,13 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
    appearance(a,c,state,buildingTypes);a.state=state;
    const interval=important?0:residentPoseIntervalForPixels(pixels,slowFrame&&!keepRig&&!home);
    const reaction=rainReaction?.id===c.id?rainReaction.phase:null;
+   const street=streets.get(c.id),changed=street?.kind!==a.streetLife?.kind;
+   a.streetLife=street;
+   if(changed)a.root.metadata.streetLife=street?.kind||null;
    a.rainChanged=a.rainReaction!==reaction;
    a.rainReaction=reaction;
    const position=positions.get(c.id);
-   a.root.simplifiedShadow=interval>0&&!c.swimming;const slot=residentPoseSlot(poseClock,interval,c.id);a.poseSample=c.homeVisit?.stage!==a.lastHomeStage||a.rainChanged||!!reaction||slot===null||slot!==a.poseSlot||a.paused!==paused||!!position?.plough!==!!a.wasPloughing||!a.hasModelPose;a.poseSlot=slot;
+   a.root.simplifiedShadow=interval>0&&!c.swimming;const slot=residentPoseSlot(poseClock,interval,c.id);a.poseSample=changed||c.homeVisit?.stage!==a.lastHomeStage||a.rainChanged||!!reaction||slot===null||slot!==a.poseSlot||a.paused!==paused||!!position?.plough!==!!a.wasPloughing||!a.hasModelPose;a.poseSlot=slot;
    animate(a,c,state,dt,paused,speed,position);
    // The root keeps following the real route each frame. Only small skeletal
    // gestures are sampled less often; near/inspected people stay full rate.

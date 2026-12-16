@@ -22,7 +22,9 @@ export function appendGrain(holder,key,parts,before){
 
 export function takeGrain(holder,key,amount,before){
  const parts=holder?.[key];
- if(!parts||amount<=EPS)return [];
+ // Inventory sync also deducts positive fractions below EPS. Their offsets
+ // must move with the stock or repeated syncs strand the tail past its end.
+ if(!parts||!(amount>0))return [];
  const removed=[],remaining=[];
  for(const part of parts){
   if(part.end>before+EPS)continue;
@@ -49,6 +51,21 @@ function validQueue(queue,physical=0){
  return queue===undefined||Array.isArray(queue)&&queue.length>0&&queue.length<=LIMIT&&end(queue)<=physical+EPS&&
   queue.every((p,i)=>validPart(p)&&Number.isFinite(p.end)&&p.end-p.amount>=end(queue.slice(0,i))-(i?JOIN_EPS:EPS));
 }
+// Repair only a roundoff-sized overhang on an otherwise valid store queue.
+// Trim the label at its trailing edge, never change the inventory itself.
+export function recoverGrainOffsets(s){
+ for(const b of s.buildings){
+  const q=b.grainStock,food=b.stock?.food;
+  if(!Array.isArray(q)||!q.length||!Number.isFinite(food))continue;
+  const excess=end(q)-food;
+  if(excess<=EPS||excess>JOIN_EPS||!validQueue(q,end(q)))continue;
+  const tail=q.at(-1);
+  if(tail.amount-excess>EPS){tail.amount-=excess;tail.end=food;}
+  else if(q.length===1)delete b.grainStock;
+  else q.pop();
+ }
+}
+
 export function validateGrainOrigin(s){
  return s.buildings.every(b=>validQueue(b.grainStock,b.stock?.food)&&
   (b.grainOutput===undefined||b.type==='field'&&validQueue(b.grainOutput,b.workshopStock?.output?.food))&&

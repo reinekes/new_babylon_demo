@@ -52,3 +52,28 @@ test('fractional grain offsets tolerate accumulated rounding without relaxing ph
  store.grainStock[1].end=2+2e-8;
  assert.equal(validateGrainOrigin(s),false);
 });
+
+test('sub-EPS inventory deductions move provenance and legacy overhangs repair once',async()=>{
+ const {takeGrain,recoverGrainOffsets,validateGrainOrigin}=await import('../grain-origin.js');
+ const store={stock:{food:200},grainStock:[{field:'33,26',amount:2,end:200}]};
+ const s={buildings:[store],citizens:[]};
+ for(let i=0;i<10;i++){
+  takeGrain(store,'grainStock',2e-9,store.stock.food);
+  store.stock.food-=2e-9;
+ }
+ assert.equal(store.grainStock[0].end,store.stock.food);
+ store.grainStock[0].end=200;
+ const food=store.stock.food;
+ assert.equal(validateGrainOrigin(s),false);
+ recoverGrainOffsets(s);
+ assert.equal(store.stock.food,food);
+ assert.equal(store.grainStock[0].end,food);
+ assert.equal(store.grainStock[0].amount,food-198);
+ assert.ok(validateGrainOrigin(s));
+ const repaired=JSON.stringify(s);
+ recoverGrainOffsets(s);
+ assert.equal(JSON.stringify(s),repaired);
+ store.grainStock[0].end+=.001;
+ recoverGrainOffsets(s);
+ assert.equal(validateGrainOrigin(s),false);
+});
