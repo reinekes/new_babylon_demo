@@ -1,0 +1,11 @@
+.temple-mentor{background:#f8e9c9;color:#432c1d;border:1px solid #bc8949;border-radius:12px;padding:12px;margin:10px 0;font:15px/1.36 system-ui}
+.temple-mentor .eyebrow{display:block;color:#805322;margin-bottom:6px}
+.temple-mentor p{margin:6px 0}
+.temple-mentor>div{display:flex;gap:6px;flex-wrap:wrap}
+.temple-mentor button{background:#fff5da;border:1px solid #b68b53;color:#432c1d;border-radius:9px;padding:8px;margin-top:8px;cursor:pointer}
+.temple-mentor button:first-child{background:#205454;color:#fff4d8}
+.temple-mentor button:disabled{opacity:.55}
+#mentor-request{position:fixed;right:14px;bottom:110px;width:min(330px,calc(100vw - 28px));box-sizing:border-box;box-shadow:0 6px 26px #22150555;max-height:60vh;overflow:auto;z-index:35}
+#tile-detail #mentor-panel :is(p,small,b,strong){color:#432c1d;opacity:1}
+#tile-detail #mentor-panel .eyebrow{display:block;color:#805322;opacity:1}
+#tile-detail #mentor-panel button{font-weight:600}

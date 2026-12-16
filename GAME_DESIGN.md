@@ -4465,3 +4465,9 @@
 - 2026-12-16 · Verified living-streets-20261216 on GitHub Pages · All seven runtime files matched 00866e1f.
 - 2026-12-16 · Proposed a temple mentor after reviewing the Disc of Enheduanna · Delegate candidate search and escort while the player decides on inspiration.
 - 2026-12-16 · Prepared the release report · Four WebGL close-ups and a 12-second tour.
+- 2026-12-16 · Reviewed the Disc of Enheduanna · Priestly service has historical context. Talent scouting is a game mechanic.
+- 2026-12-16 · Implemented a temple mentor · One assigned priest trains at a level II shrine or ziggurat and escorts an eligible resident for player approval.
+- 2026-12-16 · Checked temple travel against real routes · Meals, emergencies and existing freight take priority.
+- 2026-12-16 · Rebuilt the browser simulation worker after training stalled · Chrome completed the invitation and a mid-meeting reload.
+- 2026-12-16 · Verified the decision on a 1,006-resident copy with a staged shrine upgrade · Deferral was free, confirmation spent two faith, 171 tests passed.
+- 2026-12-16 · Measured WebGL at selected 4× · 32.00 FPS, effective 3.93×, seven natural deaths and zero hunger deaths.

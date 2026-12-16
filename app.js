@@ -1,3 +1,4 @@
+import {advancedTemple,mentorTrainee,trainMentor,mentorDecision} from './temple-mentor.js';
 import {startLandscape} from './game3d/miracle-landscape.js';
 import {createMiracleCinema,miracleWake} from './miracle-films.js';
 import {workplaceCard,kinCard} from './ui-city-ledger.js';
@@ -863,6 +864,71 @@ function fieldGroupDetail(group,selected){
  return `<section class="staffing-panel" data-field-group><h4>Работа и урожай</h4><p>Площадь · ${group.plots.length} кл. · Земледельцы ${workers} / ${group.slots}</p><p>Семена ${rounded(seeds)} · снопы ${rounded(sheaves)} · зерно на корню ${rounded(grain)}</p><p>Участки поля · ${plots}</p></section>`;
 }
 
+function renderMentor(b){
+ const m=state.mentor,local=b&&m?.temple===buildingKey(b);
+ let card=b?$('mentor-panel'):$('mentor-request');
+ const ready=m?.stage==='ready';
+ if(!b&&(!ready||m.later||$('mentor-panel')&&inspected&&localTempleOpen(m))){
+  card?.remove();return;
+ }
+ if(!card){
+  card=document.createElement('section');
+  card.id=b?'mentor-panel':'mentor-request';
+  card.className='temple-mentor';
+  if(b)$('tile-detail').querySelector('.map-card-heading').after(card);
+  else document.body.append(card);
+ }
+ const name=id=>esc(displayName(state,id));
+ const button=(action,label,disabled=false)=>`<button data-mentor="${action}" ${disabled?'disabled':''}>${label}</button>`;
+ let html='';
+ if(b&&!advancedTemple(b))html=tr('Обучение жреца откроется на II уровне.','Upgrade to level II to train a priest.');
+ else if(!m){
+  const trainee=mentorTrainee(state,b);
+  html=tr('Жрец найдёт талант и приведёт жителя к алтарю. Только ты решаешь, тратить ли веру.','A priest escorts a promising resident to the altar. You decide whether to spend faith.')+
+   (trainee?button('train',tr('Обучить','Train')+' · '+name(trainee.id)):'<p>'+tr('Назначь сюда жреца.','Assign a priest here.')+'</p>');
+ }else if(b&&!local)html=button('focus',tr('К храму наставника','Find the mentor’s temple'));
+ else if(ready){
+  const c=state.citizens.find(a=>a.id===m.candidate);
+  if(!c){card.remove();return;}
+  const reason=inspirationReason(state,c.id,m.profession);
+  const profession=key=>esc(PROFESSION_NAMES[key]||'—');
+  const job=state.buildings.find(site=>buildingKey(site)===(c.work||c.workplace));
+  const jobName=job?buildingPresentation(state,job).name:PROFESSION_NAMES[c.role];
+  html=`<strong>${name(m.priest)}</strong><p>${tr('Взгляни, мой бог!','Look, my god!')} ${name(c.id)} · ${tr('склонность','aptitude')} — <b>${profession(m.profession)}</b>. ${tr('Даруешь вдохновение?','Will you grant inspiration?')}</p>
+   <small>${tr('Сейчас','Current work')} · ${esc(jobName||'—')}<br>${inspirationPriceLabel(state,c)} · ${Math.round(inspirationSuccessChance(state,c,m.profession)*100)}% ${tr('шанс согласия','acceptance chance')}</small>
+   ${reason?'<p>'+esc(reason)+'</p>':''}<div>${button('inspire',tr('Вдохновить','Inspire'),!!reason)}${button('later',tr('Позже','Later'))}${button('decline',tr('Отказать','Decline'))}</div>`;
+ }else{
+  const stage={training:tr('Обучение','Training')+' · '+Math.floor((4-m.training)/4*100)+'%',search:tr('Ищет талант','Seeking talent'),meet:tr('Идёт за жителем','Meeting resident'),escort:tr('Ведёт к алтарю','Walking to the altar'),return:tr('Возвращается','Returning')};
+  html=name(m.priest)+' · '+stage[m.stage]+(m.candidate!=null?' · '+name(m.candidate):'')+
+   '<div>'+button('follow',tr('Показать','Show'))+button('stop',tr('Завершить службу','End service'))+'</div>';
+ }
+ const text='<span class="eyebrow">'+tr('Жрец-наставник','Temple mentor')+'</span>'+html;
+ if(card.source===text&&card.mentor===m)return;
+ card.mentor=m;
+ card.source=text;card.innerHTML=text;
+ card.onclick=e=>{
+  const action=e.target.closest('button')?.dataset.mentor;
+  if(!action||state.mentor!==m)return;
+  if(action==='focus'){
+   const site=state.buildings.find(v=>buildingKey(v)===m.temple);
+   if(site){renderer.focusOn(site.x,site.y);inspected={x:site.x,y:site.y};detail(site.type,false,site);}
+   return;
+  }
+  if(action==='follow'){
+   const p=state.citizens.find(a=>a.id===m.priest);
+   if(p)renderer.focusOn(p.x,p.y);
+   return;
+  }
+  if(action==='train'){mutate(trainMentor(state,b),tr('Жрец начнёт обучение в храме','The priest will train at the temple'));return;}
+  if(action==='stop'){m.stop=true;save();return;}
+  const result=mentorDecision(state,m.candidate,action);
+  if(action==='later'&&b)$('tile-detail').querySelector('.detail-close').click();
+  mutate(result,result.message||(action==='later'?tr('Просьба сохранена в храме','Request saved at the temple'):tr('Наставник продолжит поиск','The search will continue')));
+ };
+}
+function localTempleOpen(m){
+ return !$('tile-detail').hidden&&buildingKey(inspected)===m.temple;
+}
 function updateDetail(){
  if(inspectedDeposit&&!selection&&!$('tile-detail').hidden){depositDetail(inspectedDeposit.x,inspectedDeposit.y);return;}
  if(roadMode&&routeFrom&&routeTo){renderRoadRoute();return;}
@@ -871,6 +937,7 @@ function updateDetail(){
  if(!inspected||selection||$('tile-detail').hidden||!$('building-controls'))return;
  const b=entityAt(inspected.x,inspected.y);if(!b){inspected=null;$('tile-detail').hidden=true;return;}
  if(b.type==='road'){updateRoadDetail(b);return;}
+ if(['shrine','ziggurat'].includes(b.type))renderMentor(b);
  const dateLabel=$('tile-detail').querySelector('.building-construction-year');if(dateLabel)dateLabel.textContent=buildingChronology(b).label;
  const showStock=hasStoreSummary(b),stockPanel=$('inspector-stock');
  const inventory=isOperational(b)?buildingInventory(state,b):null;
@@ -1917,6 +1984,7 @@ for(const id of ['open-civic-order','civic-story'])$(id)?.addEventListener('clic
 
 $('civic-year-review')?.addEventListener('click',()=>showCivicOrder(undefined,state.civicOrder?.years[0]?.year));
 function update(){
+ renderMentor();
  const yearReview=$('civic-year-review'),lastYear=state.civicOrder?.years[0];
  if(yearReview){
   yearReview.hidden=!lastYear;

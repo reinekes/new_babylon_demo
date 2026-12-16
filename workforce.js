@@ -1,3 +1,4 @@
+import {advanceMentor} from './temple-mentor.js';
 import {motionRateFor,motionTimeFor} from './calendar.js';
 import {clinicPlaces} from './game3d/clinic-contacts.js';
 import {routeThroughCourt,serviceExit} from './service-court.js';
@@ -759,7 +760,7 @@ export function syncCitizens(s){
  for(const c of citizens)if(c.workplace&&(!ctx.buildings.has(c.workplace)||!isComplete(ctx.buildings.get(c.workplace))||!canStaffBuilding(c,ctx.buildings.get(c.workplace))))delete c.workplace;
  for(const c of citizens)if(c.guardPost){const b=ctx.buildings.get(c.guardPost);if(!guardCapacity(b?.type)||!isComplete(b)||!canWork(c)||!['auto','production'].includes(c.role))delete c.guardPost;}
  const reserved=new Set(citizens.filter(c=>c.workplace||c.guardPost).map(c=>c.id));
- const assignments=new Map(),locked=new Set(citizens.filter(c=>['festival','relic','relicGuest','awakening'].includes(c.phase)||c.floodShelter||c.fireShelter||c.commonMealTarget||c.memorialMove||!canWork(c)||c.manualGathering||c.pantryTrip||c.clinic||c.school||unloadingAtMarket(s,c)).map(c=>c.id));
+ const assignments=new Map(),locked=new Set(citizens.filter(c=>['templeVisit','festival','relic','relicGuest','awakening'].includes(c.phase)||c.floodShelter||c.fireShelter||c.commonMealTarget||c.memorialMove||!canWork(c)||c.manualGathering||c.pantryTrip||c.clinic||c.school||unloadingAtMarket(s,c)).map(c=>c.id));
  // Sheltered residents are locked below, but completed sites must
  // release their assignments before that lock can skip ordinary reassignment.
  for(const c of citizens)if((c.floodShelter||c.fireShelter)&&c.site&&!ctx.buildings.get(c.site)?.construction){c.site=null;c.sitePort=null;c.siteDuty=null;}
@@ -1650,6 +1651,20 @@ export function residentWalkingSpeed(s,c,buildings,road,position=c,bridges=s.bui
  }
  return speed;
 }
+function templeStep(s,c,dt,ctx){
+ let travel=dt*motionRateFor(s);
+ while(c.routeIndex<c.route.length){
+  const next=c.route[c.routeIndex],nav=ctx.network.navigation;
+  if(!navigationSegmentClear(s,c,next,nav.obstacles)||nav.flooded&&floodedSegment(nav.flooded,c,next))return false;
+  const length=distance(c,next);
+  if(length>travel){
+   c.x+=(next.x-c.x)*travel/length;c.y+=(next.y-c.y)*travel/length;
+   return;
+  }
+  c.x=next.x;c.y=next.y;c.routeIndex++;travel-=length;
+ }
+ return true;
+}
 function advanceCraftPetition(s,c,dt,ctx){
  const request=s.godhood?.craftRequests?.[c.calling];
  const visiting=c.phase==='craftPetition';
@@ -2019,8 +2034,9 @@ export function advanceWorkers(s,seconds,{stopForCeremony=false,cropRate=1,fishi
  const modelWorkers=advanceShapingModel(s,dt,{busy:familyCare,reachable:(from,to)=>!!routeBetween(s,from,to,ctx)});
  // Share read work only within this pass. Seed pickup, delivery and sowing
  // invalidate the budget immediately so the next resident sees the new stock.
+ if(s.mentor)advanceMentor(s,dt,ctx,id=>modelWorkers.includes(id)||familyCare?.has(id)||mourners?.has(id),startTrip,templeStep);
  ctx.citizenPass={};
- for(const c of s.citizens)if(!modelWorkers.includes(c.id)&&!familyCare?.has(c.id)&&!waterBusy(c)&&!mourners?.has(c.id)&&!['relic','relicGuest','awakening'].includes(c.phase))advanceCitizen(s,c,dt,ctx,constructionWork,fishingTimerRate);
+ for(const c of s.citizens)if(!modelWorkers.includes(c.id)&&!familyCare?.has(c.id)&&!waterBusy(c)&&!mourners?.has(c.id)&&!['templeVisit','relic','relicGuest','awakening'].includes(c.phase))advanceCitizen(s,c,dt,ctx,constructionWork,fishingTimerRate);
  ctx.citizenPass=null;
  if(constructionWork)for(const [site,contributions] of constructionWork){
   const q=site.construction;q.work+=applyBuilderInstruction(s,contributions,Math.max(0,workRequired(site)-q.work),site);
@@ -2060,7 +2076,7 @@ export function visibleCitizens(s){
   const person={...c};
   person.lifeStage=lifeStage(c);
   person.kind='person';
-  person.walking=(c.floodShelter||c.fireShelter)&&c.routeIndex<c.route.length||waterBusy(c)||walkingPhases.has(c.phase);
+  person.walking=(c.floodShelter||c.fireShelter)&&c.routeIndex<c.route.length||waterBusy(c)||walkingPhases.has(c.phase)||c.phase==='templeVisit'&&c.routeIndex<c.route.length;
   const craft=craftLoad(c),specialLoad=c.waterTrip?.load>0||c.clothingLoad>0||craft>0||c.seedFood>0||c.pantryTrip;
   const isLoaded=!specialLoad&&hasCargo(c);
   person.carrying=!!c.memorialMove||c.waterTrip?.load>0||c.clothingLoad>0||craft>0||c.seedFood>0||
@@ -2148,7 +2164,7 @@ function workforceCounts(s,disconnected){
 export function rerouteCitizens(s){
  invalidateAssignments(s);syncCitizens(s);const ctx=context(s);
  for(const c of s.citizens){
-  if(['festival','relic','relicGuest','awakening'].includes(c.phase))continue;
+  if(['templeVisit','festival','relic','relicGuest','awakening'].includes(c.phase))continue;
   if(c.fireShelter||c.floodShelter)continue;
   if(waterBusy(c)){resumeWaterAtHome(s,c);continue;}
   if(c.freightCart&&!hasCargo(c)&&!hasBuildCargo(c)&&!c.districtJob)startTrip(s,c,c.freightCart,'toReturnCart',ctx);
