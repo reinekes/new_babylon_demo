@@ -4512,3 +4512,4 @@
 - 2026-12-16 · Checked the school city · Five depleted clay pits, two waiting potters and 80 blunt sickles at load.
 - 2026-12-16 · Moved narrow camera focus above the panel · Rechecked all 20 stages in WebGL, 176 targeted tests passed.
 - 2026-12-16 · Measured the open production map with 1,006 residents · 33.98 FPS at effective 3.94× over 67.71 seconds, reload passed.
+- 2026-12-16 · Published production-map-20261216 · All six updated game files matched 876a19ac on GitHub Pages.
