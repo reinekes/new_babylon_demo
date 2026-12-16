@@ -1,6 +1,6 @@
 # New Babylon development plan
 
-updated: 2026-12-15
+updated: 2026-12-16
 
 Open work only. P0 covers immediate risks, P1 the next milestone, P2 further development and P3 long-term options. See the [five milestones](overview.md) for the proposed sequence. Targets are provisional until measured.
 
@@ -552,3 +552,24 @@ Repeat each one-minute run with HUD and autosave enabled. Report CPU timings sep
 
 ### Acceptance criteria
 Publish hardware, quality, resident and building counts, frame times, actual calendar speed, input latency and memory for stationary, orbit, crowd and district views. Mark missed targets explicitly. Verify identities, assignments and freight after reload.
+
+## temple-mentor | Let a temple mentor bring candidates for inspiration
+group: godhood
+status: planned
+priority: P2
+depends: -
+sources: GAME_DESIGN.md; management.js
+
+### Description
+Train a resident as a priest-mentor at an advanced temple. The mentor finds a neighbour whose aptitude suits a profession, walks to meet them and escorts them to the temple. At the altar the mentor addresses the player. “Look, my god. This resident has a gift for weaving. Will you inspire them?”
+
+The player delegates the search and keeps the decision. Show the candidate's name, aptitude, suggested profession, current work, faith cost and chance of acceptance. Offer Inspire, Later and Decline. Keep manual inspiration available.
+
+### Evidence
+The [Disc of Enheduanna from Ur](https://collections.penn.museum/collections/object/293415) provides context for priestly service around 2300 BCE. The mentoring role and talent search are proposed game mechanics.
+
+### Next step
+Prototype a single pending invitation per mentor. Test whether prioritising professions with vacancies helps players find suitable residents. Decide the temple upgrade and training cost after playtesting.
+
+### Acceptance criteria
+The pair walks on the map. A delivery finishes before an invitation, and meals and emergencies take priority. Save and reload preserve both identities and the pending decision. Declining or deferring spends no faith. Confirming rechecks eligibility and calls the existing inspiration action exactly once with its usual cost, chance and consequences. Avoid repeat invitations after refusal. Verify at 4× in a city of 1,000 residents.

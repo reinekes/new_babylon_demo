@@ -4462,3 +4462,6 @@
 - 2026-12-16 · Corrected grain offsets and bounded legacy repair · Recovered 1,006 residents and confirmed a byte-stable reload.
 - 2026-12-16 · Checked street scenes · 339 tests passed and four gestures appeared in WebGL at 4×. Rain kept morning stretches indoors.
 - 2026-12-16 · Measured 1,006 residents without capture · 33.25 FPS at 4× over 50.10 seconds with no new deaths.
+- 2026-12-16 · Verified living-streets-20261216 on GitHub Pages · All seven runtime files matched 00866e1f.
+- 2026-12-16 · Proposed a temple mentor after reviewing the Disc of Enheduanna · Delegate candidate search and escort while the player decides on inspiration.
+- 2026-12-16 · Prepared the release report · Four WebGL close-ups and a 12-second tour.
