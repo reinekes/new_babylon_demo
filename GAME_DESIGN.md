@@ -4495,3 +4495,8 @@
 - 2026-12-16 · Checked desktop and phone layouts in WebGL · 38 districts covered 178 homes and 1,006 residents.
 - 2026-12-16 · Skipped unrelated reports on the district tab · Street view at selected 4× measured 36.06 FPS and effective 3.91×, no starvation.
 - 2026-12-16 · Published wards-20261216 · All 11 GitHub Pages game files matched ecf76bef.
+- 2026-12-16 · Reviewed [Umma barley shipment](https://resources.metmuseum.org/resources/metpublications/pdf/Cuneiform_Texts_in_The_Metropolitan_Museum_of_Art_Volume_I_Tablets_Cones_and_Bricks_of_the_Third_.pdf#page=106) · Live supply tracking is a game abstraction.
+- 2026-12-16 · Added Council supply map · District boundaries, household alerts and loaded routes follow the camera.
+- 2026-12-16 · Verified 128 tests and school save · 178 homes and 97 loaded trips, original city unchanged.
+- 2026-12-16 · Checked WebGL desktop and phone layouts · Camera return, layer switches and family inspection passed.
+- 2026-12-16 · Measured 1,006 residents with routes enabled · 37.10 FPS at effective 3.95× over 67.55 seconds, no starvation.

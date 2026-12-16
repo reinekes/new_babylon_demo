@@ -87,3 +87,23 @@
 #city-council .ward-head button{font-weight:650;padding:7px 0;background:#96552b22}
 #city-council .ward-head .sorted{background:#784224;color:#fff4d7}
 #city-council .ward-actions :is(img,svg,.ui-icon){filter:brightness(0) invert(92%) sepia(42%)}
+#supply-atlas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#supply-atlas[hidden]{display:none}
+#city-council .atlas-open{width:100%;margin-bottom:7px;background:#814323;color:#fff4d6;font-weight:bold;padding:9px}
+#city-council.atlas-mode{top:auto;bottom:15px;width:min(338px,calc(100% - 32px));background:linear-gradient(125deg,#0b293af7,#13494af7);border:1px solid #e3b676;color:#fff4db;box-shadow:0 6px 22px #091e2899;border-radius:17px}
+#city-council.atlas-mode .cc-body{padding:10px 13px 12px}
+#city-council.atlas-mode :is(.atlas-title,.atlas-options,.atlas-key){display:flex;align-items:center;gap:5px}
+#city-council.atlas-mode strong{font:600 19px Georgia,serif;color:#ffdd96;margin-right:auto}
+#city-council.atlas-mode button{border:1px solid #cfe7d94d;background:#06213170;padding:7px;font-size:13px;font-weight:600}
+#city-council.atlas-mode button:hover{border-color:#ffdc97}
+#city-council.atlas-mode .atlas-title button:last-child{font-size:21px;padding:1px 9px}
+#city-council.atlas-mode .atlas-options button{flex:auto;margin:5px 0}
+#city-council.atlas-mode .on{background:#ffde9e;color:#382013}
+#city-council.atlas-mode .atlas-key{justify-content:space-between;font-size:13px;font-weight:600;color:#ffcd75}
+#city-council.atlas-mode .atlas-key span:first-child{color:#77faca}
+#city-council.atlas-mode .atlas-key span:last-child{color:#ffa18b}
+#city-council.atlas-mode .atlas-location{border-top:1px solid #fff3;margin-top:7px;padding-top:6px;font-weight:650}
+#city-council.atlas-mode small{color:#d3e2dd;font-size:12px}
+#city-council.atlas-mode small b{color:#ffda67}
+#city-council.atlas-mode small i{color:#65ebff;font-style:normal}
+@media(max-width:600px){#city-council.atlas-mode{bottom:8px;left:8px;width:calc(100% - 16px)}#city-council.atlas-mode .cc-body{padding:6px 10px}}

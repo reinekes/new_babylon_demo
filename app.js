@@ -202,6 +202,7 @@ function syncCeremonySpeed(){const next=ceremonySpeed(state,speed);if(next!==spe
 const dialog=$('dialog');
 const renderer=await createGameRenderer($('city'),tile=>{
  if(seasonJumping||dialog.open||photo?.active)return;
+ if(refreshCouncil.pick(tile))return;
  lastMiracleTarget={x:tile.x,y:tile.y};
  updateDepthTargetPreview($('miracle-relicAwakening')?.closest('details'));
  if(testMapUpgrade){const b=buildingAt(state,tile.x,tile.y);if(!b){toast('Выбери готовое здание для мгновенного улучшения');return;}const r=instantTestUpgrade(state,buildingKey(b));mutate(r,r.ok?`${buildingDefinition(state,b.type).name}: уровень ${b.level}`:'');return;}
@@ -2512,7 +2513,7 @@ function frame(now){
  if(canOrbit&&(pending||now-last<renderer.orbitUpdateInterval)){
   // Batch elapsed time into the next authoritative step while the player turns.
   const drawn=renderer.drawOrbitFrame(now,citySimulation.enabled?citySimulation.generation:undefined);
-  if(pending||drawn){requestAnimationFrame(frame);return;}
+  if(pending||drawn){refreshCouncil.paint(state);requestAnimationFrame(frame);return;}
  }
  const fullFrameStart=performance.now();
  if(shownSupplyRoute&&($('tile-detail').hidden||inspectedPerson!==null||!inspected||inspected.x!==shownSupplyRoute.route.home.x||inspected.y!==shownSupplyRoute.route.home.y))clearSupplyRoute();
@@ -2547,6 +2548,7 @@ function frame(now){
  renderer.selectedRoad=inspected?.roadMark&&!$('tile-detail').hidden?inspected.roadMark.id:null;
  renderer.inspected=inspected;renderer.focusCitizenId=inspectedPerson;cityAudio.tick(state,presentationPaused,cityAudioListener(renderer));
  renderer.draw(state,photo.active?null:selection,now,{paused:presentationPaused,interpolationEpoch:citySimulation.enabled&&!presentationPaused&&canOrbit?citySimulation.generation:undefined,rainReaction:rainPresentation.reaction,blessingApproach:presentationPaused?null:blessingPresentation.approach,speed:relicControlActive(state)?1:speed});if(renderer.ctx)drawRelic2D(renderer,state);
+ refreshCouncil.paint(state);
  const windVisible=storyVisible&&!earthPresentation.active&&!catchPresentation.active&&!creatorPresentation.active&&!ceremonyActive(state);
  windPresentation.tick(state,dt,{allowOpening:canShowOpening(windPresentation)&&windVisible,visible:windVisible});
  const abundanceVisible=windVisible&&!windPresentation.active;
@@ -2600,7 +2602,7 @@ const refreshCouncil=createCouncil($('city').parentElement,tr,()=>state,(key,war
  const result=ward!==undefined?setWardOrder(state,key,ward):setCouncilPolicy(state,key,!ordered(state,key));
  if(!result.ok){toast(result.reason);return;}
  invalidateAssignments(state);save();update();
-},openDistrictBuilding,()=>showCityOverview('ledger'));
+},openDistrictBuilding,()=>showCityOverview('ledger'),renderer);
 const resourceBar=createResourceBar($('resources'));
 update();requestAnimationFrame(frame);
 if(!loaded)chooseNewMode();else{toast(legacyRaw?'Город обновлён: дворы, ремёсла, обзор кварталов и фоторежим. Прежние запасы, семьи, грузы и оплаченные стройки сохранены.':tr('Город и грузы восстановлены. Нажми ▶, когда будешь готов.','City and cargo restored. Press ▶ when ready.'));checkDialogs();}
