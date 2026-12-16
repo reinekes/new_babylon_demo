@@ -1,3 +1,4 @@
+import {cityFuneral} from '../ceremony-time.js';
 import {livingValley,valleyAir} from './living-valley.js';
 import {createRenderableMeshCandidates} from './renderable-mesh-candidates.js';
 import {createOverviewShadowCadence,shadowCasterInside} from './shadow-casters.js?v=city500-fauna-courts-20261113';
@@ -306,7 +307,7 @@ export class GameRenderer3D{
   const {alpha,beta,radius,target}=this.camera;
   this.presentedOrbit={alpha,beta,radius,x:target.x,y:target.y,z:target.z};
  }
- drawOrbitFrame(now,epoch){
+ drawOrbitFrame(now,epoch,pending=false){
   const previous=this.presentedOrbit,camera=this.camera;
   if(!this.layersReady||!previous||!this.state||this.photoMode||this.state.citizens.length<450)return;
   // Pan and zoom need new shadow coverage and LODs. A pure orbit uses the
@@ -314,7 +315,7 @@ export class GameRenderer3D{
   if(previous.radius!==camera.radius||previous.x!==camera.target.x||previous.y!==camera.target.y||previous.z!==camera.target.z)return;
   const sameOrbit=previous.alpha===camera.alpha&&previous.beta===camera.beta;
   const start=performance.now();
-  const changed=epoch!==undefined&&epoch===this.interpolationEpoch&&this.actors.interpolate?.(now,this.scene.frustumPlanes);
+  const changed=epoch!==undefined&&epoch===this.interpolationEpoch&&this.actors.interpolate?.(now,this.scene.frustumPlanes,pending&&this.fastOverview);
   if(sameOrbit&&!changed)return;
   this.refreshShadow=false;
   this.interpolating=sameOrbit;
@@ -345,7 +346,7 @@ export class GameRenderer3D{
    // render scale on inspection, at normal speed and for photography.
    const pixelRatio=this.fastOverview?Math.max(.75,Math.min(1,900/this.w)):Math.min(globalThis.devicePixelRatio||1,this.quality==='low'?1:1.5);
    if(this.engine.getHardwareScalingLevel()!==1/pixelRatio)this.engine.setHardwareScalingLevel(1/pixelRatio);
-   const overviewCadence=(this.mapOverview||largeCityView)&&!this.photoMode&&this.scene.shadowsEnabled&&state.citizens.length>=300&&!state.funeral&&!state.festival&&!state.miracleCelebration;
+   const overviewCadence=(this.mapOverview||largeCityView)&&!this.photoMode&&this.scene.shadowsEnabled&&state.citizens.length>=300&&!cityFuneral(state)&&!state.festival&&!state.miracleCelebration;
    this.refreshShadow=this.renderOverviewShadow?.(state,this.lightMode,this.camera,overviewCadence,paused,dt,largeCityView ? .25 : undefined,interval)??true;
    if(shadowMap.refreshRate!==0)shadowMap.refreshRate=0;
    if(this.refreshShadow)shadowMap.resetRefreshCounter();

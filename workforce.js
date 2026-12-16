@@ -342,11 +342,33 @@ function workFieldWithSeedBudget(s,b,seconds,ctx,worker){
  if(crop.seedStock!==seed||crop.sown!==sown)invalidateSeedBudget(ctx);
  return food;
 }
+// A walking edge moves at most one grid unit per axis. The bound counts
+// nodes, like route.length. Still run weighted A* for every possible winner.
+function nearestStoreRoute(s,ctx,p,stores,accept){
+ const candidates=[],nodes=ctx.network.nodes,source=nodes.get(p.key);
+ for(const [order,b] of stores.entries()){
+  const key=buildingKey(b),target=ctx.ports.get(key);
+  if(!target||accept&&!accept(b,key))continue;
+  const dest=nodes.get(target.key);
+  const bound=source&&dest?1+Math.max(Math.abs(dest.x-source.x),Math.abs(dest.y-source.y)):0;
+  candidates.push({key,target,order,bound});
+ }
+ candidates.sort((a,b)=>a.bound-b.bound);
+ let best=null,length=Infinity,first=Infinity;
+ for(const {key,target,order,bound} of candidates){
+  if(bound>length)break;
+  if(bound===length&&order>=first)continue;
+  const route=routeBetween(s,p.key,target.key,ctx);
+  if(route&&(route.length<length||route.length===length&&order<first)){
+   best=key;length=route.length;first=order;
+  }
+ }
+ return best;
+}
 function closestStore(s,ctx,work){
  if(ctx.closestStores.has(work))return ctx.closestStores.get(work);
  const p=ctx.ports.get(work);if(!p)return null;
- let best=null,length=Infinity;
- for(const b of ctx.stores){const key=buildingKey(b),target=ctx.ports.get(key);if(!target)continue;const route=routeBetween(s,p.key,target.key,ctx);if(route&&route.length<length){best=key;length=route.length;}}
+ const best=nearestStoreRoute(s,ctx,p,ctx.stores);
  ctx.closestStores.set(work,best);return best;
 }
 function closestStock(s,ctx,origin,k,{seed=false,sources=null,receiving=false}={}){
@@ -364,9 +386,11 @@ function closestStock(s,ctx,origin,k,{seed=false,sources=null,receiving=false}={
   }
  }
  // Reuse this reconciled inventory only within the synchronous lookup.
- syncInventory(s);const stores=stockStores(s),food=normalFood?foodAvailability(s,{reconcile:false,stores}):null;let best=null,length=Infinity;
- for(const b of stores){const key=buildingKey(b),amount=sources?Object.values(sources[key]||{}).reduce((n,v)=>n+v,0):receiving?Math.max(0,storeCapacity(b)-(b.stock?.[k]||0)):food?food.get(key)||0:b.stock?.[k]||0;if(amount<=1e-8||k==='clothing'&&amount<1)continue;const target=ctx.ports.get(key),route=target&&routeBetween(s,p.key,target.key,ctx);if(route&&route.length<length){best=key;length=route.length;}}
- return best;
+ syncInventory(s);const stores=stockStores(s),food=normalFood?foodAvailability(s,{reconcile:false,stores}):null;
+ return nearestStoreRoute(s,ctx,p,stores,(b,key)=>{
+  const amount=sources?Object.values(sources[key]||{}).reduce((n,v)=>n+v,0):receiving?Math.max(0,storeCapacity(b)-(b.stock?.[k]||0)):food?food.get(key)||0:b.stock?.[k]||0;
+  return amount>1e-8&&(k!=='clothing'||amount>=1);
+ });
 }
 function receivingStore(s,ctx,origin,cargo){for(const [k,n]of Object.entries(cargo||{}))if(n>0&&MATERIALS.includes(k)){const key=closestStock(s,ctx,origin,k,{receiving:true});if(key)return key;}return closestStore(s,ctx,origin);}
 function localRecoveryStore(s,c){syncInventory(s);const ctx=context(s);let nearest=null,d=Infinity;for(const p of ctx.network.nodes.values()){const n=distance(c,p);if(n<d){d=n;nearest=p;}}const select=buildings=>{let best=null,length=Infinity;for(const b of buildings){const p=ctx.ports.get(buildingKey(b)),route=p&&nearest&&routeBetween(s,nearest.key,p.key,ctx);if(route&&route.length<length){best=buildingKey(b);length=route.length;}}return best;};return select(stockStores(s))||select(s.buildings.filter(b=>isResidence(b)&&isOperational(b)))||select(s.buildings.filter(isOperational));}

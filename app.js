@@ -2543,8 +2543,13 @@ function frame(now){
  if(pending&&!canOrbit){citySimulation.whenReady(()=>requestAnimationFrame(frame));return;}
  if(canOrbit&&(pending||now-last<renderer.orbitUpdateInterval)){
   // Batch elapsed time into the next authoritative step while the player turns.
-  const drawn=renderer.drawOrbitFrame(now,citySimulation.enabled?citySimulation.generation:undefined);
-  if(pending||drawn){refreshCouncil.paint(state);requestAnimationFrame(frame);return;}
+  const drawn=renderer.drawOrbitFrame(now,citySimulation.enabled?citySimulation.generation:undefined,pending);
+  if(pending||drawn){
+   // Refresh the HUD between city updates so the production panel and
+   // population forecasts do not compete with the whole scene rebuild.
+   if(renderer.fastOverview&&now-lastUI>350){update();lastUI=now;}
+   refreshCouncil.paint(state);requestAnimationFrame(frame);return;
+  }
  }
  const fullFrameStart=performance.now();
  if(shownSupplyRoute&&($('tile-detail').hidden||inspectedPerson!==null||!inspected||inspected.x!==shownSupplyRoute.route.home.x||inspected.y!==shownSupplyRoute.route.home.y))clearSupplyRoute();
@@ -2557,7 +2562,7 @@ function frame(now){
   const checkpointDue=now-lastSave>3000,asyncSimulation=citySimulation.active;
   if(asyncSimulation)citySimulation.step(state,frameClock.next(elapsedMs/1000),relicControlActive(state)?1:speed,checkpointDue?()=>save(true):undefined);
   else advanceFrame(state,frameClock.next(elapsedMs/1000),relicControlActive(state)?1:speed);
-  if(state.tick!==oldTick||inannaMeeting&&!state.miracleCelebration||oldEvent!==getCityEvent(state)||state.event||state.lost||state.won&&!state.continued){save(true);update();checkDialogs();}
+  if(state.tick!==oldTick||inannaMeeting&&!state.miracleCelebration||oldEvent!==getCityEvent(state)||state.event||state.lost||state.won&&!state.continued){save(true);update();lastUI=now;checkDialogs();}
   if(checkpointDue){if(!asyncSimulation)save(true);lastSave=now;}
  }
  syncCeremonySpeed();ceremonyPresentation();
@@ -2575,7 +2580,7 @@ function frame(now){
   visible:storyVisible&&!earthPresentation.active&&!creatorHasPriority&&!ceremonyActive(state)});
  creatorPresentation.tick(state,dt,{allowOpening:canShowOpening(creatorPresentation)&&!earthPresentation.active&&!catchPresentation.active,
   visible:storyVisible&&!earthPresentation.active&&!catchPresentation.active&&!ceremonyActive(state)});
- if(!seasonJumping&&now-lastUI>350){update();lastUI=now;}
+ if(!seasonJumping&&now-lastUI>(canOrbit&&renderer.fastOverview?700:350)){update();lastUI=now;}
  renderer.selectedRoad=inspected?.roadMark&&!$('tile-detail').hidden?inspected.roadMark.id:null;
  renderer.inspected=inspected;renderer.focusCitizenId=inspectedPerson;cityAudio.tick(state,presentationPaused,cityAudioListener(renderer));
  renderer.draw(state,photo.active?null:selection,now,{paused:presentationPaused,interpolationEpoch:citySimulation.enabled&&!presentationPaused&&canOrbit?citySimulation.generation:undefined,rainReaction:rainPresentation.reaction,blessingApproach:presentationPaused?null:blessingPresentation.approach,speed:relicControlActive(state)?1:speed});if(renderer.ctx)drawRelic2D(renderer,state);

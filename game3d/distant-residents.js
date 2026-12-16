@@ -72,7 +72,7 @@ export function createDistantResidents(B,scene){
    batches.prepare();motion.begin(trackPositions?state:null,now);
   },
   endFrame:batches.flush,
-  interpolate:(now,planes)=>motion.present(now,planes,batches.move,batches.uploadMotion),
+  interpolate:(now,planes,pending)=>motion.present(now,planes,batches.move,batches.uploadMotion,pending),
   update(c,look,x,height,z,yaw,native=false,batched=false){
    let p=people.get(c.id);
    if(look){

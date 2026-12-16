@@ -1,7 +1,7 @@
 import {canalArm,WATER_HEIGHT} from './water.js';
 import {visualSurfaceElevation,lakeDistance,lakeContours} from './lake-shore.js';
 import {renderedShoreDistance} from './shore-profile.js';
-const STEP=.24,OUTER=1.40,INNER=.49,TILE=6,clamp=n=>Math.max(0,Math.min(1,n));
+const OUTER=1.40,INNER=.49,TILE=6,clamp=n=>Math.max(0,Math.min(1,n));
 const empty=()=>({positions:[],indices:[],colors:[],uvs:[]});
 const geometryCache=new WeakMap();
 function surfaceSampler(s){
@@ -37,12 +37,14 @@ export function canalNetworkGeometry(s,canals){
  // Keep only one result per state; drawing and foreign construction remain pure.
  const groundKey=JSON.stringify([s.world?.seed,s.world?.width,s.world?.height,s.world?.river,s.world?.lakes,(s.buildings||[]).map(b=>[b.x,b.y])]);
  const signature=JSON.stringify(canals.map(c=>[c.x,c.y,c.wet,c.progress,c.arms,c.flowWidth||1,!!c.drain])),cached=geometryCache.get(s);
- const previous=cached?.groundKey===groundKey?cached.chunks:null;
+ const STEP=canals.length>=64 ? .375 : .24;
+ const previous=cached?.groundKey===groundKey&&cached.step===STEP?cached.chunks:null;
  if(previous&&cached.signature===signature)return cached.result;
  const sample=surfaceSampler(s);
  const arms=canalArms(s,canals).filter(a=>a.progress>0),chunks=new Map();
  // Each grid cell belongs to one chunk. Include every overlapping arm so
  // junctions remain a single surface even at chunk boundaries.
+ // Keep the grid aligned to tile centres at both network sizes.
  const span=24;
  for(const a of arms){const minX=Math.floor((Math.min(a.a.x,a.b.x)*TILE-OUTER)/STEP),maxX=Math.ceil((Math.max(a.a.x,a.b.x)*TILE+OUTER)/STEP),minZ=Math.floor((Math.min(a.a.y,a.b.y)*TILE-OUTER)/STEP),maxZ=Math.ceil((Math.max(a.a.y,a.b.y)*TILE+OUTER)/STEP);for(let x=Math.floor(minX/span);x*span<maxX;x++)for(let z=Math.floor(minZ/span);z*span<maxZ;z++){
    const key=x+','+z;
@@ -54,17 +56,27 @@ export function canalNetworkGeometry(s,canals){
  for(const [key,chunk]of chunks){
   const old=previous?.get(key);
   chunk.key=JSON.stringify(chunk.regions);
-  chunk.parts=old?.key===chunk.key?old.parts:tessellate(chunk.regions,sample);
+  chunk.parts=old?.key===chunk.key?old.parts:tessellate(chunk.regions,sample,STEP);
   delete chunk.regions;
-  for(const name of ['water','wetBed','dryBed']){
-   const target=result[name],part=chunk.parts[name],offset=target.positions.length/3;
-   for(const k of ['positions','colors','uvs'])for(let i=0;i<part[k].length;i++)target[k].push(part[k][i]);
-   for(const i of part.indices)target.indices.push(i+offset);
+ }
+ // Allocate the final vertex buffers once, including the offset index list.
+ for(const name of ['water','wetBed','dryBed']){
+  const target=result[name],parts=Array.from(chunks.values(),c=>c.parts[name]);
+  for(const k of ['positions','colors','uvs','indices']){
+   const length=parts.reduce((n,part)=>n+part[k].length,0);
+   const out=target[k]=k==='indices'?new Uint32Array(length):new Float32Array(length);
+   let cursor=0,offset=0;
+   for(const part of parts){
+    if(k==='indices'){
+     for(const i of part.indices)out[cursor++]=i+offset;
+     offset+=part.positions.length/3;
+    }else{out.set(part[k],cursor);cursor+=part[k].length;}
+   }
   }
  }
- geometryCache.set(s,{signature,groundKey,chunks,result});return result;
+ geometryCache.set(s,{signature,groundKey,chunks,result,step:STEP});return result;
 }
-function tessellate(regions,sample){
+function tessellate(regions,sample,STEP){
  const cells=new Map(),water=empty(),wetBed=empty(),dryBed=empty();
  for(const {arm,x0,x1,z0,z1}of regions)for(let x=x0;x<x1;x++)for(let z=z0;z<z1;z++){
   const key=x+','+z;

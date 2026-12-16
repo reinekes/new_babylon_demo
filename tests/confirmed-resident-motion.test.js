@@ -60,3 +60,45 @@ test('explicit main-thread mode and paused frames skip motion sampling',()=>{
   }
  }finally{dispose();}
 });
+
+test('a late worker can only ease through the last confirmed step',()=>{
+ const {view,frame,dispose}=setup();try{
+  frame(10,42);const p=frame(210,43.2);
+  let previous=42;
+  for(const time of [310,410,610,910,1210]){
+   assert.ok(view.interpolate(time,null,true));
+   assert.ok(p.position.x>previous&&p.position.x<43.2);
+   previous=p.position.x;
+  }
+  assert.ok(view.interpolate(1230,null,false));
+  assert.equal(p.position.x,43.2);
+  assert.equal(view.interpolate(1250,null,true),false);
+ }finally{dispose();}
+});
+
+test('a delayed large city confirmation still needs the same checked edge',()=>{
+ const {s,c,view,frame,dispose}=setup();try{
+  s.citizens=Array(1006);
+  frame(10,42);const p=frame(600,42.6);
+  assert.ok(view.interpolate(705,null,true));
+  assert.ok(p.position.x>42&&p.position.x<42.6);
+  c.routeIndex=2;c.route.push({x:8,y:11});
+  frame(1180,43);
+  assert.equal(view.interpolate(1270,null,true),false);
+  assert.equal(p.position.x,43);
+ }finally{dispose();}
+});
+
+test('family rites only suspend interpolation for participating residents',()=>{
+ const {s,c,view,frame,dispose}=setup();try{
+  s.funeral={scope:'family',actors:[{id:72}]};
+  frame(10,42);frame(110,42.4);
+  assert.ok(view.interpolate(160,null));
+  s.funeral.actors.push({id:c.id});
+  frame(210,42.8);
+  assert.equal(view.interpolate(260,null),false);
+  s.funeral={scope:'city',actors:[]};
+  frame(310,43.2);frame(410,43.6);
+  assert.equal(view.interpolate(460,null),false);
+ }finally{dispose();}
+});

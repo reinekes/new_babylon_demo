@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {createGame} from '../engine.js';import {irrigationFor,fieldWater} from '../irrigation.js';import {canalArm,WATER_HEIGHT} from '../game3d/water.js';import {canalNetworkGeometry,canalDistance,openCanalMouths} from '../game3d/canal-network.js';import {renderedShoreDistance} from '../game3d/shore-profile.js';
 function world(){const s=createGame({start:'established'});s.world.lakes=[{id:'test',cells:[{x:3,y:3},{x:3,y:4}]}];s.buildings=s.buildings.filter(b=>b.type!=='field');for(const [x,y]of [[4,4],[5,4],[5,5],[5,6],[6,5]])s.buildings.push({type:'canal',x,y,level:1});return s;}
 const plan=s=>{const n=irrigationFor(s);return [...n.cells].map(([id,b])=>({...b,wet:n.wet.has(id),progress:1,arms:n.arms.get(id)}));};
-function covers(g,x,z){for(let j=0;j<g.indices.length;j+=3){const a=g.indices.slice(j,j+3).map(i=>[g.positions[i*3],g.positions[i*3+2]]),cross=(p,q)=> (q[0]-p[0])*(z-p[1])-(q[1]-p[1])*(x-p[0]),c=a.map((p,i)=>cross(p,a[(i+1)%3]));if(c.every(v=>v>=-1e-7)||c.every(v=>v<=1e-7))return true;}return false;}
+function covers(g,x,z){for(let j=0;j<g.indices.length;j+=3){const a=Array.from(g.indices.slice(j,j+3),i=>[g.positions[i*3],g.positions[i*3+2]]),cross=(p,q)=> (q[0]-p[0])*(z-p[1])-(q[1]-p[1])*(x-p[0]),c=a.map((p,i)=>cross(p,a[(i+1)%3]));if(c.every(v=>v>=-1e-7)||c.every(v=>v<=1e-7))return true;}return false;}
 test('canal geometry reuses one derived result across unrelated construction and invalidates actual inputs',()=>{
  const s=world();s.buildings.push({type:'house',x:2,y:2,construction:{work:1}});const p=plan(s),before=JSON.stringify(s),first=canalNetworkGeometry(s,p);assert.equal(JSON.stringify(s),before);
  assert.ok(canalNetworkGeometry(s,structuredClone(p))===first);
@@ -37,4 +37,13 @@ test('incremental canal excavation matches fresh geometry across tile boundaries
   const incremental=canalNetworkGeometry(s,channels);
   assert.deepEqual(incremental,canalNetworkGeometry(structuredClone(s),structuredClone(channels)));
  }
+});
+
+test('large canal grids retain junctions and rebuild when the network shrinks',()=>{
+ const s=world(),channels=plan(s),first=canalNetworkGeometry(s,channels);
+ const extras=Array.from({length:64},(_,i)=>({x:10+i%8,y:10+Math.floor(i/8),wet:false,progress:1,arms:[[1,0]]}));
+ const g=canalNetworkGeometry(s,channels.concat(extras));
+ for(const [x,z]of [[30,24],[30.3,24.3],[30,27],[30,30],[30.3,29.7]])assert.ok(covers(g.water,x,z));
+ assert.ok(!covers(g.water,31.2,25.2));
+ assert.deepEqual(canalNetworkGeometry(s,channels),first);
 });

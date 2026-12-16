@@ -4537,3 +4537,10 @@
 - 2026-12-16 · Verified worker and 524 tests · Paid WebGL build at 28,34 survived reload and paired rain probe advanced 6 vs 0 seconds.
 - 2026-12-16 · Timed 1,006-resident WebGL city at 4× · 33.78 FPS average and 8.3 worst five-second FPS still miss stable 30.
 - 2026-12-16 · Published dryer-20261216 · All 19 updated game files matched 0f92a8a5 on GitHub Pages.
+- 2026-12-16 · Profiled 1,006 residents in Chrome WebGL 2 · Baseline stalled for 930 ms and reached 28.8 FPS over the worst five seconds.
+- 2026-12-16 · Pruned warehouse searches with grid distance bounds · Preserved weighted paths and original tie order.
+- 2026-12-16 · Packed canal buffers and coarsened large networks · Verified junction coverage and cache changes.
+- 2026-12-16 · Smoothed confirmed steps during worker waits · Family rites only suspend participating residents.
+- 2026-12-16 · Scheduled overview HUD refresh between scene updates · Avoided duplicate refresh at season changes.
+- 2026-12-16 · Checked worker bundle and 551 tests · All passed and 29 saved checkpoints matched exhaustive routing.
+- 2026-12-16 · Repeated 240-second WebGL 4× trials · Worst rolling five seconds reached 34.8 and 20.6 FPS, stable 30 remains open.

@@ -1,14 +1,17 @@
+import {cityFuneral} from '../ceremony-time.js';
 import {navigationSegmentClear,obstacleIndex} from '../navigation.js';
 
 export function createConfirmedMotion(){
- let state,wall=0,duration=0,live=false,overflow=false,simTime=null,frame=0,obstacles;
+ let state,wall=0,duration=0,live=false,overflow=false,simTime=null,frame=0,obstacles,mourners;
  const walking=[],stats={eligible:0,lastVisible:0,motionFrames:0,visibleMoves:0};
  function begin(city,now){
   frame++;walking.length=0;obstacles=undefined;stats.eligible=0;stats.lastVisible=0;
   if(!city){live=false;state=undefined;return;}
   const interval=now-wall;
-  live=state===city&&city.simTime>simTime&&interval>0&&interval<=300;
-  overflow=!!(city.riverFlood||city.funeral||city.festival||city.miracleCelebration);
+  live=state===city&&city.simTime>simTime&&interval>0&&interval<=(city.citizens?.length>=750?1200:300);
+  // A family rite leaves the rest of the city at work.
+  mourners=city.funeral?.scope==='family'?new Set(city.funeral.actors.map(a=>a.id)):null;
+  overflow=!!(city.riverFlood||cityFuneral(city)||city.festival||city.miracleCelebration);
   duration=Math.min(225,Math.max(32,interval));wall=now;state=city;simTime=city.simTime;
  }
  function prepare(p,c,x,y,z){
@@ -16,7 +19,7 @@ export function createConfirmedMotion(){
   const eligible=c.walking&&a&&b&&!c.controlled&&!c.activity&&!c.homeVisit&&!c.freightHandoff&&!c.freightCart&&!c.guardPost&&!c.swimming&&!c.eventContact&&!c.miracleContact&&!c.funeralContact&&!c.festivalContact&&!c.waterDip&&!c.floodShelter&&!c.fireShelter;
   const prev=p.confirmed,previousSegment=p.segment;
   p.segment=null;
-  if(!eligible||overflow){p.confirmed=null;return;}
+  if(!eligible||overflow||mourners?.has(c.id)){p.confirmed=null;return;}
   p.confirmed={state,frame,x,y,z,ax:a.x,az:a.y,bx:b.x,bz:b.y,phase:c.phase};
   if(!prev||prev.state!==state||prev.frame!==frame-1)return;
   if(!live||prev.phase!==c.phase||prev.ax!==a.x||prev.az!==a.y||prev.bx!==b.x||prev.bz!==b.y)return;
@@ -38,8 +41,13 @@ export function createConfirmedMotion(){
   const start=p.segment.lead||p.segment;
   p.root.position.copyFromFloats(start.x,start.y,start.z);walking.push(p);stats.eligible++;
  }
- function present(now,planes,move,flush){
-  const t=Math.max(0,Math.min(1,(now-wall)/duration));
+ function present(now,planes,move,flush,pending=false){
+  // When the worker is still settling a season, ease through the last
+  // third of the confirmed edge. Never predict a turn or a future position.
+  const elapsed=now-wall,tail=duration/3,extra=elapsed-2*tail;
+  const t=pending&&extra>0
+   ? 1-tail/(duration*(1+extra/tail))*Math.max(0,1-(extra/1200)**2)
+   : Math.max(0,Math.min(1,elapsed/duration));
   if(!live||!walking.length||!(t>0))return false;
   let changed=false,touched=false;stats.lastVisible=0;
   for(const p of walking){
