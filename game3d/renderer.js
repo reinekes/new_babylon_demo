@@ -187,7 +187,7 @@ export class GameRenderer3D{
  }
  captureView(){return {target:this.camera.target.clone(),alpha:this.camera.alpha,beta:this.camera.beta,radius:this.camera.radius};}
  restoreView(v){if(v){this.camera.setTarget(v.target);this.camera.alpha=v.alpha;this.camera.beta=v.beta;this.camera.radius=v.radius;}}
- resetPresentation(){this.resize();this.miracleGarden?.clear?.();this.sacredEffects?.reset(this.state);if(this.state){if(this.actors?.resetPresentation)this.actors.resetPresentation(this.state);else this.actors?.update(this.state,0,{paused:true});}this.effects=[];for(const v of this.effectViews){v.mesh.dispose();v.mat.dispose();}this.effectViews=[];this.lastSim=null;this.lastTime=null;}
+ resetPresentation(){this.sign?.dispose();this.resize();this.miracleGarden?.clear?.();this.sacredEffects?.reset(this.state);if(this.state){if(this.actors?.resetPresentation)this.actors.resetPresentation(this.state);else this.actors?.update(this.state,0,{paused:true});}this.effects=[];for(const v of this.effectViews){v.mesh.dispose();v.mat.dispose();}this.effectViews=[];this.lastSim=null;this.lastTime=null;}
  addEffect(id,at){this.effects.push({id,born:this.state?.simTime||0,at:at?{...at}:this.hover?{...this.hover}:{x:9,y:9}});}
  updateEffects(state,dt){
   const B=this.B;while(this.effects.length){const effect=this.effects.shift(),m=B.MeshBuilder.CreateTorus(`miracle-${effect.id}`,{diameter:3,thickness:.08,tessellation:48},this.scene),mat=new B.StandardMaterial('divine-light',this.scene);mat.emissiveColor=B.Color3.FromHexString(['rain','richCatch'].includes(effect.id)?'#88c7df':effect.id==='festival'?'#ffc86c':'#f7dc8c');mat.disableLighting=true;mat.alpha=.8;m.material=mat;m.isPickable=false;const p=effect.at||{x:9,y:9};m.position.set(p.x*6,.35,p.y*6);this.effectViews.push({mesh:m,mat,age:0});}
@@ -300,6 +300,7 @@ export class GameRenderer3D{
   if(!this.layersReady)return;
   const start=performance.now();
   return withTerrainElevationIndex(state,()=>{
+   if(state!==this.state)this.sign?.dispose();
    const changedState=state!==this.state,dt=this.lastTime===null?0:Math.max(0,Math.min(.25,(now-this.lastTime)/1000)),simDelta=this.lastSim===null?0:state.simTime-this.lastSim;this.lastTime=now;this.lastSim=state.simTime;this.state=state;this.selection=selection;if(changedState)this.resize();if(changedState&&foundingCameraTarget(state))this.home();
    const paused=options.paused??simDelta<=0,shadowMap=this.shadow.getShadowMap();
    // Reuse the matching light projection and shadow map between full city
@@ -318,5 +319,5 @@ export class GameRenderer3D{
    this.rememberOrbit();this.recordFrame(now,start,state,paused);
   });
  }
- dispose(){this.disposed=true;this.detailQueue?.dispose();this.detailNote?.remove();this.unbindMap?.();this.observer?.disconnect();for(const [name,fn]of this.inputHandlers||[])this.canvas.removeEventListener(name,fn);this.controls?.remove();this.metrics?.remove();this.reachNote?.remove();this.reach?.dispose();this.buildings?.dispose();this.actors?.dispose();this.landscape?.dispose();this.miracleGarden?.dispose();this.relicScene?.dispose();this.sacredEffects?.dispose();this.houseLights?.dispose();this.skyHorizon?.dispose();this.scene?.dispose();this.engine?.dispose();}
+ dispose(){this.sign?.dispose();this.disposed=true;this.detailQueue?.dispose();this.detailNote?.remove();this.unbindMap?.();this.observer?.disconnect();for(const [name,fn]of this.inputHandlers||[])this.canvas.removeEventListener(name,fn);this.controls?.remove();this.metrics?.remove();this.reachNote?.remove();this.reach?.dispose();this.buildings?.dispose();this.actors?.dispose();this.landscape?.dispose();this.miracleGarden?.dispose();this.relicScene?.dispose();this.sacredEffects?.dispose();this.houseLights?.dispose();this.skyHorizon?.dispose();this.scene?.dispose();this.engine?.dispose();}
 }

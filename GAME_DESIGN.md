@@ -4442,3 +4442,6 @@
 - 2026-12-16 · Added parent and child counter play and seated basket work · existing residents only, no cargo or save changes.
 - 2026-12-16 · Moved the seat clear of the post · 363 tests passed and both scenes appeared at 4× in the 1,006-person WebGL city.
 - 2026-12-16 · Verified family-evenings-20261216 on Pages · 34.73 FPS at 4× with 1,006 residents, no new deaths and successful reload.
+- 2026-12-16 · Reviewed [Akkadian seal imagery](https://www.metmuseum.org/art/collection/search/323994) · luminous signs are original game art.
+- 2026-12-16 · Added 17 WebGL signs with tile-bound trails and free previews · capped animation steps after a missed wind capture.
+- 2026-12-16 · Verified 17 visual replays at 4× and 13 preview buttons · 97 tests passed, 32.45 FPS average, effective 3.94×.
