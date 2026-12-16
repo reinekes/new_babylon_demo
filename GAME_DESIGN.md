@@ -4487,3 +4487,5 @@
 - 2026-12-16 · Checked desktop and mobile WebGL · All six links matched their targets. Water reached home 37,60 and peak thirst dropped from 100 to zero.
 - 2026-12-16 · Tested the council · 487 tests passed, including a matched food shortage, save validation and seasonal expiry.
 - 2026-12-16 · Benchmarked the open tablet on the school city · 42.80 FPS at effective 4.00× over 50.10 seconds with no hunger deaths.
+- 2026-12-16 · Verified city-council-20261216 on GitHub Pages · All 18 runtime files matched 333eaa43.
+- 2026-12-16 · Closed the council tablet roadmap item · Added four screenshots, food forecast comparison and remaining policy checks.

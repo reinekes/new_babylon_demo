@@ -387,13 +387,16 @@ Specify where starting materials go before a warehouse exists and test routes be
 
 ## economy-district-reserves | Prioritize hungry families and district reserves
 group: economy
-status: planned
+status: partial
 priority: P1
 depends: -
 sources: roadmap/overview.md
 
 ### Description
 Rank reachable homes by missed meals and available portions. Respect food already in transit, seed grain and district reserves.
+
+### Evidence
+[City Council](reports/2026-12-16-city-council.md) added opt-in missed-meal priority. A matched shortage preserved all three units. Measure distant households, spoilage and district outcomes over several seasons.
 
 ### Acceptance criteria
 Compare identical shortages with and without priority. Count missed dinners per district, delivery distance and spoilage. Check that distant homes still receive food and no cargo is counted twice.
@@ -417,31 +420,18 @@ Calibrate the [field forecast](reports/2026-12-14-harvest-readiness.md) against 
 ### Acceptance criteria
 Compare fields with sharp and blunt sickles. Track pottery consumed, sheaves cut, grain threshed and lost crops. Reload mid-repair without extra charges.
 
-## ux-city-council | Open the City Council on a clay tablet
-group: ux
-status: planned
-priority: P1
-depends: -
-sources: roadmap/overview.md
-
-### Description
-Show days of usable food, water coverage, harvest at risk, blunt sickles, pending deliveries and housing vacancies. Pair each warning with a cause and a link to the affected family, building or action.
-
-### Next step
-Start with a hungry home in a district where the granary still has food.
-
-### Acceptance criteria
-Trace all six indicators to city records. Follow one crisis from warning through action to recovery. Compare predicted and actual supply and demand and explain deviations.
-
 ## simulation-city-policies | Let players set seasonal policies
 group: simulation
-status: planned
+status: verify
 priority: P1
 depends: ux-city-council
 sources: roadmap/overview.md
 
 ### Description
 Offer temporary harvest work for free hands, minimum grain reserves, export restrictions during shortages, advance repairs and a pause on optional construction.
+
+### Evidence
+[City Council](reports/2026-12-16-city-council.md) shipped six seasonal switches. Compare the same named workers before and after a full harvest across seeds, including interrupted trips and pinned jobs.
 
 ### Acceptance criteria
 Each rule can be switched off. Show affected workers and trade-offs, restore assignments after harvest and preserve active journeys, physical deliveries and settings across reloads.
