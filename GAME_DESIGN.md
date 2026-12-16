@@ -4544,3 +4544,4 @@
 - 2026-12-16 · Scheduled overview HUD refresh between scene updates · Avoided duplicate refresh at season changes.
 - 2026-12-16 · Checked worker bundle and 551 tests · All passed and 29 saved checkpoints matched exhaustive routing.
 - 2026-12-16 · Repeated 240-second WebGL 4× trials · Worst rolling five seconds reached 34.8 and 20.6 FPS, stable 30 remains open.
+- 2026-12-16 · Published pacing-20261216 · All ten runtime files matched e34c949c on GitHub Pages.
