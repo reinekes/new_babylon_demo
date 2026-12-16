@@ -7,3 +7,14 @@
 .building-reach-note{position:absolute;top:54px;left:50%;transform:translateX(-50%);max-width:min(90%,600px);padding:5px 9px;background:#293329d9;color:#eee4c5;font:11px/1.4 Arial,sans-serif;pointer-events:none;text-align:center;z-index:6;border:1px solid #c4ad6b77;border-radius:3px}.building-reach-note[hidden]{display:none}
 
 .game3d-detail-status{position:absolute;z-index:6;top:48px;left:50%;transform:translateX(-50%);max-width:85%;padding:6px 12px;background:#f3ecd9e8;color:#475240;border:1px solid #bcb49d;border-radius:4px;font:11px Arial;pointer-events:none}
+details.game3d-detail-status{top:9px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:0;background:#102d38f5;color:#ffedc5;border:1px solid #ae8750;border-radius:7px;box-shadow:0 2px 9px #24170733;pointer-events:auto;font:500 11px/1.5 'Golos Text',Arial,sans-serif;font-variant-numeric:tabular-nums}
+.game3d-detail-status summary{position:relative;cursor:pointer;padding:5px 11px;list-style:none;text-align:center}
+.game3d-detail-status summary::-webkit-details-marker{display:none}
+.game3d-detail-status summary::after{content:' ▾';color:#ffcb78}
+.game3d-detail-status[open] summary::after{content:' ▴'}
+.game3d-detail-status summary::before{content:'';position:absolute;bottom:0;left:3%;height:2px;width:94%;background:linear-gradient(to right,#73d4bd var(--ready),#ffffff24 var(--ready))}
+.game3d-detail-status[data-state=error] summary{color:#ffba97}
+.game3d-detail-status[data-state=ready]:not([open]) summary::before{display:none}
+.game3d-detail-status div{white-space:pre-line;overflow-wrap:anywhere;box-sizing:border-box;width:min(315px,85vw);max-height:42vh;overflow:auto;overscroll-behavior:contain;color:#f5e1b8;padding:10px 13px;line-height:1.75}
+.photo-mode details.game3d-detail-status,.map-only details.game3d-detail-status{display:none}
+@media(max-width:1180px){details.game3d-detail-status{top:72px}}

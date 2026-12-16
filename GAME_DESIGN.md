@@ -4545,3 +4545,7 @@
 - 2026-12-16 · Checked worker bundle and 551 tests · All passed and 29 saved checkpoints matched exhaustive routing.
 - 2026-12-16 · Repeated 240-second WebGL 4× trials · Worst rolling five seconds reached 34.8 and 20.6 FPS, stable 30 remains open.
 - 2026-12-16 · Published pacing-20261216 · All ten runtime files matched e34c949c on GitHub Pages.
+- 2026-12-16 · Profiled 3D startup on the 1,006-resident save · Local GLB transfers totalled 83.5 MB and the initial detail wait lasted 12.13 s.
+- 2026-12-16 · Added persistent model progress and expandable diagnostics · Queue, shader state, slow requests and failed files stay visible.
+- 2026-12-16 · Applied camera LOD on the first actor update and overlapped vegetation groups · Local detail wait fell to 4.94 s.
+- 2026-12-16 · Verified 294 tests and WebGL 4× desktop and mobile layouts · 49/49 loaded normally and a forced 404 showed 48/49 with the missing filename.

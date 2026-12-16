@@ -12,8 +12,42 @@ export function createLazyFeature(load,{required=()=>true,onError=()=>{}}={}){
  return {get meshes(){return feature?.meshes||[];},get ready(){return promise;},update(...args){lastUpdate=args;if(feature)feature.update?.(...args);else if(required(...args))start();},show(...args){if(feature)return feature.show?.(...args);shows.push(args);start();},clear(){shows=[];feature?.clear?.();},setQuality(...args){feature?.setQuality?.(...args);},light(...args){feature?.light?.(...args);},dispose(){disposed=true;shows=[];feature?.dispose?.();feature=null;}};
 }
 const modelQueues=new WeakMap();
-// Embedded GLBs are bounded independently of the number of scene layers requesting them.
-export function loadModel(B,scene,...args){const path=String(args[1]||'').split('?')[0],hash=MODEL_VERSIONS[path.split('/').pop()];if(hash)args[1]=path+'?v='+hash;let q=modelQueues.get(scene);if(!q){q={active:0,pending:[]};modelQueues.set(scene,q);}const loader=B.SceneLoader.LoadAssetContainerAsync.bind(B.SceneLoader);
- return new Promise((resolve,reject)=>{q.pending.push({resolve,reject,args,loader});pump();});
- function pump(){while(q.active<3&&q.pending.length){const job=q.pending.shift();if(scene.isDisposed===true){job.reject(Error('Scene disposed'));continue;}q.active++;Promise.resolve().then(()=>job.loader(...job.args)).then(job.resolve,job.reject).finally(()=>{q.active--;pump();});}}
+function modelQueue(scene){
+ let q=modelQueues.get(scene);
+ if(!q){
+  q={pending:[],running:new Set(),loaded:0,failed:[],slow:[],total:0};
+  modelQueues.set(scene,q);
+ }
+ return q;
+}
+// Count actual container requests, including on-demand layers and retries.
+// Files requested twice can have separate Babylon containers and decode costs.
+export function modelProgress(scene){
+ const q=modelQueue(scene),now=performance.now();
+ return {total:q.total,loaded:q.loaded,failed:q.failed.slice(),queued:q.pending.length,
+  percent:q.total?Math.floor(100*q.loaded/q.total):0,slow:q.slow.slice(),
+  active:Array.from(q.running,j=>({name:j.name,ms:Math.round(now-j.start)}))};
+}
+function pumpModels(scene,q){
+ while(q.running.size<3&&q.pending.length){
+  const job=q.pending.shift();
+  if(scene.isDisposed===true){q.failed.push(job.name);job.reject(Error('Scene disposed'));continue;}
+  job.start=performance.now();q.running.add(job);
+  Promise.resolve().then(()=>job.loader(...job.args)).then(value=>{
+   q.loaded++;
+   q.slow.push({name:job.name,ms:Math.round(performance.now()-job.start),wait:Math.round(job.start-job.enqueued)});
+   q.slow.sort((a,b)=>b.ms-a.ms);q.slow.length=Math.min(3,q.slow.length);
+   q.running.delete(job);job.resolve(value);pumpModels(scene,q);
+  },error=>{
+   q.running.delete(job);q.failed.push(job.name);job.reject(error);pumpModels(scene,q);
+  });
+ }
+}
+export function loadModel(B,scene,...args){
+ const path=String(args[1]||'').split('?')[0],name=path.split('/').pop(),hash=MODEL_VERSIONS[name];
+ if(hash)args[1]=path+'?v='+hash;
+ const q=modelQueue(scene),loader=B.SceneLoader.LoadAssetContainerAsync.bind(B.SceneLoader);
+ return new Promise((resolve,reject)=>{
+  q.total++;q.pending.push({resolve,reject,args,loader,name,enqueued:performance.now()});pumpModels(scene,q);
+ });
 }

@@ -42,8 +42,8 @@ test('a child who grows up while detailed models are pending gets the adult boot
 });
 test('renderer initialization exposes real selectable bootstrap layers before any delayed GLB can resolve',async()=>{
  const engine=new B.NullEngine(),scene=new B.Scene(engine),originalLoad=B.SceneLoader.LoadAssetContainerAsync,originalDocument=globalThis.document,s=fixture();
- const node=()=>({dataset:{},setAttribute(){},remove(){},textContent:'',hidden:false});
- globalThis.document={createElement:node};let loads=0,stopCalls=0;
+ const node=()=>({dataset:{},style:{setProperty(){}},append(){},setAttribute(){},remove(){},textContent:'',hidden:false});
+ globalThis.document={documentElement:{lang:'ru'},createElement:node};let loads=0,stopCalls=0;
  B.SceneLoader.LoadAssetContainerAsync=()=>{loads++;return new Promise(()=>{});};
  const materials=Object.fromEntries(['soil','wood','plaster','brick','reed','linen','terracotta','stone','grass'].map(name=>[name,new B.PBRMaterial(name,scene)]));Object.defineProperty(materials,'loadPhotos',{async value(){}});
  const renderer=Object.create(GameRenderer3D.prototype);Object.assign(renderer,{B,scene,engine,materials,canvas:{parentNode:{append(){}}},resize(){},home(){},camera:{target:{x:3,z:4},alpha:.4,beta:1.1,radius:48}});
@@ -51,12 +51,12 @@ test('renderer initialization exposes real selectable bootstrap layers before an
  try{
   const before=JSON.stringify(s);await Promise.race([renderer.initialize(s),new Promise((_,reject)=>timer=setTimeout(()=>reject(Error('initialization waited for GLB details')),2500))]);clearTimeout(timer);
   assert.equal(renderer.layersReady,true);assert.equal(stopCalls,1);assert.ok(renderer.buildings.meshes.some(m=>m.getTotalVertices()>0));assert.ok(renderer.landscape.meshes.some(m=>m.name==='alluvial-valley'));assert.ok(renderer.actors.rootFor({citizenId:4007}));assert.equal(JSON.stringify(s),before);assert.equal(renderer.camera.radius,48);
-  await new Promise(resolve=>setTimeout(resolve,0));assert.ok(loads>0,'detail work starts in the background after bootstrap readiness');assert.equal(renderer.layersReady,true);assert.equal(JSON.stringify(s),before);assert.equal(renderer.camera.radius,48);
+  await new Promise(resolve=>setTimeout(resolve,0));assert.equal(renderer.assetProgress.snapshot().loaded,0);assert.ok(renderer.assetProgress.snapshot().active.length);assert.ok(loads>0,'detail work starts in the background after bootstrap readiness');assert.equal(renderer.layersReady,true);assert.equal(JSON.stringify(s),before);assert.equal(renderer.camera.radius,48);
  }finally{clearTimeout(timer);renderer.dispose();B.SceneLoader.LoadAssetContainerAsync=originalLoad;if(originalDocument===undefined)delete globalThis.document;else globalThis.document=originalDocument;}
 });
 test('an invalid detailed rig cannot replace or destroy the working bootstrap layer',async t=>{
  const engine=new B.NullEngine(),scene=new B.Scene(engine),originalLoad=B.SceneLoader.LoadAssetContainerAsync,originalDocument=globalThis.document,s=fixture();s.buildings=s.buildings.filter(b=>b.type!=='field');
- globalThis.document={createElement:()=>({dataset:{},setAttribute(){},remove(){}})};t.mock.method(console,'warn',()=>{});const releasedSources=[],requiredSources=['source-walk-male.glb','source-walk-female.glb','source-walk-child.glb','source-walk-adolescent.glb','sheep.glb'];
+ globalThis.document={documentElement:{lang:'ru'},createElement:()=>({dataset:{},style:{setProperty(){}},append(){},setAttribute(){},remove(){}})};t.mock.method(console,'warn',()=>{});const releasedSources=[],requiredSources=['source-walk-male.glb','source-walk-female.glb','source-walk-child.glb','source-walk-adolescent.glb','sheep.glb'];
  B.SceneLoader.LoadAssetContainerAsync=(_path,file)=>{
   const name=file.split('?')[0];if(!requiredSources.includes(name))return new Promise(()=>{});
   return Promise.resolve({animationGroups:[{name:'Walk_Loop'},{name:'Idle_Loop'}],skeletons:[{bones:Array.from({length:41})}],instantiateModelsToScene(){throw Error('rig geometry unavailable');},dispose(){releasedSources.push(name);}});

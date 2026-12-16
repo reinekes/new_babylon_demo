@@ -150,7 +150,9 @@ export async function loadValleyPlantSources(B,scene,files,meshes,containers,kin
 
 export async function createValleyVegetation(B,scene,{tier='balanced',assets=VALLEY_PLANT_ASSETS}={}){
  const meshes=[],containers=[],sources={},distant=createMarshDistanceCover(B,scene);let currentTier=tier,signature='',disposed=false,plan=null;const batches=[];
- for(const kind of ['grass','greenGrass','reed'])sources[kind]=await loadValleyPlantSources(B,scene,assets[kind]||[],meshes,containers,kind);
+ await Promise.all(['grass','greenGrass','reed'].map(async kind=>{
+  sources[kind]=await loadValleyPlantSources(B,scene,assets[kind]||[],meshes,containers,kind);
+ }));
  function clear(){for(const m of distant.meshes){const i=meshes.indexOf(m);if(i>=0)meshes.splice(i,1);}distant.clear();for(const m of batches){m.dispose();const i=meshes.indexOf(m);if(i>=0)meshes.splice(i,1);}batches.length=0;}
  return {meshes,sources,get plan(){return plan;},setQuality(next){if(VEGETATION_BUDGETS[next]&&next!==currentTier){currentTier=next;signature='';}},update(s,roads,key){if(disposed)return false;if(signature===`${key}|${currentTier}`){distant.update();return false;}signature=`${key}|${currentTier}`;clear();plan=valleyVegetationPlan(s,roads,currentTier);
   for(const kind of ['grass','greenGrass','reed']){

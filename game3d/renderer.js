@@ -1,3 +1,4 @@
+import {createLoadingPanel} from './loading-panel.js';
 import {cityFuneral} from '../ceremony-time.js';
 import {livingValley,valleyAir} from './living-valley.js';
 import {createRenderableMeshCandidates} from './renderable-mesh-candidates.js';
@@ -95,21 +96,40 @@ export class GameRenderer3D{
  }
  async initialize(state){
   if(!state)throw Error('Нет состояния города для карты');
+  this.assetProgress=createLoadingPanel(this);this.detailNote=this.assetProgress.panel;
   const {createGameBuildings}=await import('./buildings.js');
   this.state=state;this.buildings=await createGameBuildings(this.B,this.scene,this.materials,{deferAssets:true});
   const floorHeight=(x,y,land)=>this.buildings.floorHeight(x,y,this.landscape?.mineralHeightAt(x,y,land)??land);
   this.actors=createBootstrapActors(this.B,this.scene,floorHeight);this.landscape=createBootstrapLandscape(this.B,this.scene,state,this.materials);this.relicScene=createRelicScene(this.B,this.scene);this.relicScene.update(state);this.sacredEffects=createSacredEffects(this.B,this.scene);this.sacredEffects.update(state,0,{paused:true});
   this.buildings.sync(state);this.actors.update(state);this.layersReady=true;this.engine.stopRenderLoop();this.resize();if(cityCameraTarget(state))this.home();
-  this.detailNote=document.createElement('output');this.detailNote.className='game3d-detail-status';this.detailNote.setAttribute('role','status');this.detailNote.textContent=document.documentElement?.lang==='en'?'City ready · loading details':'Город открыт · подробности загружаются';this.canvas.parentNode.append(this.detailNote);
-  this.detailQueue=createBackgroundQueue(2,{onError:error=>{console.warn('Optional 3D detail unavailable:',error);if(!this.disposed)this.detailNote.textContent=document.documentElement?.lang==='en'?'City ready · some details simplified':'Город открыт · часть деталей в лёгком виде';}});
-  const replace=(name,value)=>{if(this.disposed){value.dispose();return;}const previous=this[name];try{name==='actors'?value.update(this.state,0,{paused:true,speed:1}):value.update(this.state,this.state.simTime);value.setQuality?.(this.quality);}catch(error){value.dispose();throw error;}this[name]=value;previous.dispose();};
+  this.detailQueue=createBackgroundQueue(2,{onError:error=>{
+   console.warn('Optional 3D detail unavailable:',error);
+   if(!this.disposed)this.assetProgress.failed();
+  }});
+  const layerStart={};
+  const replace=(name,value)=>{
+   if(this.disposed){value.dispose();return;}
+   const previous=this[name],start=performance.now();
+   try{
+    // Use the real projection on the first update too. Without it every
+    // resident gets a full articulated rig, including those outside the view.
+    if(name==='actors')value.update(this.state,0,{paused:true,speed:1,camera:this.camera,
+     viewportHeight:this.engine.getRenderHeight(),focusId:this.focusCitizenId??this.inspected?.citizenId});
+    else value.update(this.state,this.state.simTime);
+    value.setQuality?.(this.quality);
+   }catch(error){value.dispose();throw error;}
+   this[name]=value;previous.dispose();
+   this.assetProgress.applied(name,performance.now()-layerStart[name],performance.now()-start);
+  };
   if(state.buildings.some(b=>b.type==='field'))this.detailQueue.add(()=>this.buildings.loadDetails(),()=>{});
-  this.detailQueue.add(async()=>{const {createGameActors}=await import('./actors.js');return createGameActors(this.B,this.scene,this.materials,{deferFauna:true,warmHiddenResidents:true,homeCatalogue:(b,s)=>this.buildings.homeCatalogue(b,s),homePlatform:b=>this.buildings.homePlatform(b),floorHeight});},value=>replace('actors',value));
-  this.detailQueue.add(async()=>{const {createGameLandscape}=await import('./landscape.js');return createGameLandscape(this.B,this.scene,this.state,this.materials,{tier:this.quality,deferOptional:true});},value=>replace('landscape',value));
+  this.detailQueue.add(async()=>{layerStart.actors=performance.now();const {createGameActors}=await import('./actors.js');return createGameActors(this.B,this.scene,this.materials,{deferFauna:true,warmHiddenResidents:true,homeCatalogue:(b,s)=>this.buildings.homeCatalogue(b,s),homePlatform:b=>this.buildings.homePlatform(b),floorHeight});},value=>replace('actors',value));
+  this.detailQueue.add(async()=>{layerStart.landscape=performance.now();const {createGameLandscape}=await import('./landscape.js');return createGameLandscape(this.B,this.scene,this.state,this.materials,{tier:this.quality,deferOptional:true});},value=>replace('landscape',value));
   // A miracle and its vegetation are loaded on first invocation, not before playing.
   this.miracleGarden=createLazyFeature(()=>createMiracleGarden(this.B,this.scene,{groundHeight:(x,y)=>visualSurfaceElevation(x,y,this.state),canPlant:(x,y)=>x>0&&y>0&&x<worldWidth(this.state)-1&&y<worldHeight(this.state)-1&&vegetationBankDistance(x,y,this.state)>.08&&sceneryClear(this.state,{x,y},.16)}),{required:(_dt,options)=>!!options?.celebration,onError:error=>console.warn('Miracle plants unavailable',error)});
-  this.detailsReady=this.detailQueue.idle().then(()=>this.actors.faunaReady).then(()=>{if(!this.disposed){this.detailNote.textContent=this.detailQueue.errors.length?'Часть деталей недоступна · игра продолжается':'Подробный город готов';this.detailNote.dataset.complete='true';setTimeout(()=>{if(!this.disposed)this.detailNote.hidden=true;},4000);}});
-  setTimeout(()=>{if(this.disposed)return;this.materials.loadPhotos().then(()=>{if(!this.disposed)this.buildings.refreshMaterials?.();});const hdr=new this.B.HDRCubeTexture('assets/art-courtyard/textures/kiara_1_dawn_1k.hdr',this.scene,128,false,true,false,true);hdr.onLoadObservable.addOnce(()=>{if(!this.disposed)this.scene.environmentTexture=hdr;});},250);
+  this.detailsReady=this.detailQueue.idle().then(()=>Promise.all([
+   this.actors.faunaReady,this.actors.residentDetailsReady?.(),this.buildings.sacredReady?.()
+  ])).then(()=>{if(!this.disposed)this.assetProgress.finishLayers();});
+  setTimeout(()=>{if(this.disposed)return;this.materials.loadPhotos().then(()=>{if(!this.disposed)this.buildings.refreshMaterials?.();}).catch(error=>{console.warn(error);this.assetProgress.failed();}).finally(()=>{if(!this.disposed)this.assetProgress.finishPhotos();});const hdr=new this.B.HDRCubeTexture('assets/art-courtyard/textures/kiara_1_dawn_1k.hdr',this.scene,128,false,true,false,true);hdr.onLoadObservable.addOnce(()=>{if(!this.disposed)this.scene.environmentTexture=hdr;});},250);
  }
  createControls(){
   const tr=(ru,en)=>document.documentElement?.lang==='en'?en:ru;
@@ -359,5 +379,5 @@ export class GameRenderer3D{
    this.rememberOrbit();this.recordFrame(now,start,state,paused);
   });
  }
- dispose(){this.valleyLife?.dispose();this.landGift?.dispose();this.disposed=true;this.detailQueue?.dispose();this.detailNote?.remove();this.unbindMap?.();this.observer?.disconnect();for(const [name,fn]of this.inputHandlers||[])this.canvas.removeEventListener(name,fn);this.controls?.remove();this.metrics?.remove();this.reachNote?.remove();this.reach?.dispose();this.buildings?.dispose();this.actors?.dispose();this.landscape?.dispose();this.miracleGarden?.dispose();this.relicScene?.dispose();this.sacredEffects?.dispose();this.houseLights?.dispose();this.skyHorizon?.dispose();this.scene?.dispose();this.engine?.dispose();}
+ dispose(){this.valleyLife?.dispose();this.landGift?.dispose();this.disposed=true;this.detailQueue?.dispose();this.assetProgress?.dispose();this.unbindMap?.();this.observer?.disconnect();for(const [name,fn]of this.inputHandlers||[])this.canvas.removeEventListener(name,fn);this.controls?.remove();this.metrics?.remove();this.reachNote?.remove();this.reach?.dispose();this.buildings?.dispose();this.actors?.dispose();this.landscape?.dispose();this.miracleGarden?.dispose();this.relicScene?.dispose();this.sacredEffects?.dispose();this.houseLights?.dispose();this.skyHorizon?.dispose();this.scene?.dispose();this.engine?.dispose();}
 }
