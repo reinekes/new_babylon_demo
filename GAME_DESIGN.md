@@ -4494,3 +4494,4 @@
 - 2026-12-16 · Checked seasonal dispatch · 125 targeted and 7 migration tests passed, school save unchanged except orders.
 - 2026-12-16 · Checked desktop and phone layouts in WebGL · 38 districts covered 178 homes and 1,006 residents.
 - 2026-12-16 · Skipped unrelated reports on the district tab · Street view at selected 4× measured 36.06 FPS and effective 3.91×, no starvation.
+- 2026-12-16 · Published wards-20261216 · All 11 GitHub Pages game files matched ecf76bef.
