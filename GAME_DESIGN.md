@@ -4536,3 +4536,4 @@
 - 2026-12-16 · Cached shore and canal geometry and reduced distant detail · Large 4× panoramas use 75% linear resolution.
 - 2026-12-16 · Verified worker and 524 tests · Paid WebGL build at 28,34 survived reload and paired rain probe advanced 6 vs 0 seconds.
 - 2026-12-16 · Timed 1,006-resident WebGL city at 4× · 33.78 FPS average and 8.3 worst five-second FPS still miss stable 30.
+- 2026-12-16 · Published dryer-20261216 · All 19 updated game files matched 0f92a8a5 on GitHub Pages.
