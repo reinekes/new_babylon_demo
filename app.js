@@ -1,3 +1,4 @@
+import {productionLineFor} from './production-map.js';
 import {createCouncil} from './ui-council.js';
 import {ordered,setCouncilPolicy,setWardOrder} from './council-policies.js';
 import {toggleSchool,lessonDuration} from './temple-school.js';
@@ -672,6 +673,7 @@ function openDistrictBuilding(key,tab,group){
   inspected={x:store.x,y:store.y};
   detail(store.type,false,store);
  }
+ if(group==='production')return;
  const panel=$('tile-detail');
  const back=document.createElement('button');
  back.type='button';
@@ -984,6 +986,14 @@ function updateDetail(){
  $('tile-detail').querySelector('.map-card-production').textContent=(previewCompleted?'После завершения: ':'')+yieldSummary(state,previewCompleted?{...b,construction:undefined}:b);
  $('building-controls').innerHTML=q?`<div id="inspector-site-live">${siteStatus(b)}</div>${priorityControl(b)}<button class="management-button danger" data-cancel="${b.x},${b.y}">${q.kind==='repair'?'Отменить ремонт':q.kind==='upgrade'?'Отменить улучшение':'Отменить строительство'}</button>`:`<p>${isResidence(b)?'':['market','harbor'].includes(b.type)?`Носильщиков у торговой площадки: ${state.citizens.filter(c=>(c.tradeMarket||c.saleMarket)===buildingKey(b)).length} / ${activeLaborKind(state)==='unload'?UNLOAD_PORTERS:2}.`:stockStores(state).some(store=>buildingKey(store)===buildingKey(b))?'':`Назначено работников: ${state.citizens.filter(c=>c.work===buildingKey(b)).length}.`}</p>${!singleLevel&&levelOf(b)<3?`<h4>Цена улучшения до ${levelOf(b)+1}</h4>${costs(cost,true,b.type!=='house')}<small>${levelOf(b)===1?'II уровень: сырцовая кладка':'III уровень: обожжённая кладка, новый сырец не нужен'}</small>`:''}<button class="upgrade-button" id="upgrade-building" ${reason?'disabled':''}>${singleLevel?'Один уровень':levelOf(b)>=3?'Максимальный уровень':`Улучшить до ${levelOf(b)+1}`}</button><small id="upgrade-reason">${esc(reason||'Материалы резервируются сразу.')}</small>`;
  if(!q||q.kind!=='new')$('building-controls').insertAdjacentHTML('afterbegin',votivePanel(b)+guardControl(b)+yardPanel(state,b,language)+staffingControl(b)+stockAccountControl(b));
+ const line=productionLineFor(b);
+ if(line!==undefined&&isOperational(b)){
+  const trail=document.createElement('button');
+  trail.className='management-button';trail.dataset.productionTrail='';
+  trail.textContent=tr('Цепочка производства ↗','Production chain ↗');
+  trail.onclick=()=>{$('tile-detail').querySelector('.detail-close').click();refreshCouncil.openProduction(line,buildingKey(b));};
+  $('building-controls').prepend(trail);
+ }
  const hire=$('building-controls').querySelector('[data-yard-hire]');
  if(hire)hire.onclick=()=>{
   const id=Number(hire.dataset.yardHire);

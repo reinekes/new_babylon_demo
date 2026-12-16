@@ -100,16 +100,42 @@ function productionReason(s,b,workers,connected,hasHomes,isDay,same){
  * (geometric distance for the overview, not a promise of actual carrier routing).
  * Shared stores are counted once; pantry, stock and in-transit are separate. */
 export function workplaceInsight(s,b){
- if(!isOperational(b)||!hasWorkplace(b.type)||b.construction)return null;
- const {components}=topology(s),key=buildingKey(b);
+ return workplaceLookup(s)(b);
+}
+
+// One topology and workforce index per visible production map refresh.
+export function workplaceLookup(s){
+ const {components}=topology(s),stores=stockStores(s);
  const same=(a,k)=>components.get(a)!==undefined&&components.get(a)===components.get(k);
- const workers=s.citizens.filter(c=>adult(c)&&c.work===key&&(b.type!=='granary'||(b.threshingYard||c.calling==='scribe')&&c.workplace===key));
- const assigned=s.citizens.filter(c=>adult(c)&&(c.workplace===key||c.work===key&&!c.workplace&&b.type!=='granary')).length;
- const connected=stockStores(s).filter(st=>same(key,buildingKey(st)));
+ const homes=new Set(),byWork=new Map(),assignments=new Map();
+ for(const c of s.citizens){
+  homes.add(c.home);
+  if(!adult(c))continue;
+  if(c.work){
+   if(!byWork.has(c.work))byWork.set(c.work,[]);
+   byWork.get(c.work).push(c);
+  }
+  const id=c.workplace||c.work;
+  if(id)assignments.set(id,(assignments.get(id)||0)+1);
+ }
+ const occupied=new Set(s.buildings.filter(b=>isResidence(b)&&isOperational(b)&&homes.has(buildingKey(b))).map(b=>components.get(buildingKey(b))));
  const hour=((8+amount(s.simTime)*24/DAY_SECONDS)%24+24)%24;
- const homes=new Set(s.citizens.map(c=>c.home));
- const hasHomes=s.buildings.some(h=>isResidence(h)&&isOperational(h)&&homes.has(buildingKey(h))&&same(key,buildingKey(h)));
- return {why:productionReason(s,b,workers,connected,hasHomes,hour>=6&&hour<19,same),working:workers.filter(c=>c.phase==='working').length,assigned};
+ return b=>{
+  if(!isOperational(b)||!hasWorkplace(b.type)||b.construction)return null;
+  const key=buildingKey(b),crew=byWork.get(key)||[];
+  const workers=b.type==='granary'?crew.filter(c=>(b.threshingYard||c.calling==='scribe')&&c.workplace===key):crew;
+  const assigned=b.type==='granary'?s.citizens.filter(c=>adult(c)&&c.workplace===key).length:assignments.get(key)||0;
+  const connected=stores.filter(st=>same(key,buildingKey(st)));
+  const hasHomes=components.has(key)&&occupied.has(components.get(key));
+  return {why:productionReason(s,b,workers,connected,hasHomes,hour>=6&&hour<19,same),working:workers.filter(c=>c.phase==='working').length,assigned};
+ };
+}
+
+// Physical stock only. Orders and loads on the road are shown separately.
+export function connectedStock(s,b,resource){
+ const {components}=topology(s),component=components.get(buildingKey(b));
+ if(component===undefined)return 0;
+ return stockStores(s).reduce((n,st)=>n+(components.get(buildingKey(st))===component?amount(st.stock?.[resource]):0),0);
 }
 
 function closestStore(h,stores,components){

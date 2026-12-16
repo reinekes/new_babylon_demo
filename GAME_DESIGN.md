@@ -4507,3 +4507,8 @@
 - 2026-12-16 · Verified 119 tests and all 86 fields in desktop and mobile WebGL layouts · Read-only reports preserved the school save.
 - 2026-12-16 · Measured 1,006 residents with Grain Trail open · 35.39 FPS at effective 3.96× for 67.41 seconds, reload passed.
 - 2026-12-16 · Published grain-map-20261216 · All five updated game files matched 670abf0f on GitHub Pages.
+- 2026-12-16 · Reviewed [Umma sheep accounts](https://resources.metmuseum.org/resources/metpublications/pdf/Cuneiform_Texts_in_The_Metropolitan_Museum_of_Art_Volume_I_Tablets_Cones_and_Bricks_of_the_Third_.pdf#page=99) · Recipes and map diagnostics are game abstractions.
+- 2026-12-16 · Added six production maps · Twenty stages show active sites, alerts, connected supplies and loaded routes.
+- 2026-12-16 · Checked the school city · Five depleted clay pits, two waiting potters and 80 blunt sickles at load.
+- 2026-12-16 · Moved narrow camera focus above the panel · Rechecked all 20 stages in WebGL, 176 targeted tests passed.
+- 2026-12-16 · Measured the open production map with 1,006 residents · 33.98 FPS at effective 3.94× over 67.71 seconds, reload passed.

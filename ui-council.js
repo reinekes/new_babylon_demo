@@ -1,3 +1,4 @@
+import {createProductionMap} from './production-map.js';
 import {createGrainMap,chainFields} from './grain-chain.js';
 import {createAtlas} from './supply-atlas.js';
 import {wardReport,wardTablet} from './council-wards.js';
@@ -12,11 +13,12 @@ const seal='<svg class="council-seal" viewBox="0 0 64 64" fill="none" stroke="cu
 const icons=['granary','rain','field','pottery','depot','house'];
 
 export function createCouncil(world,tr,state,command,inspect,overview,renderer){
+ const production=renderer&&createProductionMap(world,renderer,tr);
  const grain=renderer&&createGrainMap(world,renderer,tr);
  const atlas=renderer&&createAtlas(world,renderer);
  let layer='all',trips=true,home,previousView;
  function leaveAtlas(){
-  atlas?.hide();grain?.hide();
+  atlas?.hide();grain?.hide();production?.hide();
   if(previousView&&owner===state()){
    renderer.restoreView(previousView);
    renderer.mapOverview=previousView.overview;
@@ -36,11 +38,12 @@ export function createCouncil(world,tr,state,command,inspect,overview,renderer){
  const key=b=>b&&buildingKey(b);
  function render(food){
   const s=state();
-  if(tab!==4)food??=foodWarnings(s);
+  if(tab<4)food??=foodWarnings(s);
   last=performance.now();
   if(owner!==s){owner=s;chosen=null;base=null;selected=-1;watch=null;}
   const t=tr;
   const active=policies.filter(k=>ordered(s,k)).length;
+  if(tab===5)production.refresh(s);
   if(tab===4){grain.update(s);if(!chainFields(s).length){leaveAtlas();tab=2;food??=foodWarnings(s);}}
   if(tab===2||tab===3){
    groups=wardReport(s,food.houses);
@@ -49,12 +52,12 @@ export function createCouncil(world,tr,state,command,inspect,overview,renderer){
    if(!chosen&&tab===3){leaveAtlas();tab=2;}
   }
   const mapping=tab===3&&chosen;
-  panel.classList.toggle('atlas-mode',!!mapping||tab===4);
+  panel.classList.toggle('atlas-mode',!!mapping||tab>=4);
   if(mapping)atlas.refresh(s,groups,food.houses,chosen,layer,trips,home);
   else atlas?.hide();
-  const html=tab===4?grain.controls():mapping?mapControls(t,food.houses):`<header>${seal}<div><small>${t('Год','Year')} ${s.year} · ${t(['Весна','Лето','Осень','Зима'],['Spring','Summer','Autumn','Winter'])[s.season]} · ${s.population} ${t('жителей','residents')}</small><h2>${t('Городской совет','City Council')}</h2></div><button data-order="close" aria-label="${t('Закрыть','Close')}">×</button></header>
+  const html=tab===5?production.controls(s):tab===4?grain.controls():mapping?mapControls(t,food.houses):`<header>${seal}<div><small>${t('Год','Year')} ${s.year} · ${t(['Весна','Лето','Осень','Зима'],['Spring','Summer','Autumn','Winter'])[s.season]} · ${s.population} ${t('жителей','residents')}</small><h2>${t('Городской совет','City Council')}</h2></div><button data-order="close" aria-label="${t('Закрыть','Close')}">×</button></header>
    <nav>${button('report',t('Положение дел','City report'),!tab?'current':'')}${button('policies',t('Распоряжения','Orders')+(active?' · '+active:''),tab===1?'current':'')}${button('wards',t('Районы','Districts'),tab===2?'current':'')}</nav>
-   <div class="cc-body">${tab===2?'<div class="chain-links">'+(atlas&&chosen?button('atlas',t('Снабжение ↗','Supply map ↗'),'atlas-open'):'')+(grain&&chainFields(s).length?button('chain',t('Путь зерна ↗','Grain trail ↗'),'atlas-open'):'')+'</div>'+wardTablet(s,groups,chosen,t,button,sort):cityContent(s,food)}</div>`;
+   <div class="cc-body">${tab===2?'<div class="chain-links">'+(atlas&&chosen?button('atlas',t('Снабжение ↗','Supply map ↗'),'atlas-open'):'')+(grain&&chainFields(s).length?button('chain',t('Путь зерна ↗','Grain trail ↗'),'atlas-open'):'')+(production?button('production',t('Цепочки ↗','Chains ↗'),'atlas-open'):'')+'</div>'+wardTablet(s,groups,chosen,t,button,sort):cityContent(s,food)}</div>`;
   if(html!==panel.source){
    const focusId=panel.contains(document.activeElement)&&document.activeElement.dataset.order;
    const top=panel.querySelector('.cc-body')?.scrollTop||0;
@@ -124,6 +127,12 @@ export function createCouncil(world,tr,state,command,inspect,overview,renderer){
   panel.hidden=false;launcher.setAttribute('aria-expanded','true');tab=0;render();
   panel.querySelector('[data-order=close]').focus({preventScroll:true});
  };
+ function openProduction(line=0,key){
+  if(renderer.captureView)previousView={...renderer.captureView(),overview:renderer.mapOverview};
+  panel.hidden=false;launcher.setAttribute('aria-expanded','true');
+  tab=5;production.start(state(),line,key);render();
+  panel.querySelector('[data-order=wards]').focus({preventScroll:true});
+ }
  function openChain(key){
   if(!chainFields(state()).length)return;
   if(renderer.captureView)previousView={...renderer.captureView(),overview:renderer.mapOverview};
@@ -134,6 +143,11 @@ export function createCouncil(world,tr,state,command,inspect,overview,renderer){
  panel.onclick=e=>{
   const id=e.target.closest('button')?.dataset.order;
   if(!id)return;
+  if(id==='production'){openProduction();return;}
+  if(id==='prod-inspect'){
+   const k=production.key();close();inspect(k,null,'production');return;
+  }
+  if(id.startsWith('prod-'))production.action(state(),id.slice(5));
   if(id==='chain'){openChain();return;}
   if(id.startsWith('grain-'))grain.action(state(),id.slice(6));
   if(id==='wards'){leaveAtlas();tab=2;home=null;}
@@ -188,9 +202,11 @@ export function createCouncil(world,tr,state,command,inspect,overview,renderer){
   if(owner!==state()||!launcher.getClientRects().length||document.querySelector('dialog[open]')){close();return;}
   if(performance.now()-last>(tab===4?850:2200)&&!panel.matches(':active'))render(food);
  };
+ refresh.openProduction=openProduction;
  refresh.openChain=openChain;
- refresh.paint=s=>{if(tab===4&&!panel.hidden)grain.paint(s);if(tab===3&&!panel.hidden)atlas.paint(s);};
+ refresh.paint=s=>{if(tab===5&&!panel.hidden)production.paint(s);if(tab===4&&!panel.hidden)grain.paint(s);if(tab===3&&!panel.hidden)atlas.paint(s);};
  refresh.pick=tile=>{
+  if(tab===5&&!panel.hidden){production.pick(tile.x+','+tile.y);render();return true;}
   if(tab===4&&!panel.hidden){grain.pick(state(),tile);render();return true;}
   if(tab!==3||panel.hidden)return false;
   const cell=atlas.pick(tile.x,tile.y);

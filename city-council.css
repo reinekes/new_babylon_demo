@@ -124,3 +124,25 @@
 #city-council .grain-step button:nth-child(2){flex:1}
 #city-council .grain-step button:not(:nth-child(2)){width:38px;font-size:22px;padding:0}
 #city-council .grain-card small{display:block;line-height:1.45}
+#production-map{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#production-map[hidden]{display:none}
+#city-council .chain-links [data-order=production]{background:#193a55}
+#city-council.atlas-mode:has(.prod-card){width:min(392px,calc(100% - 24px))}
+#city-council .prod-lines,#city-council .prod-steps{display:grid;gap:4px;margin-top:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#city-council .prod-steps{grid-template-columns:repeat(auto-fit,minmax(65px,1fr))}
+#city-council .prod-lines button,#city-council .prod-steps button{font-size:12px;padding:7px 2px}
+#city-council .prod-lines [aria-pressed=true]{background:#ffde9e;color:#382013}
+#city-council .prod-steps [aria-pressed=true]{border-color:#99edd8;background:#1f625f}
+#city-council .prod-steps b{display:block;color:#a8f3d9;font-size:15px}
+#city-council .prod-steps em,#city-council .prod-note.issue{font-style:normal;color:#ffca91}
+#city-council .prod-note{font-weight:600;color:#a8f3d9;font-size:13px}
+#city-council .prod-card small{display:block;line-height:1.35;margin-top:3px}
+#city-council .prod-card [data-order=prod-inspect]{background:#ffde9e;color:#382013}
+@media(max-width:600px){
+ #city-council .prod-lines button,#city-council .prod-steps button{padding:5px 1px}
+ #city-council .chain-links button{font-size:12px;padding:8px 2px}
+}
+#city-council .prod-lines button{display:flex;align-items:center;justify-content:center;gap:4px}
+#city-council .prod-lines .resource-svg{width:16px;height:16px;flex-shrink:0}
+#city-council .prod-steps em{font-size:12px;padding:1px 5px;background:#763716;border-radius:8px;color:#ffebc1}
+@media(max-width:385px){#city-council .prod-lines button{font-size:11px;gap:2px}}
