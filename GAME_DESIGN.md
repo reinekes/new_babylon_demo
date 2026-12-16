@@ -4529,3 +4529,5 @@
 - 2026-12-16 · Reviewed the [Tell al-Ubaid jar](https://www.metmuseum.org/art/collection/search/324073) · Period pottery is attested, forecasts are player aids.
 - 2026-12-16 · Added rolling clay forecasts and pottery load diagnostics · Actual production history and live artisan stages, no save changes.
 - 2026-12-16 · Passed 269 tests and checked 11 yards in WebGL 2 at 4× · Nine rain pauses and two input shortages, reload passed.
+- 2026-12-16 · Published pit-days-20261216 · All four game files matched 99a1c381 on GitHub Pages.
+- 2026-12-16 · Compared WebGL 2 at 4× · 9.29 FPS in long trial, paired 160-second trials measured 16.00 before and 18.33 after.
