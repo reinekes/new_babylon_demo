@@ -6,12 +6,85 @@ import {manualGatheringView} from './manual-gathering.js';
 import {resourceIcon} from './resource-icons.js';
 import {BUILDINGS,buildingKey,isOperational,isResidence} from './definitions.js';
 import {workplaceLookup,connectedStock} from './city-diagnostics.js';
-import {inputNeeds} from './building-inventory.js';
+import {inputNeeds,productionOutputFits} from './building-inventory.js';
 import {toolResource,workTool} from './axe-kit.js';
 import {dryFishAmount} from './fish-drying.js';
 import {craftLoad} from './textiles.js';
 import {resourceLabel} from './resource-display.js';
 import {buildingLabel,englishResources} from './ui-game-terms.js';
+
+import {productionHistory} from './building-production-history.js';
+import {MONTH_SECONDS} from './calendar.js';
+import {artisanSummary} from './artisan.js';
+import {weatherAt} from './environment.js';
+
+// Use actual pit output across two previous seasons and the current one.
+// Only existing deposits count. A transfer or a pottery delivery is not extraction.
+export function clayForecast(s,pits=s.buildings){
+ let stock=0,rate=0,unknown=false;
+ const seen=new Set();
+ for(const b of pits){
+  if(b.type!=='clay'||b.construction?.kind==='new')continue;
+  const before=stock;
+  for(const d of availableExtractionSources(s,b)){
+   const key=buildingKey(d);
+   if(seen.has(key))continue;
+   seen.add(key);
+   stock+=extractionStock(s,d,'clay').stock;
+  }
+  if(stock===before)continue;
+  const history=productionHistory(s,b).filter(r=>r.known);
+  const start=b.productionAnnual?.started,first=history[0];
+  const offset=start&&start.year===first?.year&&start.season===first.season?start.elapsed:0;
+  const days=((history.length-1)*3+((s.seasonElapsed||0)-offset)/MONTH_SECONDS)*(s.calendarDaysPerMonth||30);
+  if(!history.length||days<1){unknown=true;continue;}
+  rate+=history.reduce((n,r)=>n+(r.resources.clay||0),0)/days;
+ }
+ if(unknown||!Number.isFinite(stock))return {stock,rate:null,days:null};
+ return {stock,rate,days:stock===0?0:rate>0?stock/rate:null};
+}
+
+export function clayDays(days,t){
+ return (days<.1?'<0.1':'≈ '+fmt(days))+t(' дн.',' d');
+}
+
+function potteryStatus(s,b,info,t){
+ const v=artisanSummary(b);
+ if(!v)return null;
+ const names={forming:t('Формовка','Shaping'),drying:t('Сушка','Drying'),firing:t('Обжиг','Firing'),cooling:t('Остывание','Cooling'),ready:t('Ждёт вывоза','Awaiting pickup')};
+ const rain=v.stage==='drying'&&weatherAt(s).type==='rain';
+ const full=['idle','forming'].includes(v.stage)&&!productionOutputFits(s,b);
+ const active=['cooling','firing'].includes(v.stage)||v.stage==='drying'&&!rain||v.stage==='forming'&&info.working>0&&!full;
+ const needs=missing(b);
+ const issue=rain?'rain':v.stage==='ready'||full?'storage':active?null:info.why.code;
+ const reason=rain?t('Пауза из-за дождя','Paused by rain'):full?t('Нужен вывоз','Pickup needed'):
+  v.stage==='idle'&&needs.length?needs.map(([r,n])=>resources(r,t)+' × '+fmt(n)).join(' · '):
+  t(info.why.label,english[info.why.code]||'Inspect building');
+ const progress=v.duration?' · '+Math.floor(100*v.elapsed/v.duration)+'%':'';
+ const stage=names[v.stage]||t('Ожидание','Waiting');
+ const text=stage+progress+(active||v.stage==='ready'?'':' · '+reason);
+ return {text,active,issue,urgent:blockers.has(issue),stage:v.stage,working:info.working,assigned:info.assigned};
+}
+
+function productionLoad(s,group,row,t){
+ if(group.k==='clay'&&row&&!row.b.construction&&s.calendarDaysPerMonth===1){
+  const f=clayForecast(s,[row.b]);
+  if(!f.stock)return '';
+  const label=f.rate===null?t('Собираем данные о добыче','Collecting output data'):!f.rate?t('Нет недавней добычи','No recent extraction'):
+   t('До истощения ','Until depleted ')+clayDays(f.days,t)+' · '+(f.rate<.1?'<0.1':fmt(f.rate))+t(' в день',' per day');
+  return `<div class="prod-load">${label}</div>`;
+ }
+ if(group.k!=='pottery'||!row?.stage)return '';
+ const counts=new Map();
+ for(const r of group.rows)if(!r.active){
+  const label=({rain:t('Дождь','Rain'),storage:t('Вывоз','Pickup'),input:t('Сырьё','Inputs'),water:t('Вода','Water'),worker:t('Работники','Staff'),delivery:t('В пути','Travel'),path:t('Дорога','Road')})[r.issue]||t('Прочее','Other');
+  counts.set(label,(counts.get(label)||0)+1);
+ }
+ const reasons=[...counts].map(([label,n])=>label+' '+n).join(' · ');
+ const busy=group.rows.filter(r=>r.active).length,total=group.rows.length;
+ return `<div class="prod-load">${t('В работе','Active')} <b>${busy}/${total}</b> · ${t('Пауза','Paused')} ${total-busy}
+ <meter min="0" max="${total}" value="${busy}" aria-label="${t('Дворы в работе','Active yards')}"></meter></div>${reasons?`<small>${reasons}</small>`:""}`;
+}
 
 const lines=[
  ['Керамика','Pottery',['clay','pottery','sickles'],['clay','reed','water','pottery']],
@@ -75,6 +148,10 @@ function status(s,b,k,lookup,t){
  if(k==='market')return row(t('Медь к выдаче · ','Copper awaiting pickup · ')+fmt((s.trade?.deliveries||[]).filter(q=>q.market===buildingKey(b)&&q.resource==='copper').reduce((n,q)=>n+q.remaining,0)));
  const info=lookup(b),why=info?.why;
  if(!why)return row(t('Проверь карточку здания','Inspect building'));
+ if(k==='pottery'){
+  const detail=potteryStatus(s,b,info,t);
+  if(detail)return {...row(detail.text),...detail};
+ }
  const needs=['input','water'].includes(why.code)?missing(b):[];
  const note=needs.length?needs.map(([r,n])=>resources(r,t)+' × '+fmt(n)).join(' · '):'';
  return {...row(t(why.label,english[why.code]||'Inspect building')+(note?' · '+note:'')+' · '+t('на месте ','working ')+info.working,blockers.has(why.code)),issue:why.code};
@@ -222,10 +299,11 @@ export function createProductionMap(world,renderer,t){
   <div class="prod-lines">${lines.map(([ru,en],i)=>btn('line-'+i,resourceIcon(icons[i],{decorative:true})+t(ru,en),line===i)).join('')}</div>
   <div class="prod-steps">${report.map((g,i)=>btn('step-'+i,t(...labels[g.k])+'<b>'+g.rows.length+(g.alerts?' <em>! '+g.alerts+'</em>':'')+'</b>',stage===i,'title="'+t('Всего · ','Total · ')+g.rows.length+t(' · требуют внимания · ',' · need attention · ')+g.alerts+'"')).join('')}</div>
   ${risk&&!risk.reserve?`<div class="prod-note issue">${t('Свободных залежей нет. Проверь торговлю.','No spare deposits. Check trade.')}</div>`:risk?`<div class="prod-note issue">${t('В карьерах','In pits')} · ${fmt(risk.remaining)} &nbsp; ${t('Запас на карьер','Pit reserve')} · ${fmt(Math.min(risk.reserve,s.resources.clay))}/${risk.reserve}</div><small>${t('Излишки идут гончарам для ремонта серпов.','Surplus goes to potters for sickle repairs.')}</small>`:''}
+  ${!preview?productionLoad(s,group,row,t):''}
   ${preview||`
   ${row?`<div class="grain-step">${btn('prev','‹',false,'aria-label="'+t('Назад','Previous')+'"')}${btn('focus',name(row)+' '+row.key+' · '+(rows.indexOf(row)+1)+'/'+rows.length)}${btn('next','›',false,'aria-label="'+t('Далее','Next')+'"')}</div>
   <div class="prod-note ${row.urgent?'issue':''}">${row.text}</div>`:''}
-  <small>${notice}</small>${deliveries?'<small>'+deliveries+'</small>':''}<div class="atlas-options">${search}${group.alerts?btn('alert',t('! Проверить · ','! Check · ')+group.alerts):''}${row?btn('inspect',t('Открыть ↗','Inspect ↗')):''}</div>
+  <small>${row?.stage?t('На месте ','Working ')+row.working+t(' · назначено ',' · assigned ')+row.assigned+' · '+t('к вывозу ','for pickup ')+fmt((row.b.workshopStock?.output?.pottery||0)+row.b.artisan.ready):notice}</small>${deliveries?'<small>'+deliveries+'</small>':''}<div class="atlas-options">${search}${group.alerts?btn('alert',t('! Проверить · ','! Check · ')+group.alerts):''}${row?btn('inspect',t('Открыть ↗','Inspect ↗')):''}</div>
   `}
   <small>${t('Золотые линии · рейсы с грузом','Gold lines · loaded trips')} · ${cargo.length}</small></div>`;
  }
@@ -256,11 +334,11 @@ export function createProductionMap(world,renderer,t){
   ctx.textAlign='center';ctx.font='bold 13px system-ui';
   for(let i=0;i<report.length;i++)for(const r of report[i].rows){
    const p=project(r.b);if(!p)continue;
-   const active=i===stage;
+   const active=i===stage,paused=r.active===false&&!r.urgent;
    ctx.beginPath();ctx.arc(p.x,p.y,active?10:4,0,Math.PI*2);
-   ctx.fillStyle=active?r.urgent?'#bd4227':'#136d65':'#c3d8df';ctx.fill();
-   ctx.strokeStyle=active?r.urgent?'#ffcd96':'#84efc9':'#153448';ctx.lineWidth=2;ctx.stroke();
-   if(active){ctx.fillStyle='#fff4dd';ctx.fillText(r.urgent?'!':'·',p.x,p.y+4);}
+   ctx.fillStyle=active?r.urgent?'#bd4227':paused?'#245880':'#136d65':'#c3d8df';ctx.fill();
+   ctx.strokeStyle=active?r.urgent?'#ffcd96':paused?'#a1dfff':'#84efc9':'#153448';ctx.lineWidth=2;ctx.stroke();
+   if(active){ctx.fillStyle='#fff4dd';ctx.fillText(r.urgent?'!':paused?'Ⅱ':'·',p.x,p.y+4);}
   }
   if(prospect){
    const p=project(prospect);if(!p)return;

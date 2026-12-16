@@ -152,3 +152,7 @@
  .uruk-ui .city-pulse:has([data-pulse=clay]:not([hidden])){flex-wrap:wrap;max-width:calc(100% - 18px)}
  .uruk-ui .city-pulse:has([data-pulse=clay]:not([hidden])) button{padding:5px 6px}
 }
+#city-council .prod-load{display:flex;align-items:center;gap:6px;margin:6px 0;padding:6px 8px;background:#082732;border-radius:7px;color:#ffe0a6;font-size:13px;font-weight:600}
+#city-council .prod-load meter{margin-left:auto;width:29%;height:14px;accent-color:#6ce4b5}
+#city-council .prod-load meter::-webkit-meter-bar{background:#36515a;border:0}
+#city-council .prod-load meter::-webkit-meter-optimum-value{background:#6ce4b5}

@@ -1,8 +1,13 @@
+import {strictScenario} from '../scenario-profiles.js';
+import {availableExtractionSources} from '../extraction-stock.js';
+import {takeClay,clayRemaining} from '../clay-stock.js';
+import {weatherAt} from '../environment.js';
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createGame} from '../engine.js';
 import {initializeArtisans} from '../artisan.js';
-import {productionReport,productionTrips,productionLineFor} from '../production-map.js';
+import {clayForecast,productionReport,productionTrips,productionLineFor} from '../production-map.js';
 import {connectedStock,workplaceInsight,workplaceLookup} from '../city-diagnostics.js';
 
 function setup(type,extra={}){
@@ -66,4 +71,49 @@ test('construction highlights missing deliveries only',()=>{
  const read=()=>productionReport(s,1)[3].rows.find(r=>r.b===b);
  assert.equal(read().urgent,true);b.construction.delivered.brick=5;
  assert.equal(read().urgent,false);
+});
+
+test('pit forecast uses recorded extraction over lived calendar days, including quiet seasons',()=>{
+ const s=createGame({start:'established',mode:'mature',scenario:strictScenario()});
+ Object.assign(s,{year:2,season:0,seasonElapsed:15,calendarDaysPerMonth:1});
+ const pit=s.buildings.find(b=>b.type==='clay');
+ const [d]=availableExtractionSources(s,pit);
+ takeClay(s,d.x,d.y,clayRemaining(s,d.x,d.y)-30);
+ assert.equal(clayForecast(s).days,null);
+ pit.productionHistory=[{year:1,season:2,resources:{clay:28}}];
+ assert.deepEqual(clayForecast(s),{stock:30,rate:4,days:7.5});
+ s.resources.clay=900;
+ assert.equal(clayForecast(s).days,7.5);
+ s.season=1;
+ assert.deepEqual(clayForecast(s),{stock:30,rate:0,days:null});
+ takeClay(s,d.x,d.y,30);
+ assert.equal(clayForecast(s).days,0);
+});
+
+test('first partial day does not extrapolate a newly opened pit',()=>{
+ const s=createGame({start:'established',mode:'mature',scenario:strictScenario()});
+ Object.assign(s,{year:2,season:0,seasonElapsed:20,calendarDaysPerMonth:1});
+ const b=s.buildings.find(b=>b.type==='clay');
+ b.productionAnnual={started:{year:2,season:0,elapsed:15},rows:[]};
+ b.productionHistory=[{year:2,season:0,resources:{clay:6}}];
+ assert.equal(clayForecast(s).days,null);
+ s.seasonElapsed=30;
+ assert.equal(clayForecast(s).rate,6);
+});
+
+test('pottery distinguishes weather pauses, unattended firing, labor and pickup',()=>{
+ const {s,b}=setup('pottery');
+ const read=()=>productionReport(s,0)[1].rows[0];
+ for(let i=0;i<5000&&weatherAt(s).type!=='rain';i++)s.simTime+=10;
+ Object.assign(b.artisan,{stage:'drying',elapsed:6});
+ assert.equal(read().issue,'rain');
+ assert.equal(read().active,false);
+ assert.match(read().text,/50%/);
+ s.citizens[0].phase='home';
+ b.artisan.stage='firing';
+ assert.equal(read().active,true);
+ Object.assign(b.artisan,{stage:'forming',elapsed:1});
+ assert.equal(read().active,false);
+ Object.assign(b.artisan,{stage:'ready',elapsed:0,ready:2});
+ assert.equal(read().issue,'storage');
 });

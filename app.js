@@ -1,5 +1,5 @@
 import {clayPolicy} from './clay-policy.js';
-import {productionLineFor} from './production-map.js';
+import {clayForecast,clayDays,productionLineFor} from './production-map.js';
 import {createCouncil} from './ui-council.js';
 import {ordered,setCouncilPolicy,setWardOrder} from './council-policies.js';
 import {toggleSchool,lessonDuration} from './temple-school.js';
@@ -2056,7 +2056,8 @@ function update(){
  const clayRisk=clayPolicy(state);
  clayAlert.hidden=!clayRisk;
  if(clayRisk){
-  const label=clayRisk.remaining?tr('Осталось ','Left ')+Math.ceil(clayRisk.remaining):tr('Исчерпана','Depleted');
+  const forecast=clayForecast(state);
+  const label=clayRisk.remaining?(forecast.days!=null?clayDays(forecast.days,tr):tr('Осталось ','Left ')+Math.ceil(clayRisk.remaining)):tr('Исчерпана','Depleted');
   if(clayAlert.firstChild.lastChild.textContent!==label)clayAlert.firstChild.lastChild.textContent=label;
  }
  refreshCouncil(foodReport);
