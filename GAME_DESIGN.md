@@ -4479,3 +4479,5 @@
 - 2026-12-16 · Checked saves and simulation · 273 tests passed including interruptions, child eligibility and multiplier stacking.
 - 2026-12-16 · Measured the active school on a 1,006-resident copy · 32.17 FPS at effective 3.91× over 51.26 seconds with seven natural deaths.
 - 2026-12-16 · Verified WebGL at selected 4× · Teacher 1803 and pupil 1616 completed brickmaking after a mid-trip reload.
+- 2026-12-16 · Verified temple-school-20261216 on GitHub Pages · All twelve runtime files matched 43be079b.
+- 2026-12-16 · Documented the school release · Added lesson and graduation screenshots with the WebGL results.
