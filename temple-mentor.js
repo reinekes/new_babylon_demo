@@ -26,7 +26,7 @@ export function mentorDecision(s,id,action){
  }
  return result;
 }
-const free=c=>c.age>=16&&c.health>=65&&c.hunger<30&&!c.guardPost&&!c.clinic&&!c.site&&!c.school&&!c.waterTrip&&
+export const freeForTemple=(c,minAge=16)=>c.age>=minAge&&c.health>=65&&c.hunger<30&&!c.guardPost&&!c.clinic&&!c.site&&!c.school&&!c.waterTrip&&
  !c.floodShelter&&!c.fireShelter&&!c.pantryTrip&&!c.freightCart&&!c.districtJob&&!c.saleJob&&!c.tradeJob&&
  !c.craftSite&&!c.seedField&&!c.commonMealTarget&&!c.manualGathering&&!c.clothingTarget&&!c.memorialMove&&
  !Object.values(c.cargo||{}).some(Boolean)&&!Object.values(c.buildCargo||{}).some(Boolean);
@@ -52,7 +52,7 @@ export function advanceMentor(s,dt,ctx,busy,trip,step){
  if(!m)return;
  const p=s.citizens.find(c=>c.id===m.priest),b=ctx.buildings.get(m.temple);
  const c=m.candidate===undefined?null:s.citizens.find(c=>c.id===m.candidate);
- const available=a=>a&&free(a)&&!busy(a.id)&&!(a.diningUntil>s.simTime);
+ const available=a=>a&&freeForTemple(a)&&!busy(a.id)&&!(a.diningUntil>s.simTime);
  function release(){
   for(const a of [p,c])if(a?.phase==='templeVisit')trip(s,a,a.home,'toHome',ctx);
  }
@@ -115,7 +115,8 @@ export function advanceMentor(s,dt,ctx,busy,trip,step){
  }
  if(!together||interrupted||!available(p)||!available(c)||c.calling||m.stage==='return'||s.simTime>=m.until){
   release();
-  s.mentor={temple:m.temple,priest:m.priest,training:0,stage:'search',declined:m.declined,next:s.simTime+3};
+  delete m.candidate;delete m.profession;delete m.later;delete m.until;delete m.waitUntil;
+  m.stage='search';m.next=s.simTime+3;
   return;
  }
  const first=step(s,p,dt,ctx),second=step(s,c,dt,ctx);

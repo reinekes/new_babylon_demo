@@ -860,6 +860,11 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
     // keeps a stable place; no animation displacement enters the simulation.
     const opening=(1-Math.cos(a.time*3.5))*.5,spread=.045+.38*opening,lift=1.16+Math.sin(a.time*3.5)*.12;
     for(let solve=0;solve<4;solve++){poseArm(a,'l',vec(-spread,lift,.46));poseArm(a,'r',vec(spread,lift,.46));}
+   }else if(a.streetLife?.kind==='lesson'){
+    // The pupil repeats the master's demonstration half a cycle later.
+    const beat=reducedMotion?.5:.5+.5*Math.sin(poseClock*3+(a.streetLife.second?Math.PI:0));
+    poseArm(a,'l',vec(-.16,1.02,.35));
+    poseArm(a,'r',vec(.13+.12*beat,1.1+.32*beat,.38-.14*beat));
    }else if(a.streetLife?.kind==='stretch'){
     const reach=reducedMotion?.6:.5-.5*Math.cos(poseClock*2.7);
     for(const sign of [-1,1])poseArm(a,sign<0?'l':'r',vec(sign*(.65-.36*reach),1.25+.71*reach,.12));

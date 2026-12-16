@@ -4473,3 +4473,9 @@
 - 2026-12-16 · Measured WebGL at selected 4× · 32.00 FPS, effective 3.93×, seven natural deaths and zero hunger deaths.
 - 2026-12-16 · Verified temple-mentor-20261216 on GitHub Pages · All eight runtime files matched 39db05e5.
 - 2026-12-16 · Closed the temple mentor roadmap item · Added the WebGL report and three screenshots.
+- 2026-12-16 · Reviewed Ur III workshop evidence · Temple tuition and aptitude matching are game mechanics.
+- 2026-12-16 · Implemented temple school · A trained priest matches one skilled worker aged 30+ with a pupil aged 10–24.
+- 2026-12-16 · Added paired travel, a demonstration and a saved qualification · Graduates aged 16+ gain 10% work speed in the matching craft.
+- 2026-12-16 · Checked saves and simulation · 273 tests passed including interruptions, child eligibility and multiplier stacking.
+- 2026-12-16 · Measured the active school on a 1,006-resident copy · 32.17 FPS at effective 3.91× over 51.26 seconds with seven natural deaths.
+- 2026-12-16 · Verified WebGL at selected 4× · Teacher 1803 and pupil 1616 completed brickmaking after a mid-trip reload.

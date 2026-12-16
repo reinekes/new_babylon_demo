@@ -1,3 +1,4 @@
+import {toggleSchool,lessonDuration} from './temple-school.js';
 import {advancedTemple,mentorTrainee,trainMentor,mentorDecision} from './temple-mentor.js';
 import {startLandscape} from './game3d/miracle-landscape.js';
 import {createMiracleCinema,miracleWake} from './miracle-films.js';
@@ -390,7 +391,7 @@ function costs(cost,available=true,showStock=true){return `<div class="cost-list
 function priorityControl(b){return `<label class="control-label">${b.construction.routeOrder===undefined?'Приоритет':'Приоритет маршрута'} <select data-priority="${b.x},${b.y}" aria-label="Приоритет: ${entityName(b)}, ${b.x}, ${b.y}">${[[2,'Высокий'],[1,'Обычный'],[0,'Низкий']].map(([v,n])=>`<option value="${v}" ${(b.construction.priority??1)===v?'selected':''}>${n}</option>`).join('')}</select></label>`;}
 function familyDetails(c){const stage={child:'Ребёнок',adult:'Взрослый',elder:'Пожилой'}[lifeStage(c)],children=state.citizens.filter(p=>p.parents?.includes(c.id));return `${stage} · ${rounded(c.age)} лет · поколение ${c.generation}${c.partner!==null?`<br>Супруг(а): ${resident(c.partner)}${state.citizens.some(p=>p.id===c.partner)?'':' · в памяти семьи'}`:''}${c.parents?.length?`<br>Родители: ${c.parents.map(id=>`${resident(id)}${state.citizens.some(p=>p.id===id)?'':state.lifeAnalytics?.people.some(p=>p.id===id&&p.diedTick!==null)?' †':' · запись не сохранилась'}`).join(', ')}`:''}${children.length?`<br>Дети: ${children.map(p=>resident(p)).join(', ')}`:''}`;}
 function medicalReadout(c){if(!c.medicine)return '';const level=medicalLevel(c);return level?`<small class="role-help">Лекарь · уровень ${level}/5 · мастерство ×${healingSpeed(c).toFixed(2)}<br>Лечение до ${healingQuality(c)}% · экономия припасов ${Math.round((1-healingCost(c))*100)}%<br>${level>=5?'Высшее мастерство':`Следующий уровень в новом году ${c.medicine.practice>0?'· практика получена':'· нужна практика лечения'}`}</small>`:`<small class="role-help">Ученик лекаря · обучение ${Math.floor(c.medicine.study/STUDY_SECONDS*100)}%<br>${!canWork(c)?'Начнёт учиться с 16 лет':c.school?'Дневное обучение в храме':'Нужен доступный храм и свободные руки'} · курс ${STUDY_SECONDS} с в храме</small>`;}
-function roleControl(c,{showReason=false}={}){const role=selectedProfession(c,desiredRoles.get(c.id),state),reason=inspirationReason(state,c.id,role),chance=Math.round(inspirationSuccessChance(state,c,role)*100),consent=builderConsent(state,c,role);return `<div class="inspiration-controls"><label class="control-label">Профессия для вдохновения <select data-role="${c.id}" aria-label="Желаемая профессия: ${displayName(state,c.id)}">${professionOptionsHTML(role,{lawmaker:!!state.civicOrder})}</select></label><button class="inspire-button" data-inspire="${c.id}" ${reason?'disabled':''} title="${reason||`${chance}% успеха. Цена попытки · ${inspirationPriceLabel(state,c)}`}">Вдохновить · ${inspirationPriceLabel(state,c)}</button><small>${consent||`Шанс ${chance}%`} · ${canWork(c)?`сейчас: ${citizenProfessionName(c)}`:'работа с 16 лет'}${c.pendingRole?` · ${roles[c.pendingRole]} после доставки`:''}${c.calling&&c.calling!=='auto'?`<br>Призвание: ${roles[c.calling]}${c.calling==='lawmaker'?' · может записать свод законов':' · +20% в этой работе'}${c.futureRole?' · когда вырастет':''}`:''}</small>${showReason&&reason?`<small class="map-card-action-reason">${esc(reason)}</small>`:''}${residentCareerHTML(state,c)}${medicalReadout(c)}${workplaceControl(c)}</div>`;}
+function roleControl(c,{showReason=false}={}){const role=selectedProfession(c,desiredRoles.get(c.id),state),reason=inspirationReason(state,c.id,role),chance=Math.round(inspirationSuccessChance(state,c,role)*100),consent=builderConsent(state,c,role);return `<div class="inspiration-controls"><label class="control-label">Профессия для вдохновения <select data-role="${c.id}" aria-label="Желаемая профессия: ${displayName(state,c.id)}">${professionOptionsHTML(role,{lawmaker:!!state.civicOrder})}</select></label><button class="inspire-button" data-inspire="${c.id}" ${reason?'disabled':''} title="${reason||`${chance}% успеха. Цена попытки · ${inspirationPriceLabel(state,c)}`}">Вдохновить · ${inspirationPriceLabel(state,c)}</button><small>${consent||`Шанс ${chance}%`} · ${canWork(c)?`сейчас: ${citizenProfessionName(c)}`:'работа с 16 лет'}${c.pendingRole?` · ${roles[c.pendingRole]} после доставки`:''}${c.calling&&c.calling!=='auto'?`<br>Призвание: ${roles[c.calling]}${c.calling==='lawmaker'?' · может записать свод законов':' · +20% в этой работе'}${c.futureRole?' · когда вырастет':''}`:''}</small>${showReason&&reason?`<small class="map-card-action-reason">${esc(reason)}</small>`:''}${residentCareerHTML(state,c)}${c.apprenticeship?`<small class="resident-career">${tr('Храмовая школа','Temple school')} · ${esc(roles[c.apprenticeship.craft])} · +10% ${tr('с 16 лет','from age 16')}<br>${tr('Мастер','Teacher')} · ${esc(displayName(state,c.apprenticeship.teacher))}</small>`:''}${medicalReadout(c)}${workplaceControl(c)}</div>`;}
 
 const watchLabel={night:'Ночной караул',day:'Дневной караул'};
 const watchHours=shift=>[WATCH_SHIFTS[shift].open,WATCH_SHIFTS[shift].close].map(hour=>`${String(Math.floor(hour)).padStart(2,'0')}:${String(Math.round(hour%1*60)).padStart(2,'0')}`).join('–');
@@ -902,6 +903,19 @@ function renderMentor(b){
   html=name(m.priest)+' · '+stage[m.stage]+(m.candidate!=null?' · '+name(m.candidate):'')+
    '<div>'+button('follow',tr('Показать','Show'))+button('stop',tr('Завершить службу','End service'))+'</div>';
  }
+ if(local&&!m.training){
+  const lesson=state.templeLesson,graduate=state.citizens.find(c=>c.id===m.graduate);
+  const status=lesson?'<b>'+esc(roles[lesson.craft])+'</b><br>'+name(lesson.teacher)+' → '+name(lesson.pupil)+'<br>'+
+   (lesson.progress?tr('Урок','Lesson')+' · '+Math.floor(lesson.progress/lessonDuration*100)+'%':'<small>'+tr('Идут к храму','Walking to the temple')+'</small>')+
+   '<progress max="4" value="'+lesson.progress+'"></progress>':
+   m.schoolOpen?tr('Наставник ищет мастера и ученика со склонностью к его ремеслу.','The mentor is matching a teacher with a gifted pupil.'):
+    tr('Мастер от 30 лет обучает одного жителя 10–24 лет. Учёба занимает время обоих.','A master aged 30+ teaches one resident aged 10–24. Both take time away from their routines.');
+  html+='<section class="temple-school"><strong>'+tr('Храмовая школа','Temple school')+'</strong><p>'+status+'</p>'+
+   '<small>'+tr('С 16 лет · +10% к темпу в изученном ремесле','From age 16 · +10% speed in the learned craft')+'</small>'+
+   (graduate?.apprenticeship?'<p>'+tr('Последний выпускник','Latest graduate')+' · '+name(graduate.id)+' · '+esc(roles[graduate.apprenticeship.craft])+'</p>':'')+
+   '<div>'+button('school',m.schoolOpen?tr('Остановить обучение','Stop teaching'):tr('Открыть школу','Open school'))+
+   (lesson?button('lesson',tr('Показать урок','Show lesson')):'')+'</div></section>';
+ }
  const text='<span class="eyebrow">'+tr('Жрец-наставник','Temple mentor')+'</span>'+html;
  if(card.source===text&&card.mentor===m)return;
  card.mentor=m;
@@ -912,6 +926,15 @@ function renderMentor(b){
   if(action==='focus'){
    const site=state.buildings.find(v=>buildingKey(v)===m.temple);
    if(site){renderer.focusOn(site.x,site.y);inspected={x:site.x,y:site.y};detail(site.type,false,site);}
+   return;
+  }
+  if(action==='school'){
+   const result=toggleSchool(state);
+   mutate(result,m.schoolOpen?tr('Школа открыта','School opened'):tr('Обучение остановлено','Teaching stopped'));return;
+  }
+  if(action==='lesson'){
+   const student=state.citizens.find(a=>a.id===state.templeLesson?.pupil);
+   if(student)renderer.focusOn(student.x,student.y);
    return;
   }
   if(action==='follow'){

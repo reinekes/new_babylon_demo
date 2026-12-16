@@ -8,6 +8,11 @@ export function streetLife(people,positions,target,caravan,observer){
     c.id===observer||c.controlled||c.carrying||c.activity||c.freightCart||c.freightHandoff||
     c.miracleContact||c.eventContact||c.festivalContact||c.funeralContact||c.guardPost||
     c.phase==='working'||c.phase==='constructing'||c.phase==='treatment'||c.swimming||c.herding||c.nightWatch||c.clinicPlace||c.waterTrip||c.ill||c.relic||p.plough)continue;
+  if(c.phase==='templeLesson'){
+   const peer=positions.get(c.lessonPeer)||people.find(a=>a.id===c.lessonPeer);
+   if(peer)scenes.set(c.id,{kind:'lesson',peer,second:!c.demonstrating});
+   continue;
+  }
   const h=c.homeVisit;
   if(h){
    if(h.morning&&h.stage==='courtyard'&&c.age>=16)scenes.set(c.id,{kind:'stretch'});

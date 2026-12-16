@@ -1,3 +1,4 @@
+import {validSchool} from './temple-school.js';
 import {validMentor} from './temple-mentor.js';
 import {validateResidentReactions} from './resident-reactions.js';
 import {reviewWaterCrisisNeeds,validateWaterCrises} from './water-crisis.js';
@@ -734,7 +735,7 @@ export function decode(raw){
   if(!validateFreightCarts(s,buildings))return null;
   const point=p=>p&&finite(p.x,-.5,worldWidth(s)-.5)&&finite(p.y,-.5,worldHeight(s)-.5);
   for(const c of s.citizens){
-   if(!integer(c.id)||ids.has(c.id)||!point(c)||(!isResidence(buildings.get(c.home))||!isComplete(buildings.get(c.home)))||!['templeVisit','craftPetition','toCollectCart','toReturnCart','toEveningGame','eveningGuest','toManualGathering','manualGathering','toCommonMeal','commonMeal','home','toWork','toWorkshop','working','toStore','returnWork','toHome','blocked','toSupply','toSite','constructing','waiting','unloading','toMarket','toSaleSupply','toSaleMarket','toPantrySupply','toPantryHome','toRest','resting','toHealer','treatment','toSchool','studying','toDistrictSupply','toDistrictStore','waterTrip','toCraftSupply','toClothesSupply','toClothesHome','festival','relic','relicGuest','awakening'].includes(c.phase))return null;
+   if(!integer(c.id)||ids.has(c.id)||!point(c)||(!isResidence(buildings.get(c.home))||!isComplete(buildings.get(c.home)))||!['templeLesson','templeVisit','craftPetition','toCollectCart','toReturnCart','toEveningGame','eveningGuest','toManualGathering','manualGathering','toCommonMeal','commonMeal','home','toWork','toWorkshop','working','toStore','returnWork','toHome','blocked','toSupply','toSite','constructing','waiting','unloading','toMarket','toSaleSupply','toSaleMarket','toPantrySupply','toPantryHome','toRest','resting','toHealer','treatment','toSchool','studying','toDistrictSupply','toDistrictStore','waterTrip','toCraftSupply','toClothesSupply','toClothesHome','festival','relic','relicGuest','awakening'].includes(c.phase))return null;
    if(c.basketCondition!==undefined&&(!isStrictSumer(s)||c.age<16||!integer(c.basketCondition,0,6)))return null;
    if(['toEveningGame','eveningGuest'].includes(c.phase)&&(!isStrictSumer(s)||c.age<16))return null;
    if(c.floodShelter!==undefined&&c.phase!=='blocked')recoverEndedFloodReroute(s,c,buildings);
@@ -835,7 +836,7 @@ export function decode(raw){
   if(getCityEvent(s)?.id==='festival')getCityEvent(s).text=festivalInvitation();
   expireCityEvent(s);
   if(oldLifeAnalytics)initializeLifeAnalytics(s);
-  if(!validMentor(s))return null;
+  if(!validMentor(s)||!validSchool(s))return null;
   recoverGrainOffsets(s);
   if(!validateFishRacks(s)||!validateRiverStores(s)||!validateCivicOrder(s)||!validateLifeAnalytics(s)||!validateSupplyVows(s)||!validateHumanProjects(s)||!validateHouseholdInitiatives(s)||!validateCausalFacts(s)||!validateRevelationEvidence(s)||!validateStarObservations(s)||!validateDepthSupply(s)||!validateLandMemory(s)||!validateInannaDiscovery(s)||!validateBlessingDiscovery(s)||!validatePeaceDiscovery(s)||!validateResidentReactions(s)||!validateWaterCrises(s)||!validateGrainOrigin(s)||!validateFieldGrain(s)||!validateFishProvenance(s)||!validateRichCatch(s)||!validateCreatorMaterials(s)||!validateShapingProjects(s)||!validateShapingModel(s)||!validateShapingBatches(s)||!validateWindDelivery(s)||!validateAbundanceGift(s)||!validateAbundanceOrigin(s)||!validateAbundanceDiscovery(s))return null;
   initializeRelicQuest(s,{reconcileUnusedSite:true});initializeSacredUnlocks(s);if(!validateCampaignChapter(s)||!validateHearthEnding(s)||!validateWaterEnding(s)||!validateCraftEnding(s)||!validateCityEnding(s)||!validateMonumentLife(s)||!validateForeignName(s)||!validateGodhood(s)||!validateExternalGuest(s)||!validateArrivalHospitality(s)||!validateRelicQuest(s)||!validateSacredUnlocks(s)||!validateMusic(s)||!validateCatFishing(s)||!validateCatDiscovery(s))return null;

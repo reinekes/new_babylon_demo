@@ -9,3 +9,6 @@
 #tile-detail #mentor-panel :is(p,small,b,strong){color:#432c1d;opacity:1}
 #tile-detail #mentor-panel .eyebrow{display:block;color:#805322;opacity:1}
 #tile-detail #mentor-panel button{font-weight:600}
+.temple-school{border-top:1px solid #ba965e;margin-top:12px;padding-top:10px}
+.temple-school progress{display:block;width:100%;accent-color:#205454}
+.temple-school>div{display:flex;gap:6px;flex-wrap:wrap}
