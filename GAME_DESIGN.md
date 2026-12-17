@@ -4587,3 +4587,7 @@
 - 2026-12-17 · Passed 365 tests and model index validation · Matched 1,136 valley meshes, 227 crops, 49 rigs, 30 livestock and 127 textures.
 - 2026-12-17 · Ran four cold WebGL 2 starts with 1,006 residents at 4× · Mean peak gap 591→511 ms, full time 10.89→11.42 s.
 - 2026-12-17 · Published frames-20261217 · Nine runtime files and the model index matched b1169530 on GitHub Pages.
+- 2026-12-17 · Moved terrain and bank calculations to a transferable worker · Both valley views reuse validated geometry with synchronous fallback.
+- 2026-12-17 · Rejected speculative material warmup · Mean loading gap p95 rose from 148.5 to 177 ms.
+- 2026-12-17 · Verified terrain worker · 368 tests passed and 1,136 geometry records matched.
+- 2026-12-17 · Measured 1,006 residents in WebGL at 4× · Mean load 7.29 to 7.05 s with pauses up to 260 ms.

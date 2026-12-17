@@ -16,7 +16,7 @@ import {createTradeCaravan} from './caravan.js';
 import {createTradeRiverCraft} from './river-craft.js';
 import {createDateClusters,createBotanicalMaterial} from './crop-varieties.js';
 import {canalNetworkGeometry,openCanalMouths} from './canal-network.js';
-import {withTerrainElevationIndex,createDistrictTerrain, surfaceElevation, TILE, shoreDistance} from '../district3d/terrain.js';
+import {takeTerrainBanks,withTerrainElevationIndex,createDistrictTerrain, surfaceElevation, TILE, shoreDistance} from '../district3d/terrain.js';
 import {worldWidth,worldHeight,riverLength,worldFromRiver,terrain,river} from '../world.js';
 import {weatherAt} from '../environment.js';
 import {irrigationFor, CARDINAL} from '../irrigation.js';
@@ -442,9 +442,10 @@ export async function createGameLandscape(B,scene,initialState,materials,options
   const bricks=civicEntranceBricks(s);
   if(bricks.length){const mesh=meshData('civic-entrance-bricks',civicBrickGeometry(bricks,s,base.roadGround),apronMaterial);mesh.freezeWorldMatrix();}
   const tufts=landscapeFallbackTufts(s,plan.roads,valleyVegetation.sources),grass=meshData('volumetric-riparian-colonies',tuftGeometry(s,tufts),meadow);if(grass){grass.metadata={natureTufts:tufts};grass.freezeWorldMatrix();}
-  const margin=meshData('irregular-physical-riverbanks',openCanalMouths(riverbankGeometry(s),arms),shore);if(margin){margin.hasVertexAlpha=true;margin.freezeWorldMatrix();}
+  const banks=takeTerrainBanks(scene,s);
+  const margin=meshData('irregular-physical-riverbanks',openCanalMouths(banks?.river??riverbankGeometry(s),arms),shore);if(margin){margin.hasVertexAlpha=true;margin.freezeWorldMatrix();}
   siltSurface=meshData('laminated-flood-silt-bars',openCanalMouths(siltLensesGeometry(s,plan.roads),arms),shore);if(siltSurface){siltSurface.hasVertexAlpha=true;siltSurface.freezeWorldMatrix();}
-  const lakeMargin=meshData('organic-lake-soft-banks',openCanalMouths(lakebankGeometry(s),arms),shore);if(lakeMargin){lakeMargin.hasVertexAlpha=true;lakeMargin.freezeWorldMatrix();}
+  const lakeMargin=meshData('organic-lake-soft-banks',openCanalMouths(banks?.lake??lakebankGeometry(s),arms),shore);if(lakeMargin){lakeMargin.hasVertexAlpha=true;lakeMargin.freezeWorldMatrix();}
    staticScenerySignature=nextScenery;
   }
   carveChannels(s,arms);

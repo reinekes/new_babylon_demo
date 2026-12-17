@@ -18,7 +18,8 @@ import {worldWidth,worldHeight,terrain} from '../world.js';
 import {celestialAt,createSkyHorizon} from './sky-horizon.js';
 import {createHouseLights} from './house-lights.js';
 import {createDistrictMaterials} from '../district3d/materials.js';
-import {withTerrainElevationIndex} from '../district3d/terrain.js';
+import {startTerrainJob} from './terrain-job.js?v=terrain-20261217';
+import {withTerrainElevationIndex,setTerrainJob} from '../district3d/terrain.js';
 import {createMiracleGarden} from './miracle-garden.js';
 import {vegetationBankDistance} from './valley-vegetation.js';
 import {visualSurfaceElevation} from './lake-shore.js';
@@ -66,18 +67,26 @@ export async function createGameRenderer(canvas,onSelect,options={}){
  const legacy=options.legacyFactory||((c,fn)=>new CanvasRenderer(c,fn,undefined,options.translateText));
  const manual=typeof location!=='undefined'&&new URLSearchParams(location.search).get('view')==='2d';
  const showLoading=()=>{const element=document.createElement('div');element.className='game3d-loading';element.setAttribute('role','status');element.innerHTML=`<span>${tr('НОВЫЙ ВАВИЛОН','NEW BABYLON')}</span><strong>${tr('Город обретает объём','Bringing the city to life')}</strong><small>${tr('Загружаем 3D-движок…','Loading the 3D engine…')}</small>`;canvas.parentNode.append(element);return element;};
- let loading=null,vendorError=null;
+ let loading=null,vendorError=null,terrainJob;
  if(!manual&&!injected&&typeof document!=='undefined'){loading=showLoading();
+  terrainJob=startTerrainJob(options.initialState);
   const sky=document.createElement('link');
   sky.rel='preload';sky.as='fetch';sky.crossOrigin='anonymous';sky.href=citySkyURL;
   document.head.append(sky);
   try{B=await loadBabylonVendors();}catch(error){vendorError=error;console.error('3D vendor loading:',error);}}
  let supported=false;try{supported=!!B?.Engine.IsSupported;}catch{}
- if(manual||!supported||vendorError){loading?.remove();const r=legacy(canvas,onSelect);if(typeof document!=='undefined'){document.body.dataset.renderer='2d';if(!manual){const note=document.createElement('div');note.className='game3d-fallback';note.textContent=vendorError?tr('3D не загрузился. Город открыт в 2D с прежним сохранением.','3D could not load. Your saved city is open in 2D.'):tr('WebGL недоступен. Город открыт в 2D с прежним сохранением.','WebGL is unavailable. Your saved city is open in 2D.');canvas.parentNode?.append(note);}const link=document.querySelector('.district-link');if(link){link.href='?view=3d';link.textContent=tr('Открыть 3D ↗','Open 3D ↗');}}return r;}
+ if(manual||!supported||vendorError){terrainJob?.cancel();loading?.remove();const r=legacy(canvas,onSelect);if(typeof document!=='undefined'){document.body.dataset.renderer='2d';if(!manual){const note=document.createElement('div');note.className='game3d-fallback';note.textContent=vendorError?tr('3D не загрузился. Город открыт в 2D с прежним сохранением.','3D could not load. Your saved city is open in 2D.'):tr('WebGL недоступен. Город открыт в 2D с прежним сохранением.','WebGL is unavailable. Your saved city is open in 2D.');canvas.parentNode?.append(note);}const link=document.querySelector('.district-link');if(link){link.href='?view=3d';link.textContent=tr('Открыть 3D ↗','Open 3D ↗');}}return r;}
  loading??=showLoading();loading.innerHTML=`<span>${tr('НОВЫЙ ВАВИЛОН','NEW BABYLON')}</span><strong>${tr('Город обретает объём','Bringing the city to life')}</strong><small>${tr('Загружаем здания, жителей и долину…','Loading buildings, residents and the valley…')}</small>`;
  let r;
- try{r=new GameRenderer3D(B,canvas,onSelect);await r.initialize(options.initialState);r.interactive=true;loading.remove();document.body.dataset.renderer='3d';return r;}
- catch(error){console.error('Main 3D renderer:',error);r?.dispose();const replacement=canvas.cloneNode(false);canvas.replaceWith(replacement);loading.remove();const fallback=legacy(replacement,onSelect);document.body.dataset.renderer='2d';const note=document.createElement('div');note.className='game3d-fallback';note.textContent=tr('3D не загрузился. Город открыт в 2D, сохранение доступно.','3D could not load. The city is open in 2D and your save is available.');replacement.parentNode.append(note);return fallback;}
+ try{
+  r=new GameRenderer3D(B,canvas,onSelect);
+  if(terrainJob){
+   setTerrainJob(r.scene,terrainJob);
+   r.geometryWorker=terrainJob.stats;
+   r.scene.onDisposeObservable.addOnce(terrainJob.cancel);
+  }
+  await r.initialize(options.initialState);r.interactive=true;loading.remove();document.body.dataset.renderer='3d';return r;}
+ catch(error){terrainJob?.cancel();console.error('Main 3D renderer:',error);r?.dispose();const replacement=canvas.cloneNode(false);canvas.replaceWith(replacement);loading.remove();const fallback=legacy(replacement,onSelect);document.body.dataset.renderer='2d';const note=document.createElement('div');note.className='game3d-fallback';note.textContent=tr('3D не загрузился. Город открыт в 2D, сохранение доступно.','3D could not load. The city is open in 2D and your save is available.');replacement.parentNode.append(note);return fallback;}
 }
 
 export class GameRenderer3D{

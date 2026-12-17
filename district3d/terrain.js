@@ -202,6 +202,82 @@ export function alluvialSceneryGeometry(s){
 // World-locked grains remain continuous across the valley, scenery and raised banks.
 export function appendAlluvialUV(uvs,x,z){uvs.push((.93*x+.37*z)/3.4,(.93*z-.37*x)/3.4);}
 
+function grassGroundAlpha(x,y,state){
+    const d=shoreDistance(x,y,state);
+    // The grass cover sits above two terrain meshes with different tessellation.
+    // Let the shared soil carry their seam, and blend the cover back on both sides.
+    const edge=Math.min(x+.5,worldWidth(state)-.5-x,y+.5,worldHeight(state)-.5-y);
+    const grassReach=2.2+.45*Math.sin(x*.39+y*.28)+.22*Math.sin(y*.63-x*.24);
+    let alpha=smooth((d-.22)/.64)*(1-smooth((d-grassReach)/1.65))*smooth(Math.abs(edge)/2);
+    // The grass fade ends at 0.84 tiles, within the relief index margin.
+    for(const b of nearbyTerrainPlots(x,y,state)){
+      const qx=Math.abs(x-b.x)-.56,qy=Math.abs(y-b.y)-.56;
+      const distance=Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0);
+      alpha*=smooth(distance/.28);
+    }
+    return alpha;
+  }
+
+// Only geometry inputs cross the worker boundary. Roads, canals and pits
+// are applied from live state when each view takes its own mesh buffers.
+export function terrainInput(s){
+ const {width,height,seed,river,lakes,generationVersion}=s.world||{};
+ return {world:{width,height,seed,river,lakes,generationVersion},
+  buildings:s.buildings.map(({x,y,type,footprint})=>({x,y,type,footprint}))};
+}
+function lakeBed(ground,state){
+ const bed={positions:ground.positions.slice(),normals:ground.normals.slice(),colors:ground.colors.slice(),indices:ground.indices};
+ refineLakeBedGrid(bed,state,TILE,worldWidth(state),worldHeight(state));
+ return bed;
+}
+export function terrainBuffers(state){
+ return withTerrainElevationIndex(state,()=>{
+  const ground=alluvialTerrainGeometry(state),background=alluvialSceneryGeometry(state);
+  const bed=state.world.lakes?.length?lakeBed(ground,state):null;
+  const alpha=new Float64Array((ground.positions.length+background.positions.length)/3);
+  let cursor=0;
+  for(const g of [ground,background]){
+   for(let i=0;i<g.positions.length;i+=3)
+    alpha[cursor++]=grassGroundAlpha(g.positions[i]/TILE,g.positions[i+2]/TILE,state);
+  }
+  for(const g of [ground,background,bed])if(g){
+   for(const key of Object.keys(g))g[key]=key==='indices'?new Uint32Array(g[key]):new Float64Array(g[key]);
+  }
+  return {ground,background,bed,alpha};
+ });
+}
+const preparedTerrain=new WeakMap();
+export function setTerrainJob(scene,job){preparedTerrain.set(scene,job);}
+function unpackGrid(grid){
+ const result={};
+ for(const [key,values] of Object.entries(grid)){
+  const copy=new Array(values.length);
+  for(let i=0;i<values.length;i++)copy[i]=values[i];
+  result[key]=copy;
+ }
+ return result;
+}
+export function takeTerrainBanks(scene,state){
+ const job=preparedTerrain.get(scene);
+ if(!job)return null;
+ preparedTerrain.delete(scene);
+ job.cancel();
+ const buffers=job.buffers;
+ job.buffers=null;
+ if(!buffers?.riverbank||job.key!==JSON.stringify(terrainInput(state)))return null;
+ job.stats.banks=true;
+ return {river:unpackGrid(buffers.riverbank),lake:unpackGrid(buffers.lakebank)};
+}
+export function takeTerrain(scene,state,detailed){
+ const job=preparedTerrain.get(scene);
+ if(!job)return null;
+ if(!job.buffers||job.key!==JSON.stringify(terrainInput(state)))return null;
+ const {ground,background,bed,alpha}=job.buffers;
+ // Babylon may rewrite winding and sculpt the display surface in place.
+ job.stats.uses++;
+ return {ground:unpackGrid(ground),background:unpackGrid(background),bed:detailed&&bed?unpackGrid(bed):null,alpha};
+}
+
 export function createDistrictTerrain(B,scene,initialState,materials,{renderRoads=true,finishedRoadsOnly=false,curvedLakeBeds=false}={}) {
   const meshes=[],ownedMaterials=[],textures=[];
   let state=initialState,roadMeshes=[],roadSignature='',waterTime=0;
@@ -239,15 +315,15 @@ export function createDistrictTerrain(B,scene,initialState,materials,{renderRoad
   };
   // Extra columns follow the exact water cross-section, so coarse land triangles
   // cannot poke through the separate transparent river as angular dry patches.
-  const ground=alluvialTerrainGeometry(state),background=alluvialSceneryGeometry(state);
+  const prepared=takeTerrain(scene,state,curvedLakeBeds);
+  const ground=prepared?.ground??alluvialTerrainGeometry(state),background=prepared?.background??alluvialSceneryGeometry(state);
   let roadGround;
   const streetGround=()=>roadGround??=createRoadGround(ground);
   let bed=ground;
   if(curvedLakeBeds&&state.world?.lakes?.length){
     // Only the detailed soil is carved to the organic contour. Grass retains
     // its original fixed topology so a later wet/dry mask can reuse its mesh.
-    bed={positions:ground.positions.slice(),normals:ground.normals.slice(),colors:ground.colors.slice(),indices:ground.indices};
-    refineLakeBedGrid(bed,state,TILE,worldWidth(state),worldHeight(state));
+    bed=prepared?.bed??lakeBed(ground,state);
   }
   const pits=mineralExcavations(state);
   const mineralView=mineralSiteView(B,scene,state,materials,pits,TILE,surfaceElevation,alluvialColor);
@@ -301,21 +377,6 @@ export function createDistrictTerrain(B,scene,initialState,materials,{renderRoad
   grassMaterial.alpha=.29;grassMaterial.forceDepthWrite=false;
   const gp=[],gi=[],gc=[],staticGrassAlpha=[];
   const grassStaticSignature=s=>JSON.stringify([worldWidth(s),worldHeight(s),s.world?.river,s.world?.lakes,(s.buildings||[]).map(b=>[b.x,b.y])]);
-  const grassGroundAlpha=(x,y)=>{
-    const d=shoreDistance(x,y,state);
-    // The grass cover sits above two terrain meshes with different tessellation.
-    // Let the shared soil carry their seam, and blend the cover back on both sides.
-    const edge=Math.min(x+.5,worldWidth(state)-.5-x,y+.5,worldHeight(state)-.5-y);
-    const grassReach=2.2+.45*Math.sin(x*.39+y*.28)+.22*Math.sin(y*.63-x*.24);
-    let alpha=smooth((d-.22)/.64)*(1-smooth((d-grassReach)/1.65))*smooth(Math.abs(edge)/2);
-    // The grass fade ends at 0.84 tiles, within the relief index margin.
-    for(const b of nearbyTerrainPlots(x,y,state)){
-      const qx=Math.abs(x-b.x)-.56,qy=Math.abs(y-b.y)-.56;
-      const distance=Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0);
-      alpha*=smooth(distance/.28);
-    }
-    return alpha;
-  };
   const grassAlpha=(x,y,alpha)=>{
     for(const [a,b] of nearbyRoads(x,y)){
       const dx=b.x-a.x,dy=b.y-a.y,t=clamp(((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy));
@@ -327,10 +388,10 @@ export function createDistrictTerrain(B,scene,initialState,materials,{renderRoad
   for(let i=0;i<grassGround.positions.length;i+=3){
     const x=grassGround.positions[i]/TILE,y=grassGround.positions[i+2]/TILE,variation=.93+noise(x*.3,y*.3)*.07;
     gp.push(x*TILE,grassGround.positions[i+1]+.018,y*TILE);
-    const alpha=grassGroundAlpha(x,y),px=gp[gp.length-3]/TILE,py=gp[gp.length-1]/TILE;
+    const alpha=prepared?.alpha[i/3]??grassGroundAlpha(x,y,state),px=gp[gp.length-3]/TILE,py=gp[gp.length-1]/TILE;
     // Refresh samples the stored positions. Retain its exact double-precision
     // static factor even if the multiply/divide round trip shifts one ULP.
-    staticGrassAlpha.push(px===x&&py===y?alpha:grassGroundAlpha(px,py));
+    staticGrassAlpha.push(px===x&&py===y?alpha:grassGroundAlpha(px,py,state));
     gc.push(variation*.88,variation,variation*.79,grassAlpha(x,y,alpha));
   }
   for(let i=0;i<grassGround.indices.length;i+=3){
@@ -343,7 +404,7 @@ export function createDistrictTerrain(B,scene,initialState,materials,{renderRoad
   function refreshRoadMask(s){
     if(!grassMesh)return null;state=s;initialRoads=districtRoadEdges(s);nearbyRoads=indexNearbyRoads(initialRoads);
     const nextStatic=grassStaticSignature(s);
-    if(nextStatic!==staticGrassSignature){for(let i=0;i<gp.length;i+=3)staticGrassAlpha[i/3]=grassGroundAlpha(gp[i]/TILE,gp[i+2]/TILE);staticGrassSignature=nextStatic;}
+    if(nextStatic!==staticGrassSignature){for(let i=0;i<gp.length;i+=3)staticGrassAlpha[i/3]=grassGroundAlpha(gp[i]/TILE,gp[i+2]/TILE,state);staticGrassSignature=nextStatic;}
     const colors=gc.slice(),indices=[];
     for(let i=0;i<gp.length;i+=3)colors[i/3*4+3]=grassAlpha(gp[i]/TILE,gp[i+2]/TILE,staticGrassAlpha[i/3]);
     for(let i=0;i<grassGround.indices.length;i+=3){const tri=grassGround.indices.slice(i,i+3);if(!tri.every(k=>colors[k*4+3]===0))indices.push(...tri);}
