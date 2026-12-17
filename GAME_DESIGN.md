@@ -4586,3 +4586,4 @@
 - 2026-12-17 · Unified scene scheduling · Kept three downloads, staged terrain, rigs, animal packs and crop upgrades.
 - 2026-12-17 · Passed 365 tests and model index validation · Matched 1,136 valley meshes, 227 crops, 49 rigs, 30 livestock and 127 textures.
 - 2026-12-17 · Ran four cold WebGL 2 starts with 1,006 residents at 4× · Mean peak gap 591→511 ms, full time 10.89→11.42 s.
+- 2026-12-17 · Published frames-20261217 · Nine runtime files and the model index matched b1169530 on GitHub Pages.
