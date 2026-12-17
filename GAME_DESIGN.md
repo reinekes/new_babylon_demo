@@ -4593,3 +4593,6 @@
 - 2026-12-17 · Measured 1,006 residents in WebGL at 4× · Mean load 7.29 to 7.05 s with pauses up to 260 ms.
 - 2026-12-17 · Published terrain-20261217 · Seven runtime and index files matched e3962876 on GitHub Pages.
 - 2026-12-17 · Consolidated 14–17 December changes · Added 40 earlier releases and current WebGL measurements to the report.
+- 2026-12-17 · Staged visible valley PBR programs before handoff · Shared frame queue yields after a 14 ms soft budget.
+- 2026-12-17 · Checked program staging and disposal · 370 tests passed and geometry, textures and shaders matched.
+- 2026-12-17 · Timed 1,006 residents in WebGL at 4× · First render averaged 189.5 to 27.3 ms and full HUD 7.13 to 7.29 s.

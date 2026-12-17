@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {stageValleyGeometry,createGameLandscape, landscapePlan, landscapeSignature, resourcePlacementSites,landscapeFallbackTufts} from '../game3d/landscape.js';
+import {prepareValleyPrograms,stageValleyGeometry,createGameLandscape, landscapePlan, landscapeSignature, resourcePlacementSites,landscapeFallbackTufts} from '../game3d/landscape.js';
 import {createGame} from '../engine.js';
 import {VALLEY_PLANT_ASSETS} from '../game3d/valley-vegetation.js';
 import {terrain} from '../world.js';
@@ -565,5 +565,33 @@ test('valley staging stops when its scene is closed during a frame',async()=>{
   ()=>{},()=>{started=true;}
  ],async()=>{scene.isDisposed=true;}),/Scene disposed/);
  assert.equal(started,false);
+ assert.equal(mesh.isVisible,true);
+});
+
+test('valley prepares each visible PBR source once and yields with detailed meshes hidden',async()=>{
+ const events=[];
+ let time=0;
+ const sub={getMaterial:()=>({getClassName:()=>'PBRMaterial',isReadyForSubMesh:(source,part,instances)=>{
+  assert.equal(part,sub);
+  events.push([source.name,instances]);
+  time+=8;
+ }})};
+ const mesh=name=>({name,isVisible:true,isEnabled:()=>true,isInFrustum:()=>true,subMeshes:[sub]});
+ const palm=mesh('palm'),hidden={...mesh('hidden'),isVisible:false};
+ const meshes=[{...mesh('far'),isInFrustum:()=>false,sourceMesh:palm},
+  {...mesh('near'),sourceMesh:palm},{...mesh('near2'),sourceMesh:palm},
+  hidden,mesh('land'),{...mesh('thin'),hasThinInstances:true},
+  {...mesh('disabled'),isEnabled:()=>false}];
+ await prepareValleyPrograms({frustumPlanes:[]},meshes,async()=>{
+  assert.ok(meshes.every(m=>!m.isVisible));
+  events.push('frame');
+ },()=>time);
+ assert.deepEqual(events,['frame',['palm',true],['land',false],'frame',['thin',true]]);
+ for(const m of meshes)assert.equal(m.isVisible,m!==hidden);
+});
+
+test('valley program staging stops on disposal and restores surviving meshes',async()=>{
+ const scene={frustumPlanes:[]},mesh={isVisible:true};
+ await assert.rejects(prepareValleyPrograms(scene,[mesh],async()=>{scene.isDisposed=true;}),/Scene disposed/);
  assert.equal(mesh.isVisible,true);
 });

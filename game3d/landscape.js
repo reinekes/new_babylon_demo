@@ -587,6 +587,7 @@ export async function createGameLandscape(B,scene,initialState,materials,options
     ()=>updateTrails(s),
     ()=>finishView(s,s.simTime||0,null)
    ],options.nextDetailFrame);
+   await prepareValleyPrograms(scene,meshes,options.nextDetailFrame);
   }catch(error){view.dispose();throw error;}
  }else withTerrainElevationIndex(s,()=>update(s,s.simTime||0));
  return view;
@@ -604,4 +605,35 @@ export async function stageValleyGeometry(scene,meshes,state,steps,nextFrame=()=
   try{await nextFrame();}
   finally{for(const mesh of visible)if(!mesh.isDisposed?.())mesh.isVisible=true;}
  }
+}
+
+// Compile the actual vertex layouts while the bootstrap terrain is still live.
+// Babylon caches each effect. Never wait for GPU completion or texture readiness.
+export async function prepareValleyPrograms(scene,meshes,nextFrame,now=()=>performance.now()){
+ if(!nextFrame||!scene.frustumPlanes)return;
+ const visible=meshes.filter(m=>m.isVisible&&!m.isDisposed?.());
+ const seen=new Set();
+ for(const mesh of visible)mesh.isVisible=false;
+ try{
+  await nextFrame();
+  if(scene.isDisposed)throw Error('Scene disposed during valley setup');
+  let deadline=now()+14;
+  for(const mesh of visible){
+   const source=mesh.sourceMesh||mesh;
+   if(seen.has(source)||mesh.isDisposed?.()||!mesh.isEnabled()||!source.subMeshes?.length)continue;
+   if(!mesh.alwaysSelectAsActiveMesh&&!mesh.isInFrustum(scene.frustumPlanes))continue;
+   seen.add(source);
+   const instances=!!(mesh.sourceMesh||source.hasThinInstances||source.instances?.length);
+   for(const sub of source.subMeshes){
+    const material=sub.getMaterial();
+    if(material?.getClassName()!=='PBRMaterial')continue;
+    material.isReadyForSubMesh(source,sub,instances);
+    if(now()>=deadline){
+     await nextFrame();
+     if(scene.isDisposed)throw Error('Scene disposed during valley setup');
+     deadline=now()+14;
+    }
+   }
+  }
+ }finally{for(const mesh of visible)if(!mesh.isDisposed?.())mesh.isVisible=true;}
 }
