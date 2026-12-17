@@ -84,6 +84,9 @@ export class GameRenderer3D{
  constructor(B,canvas,onSelect){
   this.B=B;this.canvas=canvas;this.onSelect=onSelect;this.mode='3d';this.quality='high';this.effects=[];this.lightMode='auto';this.pan={x:0,y:0};this._zoom=2.5;this.hover=null;this.selected=null;this.ambient=0;this.mapOverview=false;this.state=null;this.lastTime=null;this.lastSim=null;this.layersReady=false;this.lamps=new Map();this.effectViews=[];
   this.engine=new B.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true,powerPreference:'high-performance'});
+  // Babylon 9.31 can decode directly to an oriented bitmap before WebGL upload.
+  if(typeof globalThis.createImageBitmap==='function'&&this.engine._features?.needsInvertingBitmap)
+   this.engine._features.forceBitmapOverHTMLImageElement=true;
   this.engine.setHardwareScalingLevel(1/Math.min(globalThis.devicePixelRatio||1,1.5));
   this.scene=new B.Scene(this.engine);this.scene.getActiveMeshCandidates=createRenderableMeshCandidates(this.scene,()=>this.interpolating);this.scene.skipPointerMovePicking=true;this.scene.clearColor=B.Color4.FromHexString('#d0c8aeff');this.scene.fogMode=B.Scene.FOGMODE_EXP2;this.scene.fogDensity=.0018;
   prepareCitySky(B,this.scene);
@@ -117,8 +120,8 @@ export class GameRenderer3D{
   const {createGameBuildings}=await import('./buildings.js');
   this.state=state;this.buildings=await createGameBuildings(this.B,this.scene,this.materials,{deferAssets:true});
   const floorHeight=(x,y,land)=>this.buildings.floorHeight(x,y,this.landscape?.mineralHeightAt(x,y,land)??land);
-  this.actors=createBootstrapActors(this.B,this.scene,floorHeight);this.landscape=createBootstrapLandscape(this.B,this.scene,state,this.materials);this.relicScene=createRelicScene(this.B,this.scene);this.relicScene.update(state);this.sacredEffects=createSacredEffects(this.B,this.scene);this.sacredEffects.update(state,0,{paused:true});
-  this.buildings.sync(state);this.actors.update(state);this.layersReady=true;this.engine.stopRenderLoop();this.resize();if(cityCameraTarget(state))this.home();
+  this.actors=createBootstrapActors(this.B,this.scene,floorHeight);this.landscape=withTerrainElevationIndex(state,()=>createBootstrapLandscape(this.B,this.scene,state,this.materials));this.relicScene=createRelicScene(this.B,this.scene);this.relicScene.update(state);this.sacredEffects=createSacredEffects(this.B,this.scene);this.sacredEffects.update(state,0,{paused:true});
+  withTerrainElevationIndex(state,()=>{this.buildings.sync(state);this.actors.update(state);});this.layersReady=true;this.engine.stopRenderLoop();this.resize();if(cityCameraTarget(state))this.home();
   if(this.camera&&this.scene.activeCamera===this.camera)this.scene.updateTransformMatrix(true);
   this.detailQueue=createBackgroundQueue(2,{onError:error=>{
    console.warn('Optional 3D detail unavailable:',error);
@@ -131,9 +134,11 @@ export class GameRenderer3D{
    try{
     // Use the real projection on the first update too. Without it every
     // resident gets a full articulated rig, including those outside the view.
-    if(name==='actors')value.update(this.state,0,{paused:true,speed:1,camera:this.camera,
+    withTerrainElevationIndex(this.state,()=>{
+     if(name==='actors')value.update(this.state,0,{paused:true,speed:this.viewSpeed??1,camera:this.camera,
      viewportHeight:this.engine.getRenderHeight(),focusId:this.focusCitizenId??this.inspected?.citizenId});
-    else value.update(this.state,this.state.simTime);
+     else value.update(this.state,this.state.simTime);
+    });
     value.setQuality?.(this.quality);
    }catch(error){value.dispose();throw error;}
    this[name]=value;previous.dispose();
@@ -377,6 +382,7 @@ export class GameRenderer3D{
  }
  draw(state,selection,now,options={}){
   if(!this.layersReady)return;
+  this.viewSpeed=options.speed??1;
   const start=performance.now();
   return withTerrainElevationIndex(state,()=>{
    if(state!==this.state)this.landGift?.dispose();

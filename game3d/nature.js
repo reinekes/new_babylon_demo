@@ -1,5 +1,5 @@
 import {worldWidth,worldHeight,riverLength,riverPoint,riverAxis,terrain} from '../world.js';
-import {TILE,shoreDistance,surfaceElevation} from '../district3d/terrain.js';
+import {TILE,shoreDistance,surfaceElevation,nearbyTerrainPlots} from '../district3d/terrain.js';
 import {footprintSize} from '../footprints.js';
 import {lakeContours,lakeDistance,visualSurfaceElevation} from './lake-shore.js';
 import {riverRows} from '../district3d/river-profile.js';
@@ -8,7 +8,10 @@ const distance=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((p
 
 // Physical occupied square plus a small render-only margin; legacy monuments
 // deliberately retain their saved one-cell footprint.
-export function sceneryClear(s,p,padding=.29){return !(s.buildings||[]).some(b=>{const size=footprintSize(b),center=(size-1)/2,half=size/2+padding;return Math.abs(b.x+center-p.x)<half&&Math.abs(b.y+center-p.y)<half;});}
+export function sceneryClear(s,p,padding=.29){
+ // The terrain index covers 1.6 tiles beyond each saved footprint.
+ const plots=padding<=1.6?nearbyTerrainPlots(p.x,p.y,s):s.buildings||[];
+ return !plots.some(b=>{const size=footprintSize(b),center=(size-1)/2,half=size/2+padding;return Math.abs(b.x+center-p.x)<half&&Math.abs(b.y+center-p.y)<half;});}
 
 // Small uneven colonies occupy damp margins; their centres never cover a real
 // foundation, path or channel. The low dry plain deliberately remains open.

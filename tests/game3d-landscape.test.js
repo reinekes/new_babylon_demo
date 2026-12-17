@@ -171,7 +171,7 @@ test('main landscape never creates deposit text labels or dynamic text textures'
 
 import {floodplainTufts,tuftGeometry,riverbankGeometry,rectangularSiteGeometry} from '../game3d/nature.js';
 import {lakeDistance} from '../game3d/lake-shore.js';
-import {shoreDistance,surfaceElevation,TILE} from '../district3d/terrain.js';
+import {shoreDistance,surfaceElevation,TILE,withTerrainElevationIndex} from '../district3d/terrain.js';
 test('loaded grass and reeds skip the discarded procedural tuft plan entirely',()=>{
  const unreadable=new Proxy({}, {get(){throw Error('fully replaced fallback must not inspect terrain');}});
  assert.deepEqual(landscapeFallbackTufts(unreadable,unreadable,{grass:[{}],reed:[{}]}),[]);
@@ -531,4 +531,14 @@ test('shelter work leaves terrain unchanged while growing canals still reshape i
  const digging=landscapeSignature(s);
  site.construction.work++;
  assert.notEqual(landscapeSignature(s),digging);
+});
+
+test('indexed scenery clearance matches full scans across plot, bin and padding boundaries',()=>{
+ const s={buildings:[{x:3,y:4,type:'ishtarGate',footprint:3},{x:9,y:5,type:'ziggurat'}]};
+ const points=Array.from({length:61},(_,i)=>({x:i/4-2,y:4.25}));
+ for(const padding of [0,.29,1.6,4]){
+  const check=()=>points.map(p=>sceneryClear(s,p,padding));
+  const expected=check();
+  assert.deepEqual(withTerrainElevationIndex(s,check),expected);
+ }
 });

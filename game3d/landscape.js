@@ -16,7 +16,7 @@ import {createTradeCaravan} from './caravan.js';
 import {createTradeRiverCraft} from './river-craft.js';
 import {createDateClusters,createBotanicalMaterial} from './crop-varieties.js';
 import {canalNetworkGeometry,openCanalMouths} from './canal-network.js';
-import {createDistrictTerrain, surfaceElevation, TILE, shoreDistance} from '../district3d/terrain.js';
+import {withTerrainElevationIndex,createDistrictTerrain, surfaceElevation, TILE, shoreDistance} from '../district3d/terrain.js';
 import {worldWidth,worldHeight,riverLength,worldFromRiver,terrain,river} from '../world.js';
 import {weatherAt} from '../environment.js';
 import {irrigationFor, CARDINAL} from '../irrigation.js';
@@ -559,6 +559,6 @@ export async function createGameLandscape(B,scene,initialState,materials,options
   // Owners can replace batches during updateWeather; expose only live meshes.
   for(let i=meshes.length-1;i>=0;i--)if(meshes[i].isDisposed?.())meshes.splice(i,1);
  }
- let night=0;update(initialState,initialState.simTime||0);
+ let night=0;withTerrainElevationIndex(initialState,()=>update(initialState,initialState.simTime||0));
  return {get roadGround(){return base?.roadGround;},mineralHeightAt:(x,y,ground)=>base?.mineralHeightAt(x,y,ground)??ground,get waterMaterial(){return waterView.material;},meshes,update,setPalmBatching(enabled){batchPalms=enabled!==false;updatePalmGroups();updatePalmWind(currentState.simTime||0,weatherAt(currentState).type==='wind');},setRoadBatching(enabled){batchRoads=enabled!==false;updateRoadGroups();catGroundHeights.clear();},setQuality(tier){natureDetails.setQuality(tier);valleyVegetation.setQuality(tier);},light(n){night=n;base?.light(n);waterView.light(n);},dispose(){if(disposed)return;disposed=true;roadRenderGroups.dispose();palmRenderGroups.dispose();catDiscovery.dispose();caravanView.dispose();riverCraftView.dispose();ferryView?.dispose();base?.dispose();waterView.dispose();natureDetails.dispose();valleyVegetation.dispose();for(const m of [...meshes])if(!m.isDisposed?.())m.dispose();meshes.length=0;roadBatches.clear();for(const r of workFeatureRoots)r.dispose();for(const c of palmContainers)c.dispose();for(const m of ownedMaterials)m.dispose(false,false);for(const maps of streetTextures.values()){maps.color.dispose();maps.normal.dispose();}}};
 }

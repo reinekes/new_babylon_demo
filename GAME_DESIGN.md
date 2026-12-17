@@ -4567,3 +4567,7 @@
 - 2026-12-17 · Passed 340 tests · Matched 87 shader pairs and 109 textured materials.
 - 2026-12-17 · Checked 1,006 residents in WebGL 2 at 4× · First HDR PBR use 5083→4640 ms, HUD 11720→12301 ms, one earlier context loss.
 - 2026-12-17 · Published sky-20261217 · Both runtime files matched 542f6af4 on GitHub Pages.
+- 2026-12-17 · Profiled 4× startup · Found blocking texture uploads and repeated plot scans.
+- 2026-12-17 · Enabled oriented bitmap decoding and indexed placement · Applied live speed during resident activation.
+- 2026-12-17 · Passed 351 tests and model index validation · Matched 127 texture readbacks, 87 shader pairs and 109 material bindings.
+- 2026-12-17 · Compared 1,006 residents in WebGL 2 at 4× · Full load 11.72→9.13 s, peak detail gap 2513→970 ms.
