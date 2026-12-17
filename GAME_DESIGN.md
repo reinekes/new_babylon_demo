@@ -4571,3 +4571,4 @@
 - 2026-12-17 · Enabled oriented bitmap decoding and indexed placement · Applied live speed during resident activation.
 - 2026-12-17 · Passed 351 tests and model index validation · Matched 127 texture readbacks, 87 shader pairs and 109 material bindings.
 - 2026-12-17 · Compared 1,006 residents in WebGL 2 at 4× · Full load 11.72→9.13 s, peak detail gap 2513→970 ms.
+- 2026-12-17 · Published upload-20261217 · Four runtime files and the model index matched 062d39b4 on GitHub Pages.
