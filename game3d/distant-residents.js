@@ -67,6 +67,9 @@ export function createDistantResidents(B,scene){
  function remove(id){const p=people.get(id);if(p){p.root.dispose();people.delete(id);}return p;}
  return {
   people,motionStats:motion.stats,
+  reserve(c,look,x,z){
+   batches.reserve(look.profession?.color||residentRobeColor(c,look),skinTones[look.identity.skin],x,z);
+  },
   beginFrame(state,now,paused){
    trackPositions=!!state&&Number.isFinite(now)&&!paused;
    batches.prepare();motion.begin(trackPositions?state:null,now);

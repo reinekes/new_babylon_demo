@@ -101,3 +101,20 @@ test('rotating camera may see a member at the edge of a block while origin is ou
   assert.equal(one.metadata.citizenId,9);assert.equal(view.shadowMeshes().length,1);assert.ok(writes>0);
  }finally{view.dispose();scene.dispose();engine.dispose();}
 });
+
+test('reserved crowd meshes stay hidden without IDs or shadows until first flush',()=>{
+ const engine=new B.NullEngine(),scene=new B.Scene(engine),view=createDistantResidents(B,scene);
+ const look={scale:1,motion:{width:1,height:1},identity:{cloth:2,skin:1},wear:'new'},c={id:81};
+ try{
+  view.reserve(c,look,4,3);
+  view.reserve(c,look,4,3);
+  const blocks=scene.meshes.filter(m=>m.name.startsWith('distant-block-'));
+  assert.equal(blocks.length,2);
+  assert.ok(blocks.every(m=>!m.isEnabled()&&!m.metadata.thinResidentIds.length));
+  assert.equal(view.shadowMeshes().length,0);
+  assert.equal(view.people.size,0);
+  view.beginFrame();view.update(c,look,4,.4,3,.65,false,true);view.endFrame();
+  assert.ok(blocks.every(m=>m.isEnabled()&&m.metadata.thinResidentIds[0]===81));
+  assert.equal(view.shadowMeshes().length,1);
+ }finally{view.dispose();scene.dispose();engine.dispose();}
+});

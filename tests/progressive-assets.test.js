@@ -127,3 +127,17 @@ test('model delivery gets a turn during continuous geometry work and batches at 
  assert.deepEqual(batches,['A','B','C','123','D','4']);
  await Promise.all(jobs);
 });
+
+test('busy shadow frames defer work once without starving the detail queue',async()=>{
+ const frames=[],log=[];
+ const wait=bindDetailFrames({},{frame:f=>frames.push(f)});
+ const jobs=[wait().then(()=>log.push(1)),wait().then(()=>log.push(2))];
+ for(const [ms,count] of [[85,0],[90,1],[72,1],[6,2]]){
+  frames.shift()(ms);
+  await Promise.resolve();
+  assert.equal(log.length,count);
+ }
+ await Promise.all(jobs);
+ assert.deepEqual(log,[1,2]);
+ assert.equal(frames.length,0);
+});

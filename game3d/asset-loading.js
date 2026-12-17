@@ -23,16 +23,28 @@ function modelQueue(scene){
 // Share one frame between cheap container deliveries. Rig batches and
 // terrain phases own a whole frame, including their promise continuations.
 export function bindDetailFrames(scene,{
- frame=run=>requestAnimationFrame(()=>setTimeout(run,0)),
+ frame=run=>requestAnimationFrame(()=>{
+  const start=performance.now();
+  setTimeout(()=>run(performance.now()-start),0);
+ }),
  task=run=>setTimeout(run,0),now=()=>performance.now()
 }={}){
  const q=modelQueue(scene),phases=[],models=[];
- let scheduled=false,closed=false,heavyCount=0;
+ let scheduled=false,closed=false,heavyCount=0,yielded=false;
  function schedule(){
   if(scheduled||closed||!(phases.length||models.length))return;
   scheduled=true;
-  frame(()=>{
+  frame((drawMs=0)=>{
    if(closed)return;
+   // A shadow refresh or actor handoff can already fill this frame.
+   // Defer at most once so a slow device still completes the queue.
+   if(drawMs>48&&!yielded){
+    yielded=true;
+    scheduled=false;
+    schedule();
+    return;
+   }
+   yielded=false;
    if(phases.length&&(heavyCount<3||!models.length)){
     heavyCount++;
     phases.shift()();

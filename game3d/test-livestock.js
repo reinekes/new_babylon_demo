@@ -152,13 +152,17 @@ export function createTestLivestock(B,scene,meshes,dry,clear,shared=new Map(),cl
   }));
   const nextFrame=detailFrameFor(scene);
   if(nextFrame){
-   // Cloning all four herds on the first update would block the same draw.
+   // Expose each completed herd to the next update, including its shadow pass.
+   // Unprepared herds still reserve their usual zones in deterministic order.
+   for(const herd of herds)herd.pending=true;
    for(const herd of herds){
     if(disposed||scene.isDisposed)return;
     await nextFrame();
     if(disposed||scene.isDisposed)return;
     populate(herd);
     for(const member of herd.members)member.root.setEnabled(false);
+    herd.pending=false;
+    ready=true;
    }
   }
   ready=true;
@@ -434,6 +438,7 @@ export function createTestLivestock(B,scene,meshes,dry,clear,shared=new Map(),cl
   claimed.clear();
   for(const [id,point] of settledSheep)if(state.simTime>=point.release)settledSheep.delete(id);
   for(const herd of herds){
+   if(herd.pending)continue;
    if(!herd.zone&&!herd.transfer){for(const member of herd.members)member.root.setEnabled(false);continue;}
    if(!herd.members.length)populate(herd);
    if(!herd.members.length)continue;

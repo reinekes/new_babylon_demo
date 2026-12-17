@@ -18,6 +18,13 @@ export function createResidentBatches(B,source){
   batch={mesh,part,ids,matrices:new Float32Array(initialCapacity*16),capacity:initialCapacity,count:0,previous:0,resize:true,dirty:false,min:B.Vector3.Zero(),max:B.Vector3.Zero()};
   batches.set(key,batch);return batch;
  }
+ // Allocate only geometry. No picking IDs, motion history or shadows until flush.
+ function reserve(robe,skin,x,z){
+  const col=Math.floor(x/blockWidth),row=Math.floor(z/blockWidth);
+  for(const batch of [batchFor('robe',robe,col,row),batchFor('skin',skin,col,row)]){
+   if(!batch.previous&&batch.mesh.isEnabled())batch.mesh.setEnabled(false);
+  }
+ }
  function prepare(){for(const b of batches.values()){b.count=0;b.dirty=false;}}
  function write(batch,id,x,y,z,cos,sin,scale){
   const index=batch.count++,offset=16*index;
@@ -95,5 +102,5 @@ export function createResidentBatches(B,source){
    b.previous=b.count;b.motionBounds=false;
   }
  }
- return {prepare,add,flush,move,uploadMotion,shadowMeshes:()=>Array.from(batches.values()).filter(b=>b.part==='robe'&&b.count).map(b=>b.mesh),dispose(){for(const b of batches.values())b.mesh.dispose();batches.clear();}};
+ return {reserve,prepare,add,flush,move,uploadMotion,shadowMeshes:()=>Array.from(batches.values()).filter(b=>b.part==='robe'&&b.count).map(b=>b.mesh),dispose(){for(const b of batches.values())b.mesh.dispose();batches.clear();}};
 }

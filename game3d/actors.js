@@ -1120,7 +1120,10 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
    const small=offscreenRig||useDistantResident(pixels,wasDistant,keepRig,null,0,0,0,crowd);
    const ground=!small&&!keepRig&&planes?surfaceElevation(view.x,view.y,state):null;
    if(small||ground!==null&&useDistantResident(pixels,wasDistant,false,planes,view.x*6,ground+1,view.y*6,crowd)){
-    if(preparing)continue;
+    if(preparing){
+     if(crowd)preparing.push(()=>distantResidents.reserve(c,residentVisual(c,state,buildingTypes),view.x*6,view.y*6));
+     continue;
+    }
     if(a&&!a.sleepingRig)storeSleepingRig(a);
     const floor=home?.deck??((bridges.length>0&&onBridge(bridges,c.x,c.y,state))?.22:floorHeight(view.x,view.y,ground??surfaceElevation(view.x,view.y,state)));
     const yaw=home?.yaw??view.yaw??(!wasDistant?a?.root.rotation.y:undefined);

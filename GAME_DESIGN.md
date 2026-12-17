@@ -4603,3 +4603,7 @@
 - 2026-12-17 · Tested 1,006 residents in WebGL at 4× · Mean full HUD 8.60 to 7.27 s with loading pauses up to 253 ms.
 - 2026-12-17 · Verified delivery and scene consistency · 422 tests passed and asset hashes matched.
 - 2026-12-17 · Published peaks-20261217 · Six changed runtime and index files matched 8385bcb8 on GitHub Pages.
+- 2026-12-17 · Optimized Babylon clone enumeration and shader preprocessing · Reuse bounded source caches without changing shader outputs.
+- 2026-12-17 · Reserved crowd batches and staged herd activation · Busy frames can defer one delivery cycle.
+- 2026-12-17 · Compared 1,006 residents at 4× in WebGL · Full HUD averaged 6.32 to 5.88 s and actor gap 165 to 123 ms.
+- 2026-12-17 · Checked shadow and scene parity · 433 tests passed, with loading gaps still reaching 184 ms after bootstrap.

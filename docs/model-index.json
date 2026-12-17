@@ -17,7 +17,7 @@
     },
     {
       "file": "game3d/actors.js",
-      "sha256": "aba6c91ad31a1acc6a65e19b9d9e57c55ecdc90f3d1e7143abc4de7e47c75b32"
+      "sha256": "1ee6ba23cf2d03b4cc2892de216f5def3df5f399011008166ab793a557d43712"
     },
     {
       "file": "game3d/ambient-fauna.js",
@@ -25,7 +25,7 @@
     },
     {
       "file": "game3d/asset-loading.js",
-      "sha256": "2a857204000c997cac774090285435d72314b8ac259fd4ec33068e3f4341327f"
+      "sha256": "fc96e9596c473c2d7a669038a2d9b0e5280d365c119cf0735fcd38b97883b392"
     },
     {
       "file": "game3d/buildings.js",
@@ -101,7 +101,7 @@
     },
     {
       "file": "game3d/test-livestock.js",
-      "sha256": "0f9cbbc3be5b8966414b41005ca8b5548b9a93004227c4acef209b95c141e540"
+      "sha256": "3c9627031f003b074be846f80cee891f919bc462cc2ad28ca7a64017759d2ca2"
     },
     {
       "file": "game3d/valley-vegetation.js",
@@ -1843,7 +1843,7 @@
         {
           "model": "pasture-cow.glb",
           "file": "game3d/test-livestock.js",
-          "line": 194,
+          "line": 198,
           "kind": "literal"
         }
       ]
