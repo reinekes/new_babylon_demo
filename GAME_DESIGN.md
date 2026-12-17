@@ -4607,3 +4607,4 @@
 - 2026-12-17 · Reserved crowd batches and staged herd activation · Busy frames can defer one delivery cycle.
 - 2026-12-17 · Compared 1,006 residents at 4× in WebGL · Full HUD averaged 6.32 to 5.88 s and actor gap 165 to 123 ms.
 - 2026-12-17 · Checked shadow and scene parity · 433 tests passed, with loading gaps still reaching 184 ms after bootstrap.
+- 2026-12-17 · Published shadows-20261217 · Ten runtime and index files matched 9545aced on GitHub Pages.
