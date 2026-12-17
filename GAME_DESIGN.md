@@ -4596,3 +4596,4 @@
 - 2026-12-17 · Staged visible valley PBR programs before handoff · Shared frame queue yields after a 14 ms soft budget.
 - 2026-12-17 · Checked program staging and disposal · 370 tests passed and geometry, textures and shaders matched.
 - 2026-12-17 · Timed 1,006 residents in WebGL at 4× · First render averaged 189.5 to 27.3 ms and full HUD 7.13 to 7.29 s.
+- 2026-12-17 · Published programs-20261217 · All three changed runtime and index files matched 2e138e7e on GitHub Pages.
