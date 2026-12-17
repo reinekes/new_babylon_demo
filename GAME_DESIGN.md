@@ -4591,3 +4591,5 @@
 - 2026-12-17 · Rejected speculative material warmup · Mean loading gap p95 rose from 148.5 to 177 ms.
 - 2026-12-17 · Verified terrain worker · 368 tests passed and 1,136 geometry records matched.
 - 2026-12-17 · Measured 1,006 residents in WebGL at 4× · Mean load 7.29 to 7.05 s with pauses up to 260 ms.
+- 2026-12-17 · Published terrain-20261217 · Seven runtime and index files matched e3962876 on GitHub Pages.
+- 2026-12-17 · Consolidated 14–17 December changes · Added 40 earlier releases and current WebGL measurements to the report.
