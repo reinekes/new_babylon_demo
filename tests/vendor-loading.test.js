@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {createGameRenderer} from '../game3d/renderer.js';
 function fixture(){
- const scripts=[],events=[],globalObject={},document={body:{dataset:{}},querySelector(){return null;},createElement(tag){return {tagName:tag,dataset:{},removed:false,setAttribute(){},remove(){this.removed=true;}};},head:{append(script){events.push('script');scripts.push(script);}}};
+ const scripts=[],events=[],globalObject={},document={body:{dataset:{}},querySelector(){return null;},createElement(tag){return {tagName:tag,dataset:{},removed:false,setAttribute(){},remove(){this.removed=true;}};},head:{append(script){if(script.tagName==='link'){events.push(script.rel);return;}events.push('script');scripts.push(script);}}};
  let plugin=false;const B={Engine:{IsSupported:false},SceneLoader:{IsPluginForExtensionAvailable(extension){return extension==='.glb'&&plugin;}}};
  return {scripts,events,globalObject,document,B,engineReady(){globalObject.BABYLON=B;},pluginsReady(){plugin=true;}};
 }
@@ -36,7 +36,7 @@ test('a Node renderer fixture without a document retains its existing Canvas fal
 });
 test('3D loading status exists before its first vendor request and script failure returns a usable 2D renderer',async(t)=>{
  const f=fixture(),restore=globals(f.document,{search:''}),children=[],canvas={parentNode:{append(node){f.events.push('status');children.push(node);}}};t.mock.method(console,'error',()=>{});
- try{const pending=createGameRenderer(canvas,()=>{},{legacyFactory:()=>({mode:'2d'})});assert.equal(children[0].className,'game3d-loading');assert.deepEqual(f.events.slice(0,2),['status','script']);f.scripts[0].onerror();const renderer=await pending;assert.equal(renderer.mode,'2d');assert.equal(f.document.body.dataset.renderer,'2d');assert.equal(children[0].removed,true);assert.ok(children.some(node=>node.className==='game3d-fallback'));}finally{restore();}
+ try{const pending=createGameRenderer(canvas,()=>{},{legacyFactory:()=>({mode:'2d'})});assert.equal(children[0].className,'game3d-loading');assert.deepEqual(f.events.slice(0,3),['status','preload','script']);f.scripts[0].onerror();const renderer=await pending;assert.equal(renderer.mode,'2d');assert.equal(f.document.body.dataset.renderer,'2d');assert.equal(children[0].removed,true);assert.ok(children.some(node=>node.className==='game3d-fallback'));}finally{restore();}
 });
 
 test('historical acceptance pages await the same engine/plugin readiness as the main game',()=>{

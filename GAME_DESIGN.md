@@ -4562,3 +4562,7 @@
 - 2026-12-17 · Refreshed bundled model hashes and checked the index · All 338 tests passed and four camera turns completed without lost requests.
 - 2026-12-17 · Repeated 4× startup · Detailed view reached 8.39 s limited and 3.88 s locally, local full completion slipped by 0.44 s.
 - 2026-12-17 · Published view-first-20261217 · All eleven changed game and index files matched 832c790d on GitHub Pages.
+- 2026-12-17 · Traced duplicate startup shaders · 20 interim PBR programs preceded HDR.
+- 2026-12-17 · Preloaded dawn HDR · Kept the original photo schedule to preserve house finishes.
+- 2026-12-17 · Passed 340 tests · Matched 87 shader pairs and 109 textured materials.
+- 2026-12-17 · Checked 1,006 residents in WebGL 2 at 4× · First HDR PBR use 5083→4640 ms, HUD 11720→12301 ms, one earlier context loss.

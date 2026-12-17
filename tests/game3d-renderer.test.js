@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {worldCell,pickedEntity,roadNear,previewFor,createGameRenderer,GameRenderer3D} from '../game3d/renderer.js';
+import {worldCell,pickedEntity,roadNear,previewFor,createGameRenderer,GameRenderer3D,prepareCitySky} from '../game3d/renderer.js';
 import {createGame} from '../engine.js';
 import {createRoadGround} from '../district3d/road-ground.js';
 import {alluvialTerrainGeometry} from '../district3d/terrain.js';
@@ -86,4 +86,34 @@ test('an intermediate orbit redraw uses the current world only for a new view',(
  r.rememberOrbit();r.camera.radius--;r.camera.beta+=.1;
  assert.equal(r.drawOrbitFrame(65),undefined);
  assert.equal(draws.length,1);
+});
+
+test('city sky keeps the prefiltered HDR settings and binds only a ready cube',()=>{
+ for(const cached of [false,true]){
+  const scene={};let finish,cube;
+  const B={HDRCubeTexture:class{
+   constructor(path,target,...options){
+    cube=this;this.path=path;this.target=target;this.options=options;
+    this.onLoadObservable={addOnce:fn=>{finish=fn;}};
+   }
+   isReady(){return cached;}
+  }};
+  prepareCitySky(B,scene);
+  assert.equal(cube.path,'assets/art-courtyard/textures/kiara_1_dawn_1k.hdr');
+  assert.equal(cube.target,scene);assert.deepEqual(cube.options,[128,false,true,false,true]);
+  if(!cached){assert.equal(scene.environmentTexture,undefined);finish();}
+  assert.equal(scene.environmentTexture,cube);
+ }
+});
+test('late HDR responses cannot change a disposed city or prevent offline play',t=>{
+ const scene={};let finish;
+ prepareCitySky({HDRCubeTexture:class{
+  isReady(){return false;}
+  onLoadObservable={addOnce:fn=>{finish=fn;}};
+ }},scene);
+ scene.isDisposed=true;finish();
+ assert.equal(scene.environmentTexture,undefined);
+ t.mock.method(console,'warn',()=>{});
+ assert.doesNotThrow(()=>prepareCitySky({HDRCubeTexture:class{constructor(){throw Error('offline');}}},{}));
+ assert.equal(console.warn.mock.callCount(),1);
 });

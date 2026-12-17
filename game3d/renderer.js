@@ -48,6 +48,18 @@ export function pickedEntity(mesh,thinIndex){
  if(ids){if(thinIndex===undefined)return mesh.metadata;return ids[thinIndex]===undefined?null:{citizenId:ids[thinIndex]};}
  for(let n=mesh;n;n=n.parent)if(n.metadata&&(n.metadata.tile||n.metadata.citizenId!==undefined||n.metadata.animalId))return n.metadata;return null;}
 export function previewFor(state,type,cell,rotation=0){if(!type||!cell)return null;const placement=buildingPlacement(state,type,cell.x,cell.y,false,rotation);return {...placement,allowed:!placement.reason};}
+const citySkyURL='assets/art-courtyard/textures/kiara_1_dawn_1k.hdr';
+
+// Start the existing 128px prefiltered reflection cube alongside scene setup.
+// A failed or delayed download must never hold up city creation.
+export function prepareCitySky(B,scene){
+ try{
+  const hdr=new B.HDRCubeTexture(citySkyURL,scene,128,false,true,false,true);
+  const applySky=()=>{if(!scene.isDisposed)scene.environmentTexture=hdr;};
+  if(hdr.isReady())applySky();else hdr.onLoadObservable.addOnce(applySky);
+ }catch(error){console.warn('Optional sky reflections unavailable',error);}
+}
+
 export async function createGameRenderer(canvas,onSelect,options={}){
  const tr=(ru,en)=>canvas.ownerDocument?.documentElement?.lang==='en'?en:ru;
  const injected=Object.hasOwn(options,'BABYLON');let B=injected?options.BABYLON:globalThis.BABYLON;
@@ -55,7 +67,11 @@ export async function createGameRenderer(canvas,onSelect,options={}){
  const manual=typeof location!=='undefined'&&new URLSearchParams(location.search).get('view')==='2d';
  const showLoading=()=>{const element=document.createElement('div');element.className='game3d-loading';element.setAttribute('role','status');element.innerHTML=`<span>${tr('НОВЫЙ ВАВИЛОН','NEW BABYLON')}</span><strong>${tr('Город обретает объём','Bringing the city to life')}</strong><small>${tr('Загружаем 3D-движок…','Loading the 3D engine…')}</small>`;canvas.parentNode.append(element);return element;};
  let loading=null,vendorError=null;
- if(!manual&&!injected&&typeof document!=='undefined'){loading=showLoading();try{B=await loadBabylonVendors();}catch(error){vendorError=error;console.error('3D vendor loading:',error);}}
+ if(!manual&&!injected&&typeof document!=='undefined'){loading=showLoading();
+  const sky=document.createElement('link');
+  sky.rel='preload';sky.as='fetch';sky.crossOrigin='anonymous';sky.href=citySkyURL;
+  document.head.append(sky);
+  try{B=await loadBabylonVendors();}catch(error){vendorError=error;console.error('3D vendor loading:',error);}}
  let supported=false;try{supported=!!B?.Engine.IsSupported;}catch{}
  if(manual||!supported||vendorError){loading?.remove();const r=legacy(canvas,onSelect);if(typeof document!=='undefined'){document.body.dataset.renderer='2d';if(!manual){const note=document.createElement('div');note.className='game3d-fallback';note.textContent=vendorError?tr('3D не загрузился. Город открыт в 2D с прежним сохранением.','3D could not load. Your saved city is open in 2D.'):tr('WebGL недоступен. Город открыт в 2D с прежним сохранением.','WebGL is unavailable. Your saved city is open in 2D.');canvas.parentNode?.append(note);}const link=document.querySelector('.district-link');if(link){link.href='?view=3d';link.textContent=tr('Открыть 3D ↗','Open 3D ↗');}}return r;}
  loading??=showLoading();loading.innerHTML=`<span>${tr('НОВЫЙ ВАВИЛОН','NEW BABYLON')}</span><strong>${tr('Город обретает объём','Bringing the city to life')}</strong><small>${tr('Загружаем здания, жителей и долину…','Loading buildings, residents and the valley…')}</small>`;
@@ -70,6 +86,7 @@ export class GameRenderer3D{
   this.engine=new B.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true,powerPreference:'high-performance'});
   this.engine.setHardwareScalingLevel(1/Math.min(globalThis.devicePixelRatio||1,1.5));
   this.scene=new B.Scene(this.engine);this.scene.getActiveMeshCandidates=createRenderableMeshCandidates(this.scene,()=>this.interpolating);this.scene.skipPointerMovePicking=true;this.scene.clearColor=B.Color4.FromHexString('#d0c8aeff');this.scene.fogMode=B.Scene.FOGMODE_EXP2;this.scene.fogDensity=.0018;
+  prepareCitySky(B,this.scene);
   const ip=this.scene.imageProcessingConfiguration;ip.toneMappingEnabled=true;ip.toneMappingType=B.ImageProcessingConfiguration.TONEMAPPING_ACES;ip.exposure=1.1;ip.contrast=1.1;
   // Keep shared image processing fixed: changing exposure broadcasts PBR
   // dirtiness across the whole city. Sun, sky, fog and windows carry twilight.
@@ -88,7 +105,6 @@ export class GameRenderer3D{
    map.renderList=map.renderList.filter(mesh=>shadowCasterInside(mesh,planes)&&
     (!minimum||!mesh.isWorldMatrixFrozen||mesh.hasThinInstances||mesh.getBoundingInfo().boundingSphere.radiusWorld>=minimum));
   });
-  // Environment and photographic textures are optional detail, never a first-frame barrier.
   this.materials=createDistrictMaterials(B,this.scene,{deferPhotos:true});this.skyHorizon=createSkyHorizon(B,this.scene,{soil:this.materials.soil});this.reach=createBuildingReach(B,this.scene);
   this.reachNote=document.createElement('output');this.reachNote.className='building-reach-note';this.reachNote.hidden=true;canvas.parentNode.append(this.reachNote);
   this.marker=B.MeshBuilder.CreateGround('placement-cell',{width:5.75,height:5.75},this.scene);this.marker.position.y=.10;this.marker.isPickable=false;this.marker.material=new B.StandardMaterial('placement-glow',this.scene);this.marker.material.disableLighting=true;this.marker.material.alpha=.47;this.marker.setEnabled(false);
@@ -131,7 +147,15 @@ export class GameRenderer3D{
   this.detailsReady=this.detailQueue.idle().then(()=>Promise.all([
    this.actors.faunaReady,this.actors.residentDetailsReady?.(),this.buildings.sacredReady?.()
   ])).then(()=>{if(!this.disposed)this.assetProgress.finishLayers();});
-  setTimeout(()=>{if(this.disposed)return;this.materials.loadPhotos().then(()=>{if(!this.disposed)this.buildings.refreshMaterials?.();}).catch(error=>{console.warn(error);this.assetProgress.failed();}).finally(()=>{if(!this.disposed)this.assetProgress.finishPhotos();});const hdr=new this.B.HDRCubeTexture('assets/art-courtyard/textures/kiara_1_dawn_1k.hdr',this.scene,128,false,true,false,true);hdr.onLoadObservable.addOnce(()=>{if(!this.disposed)this.scene.environmentTexture=hdr;});},250);
+  // Finish creating house material variants before applying photographic textures.
+  setTimeout(()=>{
+   if(this.disposed)return;
+    this.materials.loadPhotos().then(()=>{
+     if(!this.disposed)this.buildings?.refreshMaterials?.();
+    }).catch(error=>{
+     console.warn(error);this.assetProgress.failed();
+    }).finally(()=>{if(!this.disposed)this.assetProgress.finishPhotos();});
+  },250);
  }
  createControls(){
   const tr=(ru,en)=>document.documentElement?.lang==='en'?en:ru;
