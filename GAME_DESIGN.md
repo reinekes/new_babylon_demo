@@ -4602,3 +4602,4 @@
 - 2026-12-17 · Rejected speculative character and herd shader preparation · Extra program links and pauses up to 267 ms.
 - 2026-12-17 · Tested 1,006 residents in WebGL at 4× · Mean full HUD 8.60 to 7.27 s with loading pauses up to 253 ms.
 - 2026-12-17 · Verified delivery and scene consistency · 422 tests passed and asset hashes matched.
+- 2026-12-17 · Published peaks-20261217 · Six changed runtime and index files matched 8385bcb8 on GitHub Pages.
