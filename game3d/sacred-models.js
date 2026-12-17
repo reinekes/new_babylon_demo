@@ -1,6 +1,6 @@
 import {isStrictSumer} from '../scenario-profiles.js';
 import {houseVisualKind} from './house-architecture.js';
-import {loadModel} from './asset-loading.js';
+import {loadViewModel} from './asset-loading.js';
 import {batteredAdobe} from './reference-civic.js';
 import {footprintSize} from '../footprints.js';
 
@@ -151,7 +151,7 @@ export function createSacredModels(B,scene,{onError=error=>console.warn('Buildin
   if(!key||disposed||loaded.has(key)||failed.has(key))return pending.get(key)||null;
   if(pending.has(key))return pending.get(key);
   async function open(directory,file,catalogue=false){
-   const container=await loadModel(B,scene,directory,file,scene,undefined,'.glb');
+   const container=await loadViewModel(B,scene,(city,seen)=>city.buildings.some(site=>seen(site,6)&&modelKey(site,city)===key)?5:0,directory,file,scene,undefined,'.glb');
    if(disposed){container.dispose();return null;}
    try{
     const sources=flattenSacredContainer(B,container,{tileCoordinates:catalogue});

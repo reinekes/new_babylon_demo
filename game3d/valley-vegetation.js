@@ -1,6 +1,6 @@
 import {createMarshDistanceCover} from './marsh-distance-plants.js';
 import {extractionOwner} from '../extraction-courts.js';
-import {loadModel} from './asset-loading.js';
+import {loadViewModel} from './asset-loading.js';
 import {worldWidth,worldHeight,signedRiverDistance} from '../world.js';
 import {surfaceElevation,TILE} from '../district3d/terrain.js';
 import {footprintSize} from '../footprints.js';
@@ -110,8 +110,12 @@ export function valleyVegetationPlan(s,roads=[],tier='balanced'){
 // Only material-compatible parts merge; textures are never replaced by a tint.
 export async function loadValleyPlantSources(B,scene,files,meshes,containers,kind){
  const sources=[];
- for(const [variant,file] of files.entries()){let container;try{
-  container=await loadModel(B,scene,'assets/art-courtyard/models/',file,scene);containers.push(container);container.addAllToScene();const groups=new Map();
+ // The detailed terrain cannot replace its placeholder until all groups
+ // are ready. Queue the variants together but retain their authored order.
+ const requests=files.map(file=>loadViewModel(B,scene,()=>3,'assets/art-courtyard/models/',file,scene)
+  .catch(()=>null));
+ for(const [variant,request] of requests.entries()){let container;try{
+  container=await request;if(!container)continue;containers.push(container);container.addAllToScene();const groups=new Map();
   for(const m of container.meshes)if(m.getTotalVertices()>0){m.computeWorldMatrix(true);if(!groups.has(m.material))groups.set(m.material,[]);groups.get(m.material).push(m);}
   for(const [mat,parts]of groups){
    // Dry-grass cards deliberately carry upward canopy normals. Flipping them

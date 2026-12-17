@@ -28,9 +28,31 @@ export function modelProgress(scene){
   percent:q.total?Math.floor(100*q.loaded/q.total):0,slow:q.slow.slice(),
   active:Array.from(q.running,j=>({name:j.name,ms:Math.round(now-j.start)}))};
 }
+// The main map supplies the current city. Studios and headless renderers
+// without a camera retain FIFO. Never abort a download on a camera turn.
+export function bindModelView(scene,readState){
+ modelQueue(scene).readState=readState;
+}
+export function inCamera(planes,point,radius=2){
+ if(!planes?.length||!point)return false;
+ return planes.every(({normal,d})=>normal.x*point.x*6+normal.y*radius+normal.z*point.y*6+d>=-radius);
+}
+function takeNext(scene,q){
+ if(scene.isDisposed===true||!q.readState||q.pending.length===1||!scene.frustumPlanes?.length)return q.pending.shift();
+ // Even continuous camera movement must let older background jobs finish.
+ if(q.bypasses>=8){q.bypasses=0;return q.pending.shift();}
+ const state=q.readState(),seen=(p,r)=>inCamera(scene.frustumPlanes,p,r);
+ let best=-1,index=0;
+ for(const [i,job] of q.pending.entries()){
+  const score=job.priority?.(state,seen)??1;
+  if(score>best){best=score;index=i;}
+ }
+ q.bypasses=index?(q.bypasses||0)+1:0;
+ return q.pending.splice(index,1)[0];
+}
 function pumpModels(scene,q){
  while(q.running.size<3&&q.pending.length){
-  const job=q.pending.shift();
+  const job=takeNext(scene,q);
   if(scene.isDisposed===true){q.failed.push(job.name);job.reject(Error('Scene disposed'));continue;}
   job.start=performance.now();q.running.add(job);
   Promise.resolve().then(()=>job.loader(...job.args)).then(value=>{
@@ -44,10 +66,19 @@ function pumpModels(scene,q){
  }
 }
 export function loadModel(B,scene,...args){
+ return loadViewModel(B,scene,null,...args);
+}
+export function loadViewModel(B,scene,priority,...args){
  const path=String(args[1]||'').split('?')[0],name=path.split('/').pop(),hash=MODEL_VERSIONS[name];
  if(hash)args[1]=path+'?v='+hash;
  const q=modelQueue(scene),loader=B.SceneLoader.LoadAssetContainerAsync.bind(B.SceneLoader);
  return new Promise((resolve,reject)=>{
-  q.total++;q.pending.push({resolve,reject,args,loader,name,enqueued:performance.now()});pumpModels(scene,q);
+  q.total++;q.pending.push({resolve,reject,args,loader,name,priority,enqueued:performance.now()});
+  // Rank the first synchronous batch together, before occupying all slots.
+  if(!q.readState)return pumpModels(scene,q);
+  if(!q.scheduled){
+   q.scheduled=true;
+   queueMicrotask(()=>{q.scheduled=false;pumpModels(scene,q);});
+  }
  });
 }

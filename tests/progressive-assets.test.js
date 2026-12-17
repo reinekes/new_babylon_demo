@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {createBackgroundQueue,createLazyFeature,loadModel,modelProgress} from '../game3d/asset-loading.js';
+import {createBackgroundQueue,createLazyFeature,loadModel,modelProgress,loadViewModel,bindModelView} from '../game3d/asset-loading.js';
 const turn=()=>new Promise(r=>setTimeout(r,0));
 test('background queue does not block startup, caps concurrent loads, and retains light layer on failure',async()=>{const q=createBackgroundQueue(2),pending=[],started=[],completed=[];for(let i=0;i<4;i++)q.add(()=>new Promise((resolve,reject)=>{started.push(i);pending.push(i===2?()=>reject(Error('offline')):()=>resolve(i));}),v=>completed.push(v));assert.equal(started.length,0);await turn();assert.equal(started.length,2);pending.shift()();await turn();assert.equal(started.length,3);pending.shift()();await turn();assert.equal(started.length,4);for(const finish of pending)finish();await q.idle();assert.deepEqual(completed,[0,1,3]);assert.equal(q.errors.length,1);q.dispose();});
 test('disposed background replacement releases late assets instead of swapping them into a dead city',async()=>{const q=createBackgroundQueue(1);let finish,swaps=0,disposed=0;q.add(()=>new Promise(r=>finish=r),()=>swaps++);await turn();q.dispose();finish({dispose(){disposed++;}});await q.idle();assert.equal(swaps,0);assert.equal(disposed,1);});
@@ -35,4 +35,44 @@ test('model progress separates queued, in-flight, failed and late requests by sc
  assert.equal(result.active.length,0);assert.equal(result.slow.length,3);
  const late=request(5);await turn();assert.equal(modelProgress(scene).percent,60);
  pending[4].resolve({});await late;assert.equal(modelProgress(scene).percent,80);
+});
+
+test('queued assets use the current camera and city when a slot opens',async()=>{
+ const starts=[],release=[],scene={frustumPlanes:[{normal:{x:1,y:0,z:0},d:-30}]};
+ const B={SceneLoader:{LoadAssetContainerAsync(_path,file){
+  starts.push(file);return new Promise(resolve=>release.push(resolve));
+ }}};
+ let state={sites:{left:{x:1,y:1},right:{x:9,y:1}}};
+ bindModelView(scene,()=>state);
+ const jobs=['a','b','c'].map(name=>loadModel(B,scene,'',name));
+ await turn();
+ const add=name=>loadViewModel(B,scene,(city,seen)=>seen(city.sites[name])?5:0,'',name);
+ jobs.push(add('left'),loadModel(B,scene,'','background'),add('right'));
+ await turn();assert.deepEqual(starts,['a','b','c']);
+ release.shift()();await turn();assert.equal(starts.at(-1),'right');
+ scene.frustumPlanes=[{normal:{x:-1,y:0,z:0},d:30}];
+ release.shift()();await turn();assert.equal(starts.at(-1),'left');
+ release.shift()();await turn();assert.equal(starts.at(-1),'background');
+ for(const finish of release)finish();
+ await Promise.all(jobs);assert.equal(modelProgress(scene).percent,100);
+});
+
+test('a stream of priority loads cannot starve the oldest background model',async()=>{
+ const scene={frustumPlanes:[{normal:{x:0,y:1,z:0},d:0}]},starts=[];
+ bindModelView(scene,()=>({}));
+ const B={SceneLoader:{async LoadAssetContainerAsync(_path,file){starts.push(file);}}};
+ const jobs=['a','b','c'].map(name=>loadModel(B,scene,'',name));
+ await turn();jobs.push(loadModel(B,scene,'','background'));
+ for(let n=0;n<20;n++)jobs.push(loadViewModel(B,scene,()=>5,'','near-'+n));
+ await Promise.all(jobs);
+ assert.equal(starts.indexOf('background'),11);
+ assert.equal(starts.length,24);
+});
+
+test('initial camera priority applies before three offscreen requests start',async()=>{
+ const starts=[],scene={frustumPlanes:[{normal:{x:1,y:0,z:0},d:-30}]};
+ bindModelView(scene,()=>({}));
+ const B={SceneLoader:{async LoadAssetContainerAsync(_path,file){starts.push(file);}}};
+ await Promise.all([0,1,2,9].map(x=>loadViewModel(B,scene,(_,seen)=>seen({x,y:1})?5:0,'',String(x))));
+ assert.deepEqual(starts,['9','0','1','2']);
 });

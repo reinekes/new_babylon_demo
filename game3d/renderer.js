@@ -5,7 +5,7 @@ import {createRenderableMeshCandidates} from './renderable-mesh-candidates.js';
 import {createOverviewShadowCadence,shadowCasterInside} from './shadow-casters.js?v=city500-fauna-courts-20261113';
 import {pickResourceDeposit} from './deposit-picking.js';
 import {miracleCelebrationView} from '../miracle-celebration.js';
-import {createBackgroundQueue,createLazyFeature} from './asset-loading.js';
+import {bindModelView,createBackgroundQueue,createLazyFeature} from './asset-loading.js';
 import {loadBabylonVendors} from './vendor-loading.js';
 import {createBootstrapActors} from './bootstrap-actors.js';
 import {createBootstrapLandscape} from './bootstrap-landscape.js';
@@ -96,12 +96,14 @@ export class GameRenderer3D{
  }
  async initialize(state){
   if(!state)throw Error('Нет состояния города для карты');
+  bindModelView(this.scene,()=>this.state);
   this.assetProgress=createLoadingPanel(this);this.detailNote=this.assetProgress.panel;
   const {createGameBuildings}=await import('./buildings.js');
   this.state=state;this.buildings=await createGameBuildings(this.B,this.scene,this.materials,{deferAssets:true});
   const floorHeight=(x,y,land)=>this.buildings.floorHeight(x,y,this.landscape?.mineralHeightAt(x,y,land)??land);
   this.actors=createBootstrapActors(this.B,this.scene,floorHeight);this.landscape=createBootstrapLandscape(this.B,this.scene,state,this.materials);this.relicScene=createRelicScene(this.B,this.scene);this.relicScene.update(state);this.sacredEffects=createSacredEffects(this.B,this.scene);this.sacredEffects.update(state,0,{paused:true});
   this.buildings.sync(state);this.actors.update(state);this.layersReady=true;this.engine.stopRenderLoop();this.resize();if(cityCameraTarget(state))this.home();
+  if(this.camera&&this.scene.activeCamera===this.camera)this.scene.updateTransformMatrix(true);
   this.detailQueue=createBackgroundQueue(2,{onError:error=>{
    console.warn('Optional 3D detail unavailable:',error);
    if(!this.disposed)this.assetProgress.failed();

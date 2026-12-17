@@ -161,7 +161,12 @@ export async function createGameLandscape(B,scene,initialState,materials,options
  const catDiscovery=createCatDiscoveryScenery(B,scene,{tileSize:TILE,groundHeight:(x,y,s)=>{const key=`${x},${y}`;if(!catGroundHeights.has(key))catGroundHeights.set(key,catDiscoverySurfaceHeight(B,scene,x,y,(x,y)=>visualSurfaceElevation(x,y,s),TILE));return catGroundHeights.get(key);}});
  const waterView=createGameWater(B,scene,materials);
  const natureDetails=createNatureDetails(B,scene,materials,options);
- const valleyVegetation=await createValleyVegetation(B,scene,options);meshes.push(...valleyVegetation.meshes);
+ const palmContainers=[];
+ const [valleyVegetation,palms]=await Promise.all([
+  createValleyVegetation(B,scene,options),
+  loadValleyPlantSources(B,scene,VALLEY_PLANT_ASSETS.palm,meshes,palmContainers,'palm')
+ ]);
+ meshes.push(...valleyVegetation.meshes);
  const meadow=material('volumetric-floodplain-grass','#7b8750'),shore=materials.bankSilt||material('irregular-wet-sand-margin','#ffffff');meadow.backFaceCulling=false;shore.transparencyMode=B.Material.MATERIAL_ALPHABLEND;shore.forceDepthWrite=false;
  if(!materials.bankSilt)shore.albedoTexture=materials.soil?.albedoTexture||null;
  const streetTextures=new Map();
@@ -229,8 +234,7 @@ export async function createGameLandscape(B,scene,initialState,materials,options
  }
  // Use the supplied CC BY 4.0 date palm; retain the existing licensed palm as a
  // graceful fallback if the new optional asset is unavailable.
- const palmContainers=[];
- palmSources.push(...await loadValleyPlantSources(B,scene,VALLEY_PLANT_ASSETS.palm,meshes,palmContainers,'palm'));
+ palmSources.push(...palms);
  if(!palmSources.length)palmSources.push(...await loadValleyPlantSources(B,scene,['date-palm.glb'],meshes,palmContainers,'palm'));
  if(palmSources.length){const dateMaterial=createBotanicalMaterial(B,scene);ownedMaterials.push(dateMaterial);const dateSource=createDateClusters(B,scene,{height:5.15,radius:.5},dateMaterial);dateSource.setEnabled(false);dateSource.metadata={nativeDates:true};meshes.push(dateSource);palmSources.push(dateSource);}
  for(const m of palmSources)m.name=`game-date-palm-source-${m.material?.name||m.name}`;

@@ -4556,3 +4556,8 @@
 - 2026-12-17 · Checked the 104-model index and 129 tests · All passed.
 - 2026-12-17 · Timed the 1,006-resident WebGL 2 save at 4× · 49/49 and ready shaders in 28.20 s vs 28.86 s at 20 Mbps, 5.41 s vs 5.42 s locally.
 - 2026-12-17 · Published glb-20261217 · All 22 GLBs and five supporting files matched 095995fb on GitHub Pages.
+- 2026-12-17 · Timed the 1,006-resident WebGL 4× baseline · The detailed city first rendered with ready effects at 23.62 s on a 20 Mbps GLB budget.
+- 2026-12-17 · Ranked queued models against the camera and loaded shared terrain dependencies together · Reserved regular turns for older background work.
+- 2026-12-17 · Installed fauna packs independently and fixed a shadowed variable · The probe now requires both detail layers and 49 models.
+- 2026-12-17 · Refreshed bundled model hashes and checked the index · All 338 tests passed and four camera turns completed without lost requests.
+- 2026-12-17 · Repeated 4× startup · Detailed view reached 8.39 s limited and 3.88 s locally, local full completion slipped by 0.44 s.

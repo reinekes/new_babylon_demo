@@ -21,7 +21,7 @@ import {createResidentGeometryLOD} from './resident-geometry-lod.js';
 import {miracleCelebrationView} from '../miracle-celebration.js';
 import {festivalView} from '../festival.js';
 import {createFestivalCourt} from './festival-court.js';
-import {loadModel} from './asset-loading.js';
+import {loadViewModel} from './asset-loading.js';
 import {workstationContext,workstationHands,workstationPose} from './workstations.js';
 import {professionClothing,createProfessionClothing} from './profession-clothing.js';
 import {openResidentNeckline} from './resident-garments.js';
@@ -134,7 +134,7 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
  const containers=[];
  try{
   // Keep source containers outside the scene: only their independent clones render.
-  const load=name=>loadModel(B,scene,'assets/art-courtyard/models/',`${name}.glb?v=source-walk-cloth-20261026-1`,scene,undefined,'.glb');
+  const load=name=>loadViewModel(B,scene,(city,seen)=>city.citizens.some(c=>seen(c))?4:1,'assets/art-courtyard/models/',`${name}.glb?v=source-walk-cloth-20261026-1`,scene,undefined,'.glb');
   const human=async(name,native=false)=>{const asset=await load(name);if(/^source-walk-(male|female)$/.test(name))openResidentNeckline(B,asset);if(!['Walk_Loop','Idle_Loop'].every(clip=>asset.animationGroups.some(g=>g.name===clip))){asset.dispose();throw Error('Civilian clips missing: '+name);}const meta=[...(asset.transformNodes||[]),...(asset.meshes||[])].map(n=>n.metadata?.gltf?.extras?.native_resident).find(Boolean);asset.modelName=name;asset.sourceWalk=meta?.sourceWalk===true;asset.nativeResident=native&&(asset.sourceWalk||asset.skeletons.some(s=>s.bones.length===41));asset.residentVariant=name.replace(/^(?:human-native-|source-walk-)/,'');asset.walkMetres=meta?.strideMetres;return asset;};
   const sourceHuman=async variant=>{try{return await human('source-walk-'+variant,true);}catch(error){console.warn('Source walking resident unavailable; using previous model.',error);return human('human-native-'+variant,true);}};
   const resident=async()=>{try{return await sourceHuman('male');}catch(error){console.warn('Native civilian unavailable; using previous resident.',error);try{return await human('sumer-people');}catch{return human('resident');}}};
@@ -147,7 +147,7 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
  let historicalSource=null,historicalPromise=null,historicalFailed=false;
  function requestHistoricalResident(){
   if(historicalSource||historicalPromise||historicalFailed||disposed)return historicalPromise;
-  historicalPromise=loadModel(B,scene,'assets/art-courtyard/models/','historical-man.glb',scene,undefined,'.glb').then(asset=>{
+  historicalPromise=loadViewModel(B,scene,(city,seen)=>city.citizens.some(c=>seen(c))?4:1,'assets/art-courtyard/models/','historical-man.glb',scene,undefined,'.glb').then(asset=>{
    if(disposed){asset.dispose();return;}
    const meta=[...(asset.transformNodes||[]),...(asset.meshes||[])].map(n=>n.metadata?.gltf?.extras?.native_resident).find(Boolean);
    if(!meta?.sourceWalk||!['Walk_Loop','Idle_Loop'].every(name=>asset.animationGroups.some(g=>g.name===name))){asset.dispose();throw Error('Historical resident walking skin unavailable');}
@@ -159,14 +159,29 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
  const homeVisits=createHomeVisits(homeCatalogue,homePlatform);
  const wildlife=createWildlife(B,scene,meshes);
  let goats=null,imported=null,ambient=null,jackals=null,supplied=null;
+ // Fauna packs share templates. Recheck their current world positions at
+ // each free slot and install each pack as soon as its own sources resolve.
+ let queuedFauna=[],shoreAnimals=[];
+ const animalLoader=(...kinds)=>file=>loadViewModel(B,scene,(_city,seen)=>{
+  const visible=c=>kinds.includes(c.kind)&&seen(c);
+  return queuedFauna.some(visible)||shoreAnimals.some(visible)?2:0;
+ },'assets/art-courtyard/models/',file,scene,undefined,'.glb');
+ const install=(promise,apply)=>promise.then(view=>{
+  if(disposed)view?.dispose();else apply(view);
+ });
  const loadFauna=async()=>{
-  const goatReady=(includeFauna?createGameGoats(B,scene,meshes,{variants:['pasture'],fallbackVariant:'downloaded'}):Promise.resolve(null)).catch(error=>{console.warn('Detailed goat models unavailable; herd remains in simulation.',error);return null;});
-  const values=await Promise.all([
-  goatReady,
-  (includeFauna?createImportedFauna(B,scene,meshes):Promise.resolve(null)).catch(error=>{console.warn('Imported fauna unavailable; using legacy fauna.',error);return null;}),
-  (includeFauna?createAmbientFauna(B,scene,meshes,{includeSkyBirds:false,includeShoreBirds:true,hidePlaceholderBirds:true,includeYardPig:true,includeTestLivestock:true,herdGoat:goatReady.then(view=>view?.sourceForHerd('pasture'))}):Promise.resolve(null)).catch(error=>{console.warn('Ambient fauna unavailable.',error);return null;}),
-  (includeFuneralFauna?createJackals(B,scene,null,meshes):Promise.resolve(null)).catch(error=>{console.warn('Jackals unavailable; using legacy fauna.',error);return null;}),
-  includeFauna?createSuppliedFauna(B,scene,meshes):Promise.resolve(null)]);if(disposed){for(const v of values)v?.dispose();return;}[goats,imported,ambient,jackals,supplied]=values;};
+  const goatReady=(includeFauna?createGameGoats(B,scene,meshes,{loadAsset:animalLoader('goat'),variants:['pasture'],fallbackVariant:'downloaded'}):Promise.resolve(null)).catch(error=>{console.warn('Detailed goat models unavailable; herd remains in simulation.',error);return null;});
+  await Promise.all([
+   install(goatReady,v=>{goats=v;}),
+   install((includeFauna?createImportedFauna(B,scene,meshes,{loadAsset:animalLoader('cat','gazelle')}):Promise.resolve(null)).catch(error=>{console.warn('Imported fauna unavailable; using legacy fauna.',error);return null;}),v=>{imported=v;}),
+   install((includeFauna?createAmbientFauna(B,scene,meshes,{
+    loadAsset:animalLoader('fox','boar','lioness','dog','donkey','bull','cow','sheep','pig','mallard','duck'),
+    includeSkyBirds:false,includeShoreBirds:true,hidePlaceholderBirds:true,includeYardPig:true,includeTestLivestock:true,herdGoat:goatReady.then(view=>view?.sourceForHerd('pasture'))}):Promise.resolve(null)).catch(error=>{console.warn('Ambient fauna unavailable.',error);return null;}),v=>{ambient=v;}),
+   install((includeFuneralFauna?createJackals(B,scene,null,meshes,{loadAsset:animalLoader('jackal')}):Promise.resolve(null)).catch(error=>{console.warn('Jackals unavailable; using legacy fauna.',error);return null;}),v=>{jackals=v;}),
+   install(includeFauna?createSuppliedFauna(B,scene,meshes,{loadAsset:animalLoader('mouse','common-quail','savigny-tree-frog','white-pelican','fish')}):Promise.resolve(null),v=>{supplied=v;})
+  ]);
+  queuedFauna=shoreAnimals=null;
+ };
  let faunaReady=Promise.resolve();if(!deferFauna)await loadFauna();else faunaReady=new Promise(resolve=>setTimeout(resolve,150)).then(()=>{if(!disposed)return loadFauna();});
  const vec=(x=0,y=0,z=0)=>new B.Vector3(x,y,z);
  function mat(name,color){const m=new B.PBRMaterial(`game-actor-${name}`,scene);m.albedoColor=B.Color3.FromHexString(color).toLinearSpace();m.roughness=.94;ownedMaterials.push(m);return m;}
@@ -1158,6 +1173,7 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
   const huntedMice=new Set((state.pests?.sites||[]).filter(q=>q.mice>0&&protectedSites.has(q.key)&&!(q.flash&&q.clock-q.flash.time<2))
    .map(q=>`mouse:${q.key}:${q.mice-1}`));
   const shore=courtyardFauna(state);
+  if(queuedFauna){queuedFauna=fauna;shoreAnimals=shore;}
   if(supplied){
    const rodents=fauna.filter(c=>huntedMice.has(c.id)||c.kind==='pestCatch'&&c.by==='cat'&&c.progress<.26);
    supplied.update(state,[...shore,...rodents],fauna.filter(c=>c.kind==='fish'));
