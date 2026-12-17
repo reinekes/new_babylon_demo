@@ -4566,3 +4566,4 @@
 - 2026-12-17 · Preloaded dawn HDR · Kept the original photo schedule to preserve house finishes.
 - 2026-12-17 · Passed 340 tests · Matched 87 shader pairs and 109 textured materials.
 - 2026-12-17 · Checked 1,006 residents in WebGL 2 at 4× · First HDR PBR use 5083→4640 ms, HUD 11720→12301 ms, one earlier context loss.
+- 2026-12-17 · Published sky-20261217 · Both runtime files matched 542f6af4 on GitHub Pages.
