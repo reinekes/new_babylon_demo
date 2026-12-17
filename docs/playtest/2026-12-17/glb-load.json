@@ -1,0 +1,824 @@
+{
+  "models": [
+    {
+      "file": "ambient-bull.glb",
+      "before": 5800664,
+      "after": 5736500,
+      "gzipBefore": 2774735,
+      "gzipAfter": 2730588,
+      "indices": 10830,
+      "textures": 1,
+      "textureSaving": 42637
+    },
+    {
+      "file": "ambient-dog.glb",
+      "before": 2161184,
+      "after": 1886056,
+      "gzipBefore": 1218061,
+      "gzipAfter": 1070716,
+      "indices": 35358,
+      "textures": 2,
+      "textureSaving": 146192
+    },
+    {
+      "file": "ambient-sheep-kenchoo.glb",
+      "before": 1785652,
+      "after": 1501416,
+      "gzipBefore": 1406273,
+      "gzipAfter": 1138015,
+      "indices": 6870,
+      "textures": 3,
+      "textureSaving": 270679
+    },
+    {
+      "file": "cat-sitting.glb",
+      "before": 3289240,
+      "after": 2733428,
+      "gzipBefore": 2179396,
+      "gzipAfter": 1683723,
+      "indices": 22116,
+      "textures": 3,
+      "textureSaving": 496991
+    },
+    {
+      "file": "cat-walk.glb",
+      "before": 667472,
+      "after": 527552,
+      "gzipBefore": 419929,
+      "gzipAfter": 306065,
+      "indices": 13725,
+      "textures": 1,
+      "textureSaving": 112600
+    },
+    {
+      "file": "gazelle-downloaded.glb",
+      "before": 3731492,
+      "after": 3068816,
+      "gzipBefore": 2894256,
+      "gzipAfter": 2283723,
+      "indices": 25956,
+      "textures": 2,
+      "textureSaving": 610929
+    },
+    {
+      "file": "imported-boar.glb",
+      "before": 1951108,
+      "after": 1721220,
+      "gzipBefore": 954367,
+      "gzipAfter": 807706,
+      "indices": 40452,
+      "textures": 1,
+      "textureSaving": 148873
+    },
+    {
+      "file": "imported-fox.glb",
+      "before": 1884684,
+      "after": 1692220,
+      "gzipBefore": 844494,
+      "gzipAfter": 738292,
+      "indices": 42576,
+      "textures": 1,
+      "textureSaving": 107201
+    },
+    {
+      "file": "imported-lioness.glb",
+      "before": 2322264,
+      "after": 1984804,
+      "gzipBefore": 954781,
+      "gzipAfter": 836548,
+      "indices": 49422,
+      "textures": 1,
+      "textureSaving": 119648
+    },
+    {
+      "file": "jackal.glb",
+      "before": 1424196,
+      "after": 1077496,
+      "gzipBefore": 1070175,
+      "gzipAfter": 766520,
+      "indices": 21855,
+      "textures": 1,
+      "textureSaving": 302319
+    },
+    {
+      "file": "pasture-donkey.glb",
+      "before": 5405032,
+      "after": 5349764,
+      "gzipBefore": 2869732,
+      "gzipAfter": 2814604,
+      "indices": 0,
+      "textures": 1,
+      "textureSaving": 55383
+    },
+    {
+      "file": "pasture-goat.glb",
+      "before": 6430168,
+      "after": 5881804,
+      "gzipBefore": 4533089,
+      "gzipAfter": 4253898,
+      "indices": 124038,
+      "textures": 4,
+      "textureSaving": 263223
+    },
+    {
+      "file": "pasture-ram.glb",
+      "before": 2799184,
+      "after": 2411748,
+      "gzipBefore": 1835562,
+      "gzipAfter": 1508918,
+      "indices": 0,
+      "textures": 3,
+      "textureSaving": 270679
+    },
+    {
+      "file": "sheep.glb",
+      "before": 2024888,
+      "after": 1438272,
+      "gzipBefore": 1696024,
+      "gzipAfter": 1110034,
+      "indices": 0,
+      "textures": 1,
+      "textureSaving": 586712
+    },
+    {
+      "file": "shore-mallard.glb",
+      "before": 2592180,
+      "after": 2096620,
+      "gzipBefore": 2346349,
+      "gzipAfter": 1880936,
+      "indices": 16008,
+      "textures": 2,
+      "textureSaving": 463707
+    },
+    {
+      "file": "supplied-cobra-base.glb",
+      "before": 1539392,
+      "after": 1516548,
+      "gzipBefore": 1162839,
+      "gzipAfter": 1161186,
+      "indices": 11436,
+      "textures": 0,
+      "textureSaving": 0
+    },
+    {
+      "file": "supplied-common-quail.glb",
+      "before": 2050532,
+      "after": 1935064,
+      "gzipBefore": 1571942,
+      "gzipAfter": 1577980,
+      "indices": 57750,
+      "textures": 0,
+      "textureSaving": 0
+    },
+    {
+      "file": "supplied-frog-jump.glb",
+      "before": 1855544,
+      "after": 1536388,
+      "gzipBefore": 1324571,
+      "gzipAfter": 1064335,
+      "indices": 32559,
+      "textures": 2,
+      "textureSaving": 254211
+    },
+    {
+      "file": "supplied-oriental-goby.glb",
+      "before": 3031240,
+      "after": 2728340,
+      "gzipBefore": 2065989,
+      "gzipAfter": 2008186,
+      "indices": 151464,
+      "textures": 0,
+      "textureSaving": 0
+    },
+    {
+      "file": "supplied-pelican-wasis.glb",
+      "before": 5244380,
+      "after": 4161156,
+      "gzipBefore": 3500642,
+      "gzipAfter": 3259424,
+      "indices": 414033,
+      "textures": 1,
+      "textureSaving": 255306
+    },
+    {
+      "file": "supplied-realistic-rat.glb",
+      "before": 2129524,
+      "after": 2022048,
+      "gzipBefore": 1508398,
+      "gzipAfter": 1518511,
+      "indices": 53754,
+      "textures": 0,
+      "textureSaving": 0
+    },
+    {
+      "file": "supplied-yellowfin-goby.glb",
+      "before": 1519376,
+      "after": 1434120,
+      "gzipBefore": 1199423,
+      "gzipAfter": 1186062,
+      "indices": 42642,
+      "textures": 0,
+      "textureSaving": 0
+    }
+  ],
+  "results": [
+    {
+      "test": "Base",
+      "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "speed": 4,
+      "modelResourceBytes": 83461560,
+      "initialWaitMs": 4923.899999976158,
+      "events": [
+        [
+          661,
+          "Models 3/8 · 37% · Preparing"
+        ],
+        [
+          832,
+          "Models 10/36 · 27% · Preparing"
+        ],
+        [
+          1210,
+          "Models 16/37 · 43% · Preparing"
+        ],
+        [
+          1512,
+          "Models 25/37 · 67% · Preparing"
+        ],
+        [
+          2017,
+          "Models 36/41 · 87% · Preparing"
+        ],
+        [
+          2448,
+          "Models 41/44 · 93% · Preparing"
+        ],
+        [
+          5129,
+          "Models 47/49 · 95%"
+        ],
+        [
+          5251,
+          "Models 48/49 · 97%"
+        ],
+        [
+          5420,
+          "Models 49/49 · 100%"
+        ]
+      ],
+      "loading": {
+        "total": 49,
+        "loaded": 49,
+        "failed": [],
+        "queued": 0,
+        "percent": 100,
+        "slow": [
+          {
+            "name": "house.glb",
+            "ms": 1477,
+            "wait": 0
+          },
+          {
+            "name": "barley-tillers.glb",
+            "ms": 1230,
+            "wait": 0
+          },
+          {
+            "name": "valley-reed-1.glb",
+            "ms": 705,
+            "wait": 10
+          }
+        ],
+        "active": [],
+        "applyMs": {
+          "actors": 507,
+          "landscape": 2
+        },
+        "layerMs": {
+          "actors": 1944,
+          "landscape": 5695
+        },
+        "layers": true,
+        "photos": true,
+        "shadersReady": true,
+        "shaderErrors": 0,
+        "layerErrors": 0
+      },
+      "reload": true,
+      "workerFallbacks": 0,
+      "workerConflicts": 0
+    },
+    {
+      "test": "New",
+      "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "speed": 4,
+      "modelResourceBytes": 76263544,
+      "initialWaitMs": 4849,
+      "events": [
+        [
+          641,
+          "Models 3/8 · 37% · Preparing"
+        ],
+        [
+          805,
+          "Models 10/36 · 27% · Preparing"
+        ],
+        [
+          1248,
+          "Models 16/37 · 43% · Preparing"
+        ],
+        [
+          1587,
+          "Models 26/37 · 70% · Preparing"
+        ],
+        [
+          2008,
+          "Models 35/40 · 87% · Preparing"
+        ],
+        [
+          2435,
+          "Models 41/44 · 93% · Preparing"
+        ],
+        [
+          5029,
+          "Models 47/49 · 95%"
+        ],
+        [
+          5165,
+          "Models 48/49 · 97%"
+        ],
+        [
+          5410,
+          "Models 49/49 · 100%"
+        ]
+      ],
+      "loading": {
+        "total": 49,
+        "loaded": 49,
+        "failed": [],
+        "queued": 0,
+        "percent": 100,
+        "slow": [
+          {
+            "name": "house.glb",
+            "ms": 1494,
+            "wait": 0
+          },
+          {
+            "name": "barley-tillers.glb",
+            "ms": 1234,
+            "wait": 0
+          },
+          {
+            "name": "valley-reed-1.glb",
+            "ms": 675,
+            "wait": 12
+          }
+        ],
+        "active": [],
+        "applyMs": {
+          "actors": 486,
+          "landscape": 2
+        },
+        "layerMs": {
+          "actors": 1922,
+          "landscape": 5605
+        },
+        "layers": true,
+        "photos": true,
+        "shadersReady": true,
+        "shaderErrors": 0,
+        "layerErrors": 0
+      },
+      "reload": true,
+      "workerFallbacks": 0,
+      "workerConflicts": 0
+    },
+    {
+      "test": "SlowBase",
+      "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "speed": 4,
+      "modelResourceBytes": 83461560,
+      "serverGzipBytes": 59704180,
+      "initialWaitMs": 25253.100000023842,
+      "events": [
+        [
+          151,
+          "Models 3/8 · 37% · Preparing"
+        ],
+        [
+          451,
+          "Models 5/11 · 45% · Preparing"
+        ],
+        [
+          1636,
+          "Models 7/11 · 63% · Preparing"
+        ],
+        [
+          1777,
+          "Models 8/34 · 23% · Preparing"
+        ],
+        [
+          1866,
+          "Models 9/35 · 25% · Preparing"
+        ],
+        [
+          2251,
+          "Models 10/36 · 27% · Preparing"
+        ],
+        [
+          2552,
+          "Models 11/37 · 29% · Preparing"
+        ],
+        [
+          2850,
+          "Models 12/37 · 32% · Preparing"
+        ],
+        [
+          4650,
+          "Models 13/37 · 35% · Preparing"
+        ],
+        [
+          4952,
+          "Models 14/37 · 37% · Preparing"
+        ],
+        [
+          5701,
+          "Models 15/37 · 40% · Preparing"
+        ],
+        [
+          6750,
+          "Models 16/37 · 43% · Preparing"
+        ],
+        [
+          7051,
+          "Models 17/37 · 45% · Preparing"
+        ],
+        [
+          7826,
+          "Models 18/37 · 48% · Preparing"
+        ],
+        [
+          8101,
+          "Models 19/37 · 51% · Preparing"
+        ],
+        [
+          8701,
+          "Models 20/37 · 54% · Shaders"
+        ],
+        [
+          8866,
+          "Models 20/37 · 54% · Preparing"
+        ],
+        [
+          10267,
+          "Models 21/37 · 56% · Preparing"
+        ],
+        [
+          10801,
+          "Models 22/37 · 59% · Preparing"
+        ],
+        [
+          10951,
+          "Models 23/37 · 62% · Preparing"
+        ],
+        [
+          12001,
+          "Models 24/37 · 64% · Preparing"
+        ],
+        [
+          12352,
+          "Models 25/37 · 67% · Preparing"
+        ],
+        [
+          13051,
+          "Models 26/37 · 70% · Preparing"
+        ],
+        [
+          13800,
+          "Models 27/39 · 69% · Preparing"
+        ],
+        [
+          14119,
+          "Models 28/39 · 71% · Preparing"
+        ],
+        [
+          14850,
+          "Models 29/39 · 74% · Preparing"
+        ],
+        [
+          15452,
+          "Models 30/39 · 76% · Preparing"
+        ],
+        [
+          15938,
+          "Models 31/39 · 79% · Preparing"
+        ],
+        [
+          17251,
+          "Models 32/39 · 82% · Preparing"
+        ],
+        [
+          18002,
+          "Models 33/39 · 84% · Preparing"
+        ],
+        [
+          18780,
+          "Models 34/39 · 87% · Preparing"
+        ],
+        [
+          19050,
+          "Models 36/41 · 87% · Preparing"
+        ],
+        [
+          19651,
+          "Models 37/42 · 88% · Preparing"
+        ],
+        [
+          20101,
+          "Models 38/42 · 90% · Preparing"
+        ],
+        [
+          20874,
+          "Models 39/42 · 92% · Preparing"
+        ],
+        [
+          21196,
+          "Models 41/44 · 93% · Preparing"
+        ],
+        [
+          21459,
+          "Models 42/45 · 93% · Preparing"
+        ],
+        [
+          21864,
+          "Models 46/47 · 97% · Preparing"
+        ],
+        [
+          25473,
+          "Models 47/49 · 95%"
+        ],
+        [
+          25824,
+          "Models 48/49 · 97%"
+        ],
+        [
+          26048,
+          "Models 49/49 · 100%"
+        ],
+        [
+          28655,
+          "Models 49/49 · 100% · Shaders"
+        ],
+        [
+          28863,
+          "Models 49/49 · 100%"
+        ]
+      ],
+      "loading": {
+        "total": 49,
+        "loaded": 49,
+        "failed": [],
+        "queued": 0,
+        "percent": 100,
+        "slow": [
+          {
+            "name": "cat-sitting.glb",
+            "ms": 2881,
+            "wait": 997
+          },
+          {
+            "name": "supplied-oriental-goby.glb",
+            "ms": 2730,
+            "wait": 13989
+          },
+          {
+            "name": "pasture-goat.glb",
+            "ms": 2711,
+            "wait": 148
+          }
+        ],
+        "active": [],
+        "applyMs": {
+          "actors": 468,
+          "landscape": 2
+        },
+        "layerMs": {
+          "actors": 2915,
+          "landscape": 25779
+        },
+        "layers": true,
+        "photos": true,
+        "shadersReady": true,
+        "shaderErrors": 0,
+        "layerErrors": 0
+      },
+      "reload": true,
+      "workerFallbacks": 0,
+      "workerConflicts": 0
+    },
+    {
+      "test": "SlowNew",
+      "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "speed": 4,
+      "modelResourceBytes": 76263544,
+      "serverGzipBytes": 55336884,
+      "initialWaitMs": 23447.19999998808,
+      "events": [
+        [
+          151,
+          "Models 3/8 · 37% · Preparing"
+        ],
+        [
+          451,
+          "Models 5/11 · 45% · Preparing"
+        ],
+        [
+          900,
+          "Models 6/11 · 54% · Preparing"
+        ],
+        [
+          1601,
+          "Models 10/36 · 27% · Preparing"
+        ],
+        [
+          2251,
+          "Models 11/37 · 29% · Preparing"
+        ],
+        [
+          2551,
+          "Models 12/37 · 32% · Preparing"
+        ],
+        [
+          4351,
+          "Models 14/37 · 37% · Preparing"
+        ],
+        [
+          5101,
+          "Models 15/37 · 40% · Preparing"
+        ],
+        [
+          6151,
+          "Models 16/37 · 43% · Preparing"
+        ],
+        [
+          6470,
+          "Models 17/37 · 45% · Preparing"
+        ],
+        [
+          6754,
+          "Models 18/37 · 48% · Preparing"
+        ],
+        [
+          7235,
+          "Models 19/37 · 51% · Preparing"
+        ],
+        [
+          7501,
+          "Models 20/37 · 54% · Preparing"
+        ],
+        [
+          8898,
+          "Models 21/37 · 56% · Shaders"
+        ],
+        [
+          9866,
+          "Models 23/37 · 62% · Preparing"
+        ],
+        [
+          10728,
+          "Models 24/37 · 64% · Preparing"
+        ],
+        [
+          11400,
+          "Models 25/37 · 67% · Preparing"
+        ],
+        [
+          11701,
+          "Models 26/37 · 70% · Preparing"
+        ],
+        [
+          12451,
+          "Models 27/39 · 69% · Preparing"
+        ],
+        [
+          12779,
+          "Models 28/39 · 71% · Preparing"
+        ],
+        [
+          13051,
+          "Models 29/39 · 74% · Preparing"
+        ],
+        [
+          13802,
+          "Models 30/39 · 76% · Preparing"
+        ],
+        [
+          14101,
+          "Models 31/39 · 79% · Preparing"
+        ],
+        [
+          15601,
+          "Models 32/39 · 82% · Preparing"
+        ],
+        [
+          16201,
+          "Models 33/39 · 84% · Preparing"
+        ],
+        [
+          17125,
+          "Models 34/39 · 87% · Shaders"
+        ],
+        [
+          17252,
+          "Models 35/40 · 87% · Preparing"
+        ],
+        [
+          17701,
+          "Models 36/41 · 87% · Preparing"
+        ],
+        [
+          18039,
+          "Models 37/42 · 88% · Preparing"
+        ],
+        [
+          18301,
+          "Models 38/42 · 90% · Preparing"
+        ],
+        [
+          19201,
+          "Models 39/42 · 92% · Preparing"
+        ],
+        [
+          19351,
+          "Models 41/44 · 93% · Preparing"
+        ],
+        [
+          19805,
+          "Models 43/45 · 95% · Preparing"
+        ],
+        [
+          20101,
+          "Models 46/47 · 97% · Preparing"
+        ],
+        [
+          23674,
+          "Models 47/49 · 95%"
+        ],
+        [
+          24306,
+          "Models 49/49 · 100%"
+        ],
+        [
+          28109,
+          "Models 49/49 · 100% · Shaders"
+        ],
+        [
+          28201,
+          "Models 49/49 · 100%"
+        ]
+      ],
+      "loading": {
+        "total": 49,
+        "loaded": 49,
+        "failed": [],
+        "queued": 0,
+        "percent": 100,
+        "slow": [
+          {
+            "name": "supplied-oriental-goby.glb",
+            "ms": 2632,
+            "wait": 12626
+          },
+          {
+            "name": "shore-mallard.glb",
+            "ms": 2597,
+            "wait": 5409
+          },
+          {
+            "name": "pasture-goat.glb",
+            "ms": 2554,
+            "wait": 152
+          }
+        ],
+        "active": [],
+        "applyMs": {
+          "actors": 499,
+          "landscape": 2
+        },
+        "layerMs": {
+          "actors": 2679,
+          "landscape": 23817
+        },
+        "layers": true,
+        "photos": true,
+        "shadersReady": true,
+        "shaderErrors": 0,
+        "layerErrors": 0
+      },
+      "reload": true,
+      "workerFallbacks": 0,
+      "workerConflicts": 0
+    }
+  ]
+}

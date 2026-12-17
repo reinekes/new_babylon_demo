@@ -4555,3 +4555,4 @@
 - 2026-12-17 · Compared all 22 models with 081b1a9f · Decoded pixels, index values, geometry, animation and skin data matched.
 - 2026-12-17 · Checked the 104-model index and 129 tests · All passed.
 - 2026-12-17 · Timed the 1,006-resident WebGL 2 save at 4× · 49/49 and ready shaders in 28.20 s vs 28.86 s at 20 Mbps, 5.41 s vs 5.42 s locally.
+- 2026-12-17 · Published glb-20261217 · All 22 GLBs and five supporting files matched 095995fb on GitHub Pages.
