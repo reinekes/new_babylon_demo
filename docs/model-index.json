@@ -17,7 +17,7 @@
     },
     {
       "file": "game3d/actors.js",
-      "sha256": "9370bcb91556df6dd6a0454eee20831f4320403ba706b73773dafed503db0e3f"
+      "sha256": "38fa926443e296573a58b57f8b3a9179340c1300ac63131a1e26753ccefc9b51"
     },
     {
       "file": "game3d/ambient-fauna.js",
@@ -25,15 +25,15 @@
     },
     {
       "file": "game3d/asset-loading.js",
-      "sha256": "9d0b9c2c48e8535e5d09a8ba008d51c4262286ec8e39a67c337d5659ecbe1b91"
+      "sha256": "a06c593480940d4e464f05fbecf172005626ecde79365f979dd1b6c483687123"
     },
     {
       "file": "game3d/buildings.js",
-      "sha256": "8b8ce422272ffe16c0bdbc7eec039e3cf34a8f0efadc28d17f8e87eee49f4fee"
+      "sha256": "823bc418a4d2ce0e239a7980b394a2933d806e3ba56c91510cf99bd4bfcc41d0"
     },
     {
       "file": "game3d/caravan.js",
-      "sha256": "b24bb04949f098018c9b71a88081a036fe00e2735bd52fb7e91eaae1553ab091"
+      "sha256": "bccee7841b70136c849988269209963c25f6c007f51b852c602d5829054393e9"
     },
     {
       "file": "game3d/crop-studio.js",
@@ -65,7 +65,7 @@
     },
     {
       "file": "game3d/landscape.js",
-      "sha256": "875a2dd658363c2a13e3ac9ac6efaf0ff09adbb6f673de8dfe09db04e32fae19"
+      "sha256": "a5934241e7f7a359ec3e408d9b5875ff8518a2c48edb4855ffbbe4f9ace4291b"
     },
     {
       "file": "game3d/miracle-garden.js",
@@ -105,7 +105,7 @@
     },
     {
       "file": "game3d/valley-vegetation.js",
-      "sha256": "81dddf5e7d621270a9bfc58f008a349984b38c5bf4405c38a17bec38fb93f0cc"
+      "sha256": "f63f4134af203402e84a4e3541ceb4de87e2321bd7b6b871232d8dc687f7471c"
     }
   ],
   "models": [
@@ -286,9 +286,9 @@
       "status": "active",
       "purpose": "Декоративный бык, резерв для молочного двора и рабочие волы.",
       "classificationEvidence": "game3d/ambient-fauna.js|dairyHerd",
-      "bytes": 5800664,
-      "sha256": "5c28f930db523588844713a55e6271feecb06913e64c8de471862379a5c330c4",
-      "version": "5c28f930db52",
+      "bytes": 5736500,
+      "sha256": "d97da6a91a98c8970ab23e81d6b056a5b435cedb3559141b4697156bb5169326",
+      "version": "d97da6a91a98",
       "triangles": 3610,
       "meshes": 1,
       "bones": 49,
@@ -322,9 +322,9 @@
       "status": "active",
       "purpose": "Дополнительная фауна; декоративные актёры не являются отдельными ресурсами/животными сохранения.",
       "classificationEvidence": "game3d/ambient-fauna.js|AMBIENT_MODELS",
-      "bytes": 2161184,
-      "sha256": "50ad8270bc45b26932cd4c2b16461b7918d9d0d1e198a724f6f5d38096b955f4",
-      "version": "50ad8270bc45",
+      "bytes": 1886056,
+      "sha256": "8107045414e30e50de092b8fde72738fe09712ef5988a609e87d2035d0721e75",
+      "version": "8107045414e3",
       "triangles": 11786,
       "meshes": 1,
       "bones": 39,
@@ -432,9 +432,9 @@
       "status": "active",
       "purpose": "Фоновые овцы и часть взрослых овец в овчарнях.",
       "classificationEvidence": "game3d/ambient-fauna.js|ambient-sheep-kenchoo",
-      "bytes": 1785652,
-      "sha256": "cb8f6357313bbb35d605c6a9a67b34f8b0c772082d5597fae1fe33dc5c8beaa5",
-      "version": "cb8f6357313b",
+      "bytes": 1501416,
+      "sha256": "cbb0c2be80cc5f8ad06ef4318131c8a7291ada27e13619b144cdcdfd9e7ce03b",
+      "version": "cbb0c2be80cc",
       "triangles": 2290,
       "meshes": 1,
       "bones": 38,
@@ -520,7 +520,7 @@
         {
           "model": "caravan-camel.glb",
           "file": "game3d/caravan.js",
-          "line": 9,
+          "line": 10,
           "kind": "literal"
         }
       ]
@@ -552,7 +552,7 @@
         {
           "model": "caravan-merchant.glb",
           "file": "game3d/caravan.js",
-          "line": 9,
+          "line": 10,
           "kind": "literal"
         }
       ]
@@ -562,9 +562,9 @@
       "status": "active",
       "purpose": "Кошки/газели симуляции; два независимых кошачьих рига переключаются по действию.",
       "classificationEvidence": "game3d/imported-fauna.js|IMPORTED_FAUNA_MODELS",
-      "bytes": 3289240,
-      "sha256": "8c3cbc007f1596b5b3f8964bcbe2a6f6510f1588e65a5248b111153d99bb65e3",
-      "version": "8c3cbc007f15",
+      "bytes": 2733428,
+      "sha256": "80ed8f67fa3bff1175d641191ea6c33bc260f5ae4fe4aa863204f83fa88aafa6",
+      "version": "80ed8f67fa3b",
       "triangles": 7372,
       "meshes": 3,
       "bones": 63,
@@ -595,9 +595,9 @@
       "status": "active",
       "purpose": "Кошки/газели симуляции; два независимых кошачьих рига переключаются по действию.",
       "classificationEvidence": "game3d/imported-fauna.js|IMPORTED_FAUNA_MODELS",
-      "bytes": 667472,
-      "sha256": "eca672f2759a0fe979a1b5a43ba9b846b792c76e6082caae14169ea7242c0917",
-      "version": "eca672f2759a",
+      "bytes": 527552,
+      "sha256": "993716c223b6fc9ff062701896f5f5308f69b4f7fd3ea13413d3087c6d947b5b",
+      "version": "993716c223b6",
       "triangles": 4575,
       "meshes": 4,
       "bones": 60,
@@ -682,7 +682,7 @@
         {
           "model": "date-palm.glb",
           "file": "game3d/landscape.js",
-          "line": 232,
+          "line": 234,
           "kind": "literal"
         }
       ]
@@ -721,9 +721,9 @@
       "status": "active",
       "purpose": "Кошки/газели симуляции; два независимых кошачьих рига переключаются по действию.",
       "classificationEvidence": "game3d/imported-fauna.js|IMPORTED_FAUNA_MODELS",
-      "bytes": 3731492,
-      "sha256": "cb33e303498e388da979e5044eae8898d0dd4de4f46bbddd4a20a2d7ac4f1922",
-      "version": "cb33e303498e",
+      "bytes": 3068816,
+      "sha256": "c2897a2f482e8746ec8123d77609741c5c969751fcf87948ad3b8421cb630784",
+      "version": "c2897a2f482e",
       "triangles": 8652,
       "meshes": 1,
       "bones": 31,
@@ -917,7 +917,7 @@
         {
           "model": "historical-man.glb",
           "file": "game3d/actors.js",
-          "line": 148,
+          "line": 150,
           "kind": "literal"
         }
       ]
@@ -949,7 +949,7 @@
         {
           "model": "human-native-adolescent.glb",
           "file": "game3d/actors.js",
-          "line": 137,
+          "line": 139,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -981,7 +981,7 @@
         {
           "model": "human-native-child.glb",
           "file": "game3d/actors.js",
-          "line": 137,
+          "line": 139,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -1013,7 +1013,7 @@
         {
           "model": "human-native-female.glb",
           "file": "game3d/actors.js",
-          "line": 137,
+          "line": 139,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -1045,7 +1045,7 @@
         {
           "model": "human-native-male.glb",
           "file": "game3d/actors.js",
-          "line": 137,
+          "line": 139,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -1055,9 +1055,9 @@
       "status": "active",
       "purpose": "Дополнительная фауна; декоративные актёры не являются отдельными ресурсами/животными сохранения.",
       "classificationEvidence": "game3d/ambient-fauna.js|AMBIENT_MODELS",
-      "bytes": 1951108,
-      "sha256": "15710d8d81217b9a76d9ed896489958f17b747c249bf1e80a11cb30b68023c89",
-      "version": "15710d8d8121",
+      "bytes": 1721220,
+      "sha256": "63b3faa43938369aa387578429cbf56f60846ffb65d717c3750b53e58b710eed",
+      "version": "63b3faa43938",
       "triangles": 13484,
       "meshes": 1,
       "bones": 0,
@@ -1087,9 +1087,9 @@
       "status": "active",
       "purpose": "Дополнительная фауна; декоративные актёры не являются отдельными ресурсами/животными сохранения.",
       "classificationEvidence": "game3d/ambient-fauna.js|AMBIENT_MODELS",
-      "bytes": 1884684,
-      "sha256": "f72eb437960dcf24e65de024ba29ec24a249453b31e05748e0f765960a955f2b",
-      "version": "f72eb437960d",
+      "bytes": 1692220,
+      "sha256": "896823a345f1937f6ae8137bf3d5caa68afedecd4da8efbb352841319aab6bb2",
+      "version": "896823a345f1",
       "triangles": 14192,
       "meshes": 1,
       "bones": 0,
@@ -1144,9 +1144,9 @@
       "status": "active",
       "purpose": "Дополнительная фауна; декоративные актёры не являются отдельными ресурсами/животными сохранения.",
       "classificationEvidence": "game3d/ambient-fauna.js|AMBIENT_MODELS",
-      "bytes": 2322264,
-      "sha256": "0a5491a85f5e07f22e3a4688ad2ae986ce51c2732acedd6765a613f9ed181e3e",
-      "version": "0a5491a85f5e",
+      "bytes": 1984804,
+      "sha256": "57ac01e6e5e1179f510fb30ae2f4fa0f3f998f23c06d24b3d53f5952672790b4",
+      "version": "57ac01e6e5e1",
       "triangles": 16474,
       "meshes": 1,
       "bones": 0,
@@ -1231,9 +1231,9 @@
       "status": "active",
       "purpose": "Шакалы похоронного обряда; художественная адаптация Wolf.",
       "classificationEvidence": "game3d/jackals.js|JACKAL_MODEL",
-      "bytes": 1424196,
-      "sha256": "1217179bfbcc3a172f99d69102bdff7f51d88328a47d0c353c1c44df6148da19",
-      "version": "1217179bfbcc",
+      "bytes": 1077496,
+      "sha256": "24d667172634b814b35010c6449abb576d686d3654575bf304553e5f9f11452c",
+      "version": "24d667172634",
       "triangles": 7285,
       "meshes": 1,
       "bones": 46,
@@ -1853,9 +1853,9 @@
       "status": "active",
       "purpose": "Домашний осёл на пастбище и вьючные ослы сухопутного каравана строгой шумерской ветви.",
       "classificationEvidence": "game3d/donkey.js|pasture-donkey.glb",
-      "bytes": 5405032,
-      "sha256": "b0d4e156f94e74ae5d97ff7a09bda06ead449d7885d2568852a92f5a71b69497",
-      "version": "b0d4e156f94e",
+      "bytes": 5349764,
+      "sha256": "2e5ee3a7d0b8ae24e43a97bb97db1171834fdbd46a1ba76eb9b3c296c9e6c865",
+      "version": "2e5ee3a7d0b8",
       "triangles": 24340,
       "meshes": 4,
       "bones": 53,
@@ -1897,9 +1897,9 @@
       "status": "active",
       "purpose": "Пастбищная коза свободного стада и отдельных животных симуляции с шагом, покоем, выпасом и отдыхом.",
       "classificationEvidence": "game3d/goats.js|pasture-goat.glb",
-      "bytes": 6430168,
-      "sha256": "d120e227ce0b6a124037034a081e330033a38b2cfd6a7aae941064f2b2b6a182",
-      "version": "d120e227ce0b",
+      "bytes": 5881804,
+      "sha256": "ef91f6a3ac96fb70ad5364f1d32b3cf23a0178e1c5ac7fbf8469a2520afc357a",
+      "version": "ef91f6a3ac96",
       "triangles": 41682,
       "meshes": 6,
       "bones": 34,
@@ -1976,9 +1976,9 @@
       "status": "active",
       "purpose": "Основные модели свободных стад города. Геометрия, покой и шаг проверены для каждого вида.",
       "classificationEvidence": "game3d/test-livestock.js|pasture-",
-      "bytes": 2799184,
-      "sha256": "b2cc547a1534b87d4544e48e642360c1cdd0e41c20248596d6adc93e83e5ec96",
-      "version": "b2cc547a1534",
+      "bytes": 2411748,
+      "sha256": "346f23db83d30bf7054585cc1c3ea09b4e357ac7d38c665bf34dfe364dc400db",
+      "version": "346f23db83d3",
       "triangles": 16360,
       "meshes": 2,
       "bones": 38,
@@ -2110,7 +2110,7 @@
         {
           "model": "resident.glb",
           "file": "game3d/actors.js",
-          "line": 96,
+          "line": 98,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -2265,9 +2265,9 @@
       "status": "active",
       "purpose": "Основное стадо овец симуляции; также художественный двор.",
       "classificationEvidence": "game3d/actors.js|load('sheep')",
-      "bytes": 2024888,
-      "sha256": "e370ab4973594c28472b95d7a3b3b7ee96a5771fcfde14be8b55cdc1e7d2f46b",
-      "version": "e370ab497359",
+      "bytes": 1438272,
+      "sha256": "3c4c5db55cd1dc83fcc72a6cd75fe9a541ceb3a62a4867ad1be0920552814d59",
+      "version": "3c4c5db55cd1",
       "triangles": 2940,
       "meshes": 1,
       "bones": 22,
@@ -2298,7 +2298,7 @@
         {
           "model": "sheep.glb",
           "file": "game3d/actors.js",
-          "line": 99,
+          "line": 101,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -2339,9 +2339,9 @@
       "status": "active",
       "purpose": "Селезень кряквы у берега.",
       "classificationEvidence": "game3d/ambient-fauna.js|SHORE_MODELS",
-      "bytes": 2592180,
-      "sha256": "6f7174d94cab33025c8ee053df196bc323ba5a85a825091155fd29b9c7d240e1",
-      "version": "6f7174d94cab",
+      "bytes": 2096620,
+      "sha256": "af39e650e0d0938c0b73a96048999c008708598dc4b7c342ca2a24647e7e364c",
+      "version": "af39e650e0d0",
       "triangles": 5336,
       "meshes": 1,
       "bones": 27,
@@ -2456,7 +2456,7 @@
         {
           "model": "source-walk-adolescent.glb",
           "file": "game3d/actors.js",
-          "line": 137,
+          "line": 139,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -2488,7 +2488,7 @@
         {
           "model": "source-walk-child.glb",
           "file": "game3d/actors.js",
-          "line": 137,
+          "line": 139,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -2520,7 +2520,7 @@
         {
           "model": "source-walk-female.glb",
           "file": "game3d/actors.js",
-          "line": 137,
+          "line": 139,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -2552,13 +2552,13 @@
         {
           "model": "source-walk-male.glb",
           "file": "game3d/actors.js",
-          "line": 137,
+          "line": 139,
           "kind": "reviewed-dynamic-expansion"
         },
         {
           "model": "source-walk-male.glb",
           "file": "game3d/caravan.js",
-          "line": 11,
+          "line": 12,
           "kind": "literal"
         }
       ]
@@ -2590,7 +2590,7 @@
         {
           "model": "sumer-adolescent.glb",
           "file": "game3d/actors.js",
-          "line": 139,
+          "line": 141,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -2622,7 +2622,7 @@
         {
           "model": "sumer-child.glb",
           "file": "game3d/actors.js",
-          "line": 139,
+          "line": 141,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -2654,7 +2654,7 @@
         {
           "model": "sumer-people.glb",
           "file": "game3d/actors.js",
-          "line": 138,
+          "line": 140,
           "kind": "reviewed-dynamic-expansion"
         }
       ]
@@ -2664,9 +2664,9 @@
       "status": "active",
       "purpose": "Анимированная береговая змея.",
       "classificationEvidence": "game3d/nature-details.js|supplied-cobra-base",
-      "bytes": 1539392,
-      "sha256": "1dd646a4a001cbe156a368a31c4a4744bd2ee1dbe8a6d40eb6da43bb93700818",
-      "version": "1dd646a4a001",
+      "bytes": 1516548,
+      "sha256": "371625a3a573210a4c45d8959e30bb0a49f6c6ccb465d0f1ce751473c92bcc32",
+      "version": "371625a3a573",
       "triangles": 3812,
       "meshes": 33,
       "bones": 38,
@@ -2719,9 +2719,9 @@
       "status": "active",
       "purpose": "Импортированные обитатели берега.",
       "classificationEvidence": "game3d/supplied-fauna.js|supplied-",
-      "bytes": 2050532,
-      "sha256": "32147a1d198bb7dc03fa680851011424d1701d140791bf0128e558436adf0fc7",
-      "version": "32147a1d198b",
+      "bytes": 1935064,
+      "sha256": "79f4c7ca5af341669fa9d88a138330a821a8e13c844173b2b6e5e55a131dd9a6",
+      "version": "79f4c7ca5af3",
       "triangles": 19250,
       "meshes": 1,
       "bones": 0,
@@ -2748,9 +2748,9 @@
       "status": "active",
       "purpose": "Импортированные обитатели берега.",
       "classificationEvidence": "game3d/supplied-fauna.js|supplied-",
-      "bytes": 1855544,
-      "sha256": "c542468f473fd92d217e44366b582780d364a0ddeaae194a5e342845cf306954",
-      "version": "c542468f473f",
+      "bytes": 1536388,
+      "sha256": "419ce35199832f5d0f045abfcdf5de6e02375a2e1ac0775e76ab0010d8784ab4",
+      "version": "419ce3519983",
       "triangles": 10853,
       "meshes": 1,
       "bones": 113,
@@ -2848,9 +2848,9 @@
       "status": "active",
       "purpose": "Визуальные модели речной рыбы.",
       "classificationEvidence": "game3d/supplied-fauna.js|fishModels",
-      "bytes": 3031240,
-      "sha256": "4a03227aa63b2b69c591509cd1215b8f234d3b966102ed18c6f2223d2909a930",
-      "version": "4a03227aa63b",
+      "bytes": 2728340,
+      "sha256": "bdd633f363e05a92bdf1be7a1bd397e87b94f03499c8ce8590736eed4f73874b",
+      "version": "bdd633f363e0",
       "triangles": 50488,
       "meshes": 1,
       "bones": 0,
@@ -2877,9 +2877,9 @@
       "status": "active",
       "purpose": "Зимний пеликан на воде.",
       "classificationEvidence": "game3d/supplied-fauna.js|supplied-pelican-wasis",
-      "bytes": 5244380,
-      "sha256": "fe0253c6ece2f79460d878a001aa2be367423acaa44eadb89a8ffee886c546db",
-      "version": "fe0253c6ece2",
+      "bytes": 4161156,
+      "sha256": "7a222c4aebd7a6c2f9e21629d26d432bd646d34452328964b46756645ad2394f",
+      "version": "7a222c4aebd7",
       "triangles": 138011,
       "meshes": 2,
       "bones": 0,
@@ -2906,9 +2906,9 @@
       "status": "active",
       "purpose": "Грызун в сцене кошачьей охоты у склада.",
       "classificationEvidence": "game3d/supplied-fauna.js|supplied-realistic-rat",
-      "bytes": 2129524,
-      "sha256": "24c286f98b4d20e2ff7158fd9e8360d7a5061100f1bc064f47753ffe0398b7ee",
-      "version": "24c286f98b4d",
+      "bytes": 2022048,
+      "sha256": "5c5f7b6548dd97529f47ad25f5e132c9c02949fabe572f823dc979832b1eb47e",
+      "version": "5c5f7b6548dd",
       "triangles": 17918,
       "meshes": 1,
       "bones": 0,
@@ -2983,9 +2983,9 @@
       "status": "active",
       "purpose": "Визуальные модели речной рыбы.",
       "classificationEvidence": "game3d/supplied-fauna.js|fishModels",
-      "bytes": 1519376,
-      "sha256": "a72a598b2210c9829bae6ebf1d4f5bca17ad08622fea1b706e4143b57de78d27",
-      "version": "a72a598b2210",
+      "bytes": 1434120,
+      "sha256": "b6b805df26a70da43baaf2a69ee119efd3ec1a5cc67afed72a4563f8186c075f",
+      "version": "b6b805df26a7",
       "triangles": 14214,
       "meshes": 1,
       "bones": 0,

@@ -33,8 +33,8 @@
     },
     {
       "file": "models/pasture-donkey.glb",
-      "bytes": 5405032,
-      "sha256": "b0d4e156f94e74ae5d97ff7a09bda06ead449d7885d2568852a92f5a71b69497",
+      "bytes": 5349764,
+      "sha256": "2e5ee3a7d0b8ae24e43a97bb97db1171834fdbd46a1ba76eb9b3c296c9e6c865",
       "triangles": 24340,
       "meshes": 4,
       "bones": 53,
@@ -57,8 +57,8 @@
     },
     {
       "file": "models/pasture-goat.glb",
-      "bytes": 6430168,
-      "sha256": "d120e227ce0b6a124037034a081e330033a38b2cfd6a7aae941064f2b2b6a182",
+      "bytes": 5881804,
+      "sha256": "ef91f6a3ac96fb70ad5364f1d32b3cf23a0178e1c5ac7fbf8469a2520afc357a",
       "triangles": 41682,
       "meshes": 6,
       "bones": 34,
@@ -72,8 +72,8 @@
     },
     {
       "file": "models/pasture-ram.glb",
-      "bytes": 2799184,
-      "sha256": "b2cc547a1534b87d4544e48e642360c1cdd0e41c20248596d6adc93e83e5ec96",
+      "bytes": 2411748,
+      "sha256": "346f23db83d30bf7054585cc1c3ea09b4e357ac7d38c665bf34dfe364dc400db",
       "triangles": 16360,
       "meshes": 2,
       "bones": 38,
@@ -193,8 +193,8 @@
     },
     {
       "file": "models/ambient-bull.glb",
-      "bytes": 5800664,
-      "sha256": "5c28f930db523588844713a55e6271feecb06913e64c8de471862379a5c330c4",
+      "bytes": 5736500,
+      "sha256": "d97da6a91a98c8970ab23e81d6b056a5b435cedb3559141b4697156bb5169326",
       "triangles": 3610,
       "meshes": 1,
       "bones": 49,
@@ -209,8 +209,8 @@
     },
     {
       "file": "models/ambient-dog.glb",
-      "bytes": 2161184,
-      "sha256": "50ad8270bc45b26932cd4c2b16461b7918d9d0d1e198a724f6f5d38096b955f4",
+      "bytes": 1886056,
+      "sha256": "8107045414e30e50de092b8fde72738fe09712ef5988a609e87d2035d0721e75",
       "triangles": 11786,
       "meshes": 1,
       "bones": 39,
@@ -259,8 +259,8 @@
     },
     {
       "file": "models/ambient-sheep-kenchoo.glb",
-      "bytes": 1785652,
-      "sha256": "cb8f6357313bbb35d605c6a9a67b34f8b0c772082d5597fae1fe33dc5c8beaa5",
+      "bytes": 1501416,
+      "sha256": "cbb0c2be80cc5f8ad06ef4318131c8a7291ada27e13619b144cdcdfd9e7ce03b",
       "triangles": 2290,
       "meshes": 1,
       "bones": 38,
@@ -297,8 +297,8 @@
     },
     {
       "file": "models/cat-sitting.glb",
-      "bytes": 3289240,
-      "sha256": "8c3cbc007f1596b5b3f8964bcbe2a6f6510f1588e65a5248b111153d99bb65e3",
+      "bytes": 2733428,
+      "sha256": "80ed8f67fa3bff1175d641191ea6c33bc260f5ae4fe4aa863204f83fa88aafa6",
       "triangles": 7372,
       "meshes": 3,
       "bones": 63,
@@ -310,8 +310,8 @@
     },
     {
       "file": "models/cat-walk.glb",
-      "bytes": 667472,
-      "sha256": "eca672f2759a0fe979a1b5a43ba9b846b792c76e6082caae14169ea7242c0917",
+      "bytes": 527552,
+      "sha256": "993716c223b6fc9ff062701896f5f5308f69b4f7fd3ea13413d3087c6d947b5b",
       "triangles": 4575,
       "meshes": 4,
       "bones": 60,
@@ -355,8 +355,8 @@
     },
     {
       "file": "models/gazelle-downloaded.glb",
-      "bytes": 3731492,
-      "sha256": "cb33e303498e388da979e5044eae8898d0dd4de4f46bbddd4a20a2d7ac4f1922",
+      "bytes": 3068816,
+      "sha256": "c2897a2f482e8746ec8123d77609741c5c969751fcf87948ad3b8421cb630784",
       "triangles": 8652,
       "meshes": 1,
       "bones": 31,
@@ -496,8 +496,8 @@
     },
     {
       "file": "models/imported-boar.glb",
-      "bytes": 1951108,
-      "sha256": "15710d8d81217b9a76d9ed896489958f17b747c249bf1e80a11cb30b68023c89",
+      "bytes": 1721220,
+      "sha256": "63b3faa43938369aa387578429cbf56f60846ffb65d717c3750b53e58b710eed",
       "triangles": 13484,
       "meshes": 1,
       "bones": 0,
@@ -508,8 +508,8 @@
     },
     {
       "file": "models/imported-fox.glb",
-      "bytes": 1884684,
-      "sha256": "f72eb437960dcf24e65de024ba29ec24a249453b31e05748e0f765960a955f2b",
+      "bytes": 1692220,
+      "sha256": "896823a345f1937f6ae8137bf3d5caa68afedecd4da8efbb352841319aab6bb2",
       "triangles": 14192,
       "meshes": 1,
       "bones": 0,
@@ -532,8 +532,8 @@
     },
     {
       "file": "models/imported-lioness.glb",
-      "bytes": 2322264,
-      "sha256": "0a5491a85f5e07f22e3a4688ad2ae986ce51c2732acedd6765a613f9ed181e3e",
+      "bytes": 1984804,
+      "sha256": "57ac01e6e5e1179f510fb30ae2f4fa0f3f998f23c06d24b3d53f5952672790b4",
       "triangles": 16474,
       "meshes": 1,
       "bones": 0,
@@ -566,8 +566,8 @@
     },
     {
       "file": "models/jackal.glb",
-      "bytes": 1424196,
-      "sha256": "1217179bfbcc3a172f99d69102bdff7f51d88328a47d0c353c1c44df6148da19",
+      "bytes": 1077496,
+      "sha256": "24d667172634b814b35010c6449abb576d686d3654575bf304553e5f9f11452c",
       "triangles": 7285,
       "meshes": 1,
       "bones": 46,
@@ -757,8 +757,8 @@
     },
     {
       "file": "models/sheep.glb",
-      "bytes": 2024888,
-      "sha256": "e370ab4973594c28472b95d7a3b3b7ee96a5771fcfde14be8b55cdc1e7d2f46b",
+      "bytes": 1438272,
+      "sha256": "3c4c5db55cd1dc83fcc72a6cd75fe9a541ceb3a62a4867ad1be0920552814d59",
       "triangles": 2940,
       "meshes": 1,
       "bones": 22,
@@ -774,8 +774,8 @@
     },
     {
       "file": "models/shore-mallard.glb",
-      "bytes": 2592180,
-      "sha256": "6f7174d94cab33025c8ee053df196bc323ba5a85a825091155fd29b9c7d240e1",
+      "bytes": 2096620,
+      "sha256": "af39e650e0d0938c0b73a96048999c008708598dc4b7c342ca2a24647e7e364c",
       "triangles": 5336,
       "meshes": 1,
       "bones": 27
@@ -1018,32 +1018,32 @@
     },
     {
       "file": "models/supplied-yellowfin-goby.glb",
-      "bytes": 1519376,
-      "sha256": "a72a598b2210c9829bae6ebf1d4f5bca17ad08622fea1b706e4143b57de78d27",
+      "bytes": 1434120,
+      "sha256": "b6b805df26a70da43baaf2a69ee119efd3ec1a5cc67afed72a4563f8186c075f",
       "triangles": 14214,
       "meshes": 1,
       "bones": 0
     },
     {
       "file": "models/supplied-oriental-goby.glb",
-      "bytes": 3031240,
-      "sha256": "4a03227aa63b2b69c591509cd1215b8f234d3b966102ed18c6f2223d2909a930",
+      "bytes": 2728340,
+      "sha256": "bdd633f363e05a92bdf1be7a1bd397e87b94f03499c8ce8590736eed4f73874b",
       "triangles": 50488,
       "meshes": 1,
       "bones": 0
     },
     {
       "file": "models/supplied-pelican-wasis.glb",
-      "bytes": 5244380,
-      "sha256": "fe0253c6ece2f79460d878a001aa2be367423acaa44eadb89a8ffee886c546db",
+      "bytes": 4161156,
+      "sha256": "7a222c4aebd7a6c2f9e21629d26d432bd646d34452328964b46756645ad2394f",
       "triangles": 138011,
       "meshes": 2,
       "bones": 0
     },
     {
       "file": "models/supplied-common-quail.glb",
-      "bytes": 2050532,
-      "sha256": "32147a1d198bb7dc03fa680851011424d1701d140791bf0128e558436adf0fc7",
+      "bytes": 1935064,
+      "sha256": "79f4c7ca5af341669fa9d88a138330a821a8e13c844173b2b6e5e55a131dd9a6",
       "triangles": 19250,
       "meshes": 1,
       "bones": 0
@@ -1082,8 +1082,8 @@
     },
     {
       "file": "models/supplied-realistic-rat.glb",
-      "bytes": 2129524,
-      "sha256": "24c286f98b4d20e2ff7158fd9e8360d7a5061100f1bc064f47753ffe0398b7ee",
+      "bytes": 2022048,
+      "sha256": "5c5f7b6548dd97529f47ad25f5e132c9c02949fabe572f823dc979832b1eb47e",
       "triangles": 17918,
       "meshes": 1,
       "bones": 0
@@ -1098,16 +1098,16 @@
     },
     {
       "file": "models/supplied-frog-jump.glb",
-      "bytes": 1855544,
-      "sha256": "c542468f473fd92d217e44366b582780d364a0ddeaae194a5e342845cf306954",
+      "bytes": 1536388,
+      "sha256": "419ce35199832f5d0f045abfcdf5de6e02375a2e1ac0775e76ab0010d8784ab4",
       "triangles": 10853,
       "meshes": 1,
       "bones": 113
     },
     {
       "file": "models/supplied-cobra-base.glb",
-      "bytes": 1539392,
-      "sha256": "1dd646a4a001cbe156a368a31c4a4744bd2ee1dbe8a6d40eb6da43bb93700818",
+      "bytes": 1516548,
+      "sha256": "371625a3a573210a4c45d8959e30bb0a49f6c6ccb465d0f1ce751473c92bcc32",
       "triangles": 3812,
       "meshes": 33,
       "bones": 38

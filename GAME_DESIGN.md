@@ -4550,3 +4550,8 @@
 - 2026-12-16 · Applied camera LOD on the first actor update and overlapped vegetation groups · Local detail wait fell to 4.94 s.
 - 2026-12-16 · Verified 294 tests and WebGL 4× desktop and mobile layouts · 49/49 loaded normally and a forced 404 showed 48/49 with the missing filename.
 - 2026-12-16 · Published models-20261216 · All six runtime files matched 55053ca5 on GitHub Pages.
+- 2026-12-16 · Inspected active GLBs and Pages compression · Selected lossless texture coding, exact index narrowing and repeated buffer reuse.
+- 2026-12-17 · Repacked 22 models and refreshed hashes and atlas index · Removed 7,198,016 bytes from the city load.
+- 2026-12-17 · Compared all 22 models with 081b1a9f · Decoded pixels, index values, geometry, animation and skin data matched.
+- 2026-12-17 · Checked the 104-model index and 129 tests · All passed.
+- 2026-12-17 · Timed the 1,006-resident WebGL 2 save at 4× · 49/49 and ready shaders in 28.20 s vs 28.86 s at 20 Mbps, 5.41 s vs 5.42 s locally.
