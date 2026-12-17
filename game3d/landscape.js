@@ -415,7 +415,7 @@ export async function createGameLandscape(B,scene,initialState,materials,options
  }
  const channelMeshes=[];
  let channelSignature='',pavingSignature='';
- function rebuildGeometry(s,plan){catGroundHeights.clear();
+ function rebuildGeometry(s,plan,channels=canalNetworkGeometry(s,plan.canals)){catGroundHeights.clear();
   const worldKey=JSON.stringify([worldWidth(s),worldHeight(s),s.world?.seed,s.world?.river,s.world?.lakes,s.buildings.map(b=>[b.type,b.x,b.y,b.footprint||1,b.type==='cityGate'?b.rotation||0:0,b.type==='cityGate'||b.type==='bridge'?b.construction?.kind:null])]);
   if(roadWorldKey!==worldKey){roadWorldKey=worldKey;roadWorldRevision++;}
   // Natural placement follows occupied footprints and path endpoints, not work
@@ -427,7 +427,7 @@ export async function createGameLandscape(B,scene,initialState,materials,options
   roadObstacles=obstacleIndex(s.buildings||[]);trailGeometry.clear();
   pavedRoads=plan.roads.filter(r=>(r.built||r.target)&&shoreDistance((r.a.x+r.b.x)/2,(r.a.y+r.b.y)/2,s)>=.08);trailState=null;trailSignature='';stockSignature='';remove(trailMeshes);
   }
-  const channels=canalNetworkGeometry(s,plan.canals),arms=channels.arms;
+  const arms=channels.arms;
   // Local channel changes do not replace every reed, brick and shoreline.
   const nextChannels=JSON.stringify([natureGeometrySignature,plan.canals]);
   if(channelSignature!==nextChannels){
@@ -551,8 +551,19 @@ export async function createGameLandscape(B,scene,initialState,materials,options
   Object.assign(data,{positions,indices,normals});data.applyToMesh(mesh);
   mesh.material=floodMaterial;add(mesh,floodMeshes);mesh.freezeWorldMatrix();
  }
- function buildScenery(s){
-  const next=landscapeSignature(s);if(next!==signature){signature=next;streetNetwork=cachedStreetsFor(s)||generateStreets([...(s.buildings||[]),...(s.roadAnchors||[])],s);const plan=landscapePlan(s,streetNetwork);landscapePlanRoads=plan.roads;rebuildGeometry(s,plan);weatherSignature='';}
+ function planScenery(s){
+  streetNetwork=cachedStreetsFor(s)||generateStreets([...(s.buildings||[]),...(s.roadAnchors||[])],s);
+  return landscapePlan(s,streetNetwork);
+ }
+ function buildScenery(s,prepared){
+  const next=landscapeSignature(s);
+  if(next===signature)return;
+  signature=next;
+  const current=prepared?.key===next?prepared:null;
+  const plan=current?.plan??planScenery(s);
+  landscapePlanRoads=plan.roads;
+  rebuildGeometry(s,plan,current?.channels);
+  weatherSignature='';
  }
  function buildWater(s,time){
   base.light(night);base.update(s,time);registerMeshes(base.meshes,true);
@@ -580,11 +591,20 @@ export async function createGameLandscape(B,scene,initialState,materials,options
  if(options.stageGeometry&&typeof requestAnimationFrame==='function'){
   try{
    await options.nextDetailFrame?.();
+   let prepared;
    await stageValleyGeometry(scene,meshes,s,[
     ()=>rebuildBase(s),
-    ()=>buildScenery(s),
+    ()=>{
+     const key=landscapeSignature(s),plan=planScenery(s);
+     prepared={key,plan,channels:canalNetworkGeometry(s,plan.canals)};
+    },
+    ()=>{buildScenery(s,prepared);prepared=null;},
     ()=>buildWater(s,s.simTime||0),
     ()=>updateTrails(s),
+    ()=>{
+     natureDetails.update(s,s.simTime||0,weatherAt(s),landscapePlanRoads,natureGeometrySignature);
+     registerMeshes(natureDetails.meshes);
+    },
     ()=>finishView(s,s.simTime||0,null)
    ],options.nextDetailFrame);
    await prepareValleyPrograms(scene,meshes,options.nextDetailFrame);

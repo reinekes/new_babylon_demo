@@ -427,6 +427,11 @@ export async function createGameBuildings(B,scene,materials,options={}){
  }
  let finishCrops,cropsReady;
  function sync(state){
+  syncSteps(state).next();
+ }
+ // Keep one set of occupancy, footprint and field contexts across startup slices.
+ function* syncSteps(state,budget=Infinity){
+  let start=performance.now();
   if(disposed)return;if(options.deferAssets&&state.buildings.some(b=>b.type==='field'))loadDetails();
   // Keep the existing sprouts until their detailed replacements fit.
   const cropBudget=20;
@@ -435,6 +440,11 @@ export async function createGameBuildings(B,scene,materials,options={}){
   const shoreContext=foundationContext(state),patches=fieldPatches(state.buildings),stationContext=workstationContext(state),seen=new Set(),occupied=new Map();
   if(patches.size){shoreContext.occupied=new Set();for(const b of state.buildings){const n=footprintSize(b);for(let x=b.x;x<b.x+n;x++)for(let y=b.y;y<b.y+n;y++)shoreContext.occupied.add(`${x},${y}`);}}for(const c of state.citizens||[])if(c.home!=null)occupied.set(c.home,(occupied.get(c.home)||0)+1);
   for(const b of state.buildings||[]){
+   if(budget!==Infinity&&performance.now()-start>=budget){
+    yield;
+    if(disposed)return;
+    start=performance.now();
+   }
    // Landscape owns connected canal beds, wetness, banks and construction.
    // The legacy standalone side walls would span across those real channels.
    if(b.type==='canal')continue;
@@ -511,5 +521,5 @@ export async function createGameBuildings(B,scene,materials,options={}){
   for(const [key,entry]of fieldBeds)if(!fieldSites.has(`${entry.x},${entry.y}`)&&!(previewRecord?.x===entry.x&&previewRecord?.y===entry.y)){entry.owner.dispose();fieldBeds.delete(key);}
  }
  function loadDetails(){if(cropPromise||cropAssets||disposed)return cropPromise;cropPromise=loadFieldCrops(B,scene).then(value=>{if(disposed){value?.dispose?.();return;}cropAssets=value;if(value&&options.stageCrops)cropsReady=new Promise(resolve=>{finishCrops=resolve;});return value;});return cropPromise;}
- return {sync,meshes,loadDetails,cropsReady:()=>cropsReady,homeCatalogue:(b,s)=>sacredModels.catalogue(b,s),homePlatform:b=>active.get(buildingKey(b))?.platform,floorHeight:walkways.heightAt,sacredReady:()=>sacredModels.idle(),refreshMaterials(){for(const m of ownedMaterials)if(/home-plaster|house-\d-finish|plaster-trim/.test(m.name))m.bumpTexture=materials.plaster.bumpTexture;},preview,clearPreview,highlight,light(night,seconds,camera){watchHouseFire.update(night,seconds,camera);const n=Math.max(0,Math.min(1,night||0));homeLightSpill.update(n,active);warm.emissiveColor.set(.065+.72*n,.035+.38*n,.012+.11*n);},dispose(){if(disposed)return;finishCrops?.();finishCrops=null;clearHighlights();clearPreview();for(const key of previewTemplates.keys())release(key);previewTemplates.clear();ghostMaterials.clear();for(const key of active.keys())remove(key);clearFieldBeds();fieldBedState=null;for(const parts of sheafTemplates.values())for(const mesh of parts)mesh.dispose();sheafTemplates.clear();for(const source of lampSources||[])source.dispose();watchHouseFire.dispose();ovenFires.dispose();homeLightSpill.dispose();sacredModels.dispose();cropAssets?.dispose();for(const m of ownedMaterials)m.dispose(false,false);disposed=true;}};
+ return {sync,syncSteps,meshes,loadDetails,cropsReady:()=>cropsReady,homeCatalogue:(b,s)=>sacredModels.catalogue(b,s),homePlatform:b=>active.get(buildingKey(b))?.platform,floorHeight:walkways.heightAt,sacredReady:()=>sacredModels.idle(),refreshMaterials(){for(const m of ownedMaterials)if(/home-plaster|house-\d-finish|plaster-trim/.test(m.name))m.bumpTexture=materials.plaster.bumpTexture;},preview,clearPreview,highlight,light(night,seconds,camera){watchHouseFire.update(night,seconds,camera);const n=Math.max(0,Math.min(1,night||0));homeLightSpill.update(n,active);warm.emissiveColor.set(.065+.72*n,.035+.38*n,.012+.11*n);},dispose(){if(disposed)return;finishCrops?.();finishCrops=null;clearHighlights();clearPreview();for(const key of previewTemplates.keys())release(key);previewTemplates.clear();ghostMaterials.clear();for(const key of active.keys())remove(key);clearFieldBeds();fieldBedState=null;for(const parts of sheafTemplates.values())for(const mesh of parts)mesh.dispose();sheafTemplates.clear();for(const source of lampSources||[])source.dispose();watchHouseFire.dispose();ovenFires.dispose();homeLightSpill.dispose();sacredModels.dispose();cropAssets?.dispose();for(const m of ownedMaterials)m.dispose(false,false);disposed=true;}};
 }

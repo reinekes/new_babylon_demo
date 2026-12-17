@@ -4597,3 +4597,8 @@
 - 2026-12-17 · Checked program staging and disposal · 370 tests passed and geometry, textures and shaders matched.
 - 2026-12-17 · Timed 1,006 residents in WebGL at 4× · First render averaged 189.5 to 27.3 ms and full HUD 7.13 to 7.29 s.
 - 2026-12-17 · Published programs-20261217 · All three changed runtime and index files matched 2e138e7e on GitHub Pages.
+- 2026-12-17 · Indexed input deliveries during save validation · Removed repeated resident and job scans.
+- 2026-12-17 · Staged buildings, canal tessellation and nature details · Early peak fell to 407–428 ms.
+- 2026-12-17 · Rejected speculative character and herd shader preparation · Extra program links and pauses up to 267 ms.
+- 2026-12-17 · Tested 1,006 residents in WebGL at 4× · Mean full HUD 8.60 to 7.27 s with loading pauses up to 253 ms.
+- 2026-12-17 · Verified delivery and scene consistency · 422 tests passed and asset hashes matched.

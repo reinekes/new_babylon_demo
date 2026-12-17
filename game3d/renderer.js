@@ -129,8 +129,22 @@ export class GameRenderer3D{
   const {createGameBuildings}=await import('./buildings.js');
   this.state=state;this.buildings=await createGameBuildings(this.B,this.scene,this.materials,{deferAssets:true,stageCrops:typeof requestAnimationFrame==='function'});
   const floorHeight=(x,y,land)=>this.buildings.floorHeight(x,y,this.landscape?.mineralHeightAt(x,y,land)??land);
+  // Keep the loading overlay until all initial buildings are consistent.
+  this.engine.stopRenderLoop();
+  const staged=state.buildings.length>=100&&typeof requestAnimationFrame==='function';
+  const yieldStartup=()=>globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0));
+  if(staged)await yieldStartup();
   this.actors=createBootstrapActors(this.B,this.scene,floorHeight);this.landscape=withTerrainElevationIndex(state,()=>createBootstrapLandscape(this.B,this.scene,state,this.materials));this.relicScene=createRelicScene(this.B,this.scene);this.relicScene.update(state);this.sacredEffects=createSacredEffects(this.B,this.scene);this.sacredEffects.update(state,0,{paused:true});
-  withTerrainElevationIndex(state,()=>{this.buildings.sync(state);this.actors.update(state);});this.layersReady=true;this.engine.stopRenderLoop();this.resize();if(cityCameraTarget(state))this.home();
+  if(staged){
+   const steps=this.buildings.syncSteps(state,32);
+   do{
+    await yieldStartup();
+    if(this.disposed)throw Error('Scene disposed during building setup');
+   }while(!withTerrainElevationIndex(state,()=>steps.next().done));
+   await yieldStartup();
+  }else withTerrainElevationIndex(state,()=>this.buildings.sync(state));
+  withTerrainElevationIndex(state,()=>this.actors.update(state));
+  this.layersReady=true;this.resize();if(cityCameraTarget(state))this.home();
   if(this.camera&&this.scene.activeCamera===this.camera)this.scene.updateTransformMatrix(true);
   const nextDetailFrame=typeof requestAnimationFrame==='function'?bindDetailFrames(this.scene):undefined;
   this.detailQueue=createBackgroundQueue(2,{onError:error=>{

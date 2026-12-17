@@ -485,3 +485,22 @@ test('occupied doorways share one night light footprint which follows rotation, 
   sync(0);assert.equal(pool.isEnabled(),false);t.layer.dispose();assert.ok(pool.isDisposed());
  }finally{t.dispose();}
 });
+
+test('startup slices preserve building identity across yields and the first regular sync',async()=>{
+ const t=await setup();
+ try{
+  const state={buildings:[house(),house(1,7,4,'second')],citizens:[]};
+  const before=structuredClone(state),steps=t.layer.syncSteps(state,0);
+  assert.equal(steps.next().done,false);
+  assert.equal(steps.next().done,false);
+  const first=t.layer.meshes.slice();
+  assert.ok(first.length);
+  assert.equal(steps.next().done,true);
+  const complete=t.layer.meshes.slice();
+  assert.ok(complete.length>first.length);
+  t.layer.sync(state);
+  assert.equal(t.layer.meshes.length,complete.length);
+  assert.ok(complete.every((mesh,i)=>mesh===t.layer.meshes[i]));
+  assert.deepEqual(state,before);
+ }finally{t.dispose();}
+});

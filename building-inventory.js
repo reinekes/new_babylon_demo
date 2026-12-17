@@ -146,11 +146,28 @@ export function buildingInventory(s,b){
  return {storage,input,output,inProcess,inTransit:{input:incoming,output:outgoing},capacities};
 }
 export function validateBuildingInventory(s){
+ // Preserve citizen order and the existence check even for duplicate job IDs.
+ const inputJobs=new Map();
+ for(const job of s.district?.jobs||[]){
+  if(job.targetKind!=='input'||Number.isNaN(job.id))continue;
+  if(!inputJobs.has(job.id))inputJobs.set(job.id,[]);
+  inputJobs.get(job.id).push(job);
+ }
+ const deliveries=new Map();
+ for(const c of s.citizens||[]){
+  const targets=new Set();
+  if(c.craftSite!=null)targets.add(c.craftSite);
+  for(const job of inputJobs.get(c.districtJob)||[])targets.add(job.target);
+  for(const target of targets){
+   if(!deliveries.has(target))deliveries.set(target,[]);
+   deliveries.get(target).push(c);
+  }
+ }
  const validMap=(v,keys,max=1e9)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.entries(v).every(([k,n])=>keys.includes(k)&&Number.isFinite(n)&&n>=0&&n<=max);
  for(const b of s.buildings||[]){
   if(!validateWorkTool(s,b))return false;
   if(isProductionStore(b)||b.type==='healer'){if(!b.workshopStock||Object.keys(b.workshopStock).some(k=>!['input','output'].includes(k))||!validMap(b.workshopStock.output,Object.keys(BUILDINGS[b.type]?.output||{}).filter(k=>MATERIALS.includes(k)),outputCapacity(b)+eps))return false;if(b.type==='healer'?!validMap(b.workshopStock.input,['food','reed'],4):b.workshopStock.input!==undefined)return false;}
-  if(!isResidence(b))for(const [k,capacity]of Object.entries(inputRecipe(b))){if(k==='water')continue;const key=buildingKey(b),incoming=(s.citizens||[]).reduce((n,c)=>n+(c.craftSite===key&&(c.craftMaterial===k||!c.craftMaterial&&(k==='wool'&&c.craftWool!==undefined||k==='cloth'&&c.craftCloth!==undefined))?(c.craftAmount||0)+(c.craftWool||0)+(c.craftCloth||0):0)+((s.district?.jobs||[]).some(q=>q.id===c.districtJob&&q.target===key&&q.resource===k&&q.targetKind==='input')?c.cargo?.[k]||0:0),0);if(n(inputBuffer(b)?.[k])+incoming>capacity+eps||isArtisan(b)&&b.artisan?.stage!=='idle'&&incoming>eps&&k!==toolResource(b)&&k!=='copper')return false;}
+  if(!isResidence(b))for(const [k,capacity]of Object.entries(inputRecipe(b))){if(k==='water')continue;const key=buildingKey(b),incoming=(deliveries.get(key)||[]).reduce((n,c)=>n+(c.craftSite===key&&(c.craftMaterial===k||!c.craftMaterial&&(k==='wool'&&c.craftWool!==undefined||k==='cloth'&&c.craftCloth!==undefined))?(c.craftAmount||0)+(c.craftWool||0)+(c.craftCloth||0):0)+(inputJobs.get(c.districtJob)?.some(q=>q.target===key&&q.resource===k)?c.cargo?.[k]||0:0),0);if(n(inputBuffer(b)?.[k])+incoming>capacity+eps||isArtisan(b)&&b.artisan?.stage!=='idle'&&incoming>eps&&k!==toolResource(b)&&k!=='copper')return false;}
   if(!isProductionStore(b)&&b.type!=='healer'&&b.workshopStock!==undefined)return false;
   if(isResidence(b)){if(!validMap(b.householdStock,['clothing','pottery','beer','milk','mat'])||b.householdStock.mat!==undefined&&(!isStrictSumer(s)||b.householdStock.mat>2))return false;}else if(b.householdStock!==undefined)return false;
  }

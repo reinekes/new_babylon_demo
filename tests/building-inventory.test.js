@@ -99,3 +99,20 @@ test('a milk delivery crossing a seasonal boundary keeps the complete physical l
  const restored=decode(encode(s));assert.ok(restored);
  assert.equal(restored.citizens[0].cargo.milk,2);
 });
+
+test('inventory validation counts direct and district inputs once per carrier and destination',async()=>{
+ const {validateBuildingInventory}=await import('../building-inventory.js');
+ const job={id:7,target:'yard',resource:'clay',targetKind:'input'};
+ const carrier={craftSite:'yard',craftMaterial:'clay',craftAmount:1,districtJob:7,cargo:{clay:2}};
+ const s={buildings:[{id:'yard',type:'brickyard',workshopStock:{output:{}},brickmaking:{clay:1}}],
+  citizens:[carrier],district:{jobs:[job,{...job}]}};
+ assert.equal(validateBuildingInventory(s),true);
+ carrier.cargo.clay=3;
+ assert.equal(validateBuildingInventory(s),false);
+ carrier.craftSite='elsewhere';
+ assert.equal(validateBuildingInventory(s),true);
+ s.citizens.push({districtJob:7,cargo:{clay:1}});
+ assert.equal(validateBuildingInventory(s),false);
+ s.district.jobs=[{...job,targetKind:'storage'},{...job,target:'elsewhere'}];
+ assert.equal(validateBuildingInventory(s),true);
+});

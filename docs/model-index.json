@@ -29,7 +29,7 @@
     },
     {
       "file": "game3d/buildings.js",
-      "sha256": "2697511fdec79adf8a8e062b0ea4f9149192e0fdf1a8c7eccefa24d10d347aa0"
+      "sha256": "d811bfd459441892005eb505d76bc1360a7965a4988502e14c3c9795b22577a4"
     },
     {
       "file": "game3d/caravan.js",
@@ -65,7 +65,7 @@
     },
     {
       "file": "game3d/landscape.js",
-      "sha256": "e4cd57de508e7cea4f9622ec1f29d21754c363f77f49d9fd7109b58cc8400c51"
+      "sha256": "9afcc2edc0dddb30e0c1eb252a442ef06b6631d795c77d8071570c1bacbadc9c"
     },
     {
       "file": "game3d/miracle-garden.js",
