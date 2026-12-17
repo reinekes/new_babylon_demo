@@ -4581,3 +4581,4 @@
 - 2026-12-17 · Staged hidden rigs and wildlife · Shared temporary geometry and rechecked live residents on activation.
 - 2026-12-17 · Passed 355 tests and model index validation · Matched 49 paused rig records and 127 texture readbacks.
 - 2026-12-17 · Tested 1,006 residents in WebGL 2 at 4× · Actor swap 471→98 and 1162→319 ms, peak gaps 356 and 1020 ms.
+- 2026-12-17 · Published rigs-20261217 · Five runtime files and the model index matched 8cf76608 on GitHub Pages.
