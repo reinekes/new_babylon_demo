@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createGameLandscape, landscapePlan, landscapeSignature, resourcePlacementSites,landscapeFallbackTufts} from '../game3d/landscape.js';
+import {stageValleyGeometry,createGameLandscape, landscapePlan, landscapeSignature, resourcePlacementSites,landscapeFallbackTufts} from '../game3d/landscape.js';
 import {createGame} from '../engine.js';
 import {VALLEY_PLANT_ASSETS} from '../game3d/valley-vegetation.js';
 import {terrain} from '../world.js';
@@ -541,4 +541,29 @@ test('indexed scenery clearance matches full scans across plot, bin and padding 
   const expected=check();
   assert.deepEqual(withTerrainElevationIndex(s,check),expected);
  }
+});
+
+test('valley phases keep unfinished meshes hidden between frames and preserve hidden sources',async()=>{
+ const source={isVisible:false},meshes=[source],events=[];
+ const steps=[1,2,3].map(id=>()=>{
+  events.push(id);
+  assert.ok(meshes.slice(1).every(m=>m.isVisible));
+  meshes.push({isVisible:true});
+ });
+ await stageValleyGeometry({},meshes,{buildings:[]},steps,async()=>{
+  events.push('frame');
+  assert.ok(meshes.every(m=>!m.isVisible));
+ });
+ assert.deepEqual(events,[1,'frame',2,'frame',3]);
+ assert.deepEqual(meshes.map(m=>m.isVisible),[false,true,true,true]);
+});
+
+test('valley staging stops when its scene is closed during a frame',async()=>{
+ const scene={},mesh={isVisible:true};
+ let started=false;
+ await assert.rejects(stageValleyGeometry(scene,[mesh],{buildings:[]},[
+  ()=>{},()=>{started=true;}
+ ],async()=>{scene.isDisposed=true;}),/Scene disposed/);
+ assert.equal(started,false);
+ assert.equal(mesh.isVisible,true);
 });

@@ -4572,3 +4572,7 @@
 - 2026-12-17 · Passed 351 tests and model index validation · Matched 127 texture readbacks, 87 shader pairs and 109 material bindings.
 - 2026-12-17 · Compared 1,006 residents in WebGL 2 at 4× · Full load 11.72→9.13 s, peak detail gap 2513→970 ms.
 - 2026-12-17 · Published upload-20261217 · Four runtime files and the model index matched 062d39b4 on GitHub Pages.
+- 2026-12-17 · Profiled valley startup · Terrain, scenery, trails and weather blocked one frame.
+- 2026-12-17 · Staged valley construction across five phases · Hid pending meshes and indexed grass masks.
+- 2026-12-17 · Passed 353 tests and model index validation · Matched 1,136 mesh records and 127 textures.
+- 2026-12-17 · Checked 1,006 residents in WebGL 2 at 4× · Peak valley gaps 809→241 and 1384→477 ms, total load mixed.

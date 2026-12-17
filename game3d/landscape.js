@@ -550,15 +550,56 @@ export async function createGameLandscape(B,scene,initialState,materials,options
   Object.assign(data,{positions,indices,normals});data.applyToMesh(mesh);
   mesh.material=floodMaterial;add(mesh,floodMeshes);mesh.freezeWorldMatrix();
  }
- function update(s,time=0,selection=null){if(disposed)return;currentState=s;rebuildBase(s);const next=landscapeSignature(s);if(next!==signature){signature=next;streetNetwork=cachedStreetsFor(s)||generateStreets([...(s.buildings||[]),...(s.roadAnchors||[])],s);const plan=landscapePlan(s,streetNetwork);landscapePlanRoads=plan.roads;rebuildGeometry(s,plan);weatherSignature='';}base.light(night);base.update(s,time);registerMeshes(base.meshes,true);
+ function buildScenery(s){
+  const next=landscapeSignature(s);if(next!==signature){signature=next;streetNetwork=cachedStreetsFor(s)||generateStreets([...(s.buildings||[]),...(s.roadAnchors||[])],s);const plan=landscapePlan(s,streetNetwork);landscapePlanRoads=plan.roads;rebuildGeometry(s,plan);weatherSignature='';}
+ }
+ function buildWater(s,time){
+  base.light(night);base.update(s,time);registerMeshes(base.meshes,true);
   catDiscovery.update(s);registerMeshes(catDiscovery.meshes);
   waterView.update(s,time);waterView.light(night);registerMeshes(waterView.meshes);
   updateFlood(s);
+ }
+ function update(s,time=0,selection=null){
+  if(disposed)return;
+  currentState=s;
+  rebuildBase(s);
+  buildScenery(s);
+  buildWater(s,time);
   updateTrails(s);
+  finishView(s,time,selection);
+ }
+ function finishView(s,time,selection){
   updateWorkFeatures(s,time);updateResourceSites(s);updateSelection(s,selection);updateStocks(s);const c=s.trade?.caravan;updateTrader(c&&Number.isFinite(c.x)&&Number.isFinite(c.y)?{...c,river:c.transport==='river',route:c.route||[],routeIndex:c.routeIndex||0}:null,time);updateWeather(s,time);
   // Owners can replace batches during updateWeather; expose only live meshes.
   for(let i=meshes.length-1;i>=0;i--)if(meshes[i].isDisposed?.())meshes.splice(i,1);
  }
- let night=0;withTerrainElevationIndex(initialState,()=>update(initialState,initialState.simTime||0));
- return {get roadGround(){return base?.roadGround;},mineralHeightAt:(x,y,ground)=>base?.mineralHeightAt(x,y,ground)??ground,get waterMaterial(){return waterView.material;},meshes,update,setPalmBatching(enabled){batchPalms=enabled!==false;updatePalmGroups();updatePalmWind(currentState.simTime||0,weatherAt(currentState).type==='wind');},setRoadBatching(enabled){batchRoads=enabled!==false;updateRoadGroups();catGroundHeights.clear();},setQuality(tier){natureDetails.setQuality(tier);valleyVegetation.setQuality(tier);},light(n){night=n;base?.light(n);waterView.light(n);},dispose(){if(disposed)return;disposed=true;roadRenderGroups.dispose();palmRenderGroups.dispose();catDiscovery.dispose();caravanView.dispose();riverCraftView.dispose();ferryView?.dispose();base?.dispose();waterView.dispose();natureDetails.dispose();valleyVegetation.dispose();for(const m of [...meshes])if(!m.isDisposed?.())m.dispose();meshes.length=0;roadBatches.clear();for(const r of workFeatureRoots)r.dispose();for(const c of palmContainers)c.dispose();for(const m of ownedMaterials)m.dispose(false,false);for(const maps of streetTextures.values()){maps.color.dispose();maps.normal.dispose();}}};
+ let night=0;
+ const view={get roadGround(){return base?.roadGround;},mineralHeightAt:(x,y,ground)=>base?.mineralHeightAt(x,y,ground)??ground,get waterMaterial(){return waterView.material;},meshes,update,setPalmBatching(enabled){batchPalms=enabled!==false;updatePalmGroups();updatePalmWind(currentState.simTime||0,weatherAt(currentState).type==='wind');},setRoadBatching(enabled){batchRoads=enabled!==false;updateRoadGroups();catGroundHeights.clear();},setQuality(tier){natureDetails.setQuality(tier);valleyVegetation.setQuality(tier);},light(n){night=n;base?.light(n);waterView.light(n);},dispose(){if(disposed)return;disposed=true;roadRenderGroups.dispose();palmRenderGroups.dispose();catDiscovery.dispose();caravanView.dispose();riverCraftView.dispose();ferryView?.dispose();base?.dispose();waterView.dispose();natureDetails.dispose();valleyVegetation.dispose();for(const m of [...meshes])if(!m.isDisposed?.())m.dispose();meshes.length=0;roadBatches.clear();for(const r of workFeatureRoots)r.dispose();for(const c of palmContainers)c.dispose();for(const m of ownedMaterials)m.dispose(false,false);for(const maps of streetTextures.values()){maps.color.dispose();maps.normal.dispose();}}};
+ const s=initialState;
+ if(options.stageGeometry&&typeof requestAnimationFrame==='function'){
+  try{
+   await stageValleyGeometry(scene,meshes,s,[
+    ()=>rebuildBase(s),
+    ()=>buildScenery(s),
+    ()=>buildWater(s,s.simTime||0),
+    ()=>updateTrails(s),
+    ()=>finishView(s,s.simTime||0,null)
+   ]);
+  }catch(error){view.dispose();throw error;}
+ }else withTerrainElevationIndex(s,()=>update(s,s.simTime||0));
+ return view;
+}
+
+// Keep the bootstrap valley on screen until the renderer swaps both layers.
+// Release the terrain index before yielding. Other renders can use a different city.
+export async function stageValleyGeometry(scene,meshes,state,steps,nextFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)))){
+ for(let i=0;i<steps.length;i++){
+  if(scene.isDisposed)throw Error('Scene disposed during valley setup');
+  withTerrainElevationIndex(state,steps[i]);
+  if(i===steps.length-1)break;
+  const visible=meshes.filter(m=>m.isVisible&&!m.isDisposed?.());
+  for(const mesh of visible)mesh.isVisible=false;
+  try{await nextFrame();}
+  finally{for(const mesh of visible)if(!mesh.isDisposed?.())mesh.isVisible=true;}
+ }
 }

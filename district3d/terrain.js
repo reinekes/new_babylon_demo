@@ -308,7 +308,8 @@ export function createDistrictTerrain(B,scene,initialState,materials,{renderRoad
     const edge=Math.min(x+.5,worldWidth(state)-.5-x,y+.5,worldHeight(state)-.5-y);
     const grassReach=2.2+.45*Math.sin(x*.39+y*.28)+.22*Math.sin(y*.63-x*.24);
     let alpha=smooth((d-.22)/.64)*(1-smooth((d-grassReach)/1.65))*smooth(Math.abs(edge)/2);
-    for(const b of state.buildings||[]){
+    // The grass fade ends at 0.84 tiles, within the relief index margin.
+    for(const b of nearbyTerrainPlots(x,y,state)){
       const qx=Math.abs(x-b.x)-.56,qy=Math.abs(y-b.y)-.56;
       const distance=Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0);
       alpha*=smooth(distance/.28);

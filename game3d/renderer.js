@@ -146,7 +146,7 @@ export class GameRenderer3D{
   };
   if(state.buildings.some(b=>b.type==='field'))this.detailQueue.add(()=>this.buildings.loadDetails(),()=>{});
   this.detailQueue.add(async()=>{layerStart.actors=performance.now();const {createGameActors}=await import('./actors.js');return createGameActors(this.B,this.scene,this.materials,{deferFauna:true,warmHiddenResidents:true,homeCatalogue:(b,s)=>this.buildings.homeCatalogue(b,s),homePlatform:b=>this.buildings.homePlatform(b),floorHeight});},value=>replace('actors',value));
-  this.detailQueue.add(async()=>{layerStart.landscape=performance.now();const {createGameLandscape}=await import('./landscape.js');return createGameLandscape(this.B,this.scene,this.state,this.materials,{tier:this.quality,deferOptional:true});},value=>replace('landscape',value));
+  this.detailQueue.add(async()=>{layerStart.landscape=performance.now();const {createGameLandscape}=await import('./landscape.js');return createGameLandscape(this.B,this.scene,this.state,this.materials,{tier:this.quality,deferOptional:true,stageGeometry:true});},value=>replace('landscape',value));
   // A miracle and its vegetation are loaded on first invocation, not before playing.
   this.miracleGarden=createLazyFeature(()=>createMiracleGarden(this.B,this.scene,{groundHeight:(x,y)=>visualSurfaceElevation(x,y,this.state),canPlant:(x,y)=>x>0&&y>0&&x<worldWidth(this.state)-1&&y<worldHeight(this.state)-1&&vegetationBankDistance(x,y,this.state)>.08&&sceneryClear(this.state,{x,y},.16)}),{required:(_dt,options)=>!!options?.celebration,onError:error=>console.warn('Miracle plants unavailable',error)});
   this.detailsReady=this.detailQueue.idle().then(()=>Promise.all([
