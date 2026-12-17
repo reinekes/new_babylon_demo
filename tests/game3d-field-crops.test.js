@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-import {loadFieldCrops,usesBarleyCards,FIELD_CROP_ASSET} from '../game3d/field-crops.js';
+import {flatCropTile,loadFieldCrops,usesBarleyCards,FIELD_CROP_ASSET} from '../game3d/field-crops.js';
 import {createGameBuildings} from '../game3d/buildings.js';
 import {fieldWorldPoint,FIELD_SHORE_BUFFER} from '../game3d/field-shore.js';
-import {renderedShoreDistance} from '../game3d/shore-profile.js';
+import {visualSurfaceElevation,renderedShoreDistance} from '../game3d/shore-profile.js';
 const sandbox={console,setTimeout,clearTimeout,performance,self:{}};
 vm.runInNewContext(readFileSync(new URL('../assets/vendor/babylon-9.31.0.js',import.meta.url),'utf8'),sandbox);
 const B=sandbox.BABYLON;
@@ -137,4 +137,23 @@ test('house gardens preserve shared courtyard templates and rebuild only their o
   a.rotation=1;layer.sync(state);assert.ok(garden.isDisposed());assert.ok(layer.meshes.includes(house));assert.equal(t.scene.meshes.length,n);
   layer.dispose();assert.equal(t.scene.meshes.length,0);
  }finally{layer?.dispose();t.dispose();}
+});
+
+test('crop shortcut samples only level occupied tiles on either river axis',()=>{
+ for(const axis of ['x','y']){
+  const state={world:{river:{axis,offset:8,slope:-.15,amplitude:2,frequency:.41,phase:.2},
+   lakes:[{cells:[{x:3,y:3}]}]},buildings:[]};
+  let flat=0;
+  for(let x=1;x<18;x++)for(let y=1;y<18;y++){
+   const b={x,y,type:'field'};
+   state.buildings=[b];
+   if(!flatCropTile(b,state))continue;
+   flat++;
+   for(const dx of [-.5,0,.5])for(const dy of [-.5,0,.5])
+    assert.equal(visualSurfaceElevation(x+dx,y+dy,state),0);
+  }
+  assert.ok(flat>0&&flat<289);
+  assert.ok(!flatCropTile({x:3,y:3},state));
+  assert.ok(!flatCropTile({x:1,y:1},{...state,buildings:[]}));
+ }
 });

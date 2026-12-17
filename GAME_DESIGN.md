@@ -4582,3 +4582,7 @@
 - 2026-12-17 · Passed 355 tests and model index validation · Matched 49 paused rig records and 127 texture readbacks.
 - 2026-12-17 · Tested 1,006 residents in WebGL 2 at 4× · Actor swap 471→98 and 1162→319 ms, peak gaps 356 and 1020 ms.
 - 2026-12-17 · Published rigs-20261217 · Five runtime files and the model index matched 8cf76608 on GitHub Pages.
+- 2026-12-17 · Profiled concurrent detail work · Found crop upgrades and herd cloning blocking ordinary draws.
+- 2026-12-17 · Unified scene scheduling · Kept three downloads, staged terrain, rigs, animal packs and crop upgrades.
+- 2026-12-17 · Passed 365 tests and model index validation · Matched 1,136 valley meshes, 227 crops, 49 rigs, 30 livestock and 127 textures.
+- 2026-12-17 · Ran four cold WebGL 2 starts with 1,006 residents at 4× · Mean peak gap 591→511 ms, full time 10.89→11.42 s.

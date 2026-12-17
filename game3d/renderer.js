@@ -5,7 +5,7 @@ import {createRenderableMeshCandidates} from './renderable-mesh-candidates.js';
 import {createOverviewShadowCadence,shadowCasterInside} from './shadow-casters.js?v=city500-fauna-courts-20261113';
 import {pickResourceDeposit} from './deposit-picking.js';
 import {miracleCelebrationView} from '../miracle-celebration.js';
-import {bindModelView,createBackgroundQueue,createLazyFeature} from './asset-loading.js';
+import {bindDetailFrames,bindModelView,createBackgroundQueue,createLazyFeature} from './asset-loading.js';
 import {loadBabylonVendors} from './vendor-loading.js';
 import {createBootstrapActors} from './bootstrap-actors.js';
 import {createBootstrapLandscape} from './bootstrap-landscape.js';
@@ -118,11 +118,12 @@ export class GameRenderer3D{
   bindModelView(this.scene,()=>this.state);
   this.assetProgress=createLoadingPanel(this);this.detailNote=this.assetProgress.panel;
   const {createGameBuildings}=await import('./buildings.js');
-  this.state=state;this.buildings=await createGameBuildings(this.B,this.scene,this.materials,{deferAssets:true});
+  this.state=state;this.buildings=await createGameBuildings(this.B,this.scene,this.materials,{deferAssets:true,stageCrops:typeof requestAnimationFrame==='function'});
   const floorHeight=(x,y,land)=>this.buildings.floorHeight(x,y,this.landscape?.mineralHeightAt(x,y,land)??land);
   this.actors=createBootstrapActors(this.B,this.scene,floorHeight);this.landscape=withTerrainElevationIndex(state,()=>createBootstrapLandscape(this.B,this.scene,state,this.materials));this.relicScene=createRelicScene(this.B,this.scene);this.relicScene.update(state);this.sacredEffects=createSacredEffects(this.B,this.scene);this.sacredEffects.update(state,0,{paused:true});
   withTerrainElevationIndex(state,()=>{this.buildings.sync(state);this.actors.update(state);});this.layersReady=true;this.engine.stopRenderLoop();this.resize();if(cityCameraTarget(state))this.home();
   if(this.camera&&this.scene.activeCamera===this.camera)this.scene.updateTransformMatrix(true);
+  const nextDetailFrame=typeof requestAnimationFrame==='function'?bindDetailFrames(this.scene):undefined;
   this.detailQueue=createBackgroundQueue(2,{onError:error=>{
    console.warn('Optional 3D detail unavailable:',error);
    if(!this.disposed)this.assetProgress.failed();
@@ -149,18 +150,27 @@ export class GameRenderer3D{
   this.detailQueue.add(async()=>{
    layerStart.actors=performance.now();
    const {createGameActors}=await import('./actors.js');
-   const actors=await createGameActors(this.B,this.scene,this.materials,{deferFauna:true,warmHiddenResidents:true,homeCatalogue:(b,s)=>this.buildings.homeCatalogue(b,s),homePlatform:b=>this.buildings.homePlatform(b),floorHeight});
+   let release;
+   const activated=new Promise(resolve=>{release=resolve;});
+   const beforeFaunaInstall=async()=>{
+    await activated;
+    if(!this.disposed)await nextDetailFrame();
+   };
+   const actors=await createGameActors(this.B,this.scene,this.materials,{deferFauna:true,beforeFaunaInstall:nextDetailFrame?beforeFaunaInstall:null,warmHiddenResidents:true,homeCatalogue:(b,s)=>this.buildings.homeCatalogue(b,s),homePlatform:b=>this.buildings.homePlatform(b),floorHeight});
    try{
-    if(!this.disposed&&this.state.citizens.length>=450&&typeof requestAnimationFrame==='function')
-     await actors.prepareResidents(this.state,actorView(),()=>this.disposed);
+    if(!this.disposed&&this.state.citizens.length>=450&&nextDetailFrame){
+     await nextDetailFrame();
+     if(!this.disposed)await actors.prepareResidents(this.state,actorView(),()=>this.disposed,nextDetailFrame);
+     if(!this.disposed)await nextDetailFrame();
+    }
     return actors;
-   }catch(error){actors.dispose();throw error;}
+   }catch(error){actors.dispose();throw error;}finally{release();}
   },value=>replace('actors',value));
-  this.detailQueue.add(async()=>{layerStart.landscape=performance.now();const {createGameLandscape}=await import('./landscape.js');return createGameLandscape(this.B,this.scene,this.state,this.materials,{tier:this.quality,deferOptional:true,stageGeometry:true});},value=>replace('landscape',value));
+  this.detailQueue.add(async()=>{layerStart.landscape=performance.now();const {createGameLandscape}=await import('./landscape.js');return createGameLandscape(this.B,this.scene,this.state,this.materials,{tier:this.quality,deferOptional:true,stageGeometry:true,nextDetailFrame});},value=>replace('landscape',value));
   // A miracle and its vegetation are loaded on first invocation, not before playing.
   this.miracleGarden=createLazyFeature(()=>createMiracleGarden(this.B,this.scene,{groundHeight:(x,y)=>visualSurfaceElevation(x,y,this.state),canPlant:(x,y)=>x>0&&y>0&&x<worldWidth(this.state)-1&&y<worldHeight(this.state)-1&&vegetationBankDistance(x,y,this.state)>.08&&sceneryClear(this.state,{x,y},.16)}),{required:(_dt,options)=>!!options?.celebration,onError:error=>console.warn('Miracle plants unavailable',error)});
   this.detailsReady=this.detailQueue.idle().then(()=>Promise.all([
-   this.actors.faunaReady,this.actors.residentDetailsReady?.(),this.buildings.sacredReady?.()
+   this.buildings.cropsReady?.(),this.actors.faunaReady,this.actors.residentDetailsReady?.(),this.buildings.sacredReady?.()
   ])).then(()=>{if(!this.disposed)this.assetProgress.finishLayers();});
   // Finish creating house material variants before applying photographic textures.
   setTimeout(()=>{

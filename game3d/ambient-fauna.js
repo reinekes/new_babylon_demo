@@ -492,5 +492,5 @@ export async function createAmbientFauna(B,scene,meshes=[],options={}){
   return foldSheepAvailable&&animal.kind==='sheep'&&!animal.young&&Number(animal.id.split('-').at(-1))%2===1;
  }
  const hasMilkingCow=key=>actors.some(a=>a.farm?.id==='dairy-'+key+'-0'&&!a.farm.calf&&a.root.isEnabled());
- return {update,dispose,supportsFoldSheep,hasMilkingCow,updateHerds:(state,dt,paused,speed,sampleAnimal)=>testLivestock?.update(state,dt,paused,speed,yardAnchors,sampleAnimal),herdClaims:id=>testLivestock?.claims(id),herdSheepPose:animal=>testLivestock?.sheepPose(animal)??animal,rootForSheep:id=>foldSheep.get(id)?.root,get hasYardPig(){return yardPigs.length>0||!!testLivestock?.hasPigs();},hasPloughTeams:!!ploughs,roots:()=>actors.map(a=>a.root)};
+ return {update,dispose,herdsReady:testLivestock?.prepared,supportsFoldSheep,hasMilkingCow,updateHerds:(state,dt,paused,speed,sampleAnimal)=>testLivestock?.update(state,dt,paused,speed,yardAnchors,sampleAnimal),herdClaims:id=>testLivestock?.claims(id),herdSheepPose:animal=>testLivestock?.sheepPose(animal)??animal,rootForSheep:id=>foldSheep.get(id)?.root,get hasYardPig(){return yardPigs.length>0||!!testLivestock?.hasPigs();},hasPloughTeams:!!ploughs,roots:()=>actors.map(a=>a.root)};
 }

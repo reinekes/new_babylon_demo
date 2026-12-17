@@ -425,8 +425,12 @@ export async function createGameBuildings(B,scene,materials,options={}){
   }
   return previewRecord;
  }
+ let finishCrops,cropsReady;
  function sync(state){
   if(disposed)return;if(options.deferAssets&&state.buildings.some(b=>b.type==='field'))loadDetails();
+  // Keep the existing sprouts until their detailed replacements fit.
+  const cropBudget=20;
+  let cropCost=0,deferred=false;
   fieldBedContext(state);
   const shoreContext=foundationContext(state),patches=fieldPatches(state.buildings),stationContext=workstationContext(state),seen=new Set(),occupied=new Map();
   if(patches.size){shoreContext.occupied=new Set();for(const b of state.buildings){const n=footprintSize(b);for(let x=b.x;x<b.x+n;x++)for(let y=b.y;y<b.y+n;y++)shoreContext.occupied.add(`${x},${y}`);}}for(const c of state.citizens||[])if(c.home!=null)occupied.set(c.home,(occupied.get(c.home)||0)+1);
@@ -460,7 +464,17 @@ export async function createGameBuildings(B,scene,materials,options={}){
     if(record.litWindows)homeLightSpill.invalidate();
     for(const mesh of record.meshes)mesh.unfreezeWorldMatrix();placeRoot(record.root,view);for(const mesh of record.meshes){mesh.computeWorldMatrix(true);mesh.freezeWorldMatrix();}record.rotation=rotationOf(view);
    }
-   if(splitField)syncField(record,view,state);
+   if(splitField){
+    if(finishCrops&&!record.cropReady){
+     if(cropCost>=cropBudget)deferred=true;
+     else{
+      const start=performance.now();
+      syncField(record,view,state);
+      cropCost+=performance.now()-start;
+      record.cropReady=true;
+     }
+    }else syncField(record,view,state);
+   }
    if(ovenChambers[b.type])ovenFires.sync(key,b);
    if(record.rackMeshes){
     const frame=!!(b.fishRack?.enabled||b.fishRack?.batch||b.dryFishLots?.length),hanging=!!b.fishRack?.batch?.amount,ready=!!b.dryFishLots?.length;
@@ -471,13 +485,16 @@ export async function createGameBuildings(B,scene,materials,options={}){
    // The courtyard architecture keeps its three shared templates. A tiny garden
    // owns its terrain-dependent geometry separately, so plant variety never
    // duplicates the entire high-detail house or fragments preview caches.
-   if(cropAssets&&isHouse(b)){
+   if(cropAssets&&isHouse(b)&&finishCrops&&!record.gardenMeshes&&cropCost>=cropBudget)deferred=true;
+   else if(cropAssets&&isHouse(b)){
+    const start=finishCrops?performance.now():0;
     const gardenSignature=`${cropSeed(b)%5}:${b.x},${b.y}:${rotationOf(b)}:${shoreContext.signature}`;
     if(record.gardenSignature!==gardenSignature){
      for(const mesh of record.gardenMeshes||[]){const a=record.meshes.indexOf(mesh),c=meshes.indexOf(mesh);if(a>=0)record.meshes.splice(a,1);if(c>=0)meshes.splice(c,1);mesh.dispose();}
      record.gardenMeshes=cropAssets.createGarden(b,state);record.gardenSignature=gardenSignature;
      for(const mesh of record.gardenMeshes){mesh.parent=record.root;mesh.isVisible=true;mesh.isPickable=true;mesh.receiveShadows=true;mesh.metadata={...mesh.metadata,...record.root.metadata};mesh.computeWorldMatrix(true);mesh.freezeWorldMatrix();record.meshes.push(mesh);meshes.push(mesh);}
     }
+    if(finishCrops)cropCost+=performance.now()-start;
    }
    if(b.type==='pottery'){
     const view=potterWheelView(b);
@@ -487,11 +504,12 @@ export async function createGameBuildings(B,scene,materials,options={}){
     }
    }
   }
+  if(finishCrops&&!deferred){finishCrops();finishCrops=null;}
   for(const key of active.keys())if(!seen.has(key))remove(key);
   ovenFires.update((state.simTime||0)/BASE_TIME_RATE);
   const fieldSites=new Set((state.buildings||[]).filter(b=>b.type==='field').map(b=>`${b.x},${b.y}`));
   for(const [key,entry]of fieldBeds)if(!fieldSites.has(`${entry.x},${entry.y}`)&&!(previewRecord?.x===entry.x&&previewRecord?.y===entry.y)){entry.owner.dispose();fieldBeds.delete(key);}
  }
- function loadDetails(){if(cropPromise||cropAssets||disposed)return cropPromise;cropPromise=loadFieldCrops(B,scene).then(value=>{if(disposed){value?.dispose?.();return;}cropAssets=value;return value;});return cropPromise;}
- return {sync,meshes,loadDetails,homeCatalogue:(b,s)=>sacredModels.catalogue(b,s),homePlatform:b=>active.get(buildingKey(b))?.platform,floorHeight:walkways.heightAt,sacredReady:()=>sacredModels.idle(),refreshMaterials(){for(const m of ownedMaterials)if(/home-plaster|house-\d-finish|plaster-trim/.test(m.name))m.bumpTexture=materials.plaster.bumpTexture;},preview,clearPreview,highlight,light(night,seconds,camera){watchHouseFire.update(night,seconds,camera);const n=Math.max(0,Math.min(1,night||0));homeLightSpill.update(n,active);warm.emissiveColor.set(.065+.72*n,.035+.38*n,.012+.11*n);},dispose(){if(disposed)return;clearHighlights();clearPreview();for(const key of previewTemplates.keys())release(key);previewTemplates.clear();ghostMaterials.clear();for(const key of active.keys())remove(key);clearFieldBeds();fieldBedState=null;for(const parts of sheafTemplates.values())for(const mesh of parts)mesh.dispose();sheafTemplates.clear();for(const source of lampSources||[])source.dispose();watchHouseFire.dispose();ovenFires.dispose();homeLightSpill.dispose();sacredModels.dispose();cropAssets?.dispose();for(const m of ownedMaterials)m.dispose(false,false);disposed=true;}};
+ function loadDetails(){if(cropPromise||cropAssets||disposed)return cropPromise;cropPromise=loadFieldCrops(B,scene).then(value=>{if(disposed){value?.dispose?.();return;}cropAssets=value;if(value&&options.stageCrops)cropsReady=new Promise(resolve=>{finishCrops=resolve;});return value;});return cropPromise;}
+ return {sync,meshes,loadDetails,cropsReady:()=>cropsReady,homeCatalogue:(b,s)=>sacredModels.catalogue(b,s),homePlatform:b=>active.get(buildingKey(b))?.platform,floorHeight:walkways.heightAt,sacredReady:()=>sacredModels.idle(),refreshMaterials(){for(const m of ownedMaterials)if(/home-plaster|house-\d-finish|plaster-trim/.test(m.name))m.bumpTexture=materials.plaster.bumpTexture;},preview,clearPreview,highlight,light(night,seconds,camera){watchHouseFire.update(night,seconds,camera);const n=Math.max(0,Math.min(1,night||0));homeLightSpill.update(n,active);warm.emissiveColor.set(.065+.72*n,.035+.38*n,.012+.11*n);},dispose(){if(disposed)return;finishCrops?.();finishCrops=null;clearHighlights();clearPreview();for(const key of previewTemplates.keys())release(key);previewTemplates.clear();ghostMaterials.clear();for(const key of active.keys())remove(key);clearFieldBeds();fieldBedState=null;for(const parts of sheafTemplates.values())for(const mesh of parts)mesh.dispose();sheafTemplates.clear();for(const source of lampSources||[])source.dispose();watchHouseFire.dispose();ovenFires.dispose();homeLightSpill.dispose();sacredModels.dispose();cropAssets?.dispose();for(const m of ownedMaterials)m.dispose(false,false);disposed=true;}};
 }

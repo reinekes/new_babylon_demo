@@ -137,7 +137,7 @@ export async function stageResidentRigs(jobs,closed,nextFrame=()=>new Promise(re
  }
 }
 
-export async function createGameActors(B,scene,materials,{includeFauna=true,includeFuneralFauna=includeFauna,deferFauna=false,warmHiddenResidents=false,homeCatalogue=()=>true,homePlatform=()=>null,floorHeight=(x,y,ground)=>ground}={}){
+export async function createGameActors(B,scene,materials,{includeFauna=true,includeFuneralFauna=includeFauna,deferFauna=false,beforeFaunaInstall=null,warmHiddenResidents=false,homeCatalogue=()=>true,homePlatform=()=>null,floorHeight=(x,y,ground)=>ground}={}){
  const meshes=[],people=new Map(),sheep=new Map(),ownedMaterials=[],sheepCoats=new Map();
  const distantResidents=createDistantResidents(B,scene),bridges=[];
  let disposed=false,poseTime=0,poseClock=0,bier=null,riteState=null,riteView=null,presentedState=null;
@@ -179,7 +179,8 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
   const visible=c=>kinds.includes(c.kind)&&seen(c);
   return queuedFauna.some(visible)||shoreAnimals.some(visible)?2:0;
  },'assets/art-courtyard/models/',file,scene,undefined,'.glb');
- const install=(promise,apply)=>promise.then(view=>{
+ const install=(promise,apply)=>promise.then(async view=>{
+  if(view&&beforeFaunaInstall&&!disposed)await beforeFaunaInstall();
   if(disposed)view?.dispose();else apply(view);
  });
  const loadFauna=async()=>{
@@ -193,6 +194,7 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
    install((includeFuneralFauna?createJackals(B,scene,null,meshes,{loadAsset:animalLoader('jackal')}):Promise.resolve(null)).catch(error=>{console.warn('Jackals unavailable; using legacy fauna.',error);return null;}),v=>{jackals=v;}),
    install(includeFauna?createSuppliedFauna(B,scene,meshes,{loadAsset:animalLoader('mouse','common-quail','savigny-tree-frog','white-pelican','fish')}):Promise.resolve(null),v=>{supplied=v;})
   ]);
+  await ambient?.herdsReady;
   queuedFauna=shoreAnimals=null;
  };
  let faunaReady=Promise.resolve();if(!deferFauna)await loadFauna();else faunaReady=new Promise(resolve=>setTimeout(resolve,150)).then(()=>{if(!disposed)return loadFauna();});
@@ -1050,11 +1052,11 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
  function localAnimals(shore,fauna,riteJackals){
   return [...shore.filter(c=>c.kind!=='common-quail'&&!supplied?.supports(c)&&!['white-pelican','onager','egret','otter','glossy-ibis','marsh-harrier','pied-kingfisher','pygmy-cormorant','turtle'].includes(c.kind)&&(c.kind!=='pig'||!ambient?.hasYardPig)),...fauna.filter(c=>c.kind!=='fish'&&cityAnimalVisible(c)&&c.kind!=='mouse'&&c.kind!=='sheep'&&!(goats&&c.kind==='goat')&&!(jackals&&c.kind==='jackal')&&!imported?.supports(c.kind)),...jackals?[]:riteJackals];
  }
- async function prepareResidents(state,view,closed){
+ async function prepareResidents(state,view,closed,nextFrame){
   const jobs=[];
   // Plan with the same projection, home visits and rig exceptions as update.
   withTerrainElevationIndex(state,()=>update(state,0,view,jobs));
-  await stageResidentRigs(jobs,()=>disposed||closed());
+  await stageResidentRigs(jobs,()=>disposed||closed(),nextFrame);
  }
  function update(state,dt=1/60,{paused=false,speed=1,camera=null,viewportHeight=0,interpolationTime,focusId=null,focusAnimalId=null,weather=null,rainReaction=null,blessingApproach=null}={},preparing=null){
   if(disposed)return;dt=Math.max(0,Math.min(.1,Number.isFinite(dt)?dt:0));speed=Math.max(0,Number.isFinite(speed)?speed:1);paused=paused||dt===0||speed===0;

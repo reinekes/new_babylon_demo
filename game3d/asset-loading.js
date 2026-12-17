@@ -15,16 +15,64 @@ const modelQueues=new WeakMap();
 function modelQueue(scene){
  let q=modelQueues.get(scene);
  if(!q){
-  q={pending:[],running:new Set(),loaded:0,failed:[],slow:[],total:0};
+  q={pending:[],running:new Set(),ready:new Set(),loaded:0,failed:[],slow:[],total:0};
   modelQueues.set(scene,q);
  }
  return q;
 }
+// Share one frame between cheap container deliveries. Rig batches and
+// terrain phases own a whole frame, including their promise continuations.
+export function bindDetailFrames(scene,{
+ frame=run=>requestAnimationFrame(()=>setTimeout(run,0)),
+ task=run=>setTimeout(run,0),now=()=>performance.now()
+}={}){
+ const q=modelQueue(scene),phases=[],models=[];
+ let scheduled=false,closed=false,heavyCount=0;
+ function schedule(){
+  if(scheduled||closed||!(phases.length||models.length))return;
+  scheduled=true;
+  frame(()=>{
+   if(closed)return;
+   if(phases.length&&(heavyCount<3||!models.length)){
+    heavyCount++;
+    phases.shift()();
+    scheduled=false;
+    schedule();
+    return;
+   }
+   heavyCount=0;
+   const deadline=now()+8;
+   let remaining=3;
+   function deliver(){
+    if(closed)return;
+    models.shift()();
+    // Check the budget after consumers have run their promise continuations.
+    task(()=>{
+     if(models.length&&--remaining&&now()<deadline)deliver();
+     else{scheduled=false;schedule();}
+    });
+   }
+   deliver();
+  });
+ }
+ function wait(heavy=true){
+  if(closed)return Promise.resolve();
+  return new Promise(resolve=>{(heavy?phases:models).push(resolve);schedule();});
+ }
+ q.wait=wait;
+ scene.onDisposeObservable?.addOnce(()=>{
+  closed=true;
+  for(const resolve of [...phases,...models])resolve();
+  phases.length=models.length=0;
+ });
+ return wait;
+}
+export function detailFrameFor(scene){return modelQueues.get(scene)?.wait;}
 // Count actual container requests, including on-demand layers and retries.
 // Files requested twice can have separate Babylon containers and decode costs.
 export function modelProgress(scene){
  const q=modelQueue(scene),now=performance.now();
- return {total:q.total,loaded:q.loaded,failed:q.failed.slice(),queued:q.pending.length,
+ return {total:q.total,loaded:q.loaded,failed:q.failed.slice(),queued:q.pending.length+q.ready.size,
   percent:q.total?Math.floor(100*q.loaded/q.total):0,slow:q.slow.slice(),
   active:Array.from(q.running,j=>({name:j.name,ms:Math.round(now-j.start)}))};
 }
@@ -55,11 +103,22 @@ function pumpModels(scene,q){
   const job=takeNext(scene,q);
   if(scene.isDisposed===true){q.failed.push(job.name);job.reject(Error('Scene disposed'));continue;}
   job.start=performance.now();q.running.add(job);
-  Promise.resolve().then(()=>job.loader(...job.args)).then(value=>{
+  Promise.resolve().then(()=>job.loader(...job.args)).then(async value=>{
+   q.running.delete(job);
+   if(q.wait){
+    q.ready.add(job);
+    pumpModels(scene,q);
+    await q.wait(false);
+    q.ready.delete(job);
+   }
+   if(q.wait&&scene.isDisposed===true){
+    q.failed.push(job.name);job.reject(Error('Scene disposed'));
+    pumpModels(scene,q);value?.dispose?.();return;
+   }
    q.loaded++;
    q.slow.push({name:job.name,ms:Math.round(performance.now()-job.start),wait:Math.round(job.start-job.enqueued)});
    q.slow.sort((a,b)=>b.ms-a.ms);q.slow.length=Math.min(3,q.slow.length);
-   q.running.delete(job);job.resolve(value);pumpModels(scene,q);
+   job.resolve(value);pumpModels(scene,q);
   },error=>{
    q.running.delete(job);q.failed.push(job.name);job.reject(error);pumpModels(scene,q);
   });

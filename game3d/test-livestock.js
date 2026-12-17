@@ -3,7 +3,7 @@ import {startAnimalClip,stopAnimalClip,stopAnimalTemplate} from './animal-clip-c
 import {ambientTravelRateFor} from '../fauna.js';
 import {groundHeading,groundStep} from './ground-turn.js';
 import {planPasture,segmentDistance} from './herd-pastures.js';
-import {loadModel} from './asset-loading.js';
+import {detailFrameFor,loadModel} from './asset-loading.js';
 import {surfaceElevation} from '../district3d/terrain.js';
 import {buildingKey,isOperational} from '../definitions.js';
 import {flockAdults,flockSize} from '../textiles.js';
@@ -150,9 +150,26 @@ export function createTestLivestock(B,scene,meshes,dry,clear,shared=new Map(),cl
    await Promise.all(spec.files.map(loadFile));
    if(!disposed&&spec.fallback&&!assets.has(spec.files[0]))await loadFile(spec.fallback.file);
   }));
+  const nextFrame=detailFrameFor(scene);
+  if(nextFrame){
+   // Cloning all four herds on the first update would block the same draw.
+   for(const herd of herds){
+    if(disposed||scene.isDisposed)return;
+    await nextFrame();
+    if(disposed||scene.isDisposed)return;
+    populate(herd);
+    for(const member of herd.members)member.root.setEnabled(false);
+   }
+  }
   ready=true;
  };
- void loadAnimals();
+ const prepared=loadAnimals();
+ function populate(herd){
+  for(let i=0;i<(herd.kind==='bull'?CATTLE_CAPACITY:MAX_HERD);i++){
+   const member=makeMember(herd,i);
+   if(member)herd.members.push(member);
+  }
+ }
 
  function makeMember(herd,index){
   const {spec,kind}=herd;
@@ -418,12 +435,7 @@ export function createTestLivestock(B,scene,meshes,dry,clear,shared=new Map(),cl
   for(const [id,point] of settledSheep)if(state.simTime>=point.release)settledSheep.delete(id);
   for(const herd of herds){
    if(!herd.zone&&!herd.transfer){for(const member of herd.members)member.root.setEnabled(false);continue;}
-   if(!herd.members.length){
-    for(let i=0;i<(herd.kind==='bull'?CATTLE_CAPACITY:MAX_HERD);i++){
-     const member=makeMember(herd,i);
-     if(member)herd.members.push(member);
-    }
-   }
+   if(!herd.members.length)populate(herd);
    if(!herd.members.length)continue;
    let transfer=herd.transfer;
    if(!paused&&!transfer&&herd.spec.pen&&clock>=herd.nextSearch){
@@ -507,7 +519,7 @@ export function createTestLivestock(B,scene,meshes,dry,clear,shared=new Map(),cl
   for(const coat of coats.values())coat.dispose();
   for(const [file,asset] of assets)if(!shared.has(file))asset.dispose();
  }
- return {update,dispose,claims:id=>claimed.has(id),hasPigs:()=>herds[0].members.some(member=>member.root.isEnabled()),sheepPose:animal=>{
+ return {update,dispose,prepared,claims:id=>claimed.has(id),hasPigs:()=>herds[0].members.some(member=>member.root.isEnabled()),sheepPose:animal=>{
   const point=settledSheep.get(animal.id);
   return point?{...animal,x:point.x,y:point.y,yaw:point.yaw,walking:false,behavior:'resting'}:animal;
  }};

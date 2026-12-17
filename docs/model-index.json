@@ -17,19 +17,19 @@
     },
     {
       "file": "game3d/actors.js",
-      "sha256": "65fbfbc3a421aa74ee925e96b40fab345953097dda5d65734b15a944d6916aa4"
+      "sha256": "aba6c91ad31a1acc6a65e19b9d9e57c55ecdc90f3d1e7143abc4de7e47c75b32"
     },
     {
       "file": "game3d/ambient-fauna.js",
-      "sha256": "77925ade7b413e6005ac0cfd1b42c1f63e51edb0455bdb5cddc4d9a6cb070fb9"
+      "sha256": "a99472db609a4d319f3478d544cde623a05a698e1c97fce480002af7542dd18a"
     },
     {
       "file": "game3d/asset-loading.js",
-      "sha256": "a6b7784ef8af6696f765e888ff1de3a9610d3174e69ae40fe9a3de254b74b71d"
+      "sha256": "2a857204000c997cac774090285435d72314b8ac259fd4ec33068e3f4341327f"
     },
     {
       "file": "game3d/buildings.js",
-      "sha256": "823bc418a4d2ce0e239a7980b394a2933d806e3ba56c91510cf99bd4bfcc41d0"
+      "sha256": "2697511fdec79adf8a8e062b0ea4f9149192e0fdf1a8c7eccefa24d10d347aa0"
     },
     {
       "file": "game3d/caravan.js",
@@ -49,7 +49,7 @@
     },
     {
       "file": "game3d/field-crops.js",
-      "sha256": "570af57026f877633e1fe63e74d67f33f5e9805912b524e782692dcaae74e5c0"
+      "sha256": "70e04f6fb4f10cfead5eb02f794028c9e4a20d9103b5132ceb05ceb5b6999af5"
     },
     {
       "file": "game3d/goats.js",
@@ -65,7 +65,7 @@
     },
     {
       "file": "game3d/landscape.js",
-      "sha256": "aff7a86d90d766e919bcd8b6002e59ce08d7ecfa78c17af894f88c1c4a5b77da"
+      "sha256": "0248f33f0e63704d0a9cd871ef4e36b03074cdd2de8b110cb793fd06db8a5c92"
     },
     {
       "file": "game3d/miracle-garden.js",
@@ -101,7 +101,7 @@
     },
     {
       "file": "game3d/test-livestock.js",
-      "sha256": "962fb7ff0769dafa76ef8a7d84a98242ef0e604ed5936e9144f65b68fb0344af"
+      "sha256": "0f9cbbc3be5b8966414b41005ca8b5548b9a93004227c4acef209b95c141e540"
     },
     {
       "file": "game3d/valley-vegetation.js",
@@ -647,7 +647,7 @@
         {
           "model": "crop-emmer.glb",
           "file": "game3d/field-crops.js",
-          "line": 9,
+          "line": 31,
           "kind": "literal"
         }
       ]
@@ -1843,7 +1843,7 @@
         {
           "model": "pasture-cow.glb",
           "file": "game3d/test-livestock.js",
-          "line": 177,
+          "line": 194,
           "kind": "literal"
         }
       ]

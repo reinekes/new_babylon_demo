@@ -1,9 +1,31 @@
 import {loadViewModel} from './asset-loading.js';
 import {cropSeed,fieldCropKind,cropPlantGeometry,createBotanicalMaterial,botanicalMesh} from './crop-varieties.js';
 import {districtCropVisual} from '../district3d/buildings.js';
-import {lakeContours} from './lake-shore.js';
+import {signedRiverDistance} from '../world.js';
+import {lakeContours,lakeDistance} from './lake-shore.js';
 import {bankFieldLayout,fieldWorldPoint,FIELD_SHORE_BUFFER} from './field-shore.js';
 import {renderedShoreDistance,visualSurfaceElevation} from './shore-profile.js';
+
+// Relief is exactly zero inside occupied plots. Only skip vertex sampling
+// when the entire tile clears both the river bed and both lake representations.
+export function flatCropTile(b,state,contours=lakeContours(state)){
+ const r=state.world?.river;
+ const maxSlope=r?Math.abs(r.slope)+Math.abs(r.amplitude*r.frequency):.27+.7*.55;
+ // Across and along can each change by half a tile. The river bed blends
+ // out at 1.1 + .22, and the lake contour blend ends at .6.
+ return Math.abs(signedRiverDistance(b.x,b.y,state))>1.33+.5*(1+maxSlope)
+  &&lakeDistance(b.x,b.y,state,contours)>1.4
+  &&!(state.world?.lakes||[]).some(l=>l.cells.some(c=>Math.abs(c.x-b.x)<1.3&&Math.abs(c.y-b.y)<1.3))
+  &&state.buildings?.some(plot=>plot.x===b.x&&plot.y===b.y);
+}
+function cropHeight(b,state,contours){
+ const flat=flatCropTile(b,state,contours);
+ return (x,z)=>{
+  if(flat&&Math.abs(x)<=3&&Math.abs(z)<=3)return 0;
+  const p=fieldWorldPoint(b,x,z);
+  return visualSurfaceElevation(p.x,p.y,state,contours);
+ };
+}
 
 export const FIELD_CROP_ASSET='assets/3d/crops/barley-tillers.glb';
 export const EMMER_CROP_ASSET='assets/art-courtyard/models/crop-emmer.glb';
@@ -110,11 +132,12 @@ export async function loadFieldCrops(B,scene){
    const key=`${kind}:${growth}:${points.length}:${Number(!!b.fieldPatch)}`,cached=!layout&&allDry&&flat?batches.get(key):null;
    if(cached){const mesh=cached.clone(`game-field-${kind}`,null,true);mesh.metadata={fieldCrops:true,cropKind:kind,clumps:points.length};return [mesh];}
    const positions=[],indices=[],normals=[],uvs=[],colors=[];
+   const ground=cropHeight(b,state,contours);
    for(const {x,z,angle,height}of points){
     const c=Math.cos(angle),s=Math.sin(angle),offset=positions.length/3;
     for(let k=0;k<data.positions.length;k+=3){
-     const X=x+(data.positions[k]*c+data.positions[k+2]*s)*scale,Z=z+(-data.positions[k]*s+data.positions[k+2]*c)*scale,p=fieldWorldPoint(b,X,Z);
-     positions.push(X,(kind==='barley'?.035:.16)+data.positions[k+1]*scale*height+visualSurfaceElevation(p.x,p.y,state,contours),Z);
+     const X=x+(data.positions[k]*c+data.positions[k+2]*s)*scale,Z=z+(-data.positions[k]*s+data.positions[k+2]*c)*scale;
+     positions.push(X,(kind==='barley'?.035:.16)+data.positions[k+1]*scale*height+ground(X,Z),Z);
      if(data.normals.length)normals.push(data.normals[k]*c+data.normals[k+2]*s,data.normals[k+1],-data.normals[k]*s+data.normals[k+2]*c);
     }
     indices.push(...data.indices.map(i=>i+offset));uvs.push(...(data.uvs||[]));if(data.colors)colors.push(...data.colors);
@@ -147,12 +170,13 @@ export async function loadFieldCrops(B,scene){
    if(b.type!=='house'||b.construction?.kind==='new')return [];
    const seed=cropSeed(b),kinds=['onion','lentil','pea','chickpea','flax'],positions=[],indices=[],colors=[],contours=lakeContours(state);let plants=0,flat=true;
    // Small household beds stand beside the front edge, inside the 6 m tile.
+   const ground=cropHeight(b,state,contours);
    for(let row=0;row<2;row++)for(let i=0;i<5;i++){
     const kind=kinds[(seed+row)%kinds.length],data=sourcesByKind.get(kind).data,x=-1.05+i*.42,z=2.32+row*.30,world=fieldWorldPoint(b,x,z);
     if(renderedShoreDistance(world.x,world.y,state,contours)<FIELD_SHORE_BUFFER+.05)continue;
     const offset=positions.length/3;
     for(let k=0;k<data.positions.length;k+=3){
-     const X=x+data.positions[k]*.62,Z=z+data.positions[k+2]*.62,p=fieldWorldPoint(b,X,Z),elevation=visualSurfaceElevation(p.x,p.y,state,contours);
+     const X=x+data.positions[k]*.62,Z=z+data.positions[k+2]*.62,elevation=ground(X,Z);
      if(elevation!==0)flat=false;
      positions.push(X,.12+data.positions[k+1]*.62+elevation,Z);
     }

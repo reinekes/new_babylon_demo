@@ -578,13 +578,14 @@ export async function createGameLandscape(B,scene,initialState,materials,options
  const s=initialState;
  if(options.stageGeometry&&typeof requestAnimationFrame==='function'){
   try{
+   await options.nextDetailFrame?.();
    await stageValleyGeometry(scene,meshes,s,[
     ()=>rebuildBase(s),
     ()=>buildScenery(s),
     ()=>buildWater(s,s.simTime||0),
     ()=>updateTrails(s),
     ()=>finishView(s,s.simTime||0,null)
-   ]);
+   ],options.nextDetailFrame);
   }catch(error){view.dispose();throw error;}
  }else withTerrainElevationIndex(s,()=>update(s,s.simTime||0));
  return view;
