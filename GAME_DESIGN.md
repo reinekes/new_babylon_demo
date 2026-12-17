@@ -4576,3 +4576,4 @@
 - 2026-12-17 · Staged valley construction across five phases · Hid pending meshes and indexed grass masks.
 - 2026-12-17 · Passed 353 tests and model index validation · Matched 1,136 mesh records and 127 textures.
 - 2026-12-17 · Checked 1,006 residents in WebGL 2 at 4× · Peak valley gaps 809→241 and 1384→477 ms, total load mixed.
+- 2026-12-17 · Published valley-20261217 · Four runtime files and the model index matched 857133a4 on GitHub Pages.
