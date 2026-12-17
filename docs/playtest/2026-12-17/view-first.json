@@ -1,0 +1,2341 @@
+[
+  {
+    "test": "Base",
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "size": [
+      1080,
+      467
+    ],
+    "speed": 4,
+    "wire": 55336884,
+    "milestones": {
+      "radius": 55,
+      "people": 1544,
+      "terrain": 23615,
+      "presented": 23615,
+      "examples": [
+        "valley-sky-dome",
+        "31,29-workshop-shrine-courtyard-reed",
+        "29,30-original-clay-laid-reed-thatch",
+        "29,30-original-clay-reed-mat",
+        "29,30-bound-reed-quarry-fence",
+        "30,27-original-logging-laid-reed-thatch",
+        "30,27-original-logging-reed-mat",
+        "33,34-original-market-reed-mat",
+        "33,34-original-market-laid-reed-thatch",
+        "32,28-original-depot-reed-mat",
+        "field-reed-mat",
+        "29,29-original-pottery-reed-mat"
+      ],
+      "active": 2198
+    },
+    "detailsWaitMs": 23396,
+    "events": [
+      [
+        151,
+        "Models 3/11 · 27% · Preparing"
+      ],
+      [
+        601,
+        "Models 5/11 · 45% · Preparing"
+      ],
+      [
+        901,
+        "Models 7/11 · 63% · Preparing"
+      ],
+      [
+        1679,
+        "Models 8/34 · 23% · Preparing"
+      ],
+      [
+        1995,
+        "Models 10/36 · 27% · Preparing"
+      ],
+      [
+        2250,
+        "Models 11/37 · 29% · Preparing"
+      ],
+      [
+        2701,
+        "Models 12/37 · 32% · Preparing"
+      ],
+      [
+        4383,
+        "Models 14/37 · 37% · Preparing"
+      ],
+      [
+        5101,
+        "Models 15/37 · 40% · Preparing"
+      ],
+      [
+        6193,
+        "Models 16/37 · 43% · Preparing"
+      ],
+      [
+        6451,
+        "Models 17/37 · 45% · Preparing"
+      ],
+      [
+        6901,
+        "Models 18/37 · 48% · Preparing"
+      ],
+      [
+        7201,
+        "Models 19/37 · 51% · Preparing"
+      ],
+      [
+        7501,
+        "Models 20/37 · 54% · Preparing"
+      ],
+      [
+        8860,
+        "Models 21/37 · 56% · Shaders"
+      ],
+      [
+        9823,
+        "Models 22/37 · 59% · Preparing"
+      ],
+      [
+        10231,
+        "Models 23/37 · 62% · Preparing"
+      ],
+      [
+        10805,
+        "Models 24/37 · 64% · Preparing"
+      ],
+      [
+        11401,
+        "Models 25/37 · 67% · Preparing"
+      ],
+      [
+        11737,
+        "Models 26/37 · 70% · Preparing"
+      ],
+      [
+        12451,
+        "Models 28/39 · 71% · Preparing"
+      ],
+      [
+        13201,
+        "Models 29/39 · 74% · Preparing"
+      ],
+      [
+        13801,
+        "Models 30/39 · 76% · Preparing"
+      ],
+      [
+        14251,
+        "Models 31/39 · 79% · Preparing"
+      ],
+      [
+        15601,
+        "Models 32/39 · 82% · Preparing"
+      ],
+      [
+        16350,
+        "Models 33/39 · 84% · Preparing"
+      ],
+      [
+        17101,
+        "Models 34/39 · 87% · Shaders"
+      ],
+      [
+        17401,
+        "Models 36/41 · 87% · Preparing"
+      ],
+      [
+        17701,
+        "Models 37/42 · 88% · Preparing"
+      ],
+      [
+        18450,
+        "Models 38/42 · 90% · Preparing"
+      ],
+      [
+        19001,
+        "Models 39/42 · 92% · Preparing"
+      ],
+      [
+        19068,
+        "Models 40/43 · 93% · Shaders"
+      ],
+      [
+        19501,
+        "Models 41/44 · 93% · Preparing"
+      ],
+      [
+        19818,
+        "Models 44/45 · 97% · Preparing"
+      ],
+      [
+        20101,
+        "Models 46/47 · 97% · Preparing"
+      ],
+      [
+        23622,
+        "Models 47/49 · 95%"
+      ],
+      [
+        24038,
+        "Models 48/49 · 97%"
+      ],
+      [
+        24337,
+        "Models 49/49 · 100%"
+      ]
+    ],
+    "loading": {
+      "total": 49,
+      "loaded": 49,
+      "failed": [],
+      "queued": 0,
+      "percent": 100,
+      "slow": [
+        {
+          "name": "supplied-oriental-goby.glb",
+          "ms": 2643,
+          "wait": 12497
+        },
+        {
+          "name": "shore-mallard.glb",
+          "ms": 2615,
+          "wait": 5251
+        },
+        {
+          "name": "cat-sitting.glb",
+          "ms": 2511,
+          "wait": 839
+        }
+      ],
+      "active": [],
+      "applyMs": {
+        "actors": 493,
+        "landscape": 2
+      },
+      "layerMs": {
+        "actors": 2649,
+        "landscape": 23918
+      },
+      "layers": true,
+      "photos": true,
+      "shadersReady": true,
+      "shaderErrors": 0,
+      "layerErrors": 0
+    },
+    "assets": [
+      [
+        "source-walk-male.glb",
+        6,
+        111,
+        505464
+      ],
+      [
+        "source-walk-child.glb",
+        6,
+        209,
+        505340
+      ],
+      [
+        "sheep.glb",
+        6,
+        660,
+        1438272
+      ],
+      [
+        "source-walk-adolescent.glb",
+        128,
+        638,
+        505500
+      ],
+      [
+        "source-walk-female.glb",
+        218,
+        684,
+        716404
+      ],
+      [
+        "valley-dry-grass-1.glb",
+        694,
+        391,
+        463436
+      ],
+      [
+        "miracle-green-grass-1.glb",
+        770,
+        636,
+        808096
+      ],
+      [
+        "valley-reed-1.glb",
+        906,
+        946,
+        1056420
+      ],
+      [
+        "historical-man.glb",
+        1623,
+        722,
+        2157480
+      ],
+      [
+        "pasture-goat.glb",
+        1631,
+        2432,
+        5881804
+      ],
+      [
+        "cat-walk.glb",
+        1862,
+        2324,
+        527552
+      ],
+      [
+        "cat-sitting.glb",
+        2389,
+        2479,
+        2733428
+      ],
+      [
+        "gazelle-downloaded.glb",
+        4115,
+        1677,
+        3068816
+      ],
+      [
+        "imported-fox.glb",
+        4213,
+        1881,
+        1692220
+      ],
+      [
+        "imported-boar.glb",
+        4899,
+        1523,
+        1721220
+      ],
+      [
+        "imported-lioness.glb",
+        5837,
+        948,
+        1984804
+      ],
+      [
+        "ambient-dog.glb",
+        6105,
+        1117,
+        1886056
+      ],
+      [
+        "pasture-donkey.glb",
+        6439,
+        1929,
+        5349764
+      ],
+      [
+        "shore-mallard.glb",
+        6800,
+        2354,
+        2096620
+      ],
+      [
+        "shore-mallard-female.glb",
+        7239,
+        2058,
+        363016
+      ],
+      [
+        "ambient-bull.glb",
+        8471,
+        1966,
+        5736500
+      ],
+      [
+        "pasture-bull.glb",
+        9415,
+        1574,
+        1956500
+      ],
+      [
+        "pasture-cow.glb",
+        9630,
+        1924,
+        2073692
+      ],
+      [
+        "ambient-sheep-kenchoo.glb",
+        10466,
+        1550,
+        1501416
+      ],
+      [
+        "jackal.glb",
+        11026,
+        1297,
+        1077496
+      ],
+      [
+        "supplied-realistic-rat.glb",
+        11596,
+        1345,
+        2022048
+      ],
+      [
+        "supplied-common-quail.glb",
+        12032,
+        1561,
+        1935064
+      ],
+      [
+        "supplied-frog-jump.glb",
+        12365,
+        1665,
+        1536388
+      ],
+      [
+        "supplied-pelican-wasis.glb",
+        12957,
+        2439,
+        4161156
+      ],
+      [
+        "supplied-yellowfin-goby.glb",
+        13605,
+        2262,
+        1434120
+      ],
+      [
+        "supplied-oriental-goby.glb",
+        14047,
+        2633,
+        2728340
+      ],
+      [
+        "valley-dry-grass-2.glb",
+        15407,
+        1454,
+        462300
+      ],
+      [
+        "miracle-green-grass-2.glb",
+        15877,
+        1305,
+        808080
+      ],
+      [
+        "valley-reed-2.glb",
+        16690,
+        902,
+        1056616
+      ],
+      [
+        "pasture-pig.glb",
+        17019,
+        969,
+        1699180
+      ],
+      [
+        "pasture-ram.glb",
+        17191,
+        1400,
+        2411748
+      ],
+      [
+        "valley-dry-grass-3.glb",
+        17609,
+        1174,
+        463452
+      ],
+      [
+        "miracle-green-grass-3.glb",
+        18009,
+        1092,
+        808736
+      ],
+      [
+        "valley-reed-3.glb",
+        18615,
+        902,
+        1055284
+      ],
+      [
+        "alluvial-awn-grass.glb",
+        19013,
+        570,
+        165428
+      ],
+      [
+        "marsh-clubrush.glb",
+        19110,
+        537,
+        173440
+      ],
+      [
+        "marsh-plumed-cane.glb",
+        19530,
+        182,
+        180860
+      ],
+      [
+        "marsh-cattail.glb",
+        19718,
+        59,
+        164244
+      ],
+      [
+        "valley-date-palm.glb",
+        19835,
+        1177,
+        3167732
+      ],
+      [
+        "supplied-cobra-base.glb",
+        23394,
+        583,
+        1516548
+      ],
+      [
+        "source-walk-male.glb",
+        23394,
+        116,
+        505464
+      ]
+    ],
+    "reload": true,
+    "workerConflicts": 0,
+    "workerFallbacks": 0,
+    "simulationSecondsAfterStartup": 60.03744000017468
+  },
+  {
+    "test": "Final",
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "size": [
+      1080,
+      467
+    ],
+    "speed": 4,
+    "wire": 55336884,
+    "milestones": {
+      "radius": 55,
+      "people": 1541,
+      "terrain": 8307,
+      "presented": 8391,
+      "examples": [
+        "valley-sky-dome",
+        "31,29-workshop-shrine-courtyard-reed",
+        "29,30-original-clay-laid-reed-thatch",
+        "29,30-original-clay-reed-mat",
+        "29,30-bound-reed-quarry-fence",
+        "30,27-original-logging-laid-reed-thatch",
+        "30,27-original-logging-reed-mat",
+        "33,34-original-market-reed-mat",
+        "33,34-original-market-laid-reed-thatch",
+        "32,28-original-depot-reed-mat",
+        "field-reed-mat",
+        "29,29-original-pottery-reed-mat"
+      ],
+      "active": 2058
+    },
+    "detailsWaitMs": 20905,
+    "events": [
+      [
+        151,
+        "Models 3/3 · 100% · Preparing"
+      ],
+      [
+        475,
+        "Models 5/22 · 22% · Preparing"
+      ],
+      [
+        751,
+        "Models 6/22 · 27% · Preparing"
+      ],
+      [
+        1617,
+        "Models 10/45 · 22% · Preparing"
+      ],
+      [
+        1802,
+        "Models 11/45 · 24% · Preparing"
+      ],
+      [
+        2251,
+        "Models 13/45 · 28% · Preparing"
+      ],
+      [
+        2590,
+        "Models 14/45 · 31% · Preparing"
+      ],
+      [
+        2850,
+        "Models 15/45 · 33% · Preparing"
+      ],
+      [
+        3301,
+        "Models 16/45 · 35% · Preparing"
+      ],
+      [
+        3601,
+        "Models 17/45 · 37% · Preparing"
+      ],
+      [
+        3907,
+        "Models 18/45 · 40% · Preparing"
+      ],
+      [
+        4390,
+        "Models 19/45 · 42% · Preparing"
+      ],
+      [
+        4650,
+        "Models 21/45 · 46% · Preparing"
+      ],
+      [
+        4995,
+        "Models 22/45 · 48% · Preparing"
+      ],
+      [
+        8406,
+        "Models 23/47 · 48% · Preparing"
+      ],
+      [
+        8595,
+        "Models 25/47 · 53% · Preparing"
+      ],
+      [
+        8860,
+        "Models 26/47 · 55% · Preparing"
+      ],
+      [
+        9601,
+        "Models 27/47 · 57% · Preparing"
+      ],
+      [
+        9947,
+        "Models 28/47 · 59% · Preparing"
+      ],
+      [
+        10201,
+        "Models 29/47 · 61% · Preparing"
+      ],
+      [
+        11128,
+        "Models 30/47 · 63% · Preparing"
+      ],
+      [
+        11276,
+        "Models 31/47 · 65% · Preparing"
+      ],
+      [
+        12045,
+        "Models 32/47 · 68% · Preparing"
+      ],
+      [
+        13060,
+        "Models 34/47 · 72% · Preparing"
+      ],
+      [
+        14102,
+        "Models 35/47 · 74% · Preparing"
+      ],
+      [
+        14851,
+        "Models 36/47 · 76% · Preparing"
+      ],
+      [
+        15460,
+        "Models 37/47 · 78% · Preparing"
+      ],
+      [
+        15913,
+        "Models 38/49 · 77% · Preparing"
+      ],
+      [
+        16509,
+        "Models 39/49 · 79% · Preparing"
+      ],
+      [
+        17260,
+        "Models 40/49 · 81% · Preparing"
+      ],
+      [
+        17559,
+        "Models 41/49 · 83% · Preparing"
+      ],
+      [
+        19050,
+        "Models 42/49 · 85% · Preparing"
+      ],
+      [
+        19360,
+        "Models 43/49 · 87% · Preparing"
+      ],
+      [
+        20109,
+        "Models 44/49 · 89% · Preparing"
+      ],
+      [
+        20710,
+        "Models 46/49 · 93% · Preparing"
+      ],
+      [
+        21058,
+        "Models 47/49 · 95%"
+      ],
+      [
+        21486,
+        "Models 48/49 · 97%"
+      ],
+      [
+        22365,
+        "Models 49/49 · 100%"
+      ]
+    ],
+    "loading": {
+      "total": 49,
+      "loaded": 49,
+      "failed": [],
+      "queued": 0,
+      "percent": 100,
+      "slow": [
+        {
+          "name": "pasture-goat.glb",
+          "ms": 4026,
+          "wait": 3065
+        },
+        {
+          "name": "cat-walk.glb",
+          "ms": 3808,
+          "wait": 3201
+        },
+        {
+          "name": "cat-sitting.glb",
+          "ms": 2648,
+          "wait": 4388
+        }
+      ],
+      "active": [],
+      "applyMs": {
+        "actors": 473,
+        "landscape": 2
+      },
+      "layerMs": {
+        "actors": 2668,
+        "landscape": 8521
+      },
+      "layers": true,
+      "photos": true,
+      "shadersReady": true,
+      "shaderErrors": 0,
+      "layerErrors": 0
+    },
+    "assets": [
+      [
+        "source-walk-male.glb",
+        5,
+        112,
+        505464
+      ],
+      [
+        "source-walk-child.glb",
+        5,
+        222,
+        505340
+      ],
+      [
+        "sheep.glb",
+        5,
+        664,
+        1438272
+      ],
+      [
+        "source-walk-adolescent.glb",
+        130,
+        647,
+        505500
+      ],
+      [
+        "source-walk-female.glb",
+        230,
+        671,
+        716404
+      ],
+      [
+        "valley-dry-grass-1.glb",
+        683,
+        405,
+        463436
+      ],
+      [
+        "valley-dry-grass-2.glb",
+        796,
+        479,
+        462300
+      ],
+      [
+        "valley-dry-grass-3.glb",
+        906,
+        554,
+        463452
+      ],
+      [
+        "historical-man.glb",
+        1548,
+        497,
+        2157480
+      ],
+      [
+        "alluvial-awn-grass.glb",
+        1555,
+        551,
+        165428
+      ],
+      [
+        "miracle-green-grass-1.glb",
+        1622,
+        808,
+        808096
+      ],
+      [
+        "miracle-green-grass-2.glb",
+        2051,
+        707,
+        808080
+      ],
+      [
+        "miracle-green-grass-3.glb",
+        2110,
+        970,
+        808736
+      ],
+      [
+        "marsh-clubrush.glb",
+        2438,
+        705,
+        173440
+      ],
+      [
+        "valley-reed-1.glb",
+        2800,
+        753,
+        1056420
+      ],
+      [
+        "valley-reed-2.glb",
+        3087,
+        882,
+        1056616
+      ],
+      [
+        "valley-reed-3.glb",
+        3216,
+        1171,
+        1055284
+      ],
+      [
+        "marsh-plumed-cane.glb",
+        3583,
+        875,
+        180860
+      ],
+      [
+        "marsh-cattail.glb",
+        4003,
+        548,
+        164244
+      ],
+      [
+        "valley-date-palm.glb",
+        4406,
+        1325,
+        3167732
+      ],
+      [
+        "pasture-goat.glb",
+        4462,
+        3953,
+        5881804
+      ],
+      [
+        "cat-walk.glb",
+        4598,
+        2970,
+        527552
+      ],
+      [
+        "cat-sitting.glb",
+        5784,
+        2540,
+        2733428
+      ],
+      [
+        "gazelle-downloaded.glb",
+        8406,
+        930,
+        3068816
+      ],
+      [
+        "imported-fox.glb",
+        8432,
+        1204,
+        1692220
+      ],
+      [
+        "imported-boar.glb",
+        8488,
+        1479,
+        1721220
+      ],
+      [
+        "imported-lioness.glb",
+        9387,
+        931,
+        1984804
+      ],
+      [
+        "ambient-dog.glb",
+        9651,
+        1100,
+        1886056
+      ],
+      [
+        "pasture-donkey.glb",
+        9983,
+        1916,
+        5349764
+      ],
+      [
+        "shore-mallard.glb",
+        10450,
+        2241,
+        2096620
+      ],
+      [
+        "shore-mallard-female.glb",
+        11099,
+        1738,
+        363016
+      ],
+      [
+        "ambient-bull.glb",
+        11933,
+        2043,
+        5736500
+      ],
+      [
+        "pasture-bull.glb",
+        12721,
+        1807,
+        1956500
+      ],
+      [
+        "pasture-cow.glb",
+        12865,
+        2230,
+        2073692
+      ],
+      [
+        "ambient-sheep-kenchoo.glb",
+        14019,
+        1535,
+        1501416
+      ],
+      [
+        "supplied-realistic-rat.glb",
+        14566,
+        1602,
+        2022048
+      ],
+      [
+        "supplied-common-quail.glb",
+        15123,
+        1714,
+        1935064
+      ],
+      [
+        "supplied-frog-jump.glb",
+        15579,
+        1692,
+        1536388
+      ],
+      [
+        "supplied-pelican-wasis.glb",
+        16192,
+        2441,
+        4161156
+      ],
+      [
+        "supplied-yellowfin-goby.glb",
+        16872,
+        2244,
+        1434120
+      ],
+      [
+        "supplied-oriental-goby.glb",
+        17295,
+        2619,
+        2728340
+      ],
+      [
+        "supplied-cobra-base.glb",
+        18678,
+        1708,
+        1516548
+      ],
+      [
+        "source-walk-male.glb",
+        19128,
+        1385,
+        505464
+      ],
+      [
+        "jackal.glb",
+        19923,
+        871,
+        1077496
+      ],
+      [
+        "pasture-pig.glb",
+        20491,
+        702,
+        1699180
+      ],
+      [
+        "pasture-ram.glb",
+        20516,
+        1283,
+        2411748
+      ]
+    ],
+    "reload": true,
+    "workerConflicts": 0,
+    "workerFallbacks": 0,
+    "simulationSecondsAfterStartup": 60.15767999982927
+  },
+  {
+    "test": "LocalBase",
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "size": [
+      1080,
+      467
+    ],
+    "speed": 4,
+    "milestones": {
+      "radius": 55,
+      "people": 779,
+      "terrain": 4938,
+      "presented": 5246,
+      "examples": [
+        "valley-sky-dome",
+        "31,29-workshop-shrine-courtyard-reed",
+        "29,30-original-clay-laid-reed-thatch",
+        "29,30-original-clay-reed-mat",
+        "29,30-bound-reed-quarry-fence",
+        "30,27-original-logging-laid-reed-thatch",
+        "30,27-original-logging-reed-mat",
+        "33,34-original-market-reed-mat",
+        "33,34-original-market-laid-reed-thatch",
+        "32,28-original-depot-reed-mat",
+        "field-reed-mat",
+        "29,29-original-pottery-reed-mat"
+      ],
+      "active": 2138
+    },
+    "detailsWaitMs": 4757,
+    "events": [
+      [
+        642,
+        "Models 5/8 · 62% · Preparing"
+      ],
+      [
+        806,
+        "Models 10/36 · 27% · Preparing"
+      ],
+      [
+        1232,
+        "Models 17/37 · 45% · Preparing"
+      ],
+      [
+        1582,
+        "Models 27/39 · 69% · Preparing"
+      ],
+      [
+        1969,
+        "Models 35/40 · 87% · Preparing"
+      ],
+      [
+        2389,
+        "Models 44/45 · 97% · Shaders"
+      ],
+      [
+        4963,
+        "Models 47/49 · 95%"
+      ],
+      [
+        5101,
+        "Models 48/49 · 97%"
+      ],
+      [
+        5430,
+        "Models 49/49 · 100%"
+      ]
+    ],
+    "loading": {
+      "total": 49,
+      "loaded": 49,
+      "failed": [],
+      "queued": 0,
+      "percent": 100,
+      "slow": [
+        {
+          "name": "house.glb",
+          "ms": 1477,
+          "wait": 0
+        },
+        {
+          "name": "barley-tillers.glb",
+          "ms": 1232,
+          "wait": 0
+        },
+        {
+          "name": "valley-reed-1.glb",
+          "ms": 677,
+          "wait": 12
+        }
+      ],
+      "active": [],
+      "applyMs": {
+        "actors": 485,
+        "landscape": 2
+      },
+      "layerMs": {
+        "actors": 1908,
+        "landscape": 5517
+      },
+      "layers": true,
+      "photos": true,
+      "shadersReady": true,
+      "shaderErrors": 0,
+      "layerErrors": 0
+    },
+    "assets": [
+      [
+        "source-walk-male.glb",
+        6,
+        3,
+        505464
+      ],
+      [
+        "source-walk-child.glb",
+        6,
+        3,
+        505340
+      ],
+      [
+        "sheep.glb",
+        6,
+        4,
+        1438272
+      ],
+      [
+        "source-walk-adolescent.glb",
+        39,
+        2,
+        505500
+      ],
+      [
+        "source-walk-female.glb",
+        47,
+        2,
+        716404
+      ],
+      [
+        "valley-dry-grass-1.glb",
+        124,
+        4,
+        463436
+      ],
+      [
+        "miracle-green-grass-1.glb",
+        124,
+        5,
+        808096
+      ],
+      [
+        "valley-reed-1.glb",
+        136,
+        5,
+        1056420
+      ],
+      [
+        "historical-man.glb",
+        788,
+        19,
+        2157480
+      ],
+      [
+        "pasture-goat.glb",
+        794,
+        102,
+        5881804
+      ],
+      [
+        "cat-walk.glb",
+        816,
+        2,
+        527552
+      ],
+      [
+        "cat-sitting.glb",
+        895,
+        15,
+        2733428
+      ],
+      [
+        "gazelle-downloaded.glb",
+        900,
+        11,
+        3068816
+      ],
+      [
+        "imported-fox.glb",
+        981,
+        8,
+        1692220
+      ],
+      [
+        "imported-boar.glb",
+        1025,
+        3,
+        1721220
+      ],
+      [
+        "imported-lioness.glb",
+        1052,
+        4,
+        1984804
+      ],
+      [
+        "ambient-dog.glb",
+        1129,
+        9,
+        1886056
+      ],
+      [
+        "pasture-donkey.glb",
+        1149,
+        84,
+        5349764
+      ],
+      [
+        "shore-mallard.glb",
+        1152,
+        3,
+        2096620
+      ],
+      [
+        "shore-mallard-female.glb",
+        1189,
+        2,
+        363016
+      ],
+      [
+        "ambient-bull.glb",
+        1232,
+        136,
+        5736500
+      ],
+      [
+        "pasture-bull.glb",
+        1250,
+        3,
+        1956500
+      ],
+      [
+        "pasture-cow.glb",
+        1333,
+        5,
+        2073692
+      ],
+      [
+        "ambient-sheep-kenchoo.glb",
+        1367,
+        4,
+        1501416
+      ],
+      [
+        "jackal.glb",
+        1428,
+        2,
+        1077496
+      ],
+      [
+        "supplied-realistic-rat.glb",
+        1438,
+        3,
+        2022048
+      ],
+      [
+        "supplied-common-quail.glb",
+        1450,
+        3,
+        1935064
+      ],
+      [
+        "supplied-frog-jump.glb",
+        1561,
+        6,
+        1536388
+      ],
+      [
+        "supplied-pelican-wasis.glb",
+        1591,
+        30,
+        4161156
+      ],
+      [
+        "supplied-yellowfin-goby.glb",
+        1600,
+        3,
+        1434120
+      ],
+      [
+        "supplied-oriental-goby.glb",
+        1633,
+        10,
+        2728340
+      ],
+      [
+        "miracle-green-grass-2.glb",
+        1657,
+        2,
+        808080
+      ],
+      [
+        "valley-dry-grass-2.glb",
+        1685,
+        3,
+        462300
+      ],
+      [
+        "valley-reed-2.glb",
+        1692,
+        2,
+        1056616
+      ],
+      [
+        "pasture-pig.glb",
+        1698,
+        2,
+        1699180
+      ],
+      [
+        "pasture-ram.glb",
+        1982,
+        38,
+        2411748
+      ],
+      [
+        "miracle-green-grass-3.glb",
+        2011,
+        2,
+        808736
+      ],
+      [
+        "valley-dry-grass-3.glb",
+        2019,
+        2,
+        463452
+      ],
+      [
+        "valley-reed-3.glb",
+        2054,
+        3,
+        1055284
+      ],
+      [
+        "marsh-clubrush.glb",
+        2071,
+        2,
+        173440
+      ],
+      [
+        "alluvial-awn-grass.glb",
+        2084,
+        1,
+        165428
+      ],
+      [
+        "marsh-plumed-cane.glb",
+        2116,
+        1,
+        180860
+      ],
+      [
+        "marsh-cattail.glb",
+        2393,
+        2,
+        164244
+      ],
+      [
+        "valley-date-palm.glb",
+        2443,
+        19,
+        3167732
+      ],
+      [
+        "supplied-cobra-base.glb",
+        4755,
+        3,
+        1516548
+      ],
+      [
+        "source-walk-male.glb",
+        4756,
+        2,
+        505464
+      ]
+    ],
+    "reload": true,
+    "workerConflicts": 0,
+    "workerFallbacks": 0,
+    "simulationSecondsAfterStartup": 60.317040000110865
+  },
+  {
+    "test": "LocalFinal",
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "size": [
+      1080,
+      467
+    ],
+    "speed": 4,
+    "milestones": {
+      "radius": 55,
+      "people": 837,
+      "terrain": 3882,
+      "presented": 3882,
+      "examples": [
+        "valley-sky-dome",
+        "31,29-workshop-shrine-courtyard-reed",
+        "29,30-original-clay-laid-reed-thatch",
+        "29,30-original-clay-reed-mat",
+        "29,30-bound-reed-quarry-fence",
+        "30,27-original-logging-laid-reed-thatch",
+        "30,27-original-logging-reed-mat",
+        "33,34-original-market-reed-mat",
+        "33,34-original-market-laid-reed-thatch",
+        "32,28-original-depot-reed-mat",
+        "field-reed-mat",
+        "29,29-original-pottery-reed-mat"
+      ],
+      "active": 2082
+    },
+    "detailsWaitMs": 5152,
+    "events": [
+      [
+        711,
+        "Models 8/23 · 34% · Preparing"
+      ],
+      [
+        970,
+        "Models 11/45 · 24% · Preparing"
+      ],
+      [
+        3909,
+        "Models 24/47 · 51% · Preparing"
+      ],
+      [
+        4068,
+        "Models 26/47 · 55% · Preparing"
+      ],
+      [
+        4393,
+        "Models 31/47 · 65% · Preparing"
+      ],
+      [
+        4947,
+        "Models 38/49 · 77% · Preparing"
+      ],
+      [
+        5118,
+        "Models 42/49 · 85% · Preparing"
+      ],
+      [
+        5298,
+        "Models 47/49 · 95%"
+      ],
+      [
+        5686,
+        "Models 49/49 · 100% · Shaders"
+      ],
+      [
+        5869,
+        "Models 49/49 · 100%"
+      ]
+    ],
+    "loading": {
+      "total": 49,
+      "loaded": 49,
+      "failed": [],
+      "queued": 0,
+      "percent": 100,
+      "slow": [
+        {
+          "name": "pasture-goat.glb",
+          "ms": 2991,
+          "wait": 346
+        },
+        {
+          "name": "cat-sitting.glb",
+          "ms": 2968,
+          "wait": 388
+        },
+        {
+          "name": "gazelle-downloaded.glb",
+          "ms": 2906,
+          "wait": 500
+        }
+      ],
+      "active": [],
+      "applyMs": {
+        "actors": 532,
+        "landscape": 2
+      },
+      "layerMs": {
+        "actors": 2051,
+        "landscape": 4505
+      },
+      "layers": true,
+      "photos": true,
+      "shadersReady": true,
+      "shaderErrors": 0,
+      "layerErrors": 0
+    },
+    "assets": [
+      [
+        "source-walk-male.glb",
+        5,
+        3,
+        505464
+      ],
+      [
+        "source-walk-child.glb",
+        5,
+        3,
+        505340
+      ],
+      [
+        "sheep.glb",
+        5,
+        4,
+        1438272
+      ],
+      [
+        "source-walk-adolescent.glb",
+        56,
+        2,
+        505500
+      ],
+      [
+        "source-walk-female.glb",
+        60,
+        2,
+        716404
+      ],
+      [
+        "valley-dry-grass-1.glb",
+        144,
+        4,
+        463436
+      ],
+      [
+        "valley-dry-grass-2.glb",
+        144,
+        4,
+        462300
+      ],
+      [
+        "valley-dry-grass-3.glb",
+        156,
+        2,
+        463452
+      ],
+      [
+        "historical-man.glb",
+        844,
+        28,
+        2157480
+      ],
+      [
+        "alluvial-awn-grass.glb",
+        852,
+        1,
+        165428
+      ],
+      [
+        "miracle-green-grass-1.glb",
+        859,
+        2,
+        808096
+      ],
+      [
+        "miracle-green-grass-2.glb",
+        876,
+        3,
+        808080
+      ],
+      [
+        "miracle-green-grass-3.glb",
+        885,
+        2,
+        808736
+      ],
+      [
+        "marsh-clubrush.glb",
+        897,
+        1,
+        173440
+      ],
+      [
+        "valley-reed-1.glb",
+        902,
+        2,
+        1056420
+      ],
+      [
+        "valley-reed-2.glb",
+        910,
+        2,
+        1056616
+      ],
+      [
+        "valley-reed-3.glb",
+        988,
+        3,
+        1055284
+      ],
+      [
+        "marsh-plumed-cane.glb",
+        1010,
+        1,
+        180860
+      ],
+      [
+        "marsh-cattail.glb",
+        1028,
+        1,
+        164244
+      ],
+      [
+        "valley-date-palm.glb",
+        1052,
+        35,
+        3167732
+      ],
+      [
+        "pasture-goat.glb",
+        1057,
+        55,
+        5881804
+      ],
+      [
+        "cat-walk.glb",
+        1070,
+        2,
+        527552
+      ],
+      [
+        "cat-sitting.glb",
+        1099,
+        13,
+        2733428
+      ],
+      [
+        "gazelle-downloaded.glb",
+        1211,
+        2700,
+        3068816
+      ],
+      [
+        "imported-fox.glb",
+        4048,
+        5,
+        1692220
+      ],
+      [
+        "imported-boar.glb",
+        4067,
+        5,
+        1721220
+      ],
+      [
+        "imported-lioness.glb",
+        4117,
+        3,
+        1984804
+      ],
+      [
+        "ambient-dog.glb",
+        4121,
+        3,
+        1886056
+      ],
+      [
+        "pasture-donkey.glb",
+        4285,
+        111,
+        5349764
+      ],
+      [
+        "shore-mallard.glb",
+        4332,
+        3,
+        2096620
+      ],
+      [
+        "shore-mallard-female.glb",
+        4341,
+        2,
+        363016
+      ],
+      [
+        "ambient-bull.glb",
+        4424,
+        116,
+        5736500
+      ],
+      [
+        "pasture-bull.glb",
+        4449,
+        7,
+        1956500
+      ],
+      [
+        "pasture-cow.glb",
+        4492,
+        6,
+        2073692
+      ],
+      [
+        "ambient-sheep-kenchoo.glb",
+        4539,
+        4,
+        1501416
+      ],
+      [
+        "supplied-realistic-rat.glb",
+        4629,
+        6,
+        2022048
+      ],
+      [
+        "supplied-common-quail.glb",
+        4660,
+        4,
+        1935064
+      ],
+      [
+        "supplied-frog-jump.glb",
+        4674,
+        3,
+        1536388
+      ],
+      [
+        "supplied-pelican-wasis.glb",
+        4758,
+        192,
+        4161156
+      ],
+      [
+        "supplied-yellowfin-goby.glb",
+        4921,
+        4,
+        1434120
+      ],
+      [
+        "supplied-oriental-goby.glb",
+        4931,
+        20,
+        2728340
+      ],
+      [
+        "supplied-cobra-base.glb",
+        5044,
+        7,
+        1516548
+      ],
+      [
+        "source-walk-male.glb",
+        5064,
+        2,
+        505464
+      ],
+      [
+        "jackal.glb",
+        5071,
+        4,
+        1077496
+      ],
+      [
+        "pasture-pig.glb",
+        5083,
+        5,
+        1699180
+      ],
+      [
+        "pasture-ram.glb",
+        5126,
+        15,
+        2411748
+      ]
+    ],
+    "reload": true,
+    "workerConflicts": 0,
+    "workerFallbacks": 0,
+    "simulationSecondsAfterStartup": 60.43704000010621
+  },
+  {
+    "test": "Turns",
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "size": [
+      1080,
+      467
+    ],
+    "speed": 4,
+    "wire": 55336884,
+    "milestones": {
+      "turns": [
+        [
+          2280,
+          1.832595714594046,
+          31
+        ],
+        [
+          5947,
+          2.617993877991494,
+          20
+        ],
+        [
+          11546.800000011921,
+          3.4033920413889422,
+          17
+        ],
+        [
+          15448.600000023842,
+          4.1887902047863905,
+          10
+        ]
+      ],
+      "radius": 55,
+      "people": 2120,
+      "terrain": 10123,
+      "presented": 10246,
+      "examples": [
+        "valley-sky-dome",
+        "31,29-workshop-shrine-courtyard-reed",
+        "29,30-original-clay-laid-reed-thatch",
+        "29,30-original-clay-reed-mat",
+        "29,30-bound-reed-quarry-fence",
+        "30,27-original-logging-laid-reed-thatch",
+        "30,27-original-logging-reed-mat",
+        "33,34-original-market-reed-mat",
+        "33,34-original-market-laid-reed-thatch",
+        "32,28-original-depot-reed-mat",
+        "field-reed-mat",
+        "29,29-original-pottery-reed-mat"
+      ],
+      "active": 2486
+    },
+    "detailsWaitMs": 22983,
+    "events": [
+      [
+        165,
+        "Models 3/3 · 100% · Preparing"
+      ],
+      [
+        301,
+        "Models 4/22 · 18% · Preparing"
+      ],
+      [
+        601,
+        "Models 5/22 · 22% · Preparing"
+      ],
+      [
+        901,
+        "Models 7/22 · 31% · Preparing"
+      ],
+      [
+        2166,
+        "Models 11/45 · 24% · Preparing"
+      ],
+      [
+        3034,
+        "Models 13/45 · 28% · Preparing"
+      ],
+      [
+        3450,
+        "Models 14/45 · 31% · Preparing"
+      ],
+      [
+        3779,
+        "Models 15/45 · 33% · Preparing"
+      ],
+      [
+        4051,
+        "Models 17/45 · 37% · Preparing"
+      ],
+      [
+        4543,
+        "Models 18/45 · 40% · Preparing"
+      ],
+      [
+        4813,
+        "Models 19/45 · 42% · Preparing"
+      ],
+      [
+        5130,
+        "Models 20/45 · 44% · Preparing"
+      ],
+      [
+        5551,
+        "Models 22/45 · 48% · Preparing"
+      ],
+      [
+        10265,
+        "Models 23/47 · 48% · Shaders"
+      ],
+      [
+        10573,
+        "Models 26/47 · 55% · Shaders"
+      ],
+      [
+        10860,
+        "Models 26/47 · 55% · Preparing"
+      ],
+      [
+        11547,
+        "Models 27/47 · 57% · Preparing"
+      ],
+      [
+        11915,
+        "Models 28/47 · 59% · Preparing"
+      ],
+      [
+        12155,
+        "Models 29/47 · 61% · Preparing"
+      ],
+      [
+        12474,
+        "Models 30/47 · 63% · Preparing"
+      ],
+      [
+        12951,
+        "Models 31/47 · 65% · Shaders"
+      ],
+      [
+        13344,
+        "Models 31/47 · 65% · Preparing"
+      ],
+      [
+        15380,
+        "Models 32/47 · 68% · Preparing"
+      ],
+      [
+        16222,
+        "Models 34/47 · 72% · Preparing"
+      ],
+      [
+        16683,
+        "Models 36/47 · 76% · Preparing"
+      ],
+      [
+        17439,
+        "Models 37/47 · 78% · Preparing"
+      ],
+      [
+        18175,
+        "Models 38/49 · 77% · Preparing"
+      ],
+      [
+        18490,
+        "Models 39/49 · 79% · Shaders"
+      ],
+      [
+        18755,
+        "Models 39/49 · 79% · Preparing"
+      ],
+      [
+        19213,
+        "Models 40/49 · 81% · Preparing"
+      ],
+      [
+        19594,
+        "Models 41/49 · 83% · Preparing"
+      ],
+      [
+        20887,
+        "Models 42/49 · 85% · Shaders"
+      ],
+      [
+        21400,
+        "Models 42/49 · 85% · Preparing"
+      ],
+      [
+        21623,
+        "Models 43/49 · 87% · Preparing"
+      ],
+      [
+        22417,
+        "Models 44/49 · 89% · Preparing"
+      ],
+      [
+        22859,
+        "Models 46/49 · 93% · Preparing"
+      ],
+      [
+        23015,
+        "Models 47/49 · 95%"
+      ],
+      [
+        23709,
+        "Models 48/49 · 97%"
+      ],
+      [
+        24384,
+        "Models 49/49 · 100%"
+      ],
+      [
+        27698,
+        "Models 49/49 · 100% · Shaders"
+      ],
+      [
+        27952,
+        "Models 49/49 · 100%"
+      ]
+    ],
+    "loading": {
+      "total": 49,
+      "loaded": 49,
+      "failed": [],
+      "queued": 0,
+      "percent": 100,
+      "slow": [
+        {
+          "name": "pasture-goat.glb",
+          "ms": 5235,
+          "wait": 3255
+        },
+        {
+          "name": "cat-walk.glb",
+          "ms": 4968,
+          "wait": 3415
+        },
+        {
+          "name": "cat-sitting.glb",
+          "ms": 3785,
+          "wait": 4632
+        }
+      ],
+      "active": [],
+      "applyMs": {
+        "actors": 874,
+        "landscape": 2
+      },
+      "layerMs": {
+        "actors": 3255,
+        "landscape": 10481
+      },
+      "layers": true,
+      "photos": true,
+      "shadersReady": true,
+      "shaderErrors": 0,
+      "layerErrors": 0
+    },
+    "assets": [
+      [
+        "source-walk-male.glb",
+        37,
+        112,
+        505464
+      ],
+      [
+        "source-walk-child.glb",
+        37,
+        216,
+        505340
+      ],
+      [
+        "sheep.glb",
+        37,
+        664,
+        1438272
+      ],
+      [
+        "source-walk-adolescent.glb",
+        165,
+        645,
+        505500
+      ],
+      [
+        "source-walk-female.glb",
+        258,
+        680,
+        716404
+      ],
+      [
+        "valley-dry-grass-1.glb",
+        725,
+        401,
+        463436
+      ],
+      [
+        "valley-dry-grass-2.glb",
+        815,
+        496,
+        462300
+      ],
+      [
+        "valley-dry-grass-3.glb",
+        972,
+        520,
+        463452
+      ],
+      [
+        "historical-man.glb",
+        2131,
+        514,
+        2157480
+      ],
+      [
+        "alluvial-awn-grass.glb",
+        2143,
+        567,
+        165428
+      ],
+      [
+        "miracle-green-grass-1.glb",
+        2155,
+        876,
+        808096
+      ],
+      [
+        "miracle-green-grass-2.glb",
+        2657,
+        697,
+        808080
+      ],
+      [
+        "miracle-green-grass-3.glb",
+        2772,
+        898,
+        808736
+      ],
+      [
+        "marsh-clubrush.glb",
+        3071,
+        666,
+        173440
+      ],
+      [
+        "valley-reed-1.glb",
+        3376,
+        782,
+        1056420
+      ],
+      [
+        "valley-reed-2.glb",
+        3691,
+        877,
+        1056616
+      ],
+      [
+        "valley-reed-3.glb",
+        3740,
+        1245,
+        1055284
+      ],
+      [
+        "marsh-plumed-cane.glb",
+        4235,
+        861,
+        180860
+      ],
+      [
+        "marsh-cattail.glb",
+        4590,
+        703,
+        164244
+      ],
+      [
+        "valley-date-palm.glb",
+        5007,
+        1426,
+        3167732
+      ],
+      [
+        "pasture-goat.glb",
+        5142,
+        5137,
+        5881804
+      ],
+      [
+        "cat-walk.glb",
+        5302,
+        2995,
+        527552
+      ],
+      [
+        "cat-sitting.glb",
+        6518,
+        3618,
+        2733428
+      ],
+      [
+        "gazelle-downloaded.glb",
+        10270,
+        942,
+        3068816
+      ],
+      [
+        "imported-fox.glb",
+        10303,
+        1213,
+        1692220
+      ],
+      [
+        "imported-boar.glb",
+        10377,
+        1464,
+        1721220
+      ],
+      [
+        "imported-lioness.glb",
+        11341,
+        930,
+        1984804
+      ],
+      [
+        "ambient-dog.glb",
+        11593,
+        1131,
+        1886056
+      ],
+      [
+        "pasture-donkey.glb",
+        11921,
+        1951,
+        5349764
+      ],
+      [
+        "shore-mallard.glb",
+        12372,
+        2342,
+        2096620
+      ],
+      [
+        "shore-mallard-female.glb",
+        12770,
+        2075,
+        363016
+      ],
+      [
+        "ambient-bull.glb",
+        14265,
+        1775,
+        5736500
+      ],
+      [
+        "pasture-bull.glb",
+        15246,
+        1291,
+        1956500
+      ],
+      [
+        "pasture-cow.glb",
+        15415,
+        1692,
+        2073692
+      ],
+      [
+        "ambient-sheep-kenchoo.glb",
+        16404,
+        1180,
+        1501416
+      ],
+      [
+        "supplied-realistic-rat.glb",
+        16644,
+        1550,
+        2022048
+      ],
+      [
+        "supplied-common-quail.glb",
+        17235,
+        1685,
+        1935064
+      ],
+      [
+        "supplied-frog-jump.glb",
+        17722,
+        1623,
+        1536388
+      ],
+      [
+        "supplied-pelican-wasis.glb",
+        18257,
+        2463,
+        4161156
+      ],
+      [
+        "supplied-yellowfin-goby.glb",
+        18996,
+        2197,
+        1434120
+      ],
+      [
+        "supplied-oriental-goby.glb",
+        19415,
+        2586,
+        2728340
+      ],
+      [
+        "supplied-cobra-base.glb",
+        20853,
+        1611,
+        1516548
+      ],
+      [
+        "source-walk-male.glb",
+        21252,
+        1319,
+        505464
+      ],
+      [
+        "jackal.glb",
+        22068,
+        816,
+        1077496
+      ],
+      [
+        "pasture-pig.glb",
+        22522,
+        753,
+        1699180
+      ],
+      [
+        "pasture-ram.glb",
+        22768,
+        1108,
+        2411748
+      ]
+    ],
+    "reload": true,
+    "workerConflicts": 0,
+    "workerFallbacks": 0,
+    "simulationSecondsAfterStartup": 60.000000000567525
+  }
+]

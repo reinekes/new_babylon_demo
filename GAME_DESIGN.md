@@ -4561,3 +4561,4 @@
 - 2026-12-17 · Installed fauna packs independently and fixed a shadowed variable · The probe now requires both detail layers and 49 models.
 - 2026-12-17 · Refreshed bundled model hashes and checked the index · All 338 tests passed and four camera turns completed without lost requests.
 - 2026-12-17 · Repeated 4× startup · Detailed view reached 8.39 s limited and 3.88 s locally, local full completion slipped by 0.44 s.
+- 2026-12-17 · Published view-first-20261217 · All eleven changed game and index files matched 832c790d on GitHub Pages.
