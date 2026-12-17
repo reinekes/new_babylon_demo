@@ -128,6 +128,8 @@ export class GameRenderer3D{
    if(!this.disposed)this.assetProgress.failed();
   }});
   const layerStart={};
+  const actorView=()=>({paused:true,speed:this.viewSpeed??1,camera:this.camera,
+   viewportHeight:this.engine.getRenderHeight(),focusId:this.focusCitizenId??this.inspected?.citizenId});
   const replace=(name,value)=>{
    if(this.disposed){value.dispose();return;}
    const previous=this[name],start=performance.now();
@@ -135,8 +137,7 @@ export class GameRenderer3D{
     // Use the real projection on the first update too. Without it every
     // resident gets a full articulated rig, including those outside the view.
     withTerrainElevationIndex(this.state,()=>{
-     if(name==='actors')value.update(this.state,0,{paused:true,speed:this.viewSpeed??1,camera:this.camera,
-     viewportHeight:this.engine.getRenderHeight(),focusId:this.focusCitizenId??this.inspected?.citizenId});
+     if(name==='actors')value.update(this.state,0,actorView());
      else value.update(this.state,this.state.simTime);
     });
     value.setQuality?.(this.quality);
@@ -145,7 +146,16 @@ export class GameRenderer3D{
    this.assetProgress.applied(name,performance.now()-layerStart[name],performance.now()-start);
   };
   if(state.buildings.some(b=>b.type==='field'))this.detailQueue.add(()=>this.buildings.loadDetails(),()=>{});
-  this.detailQueue.add(async()=>{layerStart.actors=performance.now();const {createGameActors}=await import('./actors.js');return createGameActors(this.B,this.scene,this.materials,{deferFauna:true,warmHiddenResidents:true,homeCatalogue:(b,s)=>this.buildings.homeCatalogue(b,s),homePlatform:b=>this.buildings.homePlatform(b),floorHeight});},value=>replace('actors',value));
+  this.detailQueue.add(async()=>{
+   layerStart.actors=performance.now();
+   const {createGameActors}=await import('./actors.js');
+   const actors=await createGameActors(this.B,this.scene,this.materials,{deferFauna:true,warmHiddenResidents:true,homeCatalogue:(b,s)=>this.buildings.homeCatalogue(b,s),homePlatform:b=>this.buildings.homePlatform(b),floorHeight});
+   try{
+    if(!this.disposed&&this.state.citizens.length>=450&&typeof requestAnimationFrame==='function')
+     await actors.prepareResidents(this.state,actorView(),()=>this.disposed);
+    return actors;
+   }catch(error){actors.dispose();throw error;}
+  },value=>replace('actors',value));
   this.detailQueue.add(async()=>{layerStart.landscape=performance.now();const {createGameLandscape}=await import('./landscape.js');return createGameLandscape(this.B,this.scene,this.state,this.materials,{tier:this.quality,deferOptional:true,stageGeometry:true});},value=>replace('landscape',value));
   // A miracle and its vegetation are loaded on first invocation, not before playing.
   this.miracleGarden=createLazyFeature(()=>createMiracleGarden(this.B,this.scene,{groundHeight:(x,y)=>visualSurfaceElevation(x,y,this.state),canPlant:(x,y)=>x>0&&y>0&&x<worldWidth(this.state)-1&&y<worldHeight(this.state)-1&&vegetationBankDistance(x,y,this.state)>.08&&sceneryClear(this.state,{x,y},.16)}),{required:(_dt,options)=>!!options?.celebration,onError:error=>console.warn('Miracle plants unavailable',error)});

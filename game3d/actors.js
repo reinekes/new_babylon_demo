@@ -35,7 +35,7 @@ import {residentAnatomy} from './resident-anatomy.js';
 import {residentAppearance} from '../resident-appearance.js';
 import {residentPose} from '../actor-art.js';
 import {onBridge} from '../world.js';
-import {surfaceElevation} from '../district3d/terrain.js';
+import {surfaceElevation,withTerrainElevationIndex} from '../district3d/terrain.js';
 import {actorWorkActivity} from '../labor-life.js';
 import {catPettingPairs,pestActors} from '../pests.js';
 import {createWildlife} from './wildlife.js';
@@ -124,6 +124,19 @@ export function residentLoadGrip(resource,unloading=false,time=0){
 export function residentSwimmingPresentation(c,time=0,{reducedMotion=false}={}){return c.swimming?{height:WATER_HEIGHT-.48,pitch:1.12,stroke:reducedMotion?0:Math.sin(time*2.3),sway:reducedMotion?0:Math.sin(time*1.15)*.025}:null;}
 
 /** Licensed articulated GLB actors following the real city. No decorative routes. */
+// Keep one complete rig per job. A slow clone must still make progress.
+export async function stageResidentRigs(jobs,closed,nextFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0))),now=()=>performance.now()){
+ let start=now();
+ for(let i=0;i<jobs.length;i++){
+  if(closed())return;
+  jobs[i]();
+  if(i+1<jobs.length&&now()-start>=12){
+   await nextFrame();
+   start=now();
+  }
+ }
+}
+
 export async function createGameActors(B,scene,materials,{includeFauna=true,includeFuneralFauna=includeFauna,deferFauna=false,warmHiddenResidents=false,homeCatalogue=()=>true,homePlatform=()=>null,floorHeight=(x,y,ground)=>ground}={}){
  const meshes=[],people=new Map(),sheep=new Map(),ownedMaterials=[],sheepCoats=new Map();
  const distantResidents=createDistantResidents(B,scene),bridges=[];
@@ -1028,19 +1041,37 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
  const animalPoses=createAnimalPoseSchedule();
  let courierCandidates=[],courierScanAt=-Infinity,lastCourierWarm=-Infinity;
  let frameDuration=1/60,slowFrame=false,residentGroup=0;
- function update(state,dt=1/60,{paused=false,speed=1,camera=null,viewportHeight=0,interpolationTime,focusId=null,focusAnimalId=null,weather=null,rainReaction=null,blessingApproach=null}={}){
+ function createResident(c,anatomy,historical,variant){
+  const source=historical?historicalSource:anatomy.source==='child'?(childSource||residentSource):anatomy.source==='adolescent'?(adolescentSource||residentSource):c.sex==='f'?(femaleSource||residentSource):residentSource;
+  const a=instantiate(source,`citizen-${c.id}`,{citizenId:c.id,child:c.age<16});
+  a.anatomy=variant;a.footOffset=a.model.position.y;
+  return a;
+ }
+ function localAnimals(shore,fauna,riteJackals){
+  return [...shore.filter(c=>c.kind!=='common-quail'&&!supplied?.supports(c)&&!['white-pelican','onager','egret','otter','glossy-ibis','marsh-harrier','pied-kingfisher','pygmy-cormorant','turtle'].includes(c.kind)&&(c.kind!=='pig'||!ambient?.hasYardPig)),...fauna.filter(c=>c.kind!=='fish'&&cityAnimalVisible(c)&&c.kind!=='mouse'&&c.kind!=='sheep'&&!(goats&&c.kind==='goat')&&!(jackals&&c.kind==='jackal')&&!imported?.supports(c.kind)),...jackals?[]:riteJackals];
+ }
+ async function prepareResidents(state,view,closed){
+  const jobs=[];
+  // Plan with the same projection, home visits and rig exceptions as update.
+  withTerrainElevationIndex(state,()=>update(state,0,view,jobs));
+  await stageResidentRigs(jobs,()=>disposed||closed());
+ }
+ function update(state,dt=1/60,{paused=false,speed=1,camera=null,viewportHeight=0,interpolationTime,focusId=null,focusAnimalId=null,weather=null,rainReaction=null,blessingApproach=null}={},preparing=null){
   if(disposed)return;dt=Math.max(0,Math.min(.1,Number.isFinite(dt)?dt:0));speed=Math.max(0,Number.isFinite(speed)?speed:1);paused=paused||dt===0||speed===0;
-  const replacedState=presentedState!==state;presentedState=state;
-  if(replacedState){courierScanAt=lastCourierWarm=-Infinity;courierCandidates=[];for(const a of people.values()){if(a.sleepingRig)a.sleepingRig.resetPose=true;else resetResidentPresentation(a);}}
-  // Presentation seconds use the real frame delta and selected UI multiplier.
-  // Calendar simTime intentionally advances more slowly and must not drive poses.
-  if(!paused){
-   poseTime+=dt*speed;poseClock+=dt;
-   // Adapt only joint sampling for tiny figures. Their roots and routes still update every frame.
-   frameDuration+=(dt-frameDuration)*.15;slowFrame=frameDuration>(slowFrame ? .055 : .075);
+  const replacedState=presentedState!==state;
+  if(!preparing){
+   presentedState=state;
+   if(replacedState){courierScanAt=lastCourierWarm=-Infinity;courierCandidates=[];for(const a of people.values()){if(a.sleepingRig)a.sleepingRig.resetPose=true;else if(!a.pendingActivation)resetResidentPresentation(a);}}
+   // Presentation seconds use the real frame delta and selected UI multiplier.
+   // Calendar simTime intentionally advances more slowly and must not drive poses.
+   if(!paused){
+    poseTime+=dt*speed;poseClock+=dt;
+    // Adapt only joint sampling for tiny figures. Their roots and routes still update every frame.
+    frameDuration+=(dt-frameDuration)*.15;slowFrame=frameDuration>(slowFrame ? .055 : .075);
+   }
+   carts.syncParking(state);
+   residentGroup=(residentGroup+1)%4;
   }
-  carts.syncParking(state);
-  residentGroup=(residentGroup+1)%4;
   const crowd=state.citizens.length>=450,eye=camera?.globalPosition||camera?.position;
   const schedule=crowd&&!paused&&!replacedState&&eye&&camera.fov>0&&viewportHeight>0;
   const detailDistance=schedule?1.7*viewportHeight/(2*Math.tan(camera.fov/2)*28):Infinity;
@@ -1064,8 +1095,8 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
   // Match residentAppearance's first array.find, including falsy-ID fallback.
   // Rebuild each update: a building may keep its ID while changing its type.
   const buildingTypes=new Map();bridges.length=0;for(const b of state.buildings||[]){if(b.type==='bridge'&&b.construction?.kind!=='new')bridges.push(b);const key=b.id||`${b.x},${b.y}`;if(!buildingTypes.has(key))buildingTypes.set(key,b.type);}
-  if(visible.some(usesHistoricalMan))requestHistoricalResident();
-  const distantVisible=new Set();distantResidents.beginFrame(state,interpolationTime,paused);
+  if(!preparing&&visible.some(usesHistoricalMan))requestHistoricalResident();
+  const distantVisible=new Set();if(!preparing)distantResidents.beginFrame(state,interpolationTime,paused);
   const planes=camera?.getViewMatrix&&camera?.getProjectionMatrix?B.Frustum.GetPlanes(camera.getViewMatrix().multiply(camera.getProjectionMatrix())):null;
   let geometrySwitches=0;
   for(const c of visible){
@@ -1087,6 +1118,7 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
    const small=offscreenRig||useDistantResident(pixels,wasDistant,keepRig,null,0,0,0,crowd);
    const ground=!small&&!keepRig&&planes?surfaceElevation(view.x,view.y,state):null;
    if(small||ground!==null&&useDistantResident(pixels,wasDistant,false,planes,view.x*6,ground+1,view.y*6,crowd)){
+    if(preparing)continue;
     if(a&&!a.sleepingRig)storeSleepingRig(a);
     const floor=home?.deck??((bridges.length>0&&onBridge(bridges,c.x,c.y,state))?.22:floorHeight(view.x,view.y,ground??surfaceElevation(view.x,view.y,state)));
     const yaw=home?.yaw??view.yaw??(!wasDistant?a?.root.rotation.y:undefined);
@@ -1105,12 +1137,25 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
     else if(root.metadata.homeVisit)delete root.metadata.homeVisit;
     distantVisible.add(c.id);continue;
    }
+   if(preparing){
+    preparing.push(()=>{
+     if(people.has(c.id))return;
+     const variant=anatomy.source==='adult'?(c.sex==='f'?'female':'male'):anatomy.source;
+     const rig=createResident(c,anatomy,false,variant);
+     people.set(c.id,rig);
+     rig.root.setEnabled(false);
+     rig.pendingActivation=true;
+     appearance(rig,c,state,buildingTypes);
+    });
+    continue;
+   }
    const previousDistant=distantResidents.remove(c.id);
    const historical=historicalSource&&usesHistoricalMan(c)&&(!paused||!a||a.anatomy==='historical-man'),variant=historical?'historical-man':anatomy.source==='adult'?(c.sex==='f'?'female':'male'):anatomy.source;
    // Only the presentation skin changes. Keep the real person's identity,
    // route sample, facing and gait phase when optional detail becomes ready.
    if(a&&a.anatomy!==variant){continuity={lastX:a.lastX,lastY:a.lastY,yaw:a.yaw,walkPhase:a.walkPhase,viewOffsetX:a.viewOffsetX,viewOffsetY:a.viewOffsetY,eventContactActive:a.eventContactActive,ceremonyJoin:a.ceremonyJoin,rotationY:a.root.rotation.y};remove(a);people.delete(c.id);a=null;}
-   if(!a){const source=historical?historicalSource:anatomy.source==='child'?(childSource||residentSource):anatomy.source==='adolescent'?(adolescentSource||residentSource):c.sex==='f'?(femaleSource||residentSource):residentSource;a=instantiate(source,`citizen-${c.id}`,{citizenId:c.id,child:c.age<16});a.anatomy=variant;a.footOffset=a.model.position.y;if(continuity){const {rotationY,...fields}=continuity;Object.assign(a,fields);a.root.rotation.y=rotationY;}people.set(c.id,a);}
+   if(!a){a=createResident(c,anatomy,historical,variant);if(continuity){const {rotationY,...fields}=continuity;Object.assign(a,fields);a.root.rotation.y=rotationY;}people.set(c.id,a);}
+   if(a.pendingActivation){a.pendingActivation=false;a.root.setEnabled(true);}
    if(a.sleepingRig)releaseSleepingRig(a,true);
    if(previousDistant){a.yaw=previousDistant.yaw;a.root.rotation.y=a.yaw;}
    const reduced=useResidentGeometryLOD(pixels,a.geometryReduced,important);
@@ -1135,6 +1180,14 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
    else if(!manualIdle&&a.manualIdle&&a.clip==='Idle_Loop'){attachClock(a);g.play(true);}
    a.manualIdle=manualIdle;if(a.fishingLine)a.fishingLine.setEnabled(a.tool.isEnabled()&&a.c?.activity?.task!=='take-rod'&&a.c?.activity?.stage!=='approach');
   }
+  if(preparing){
+   // Procedural animals share the resident handoff. Build them in the same
+   // budget, then reconcile with any imported packs that arrived meanwhile.
+   const animals=animalsFor(state,pestView).filter(c=>!ambient?.herdClaims(c.id));
+   for(const c of localAnimals(courtyardFauna(state),animals,frame.funeral?.jackals||[]))
+    preparing.push(()=>wildlife.prepare(c));
+   return;
+  }
   distantResidents.endFrame();
   for(const id of distantResidents.people.keys())if(!distantVisible.has(id))distantResidents.remove(id);
   // Keep a small reserve in large cities and yield entirely on slow frames.
@@ -1149,8 +1202,7 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
   }
   if(warmNearby&&(warmRoom||courier)){const c=courier||(state.citizens||[]).find(c=>!seen.has(c.id)&&!people.has(c.id));if(c){
    const anatomy=residentAnatomy(c.age),historical=historicalSource&&usesHistoricalMan(c),variant=historical?'historical-man':anatomy.source==='adult'?(c.sex==='f'?'female':'male'):anatomy.source;
-   const source=historical?historicalSource:anatomy.source==='child'?(childSource||residentSource):anatomy.source==='adolescent'?(adolescentSource||residentSource):c.sex==='f'?(femaleSource||residentSource):residentSource;
-   const a=instantiate(source,`citizen-${c.id}`,{citizenId:c.id,child:c.age<16});a.anatomy=variant;a.footOffset=a.model.position.y;appearance(a,c,state,buildingTypes);storeSleepingRig(a);people.set(c.id,a);
+   const a=createResident(c,anatomy,historical,variant);appearance(a,c,state,buildingTypes);storeSleepingRig(a);people.set(c.id,a);
   }}
   const living=new Set((state.citizens||[]).map(c=>c.id));for(const c of visible)if(c.visitor)living.add(c.id);for(const [id,a]of people)if(!living.has(id)){remove(a);people.delete(id);}else if(!seen.has(id)&&!a.sleepingRig)storeSleepingRig(a);
   cameraAnimalGeometry(scene,state,camera,viewportHeight,focusAnimalId);
@@ -1178,8 +1230,8 @@ export async function createGameActors(B,scene,materials,{includeFauna=true,incl
    const rodents=fauna.filter(c=>huntedMice.has(c.id)||c.kind==='pestCatch'&&c.by==='cat'&&c.progress<.26);
    supplied.update(state,[...shore,...rodents],fauna.filter(c=>c.kind==='fish'));
   }
-  wildlife.update(state,[...shore.filter(c=>c.kind!=='common-quail'&&!supplied?.supports(c)&&!['white-pelican','onager','egret','otter','glossy-ibis','marsh-harrier','pied-kingfisher','pygmy-cormorant','turtle'].includes(c.kind)&&(c.kind!=='pig'||!ambient?.hasYardPig)),...fauna.filter(c=>c.kind!=='fish'&&cityAnimalVisible(c,huntedMice)&&c.kind!=='mouse'&&c.kind!=='sheep'&&!(goats&&c.kind==='goat')&&!(jackals&&c.kind==='jackal')&&!imported?.supports(c.kind)),...jackals?[]:riteJackals],dt,faunaFrame);riteState=state;riteView=frame.funeral;funeralProps(state,riteView);festivalCourt.update(festivalView(state),state,poseTime);
+  wildlife.update(state,localAnimals(shore,fauna,riteJackals),dt,faunaFrame);riteState=state;riteView=frame.funeral;funeralProps(state,riteView);festivalCourt.update(festivalView(state),state,poseTime);
  }
  function dispose(){if(disposed)return;disposed=true;distantResidents.dispose();scene.onAfterAnimationsObservable.remove(observer);for(const a of people.values())remove(a);for(const a of sheep.values())remove(a);if(bier)remove(bier);ritual.dispose();festivalCourt.dispose();carts.dispose();people.clear();sheep.clear();geometryLOD.dispose();residentTextile?.dispose();shadowShape.dispose();goats?.dispose();imported?.dispose();ambient?.dispose();jackals?.dispose();supplied?.dispose();wildlife.dispose();for(const c of containers)c?.dispose();for(const m of ownedMaterials)m.dispose();meshes.length=0;}
- return {update,interpolate:distantResidents.interpolate,motionStats:distantResidents.motionStats,resetPresentation,dispose,meshes,shadowMeshes:()=>meshes.filter(shadowFilter).concat(distantResidents.shadowMeshes()),faunaReady,residentDetailsReady:()=>historicalPromise||Promise.resolve(),rootFor(selection){return selection.citizenId!==undefined?(distantResidents.people.get(selection.citizenId)?.root||people.get(selection.citizenId)?.root):sheep.get(selection.animalId)?.root||ambient?.rootForSheep(selection.animalId)||goats?.rootFor(selection)||imported?.rootFor(selection)||jackals?.rootFor(selection)||supplied?.rootFor(selection)||wildlife.rootFor(selection);}};
+ return {update,prepareResidents,interpolate:distantResidents.interpolate,motionStats:distantResidents.motionStats,resetPresentation,dispose,meshes,shadowMeshes:()=>meshes.filter(shadowFilter).concat(distantResidents.shadowMeshes()),faunaReady,residentDetailsReady:()=>historicalPromise||Promise.resolve(),rootFor(selection){return selection.citizenId!==undefined?(distantResidents.people.get(selection.citizenId)?.root||people.get(selection.citizenId)?.root):sheep.get(selection.animalId)?.root||ambient?.rootForSheep(selection.animalId)||goats?.rootFor(selection)||imported?.rootFor(selection)||jackals?.rootFor(selection)||supplied?.rootFor(selection)||wildlife.rootFor(selection);}};
 }

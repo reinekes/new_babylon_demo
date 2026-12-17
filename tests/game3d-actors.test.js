@@ -7,7 +7,7 @@ import {createGame,miracle} from '../engine.js';
 import {pestActors} from '../pests.js';
 import {animalsFor} from '../fauna.js';
 import {isDryPoint,onBridge,bridgeSpan} from '../world.js';
-import {createGameActors,actorAnimation,residentVisual,actorViewCitizens,actorViewFrame,residentMotion,residentViewPositions} from '../game3d/actors.js';
+import {stageResidentRigs,createGameActors,actorAnimation,residentVisual,actorViewCitizens,actorViewFrame,residentMotion,residentViewPositions} from '../game3d/actors.js';
 const sandbox={exports:{},module:{exports:{}},console,setTimeout,clearTimeout,performance,window:{addEventListener(){},removeEventListener(){}},navigator:{userAgent:'node'}};
 vm.runInNewContext(readFileSync(new URL('../assets/vendor/babylon-9.31.0.js',import.meta.url),'utf8'),sandbox);
 const B=sandbox.exports.NullEngine?sandbox.exports:sandbox.module.exports;
@@ -652,4 +652,42 @@ test('215 children can enter at overview distance while selection and approach r
   const near={...far,camera:{position:{x:pose.x,y:pose.y+2,z:pose.z-4},fov:.8}};
   actors.update(s,.05,near);assert.equal(actors.rootFor(selection),detailed);assert.ok(detailed.position.equals(pose));
  }finally{actors?.dispose();B.SceneLoader.LoadAssetContainerAsync=original;scene.dispose();engine.dispose();}
+});
+
+test('resident preparation yields after its time budget and stops on disposal',async()=>{
+ let time=0,closed=false;
+ const log=[],jobs=[1,2,3,4,5].map(id=>()=>{time+=7;log.push(id);});
+ await stageResidentRigs(jobs,()=>closed,async()=>{
+  log.push('frame');
+  if(time>=28)closed=true;
+ },()=>time);
+ assert.deepEqual(log,[1,2,'frame',3,4,'frame']);
+});
+
+test('prepared residents stay hidden until activation and use current positions and IDs',async t=>{
+ const engine=new B.NullEngine(),scene=new B.Scene(engine);
+ t.mock.method(B.SceneLoader,'LoadAssetContainerAsync',async(path,file)=>mockContainer(scene,file.startsWith('sheep')?'sheep':'resident'));
+ const raf=globalThis.requestAnimationFrame;
+ globalThis.requestAnimationFrame=fn=>setTimeout(fn,0);
+ let view;
+ try{
+  view=await createGameActors(B,scene,{},{includeFauna:false});
+  const state=createGame({start:'established'}),[a,b]=state.citizens.filter(c=>c.age>=16);
+  state.citizens=[a,b];
+  a.phase=b.phase='toStore';
+  const before=JSON.stringify(state);
+  await view.prepareResidents(state,{speed:4,paused:true},()=>false);
+  assert.equal(JSON.stringify(state),before);
+  const root=view.rootFor({citizenId:a.id});
+  assert.equal(root.isEnabled(),false);
+  a.x+=.125;state.citizens=[a];
+  view.update(state,0,{speed:4,paused:true});
+  assert.equal(view.rootFor({citizenId:a.id}),root);
+  assert.equal(root.isEnabled(),true);
+  assert.equal(root.position.x,a.x*6);
+  assert.ok(!view.rootFor({citizenId:b.id}));
+ }finally{
+  if(raf)globalThis.requestAnimationFrame=raf;else delete globalThis.requestAnimationFrame;
+  view?.dispose();scene.dispose();engine.dispose();
+ }
 });

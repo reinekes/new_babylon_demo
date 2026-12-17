@@ -4577,3 +4577,7 @@
 - 2026-12-17 · Passed 353 tests and model index validation · Matched 1,136 mesh records and 127 textures.
 - 2026-12-17 · Checked 1,006 residents in WebGL 2 at 4× · Peak valley gaps 809→241 and 1384→477 ms, total load mixed.
 - 2026-12-17 · Published valley-20261217 · Four runtime files and the model index matched 857133a4 on GitHub Pages.
+- 2026-12-17 · Profiled resident activation · Procedural wildlife occupied 244 ms of a 358 ms swap.
+- 2026-12-17 · Staged hidden rigs and wildlife · Shared temporary geometry and rechecked live residents on activation.
+- 2026-12-17 · Passed 355 tests and model index validation · Matched 49 paused rig records and 127 texture readbacks.
+- 2026-12-17 · Tested 1,006 residents in WebGL 2 at 4× · Actor swap 471→98 and 1162→319 ms, peak gaps 356 and 1020 ms.

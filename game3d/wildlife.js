@@ -270,9 +270,28 @@ export function createWildlife(B,scene,meshes=[]){
   return {root,body,head,tail,tailJoints,legs,wings,ears,d,lastX:c.x,lastY:c.y,gait:0,move:0,yaw:null,idPhase:[...String(c.id)].reduce((n,ch)=>n+ch.charCodeAt(0),0)*.37};
  }
  function remove(a){for(const m of a.root.getChildMeshes()){const i=meshes.indexOf(m);if(i>=0)meshes.splice(i,1);}a.root.dispose();}
+ function createAnimal(c){
+  const a=build(c);
+  a.root.metadata??={animalKind:c.kind};
+  if(c.decorative){
+   delete a.root.metadata.animalId;
+   for(const mesh of a.root.getChildMeshes())mesh.isPickable=false;
+  }
+  actors.set(c.id,a);
+  return a;
+ }
+ function prepare(c){
+  if(disposed||actors.has(c.id)||c.kind==='sheep')return;
+  const a=createAnimal(c);
+  a.pendingActivation=true;
+  a.root.setEnabled(false);
+ }
  function update(state,animals,dt=1/60,{paused=false,speed=1,sampleAnimal=null,replacedState=false}={}){
   if(disposed)return;dt=Math.max(0,Math.min(.1,dt));paused=paused||!dt||!speed;if(!paused)time+=dt*speed;
-  seen.clear();for(const c of animals){if(c.kind==='sheep')continue;seen.add(c.id);let a=actors.get(c.id);if(a&&a.root.metadata.animalKind!==c.kind){remove(a);actors.delete(c.id);a=null;}let fresh=false;if(!a){a=build(c);a.root.metadata??={animalKind:c.kind};if(c.decorative){delete a.root.metadata.animalId;for(const mesh of a.root.getChildMeshes())mesh.isPickable=false;}actors.set(c.id,a);fresh=true;}
+  seen.clear();for(const c of animals){if(c.kind==='sheep')continue;seen.add(c.id);let a=actors.get(c.id);if(a&&a.root.metadata.animalKind!==c.kind){remove(a);actors.delete(c.id);a=null;}
+   const fresh=!a||a.pendingActivation;
+   if(!a)a=createAnimal(c);
+   if(a.pendingActivation){a.pendingActivation=false;a.root.setEnabled(true);}
    const {d}=a,dx=c.x-a.lastX,dz=c.y-a.lastY,distance=Math.hypot(dx,dz)*6;
    // Include the dorsal fin and its small animated roll, not just the body centre.
    a.root.position.set(c.x*6,Number.isFinite(c.elevation)&&(d.otter||d.regional||d.frog||d.pelican)?c.elevation:d.fish?Math.min(WATER_HEIGHT-.32,(Number.isFinite(c.waterLevel)?c.waterLevel:WATER_HEIGHT)-(Number.isFinite(c.swimDepth)?c.swimDepth:.28)):onBridge(state.buildings,c.x,c.y,state)?.22:surfaceElevation(c.x,c.y,state),c.y*6);
@@ -391,5 +410,5 @@ export function createWildlife(B,scene,meshes=[]){
   for(const [id,a]of actors)if(!seen.has(id)){remove(a);actors.delete(id);}
  }
  function dispose(){if(disposed)return;disposed=true;for(const a of actors.values())remove(a);actors.clear();for(const source of sources.values())source.dispose();for(const mat of materials.values())mat.dispose();for(const texture of coatTextures)texture.dispose();coatTextures.length=0;sources.clear();geometrySources.clear();materials.clear();}
- return {update,dispose,meshes,rootFor:selection=>actors.get(selection.animalId)?.root};
+ return {update,prepare,dispose,meshes,rootFor:selection=>actors.get(selection.animalId)?.root};
 }
